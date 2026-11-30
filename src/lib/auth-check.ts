@@ -10,11 +10,9 @@ export function isPrivilegedRole(role: string | undefined | null): boolean {
 /**
  * Deny by default: access is granted only when the request carries a valid
  * server-issued session whose role is administrator or hr_director.
- *
- * The second parameter is kept so existing call sites still compile, but it is
- * ignored: a role sent by the client (body or header) is never trusted.
+ * A role sent by the client (body or header) is never read.
  */
-export function isAuthorizedAdminOrHr(req: NextRequest, _clientRole?: string): boolean {
+export function isAuthorizedAdminOrHr(req: NextRequest): boolean {
   return isPrivilegedRole(readSession(req)?.role);
 }
 

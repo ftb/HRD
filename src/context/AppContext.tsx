@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { Employee, SupportedLocale, RoleType } from "@/types";
 import { translations, TranslationDictionary } from "@/lib/i18n";
+import { DEMO_MODE, DEMO_PASSWORD } from "@/lib/demo";
 
 interface AppContextType {
   user: Employee | null;
@@ -179,7 +180,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const quickLoginAsPersona = async (email: string) => {
-    const res = await login(email, "password123");
+    if (!DEMO_MODE) return false;
+    const res = await login(email, DEMO_PASSWORD);
     return res.success;
   };
 

@@ -2,20 +2,55 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { planGoals, developmentPlans } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { requireSession } from "@/lib/auth-check";
+import { getCallerName, getEmployeeRef, canSeeSensitive, canManageEmployee } from "@/lib/employee-fields";
+import { SessionData } from "@/lib/session";
+
+type Allowed = "view" | "manage";
+
+/** Resolves the goal and checks the caller may act on its plan's employee; returns a response on failure. */
+async function authorizeGoal(
+  session: SessionData,
+  goalId: number,
+  mode: Allowed
+): Promise<{ existing: typeof planGoals.$inferSelect } | { response: NextResponse }> {
+  if (Number.isNaN(goalId)) {
+    return { response: NextResponse.json({ error: "Invalid goal id" }, { status: 400 }) };
+  }
+  const [existing] = await db.select().from(planGoals).where(eq(planGoals.id, goalId));
+  if (!existing) {
+    return { response: NextResponse.json({ error: "Goal not found" }, { status: 404 }) };
+  }
+  const [plan] = await db
+    .select({ employeeId: developmentPlans.employeeId })
+    .from(developmentPlans)
+    .where(eq(developmentPlans.id, existing.planId));
+  const owner = plan ? await getEmployeeRef(plan.employeeId) : null;
+  const callerName = await getCallerName(session);
+  const allowed = owner && (mode === "view" ? canSeeSensitive(session, callerName, owner) : canManageEmployee(session, callerName, owner));
+  if (!allowed) {
+    return { response: NextResponse.json({ error: "Forbidden" }, { status: 403 }) };
+  }
+  return { existing };
+}
 
 export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = requireSession(req);
+    if ("response" in auth) return auth.response;
+
     const { id } = await context.params;
     const goalId = parseInt(id, 10);
-    const body = await req.json();
 
-    const [existing] = await db.select().from(planGoals).where(eq(planGoals.id, goalId));
-    if (!existing) {
-      return NextResponse.json({ error: "Goal not found" }, { status: 404 });
-    }
+    // The employee, their manager, administrators and HR may update progress on a goal.
+    const checked = await authorizeGoal(auth.session, goalId, "view");
+    if ("response" in checked) return checked.response;
+    const { existing } = checked;
+
+    const body = await req.json();
 
     const allowed = [
       "title",
@@ -77,13 +112,16 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = requireSession(req);
+    if ("response" in auth) return auth.response;
+
     const { id } = await context.params;
     const goalId = parseInt(id, 10);
 
-    const [existing] = await db.select().from(planGoals).where(eq(planGoals.id, goalId));
-    if (!existing) {
-      return NextResponse.json({ error: "Goal not found" }, { status: 404 });
-    }
+    // Deleting a goal: the employee's manager, administrators and HR only.
+    const checked = await authorizeGoal(auth.session, goalId, "manage");
+    if ("response" in checked) return checked.response;
+    const { existing } = checked;
 
     const planId = existing.planId;
     await db.delete(planGoals).where(eq(planGoals.id, goalId));

@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { systemSettings } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
+import { readSession } from "@/lib/session";
 
 const DEFAULT_SETTINGS = [
   {
@@ -37,13 +38,19 @@ const DEFAULT_SETTINGS = [
   },
 ];
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
     let settings = await db.select().from(systemSettings);
 
     if (settings.length === 0) {
       await db.insert(systemSettings).values(DEFAULT_SETTINGS);
       settings = await db.select().from(systemSettings);
+    }
+
+    // Before sign-in only the values the login screen needs are exposed.
+    const PUBLIC_KEYS = ["default_language", "organization_name"];
+    if (!readSession(req)) {
+      settings = settings.filter((s) => PUBLIC_KEYS.includes(s.key));
     }
 
     const settingsMap: Record<string, string> = {};
@@ -66,9 +73,9 @@ export async function GET() {
 export async function PATCH(req: NextRequest) {
   try {
     const body = await req.json();
-    const { key, value, userRole } = body;
+    const { key, value } = body;
 
-    if (!isAuthorizedAdminOrHr(req, userRole)) {
+    if (!isAuthorizedAdminOrHr(req)) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can update system settings." },
         { status: 403 }

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { SupportedLocale } from "@/types";
+import { DEMO_MODE, DEMO_PASSWORD } from "@/lib/demo";
 import {
   Compass,
   ShieldCheck,
@@ -25,8 +26,8 @@ export default function LoginPage() {
   const router = useRouter();
   const { user, login, quickLoginAsPersona, locale, setLocale, t } = useApp();
 
-  const [email, setEmail] = useState<string>("alex.rivera@company.internal");
-  const [password, setPassword] = useState<string>("password123");
+  const [email, setEmail] = useState<string>(DEMO_MODE ? "alex.rivera@company.internal" : "");
+  const [password, setPassword] = useState<string>(DEMO_MODE ? DEMO_PASSWORD : "");
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -205,9 +206,11 @@ export default function LoginPage() {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="font-semibold text-slate-700">{t.passwordLabel}</label>
-                  <span className="text-[11px] text-indigo-600 hover:underline cursor-pointer">
-                    {t.demoPasswordHint}
-                  </span>
+                  {DEMO_MODE && (
+                    <span className="text-[11px] text-indigo-600">
+                      {t.demoPasswordHint}
+                    </span>
+                  )}
                 </div>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
@@ -244,7 +247,8 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Right Column: One-Click Instant Persona Cards */}
+          {/* Right Column: One-Click Instant Persona Cards (demo mode only) */}
+          {DEMO_MODE && (
           <div className="lg:col-span-7 space-y-4">
             <div className="space-y-1">
               <h2 className="text-xl font-bold text-white tracking-tight flex items-center gap-2">
@@ -316,6 +320,7 @@ export default function LoginPage() {
               </div>
             </div>
           </div>
+          )}
         </div>
       </div>
 

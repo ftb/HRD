@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import {
   developmentPlans,
@@ -10,13 +10,21 @@ import {
   employeeCompetencies,
 } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
+import { isPrivilegedRole, requireSession } from "@/lib/auth-check";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const allEmployees = await db.select().from(employees);
+    const auth = requireSession(req);
+    if ("response" in auth) return auth.response;
+
+    // Only ids and departments are needed here; never load password hashes or contact data.
+    const allEmployees = await db
+      .select({ id: employees.id, departmentId: employees.departmentId })
+      .from(employees);
     const allPlans = await db.select().from(developmentPlans);
     const allGoals = await db.select().from(planGoals);
-    const allReviews = await db
+    // Review text names individual employees: administrators and HR only.
+    const allReviews = !isPrivilegedRole(auth.session.role) ? [] : await db
       .select({
         id: planReviews.id,
         planId: planReviews.planId,

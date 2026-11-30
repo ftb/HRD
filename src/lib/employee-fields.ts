@@ -25,17 +25,31 @@ export async function getCallerName(session: SessionData): Promise<string | null
   return row?.name ?? null;
 }
 
+/** True when the caller is a manager and the employee reports to them (by id, or by name in legacy seed rows). */
+export function isManagerOf(session: SessionData, callerName: string | null, emp: EmployeeRef): boolean {
+  if (session.role !== "manager") return false;
+  if (emp.managerId === session.uid) return true;
+  return !!(callerName && emp.managerName && emp.managerName.toLowerCase().startsWith(callerName.toLowerCase()));
+}
+
+/** Self, their manager, administrators and HR directors. */
 export function canSeeSensitive(session: SessionData, callerName: string | null, emp: EmployeeRef): boolean {
   if (isPrivilegedRole(session.role)) return true;
   if (emp.id === session.uid) return true;
+  return isManagerOf(session, callerName, emp);
+}
 
-  if (session.role === "manager") {
-    if (emp.managerId === session.uid) return true;
-    if (callerName && emp.managerName && emp.managerName.toLowerCase().startsWith(callerName.toLowerCase())) {
-      return true;
-    }
-  }
-  return false;
+/** Administrators, HR directors and the employee's manager (not the employee). */
+export function canManageEmployee(session: SessionData, callerName: string | null, emp: EmployeeRef): boolean {
+  return isPrivilegedRole(session.role) || isManagerOf(session, callerName, emp);
+}
+
+export async function getEmployeeRef(id: number): Promise<EmployeeRef | null> {
+  const [row] = await db
+    .select({ id: employees.id, managerId: employees.managerId, managerName: employees.managerName })
+    .from(employees)
+    .where(eq(employees.id, id));
+  return row ?? null;
 }
 
 export function stripSensitive<T extends Record<string, unknown>>(row: T): T {

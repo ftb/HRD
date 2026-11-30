@@ -2,10 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { careerBlueprints } from "@/db/schema";
 import { desc } from "drizzle-orm";
-import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
+import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const auth = requireSession(req);
+    if ("response" in auth) return auth.response;
+
     const list = await db.select().from(careerBlueprints).orderBy(desc(careerBlueprints.id));
 
     const formatted = list.map((item) => {

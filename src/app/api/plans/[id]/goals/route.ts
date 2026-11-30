@@ -24,11 +24,10 @@ export async function POST(
       evidenceNotes = "",
       estimatedHours = 10,
       cost = 0,
-      userRole,
     } = body;
 
     // RBAC: only admin and hr can insert development plan goals
-    if (!isAuthorizedAdminOrHr(req, userRole)) {
+    if (!isAuthorizedAdminOrHr(req)) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can add development plan milestones." },
         { status: 403 }
