@@ -13,8 +13,12 @@ import {
   systemSettings,
 } from "@/db/schema";
 import { sql, eq } from "drizzle-orm";
+import { hashPassword } from "@/lib/password";
 
 export async function seedDatabase() {
+  // Demo accounts share one password, stored hashed like any other.
+  const demoPasswordHash = await hashPassword("password123");
+
   // Safe truncation compatible with both PostgreSQL and MariaDB
   try {
     await db.execute(sql`TRUNCATE TABLE career_blueprints, target_roles, plan_reviews, plan_goals, development_plans, employee_competencies, competencies, employees, departments, training_courses, system_settings RESTART IDENTITY CASCADE`);
@@ -238,7 +242,7 @@ export async function seedDatabase() {
       {
         name: "Alex Rivera",
         email: "alex.rivera@company.internal",
-        password: "password123",
+        password: demoPasswordHash,
         role: "employee",
         departmentId: engId,
         title: "Senior Fullstack Engineer",
@@ -344,7 +348,7 @@ export async function seedDatabase() {
       {
         name: "Sarah Jenkins",
         email: "sarah.jenkins@company.internal",
-        password: "password123",
+        password: demoPasswordHash,
         role: "manager",
         departmentId: engId,
         title: "VP of Engineering",
@@ -429,7 +433,7 @@ export async function seedDatabase() {
       {
         name: "Priya Patel",
         email: "priya.patel@company.internal",
-        password: "password123",
+        password: demoPasswordHash,
         role: "employee",
         departmentId: prodId,
         title: "Product Manager",
@@ -506,7 +510,7 @@ export async function seedDatabase() {
       {
         name: "Marcus Vance",
         email: "marcus.vance@company.internal",
-        password: "password123",
+        password: demoPasswordHash,
         role: "manager",
         departmentId: prodId,
         title: "Director of Product",
@@ -568,7 +572,7 @@ export async function seedDatabase() {
       {
         name: "Elena Rostova",
         email: "elena.rostova@company.internal",
-        password: "password123",
+        password: demoPasswordHash,
         role: "hr_director",
         departmentId: hrId,
         title: "Director of People & Talent",
@@ -632,7 +636,7 @@ export async function seedDatabase() {
       {
         name: "David Kim",
         email: "david.kim@company.internal",
-        password: "password123",
+        password: demoPasswordHash,
         role: "employee",
         departmentId: salesId,
         title: "Senior Enterprise Account Executive",
@@ -694,7 +698,7 @@ export async function seedDatabase() {
       {
         name: "Sofia Mendez",
         email: "sofia.mendez@company.internal",
-        password: "password123",
+        password: demoPasswordHash,
         role: "employee",
         departmentId: csId,
         title: "Customer Success Lead",
@@ -756,7 +760,7 @@ export async function seedDatabase() {
       {
         name: "Jordan Hayes",
         email: "jordan.hayes@company.internal",
-        password: "password123",
+        password: demoPasswordHash,
         role: "employee",
         departmentId: engId,
         title: "Associate DevOps Engineer",
@@ -819,7 +823,7 @@ export async function seedDatabase() {
       {
         name: "Amara Nwosu",
         email: "amara.nwosu@company.internal",
-        password: "password123",
+        password: demoPasswordHash,
         role: "employee",
         departmentId: finId,
         title: "Financial Analyst",
@@ -881,7 +885,7 @@ export async function seedDatabase() {
       {
         name: "Sophia Thorne",
         email: "admin@company.internal",
-        password: "password123",
+        password: demoPasswordHash,
         role: "administrator",
         departmentId: hrId,
         title: "Enterprise System Administrator",

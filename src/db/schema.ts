@@ -25,7 +25,7 @@ export const employees = pgTable("employees", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
-  password: text("password").default("password123").notNull(),
+  password: text("password").notNull(), // scrypt hash, never plaintext
   role: text("role").default("employee").notNull(), // administrator, hr_director, manager, employee
   preferredLanguage: text("preferred_language").default("it").notNull(), // it, en, es, fr, de
   departmentId: integer("department_id").references(() => departments.id, { onDelete: "cascade" }),

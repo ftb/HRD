@@ -1,24 +1,34 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { count } from "drizzle-orm";
+import { db } from "@/db";
+import { employees } from "@/db/schema";
 import { seedDatabase } from "@/lib/seed-data";
+import { readSession } from "@/lib/session";
 
-export async function POST() {
+// Seeding truncates every table, so there is deliberately no GET handler.
+export async function POST(req: NextRequest) {
   try {
+    // Disabled in production unless explicitly enabled.
+    if (process.env.NODE_ENV === "production" && process.env.ALLOW_SEED !== "true") {
+      return NextResponse.json({ success: false, error: "Seeding is disabled" }, { status: 403 });
+    }
+
+    // Allowed on a completely empty database (first run), otherwise administrators only.
+    const [{ total }] = await db.select({ total: count() }).from(employees);
+    if (total > 0) {
+      const session = readSession(req);
+      if (!session) {
+        return NextResponse.json({ success: false, error: "Authentication required" }, { status: 401 });
+      }
+      if (session.role !== "administrator") {
+        return NextResponse.json({ success: false, error: "Forbidden: administrators only" }, { status: 403 });
+      }
+    }
+
     await seedDatabase();
     return NextResponse.json({ success: true, message: "Database seeded successfully" });
   } catch (error: unknown) {
     console.error("Seeding failed:", error);
-    const message = error instanceof Error ? error.message : "Internal error";
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
-  }
-}
-
-export async function GET() {
-  try {
-    await seedDatabase();
-    return NextResponse.json({ success: true, message: "Database seeded successfully" });
-  } catch (error: unknown) {
-    console.error("Seeding failed:", error);
-    const message = error instanceof Error ? error.message : "Internal error";
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+    return NextResponse.json({ success: false, error: "Seeding failed" }, { status: 500 });
   }
 }

@@ -2,59 +2,54 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { employees, departments, developmentPlans } from "@/db/schema";
 import { eq } from "drizzle-orm";
-import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
+import { randomBytes } from "node:crypto";
+import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
+import {
+  employeePublicSelect,
+  getCallerName,
+  canSeeSensitive,
+  stripSensitive,
+} from "@/lib/employee-fields";
+import { hashPassword } from "@/lib/password";
 
 export async function GET(req: NextRequest) {
   try {
+    const auth = requireSession(req);
+    if ("response" in auth) return auth.response;
+    const { session } = auth;
+
     const { searchParams } = new URL(req.url);
     const departmentId = searchParams.get("departmentId");
 
     const query = db
-      .select({
-        id: employees.id,
-        name: employees.name,
-        email: employees.email,
-        role: employees.role,
-        departmentId: employees.departmentId,
-        departmentName: departments.name,
-        departmentCode: departments.code,
-        title: employees.title,
-        level: employees.level,
-        managerId: employees.managerId,
-        managerName: employees.managerName,
-        avatarUrl: employees.avatarUrl,
-        hireDate: employees.hireDate,
-        bio: employees.bio,
-        phone: employees.phone,
-        location: employees.location,
-        linkedinUrl: employees.linkedinUrl,
-        githubUrl: employees.githubUrl,
-        portfolioUrl: employees.portfolioUrl,
-        workExperience: employees.workExperience,
-        education: employees.education,
-        certifications: employees.certifications,
-        skills: employees.skills,
-        spokenLanguages: employees.spokenLanguages,
-        status: employees.status,
-        createdAt: employees.createdAt,
-        updatedAt: employees.updatedAt,
-      })
+      .select(employeePublicSelect)
       .from(employees)
       .leftJoin(departments, eq(employees.departmentId, departments.id))
       .orderBy(employees.name);
 
-    const empList = departmentId && departmentId !== "all"
-      ? await query.where(eq(employees.departmentId, parseInt(departmentId, 10)))
+    const parsedDeptId = departmentId && departmentId !== "all" ? parseInt(departmentId, 10) : null;
+    if (parsedDeptId !== null && Number.isNaN(parsedDeptId)) {
+      return NextResponse.json({ error: "Invalid departmentId" }, { status: 400 });
+    }
+
+    const empList = parsedDeptId !== null
+      ? await query.where(eq(employees.departmentId, parsedDeptId))
       : await query;
 
     const allPlans = await db.select().from(developmentPlans);
+    const callerName = await getCallerName(session);
 
+    // Everyone signed in sees the directory; contact details and plans only where allowed.
     const result = empList.map((emp) => {
+      const visible = canSeeSensitive(session, callerName, emp);
       const userPlans = allPlans.filter((p) => p.employeeId === emp.id);
+      const base = visible ? emp : stripSensitive(emp);
       return {
-        ...emp,
+        ...base,
         plansCount: userPlans.length,
-        activePlan: userPlans.find((p) => p.status === "in_progress" || p.status === "under_review"),
+        activePlan: visible
+          ? userPlans.find((p) => p.status === "in_progress" || p.status === "under_review")
+          : undefined,
       };
     });
 
@@ -69,27 +64,38 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { name, email, departmentId, title, level = "Mid-Level", managerName = "", bio = "", userRole } = body;
+    const { name, email: rawEmail, departmentId, title, level = "Mid-Level", managerName = "", bio = "", password } = body;
 
-    if (!isAuthorizedAdminOrHr(req, userRole)) {
+    if (!isAuthorizedAdminOrHr(req)) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can onboard team members." },
         { status: 403 }
       );
     }
 
-    if (!name || !email || !title) {
+    if (!name || !rawEmail || !title) {
       return NextResponse.json(
         { error: "Name, email, and title are required" },
         { status: 400 }
       );
     }
 
-    const [newEmp] = await db
+    if (password !== undefined && (typeof password !== "string" || password.length < 8)) {
+      return NextResponse.json({ error: "Password must be at least 8 characters" }, { status: 400 });
+    }
+
+    // Login looks emails up in lower case, so store them that way.
+    const email = String(rawEmail).trim().toLowerCase();
+    // No default password: use the one supplied, or generate a temporary one shown once.
+    const temporaryPassword = password ? undefined : randomBytes(12).toString("base64url");
+    const passwordHash = await hashPassword(password ?? temporaryPassword!);
+
+    const [created] = await db
       .insert(employees)
       .values({
         name,
         email,
+        password: passwordHash,
         departmentId: departmentId ? parseInt(departmentId, 10) : null,
         title,
         level,
@@ -100,7 +106,9 @@ export async function POST(req: NextRequest) {
       })
       .returning();
 
-    return NextResponse.json(newEmp, { status: 201 });
+    const { password: _password, ...newEmp } = created;
+
+    return NextResponse.json(temporaryPassword ? { ...newEmp, temporaryPassword } : newEmp, { status: 201 });
   } catch (error: unknown) {
     console.error("Error creating employee:", error);
     const message = error instanceof Error ? error.message : "Internal error";

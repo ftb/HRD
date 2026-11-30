@@ -8,52 +8,48 @@ import {
   competencies,
 } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
+import { isPrivilegedRole, requireSession } from "@/lib/auth-check";
+import {
+  employeePublicSelect,
+  getCallerName,
+  canSeeSensitive,
+  stripSensitive,
+} from "@/lib/employee-fields";
+import { hashPassword } from "@/lib/password";
 
 export async function GET(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = requireSession(req);
+    if ("response" in auth) return auth.response;
+    const { session } = auth;
+
     const { id } = await context.params;
     const employeeId = parseInt(id, 10);
+    if (Number.isNaN(employeeId)) {
+      return NextResponse.json({ error: "Invalid employee id" }, { status: 400 });
+    }
 
     const [emp] = await db
-      .select({
-        id: employees.id,
-        name: employees.name,
-        email: employees.email,
-        role: employees.role,
-        preferredLanguage: employees.preferredLanguage,
-        departmentId: employees.departmentId,
-        departmentName: departments.name,
-        departmentCode: departments.code,
-        title: employees.title,
-        level: employees.level,
-        managerId: employees.managerId,
-        managerName: employees.managerName,
-        avatarUrl: employees.avatarUrl,
-        hireDate: employees.hireDate,
-        bio: employees.bio,
-        phone: employees.phone,
-        location: employees.location,
-        linkedinUrl: employees.linkedinUrl,
-        githubUrl: employees.githubUrl,
-        portfolioUrl: employees.portfolioUrl,
-        workExperience: employees.workExperience,
-        education: employees.education,
-        certifications: employees.certifications,
-        skills: employees.skills,
-        spokenLanguages: employees.spokenLanguages,
-        status: employees.status,
-        createdAt: employees.createdAt,
-        updatedAt: employees.updatedAt,
-      })
+      .select(employeePublicSelect)
       .from(employees)
       .leftJoin(departments, eq(employees.departmentId, departments.id))
       .where(eq(employees.id, employeeId));
 
     if (!emp) {
       return NextResponse.json({ error: "Employee not found" }, { status: 404 });
+    }
+
+    // Contact details, competency assessments and plans: self, their manager, admin and HR only.
+    const callerName = await getCallerName(session);
+    if (!canSeeSensitive(session, callerName, emp)) {
+      return NextResponse.json({
+        ...stripSensitive(emp),
+        competencies: [],
+        developmentPlans: [],
+      });
     }
 
     // Get competencies
@@ -97,8 +93,22 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = requireSession(req);
+    if ("response" in auth) return auth.response;
+    const { session } = auth;
+
     const { id } = await context.params;
     const employeeId = parseInt(id, 10);
+    if (Number.isNaN(employeeId)) {
+      return NextResponse.json({ error: "Invalid employee id" }, { status: 400 });
+    }
+
+    // Only the employee themselves, an administrator or an HR director may edit a profile.
+    const privileged = isPrivilegedRole(session.role);
+    if (!privileged && session.uid !== employeeId) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     const body = await req.json();
 
     const allowed = [
@@ -121,17 +131,26 @@ export async function PATCH(
       "spokenLanguages",
     ];
 
+    // Employment status is managed by administrators and HR only.
+    const privilegedOnly = ["status"];
+
     const updateData: Record<string, any> = {};
     for (const key of allowed) {
-      if (body[key] !== undefined) {
-        if (
-          ["workExperience", "education", "certifications", "spokenLanguages", "skills"].includes(key) &&
-          typeof body[key] === "object"
-        ) {
-          updateData[key] = JSON.stringify(body[key]);
-        } else {
-          updateData[key] = body[key];
+      if (body[key] === undefined) continue;
+      if (!privileged && privilegedOnly.includes(key)) continue;
+
+      if (key === "password") {
+        if (typeof body.password !== "string" || body.password.length < 8) {
+          return NextResponse.json({ error: "Password must be at least 8 characters" }, { status: 400 });
         }
+        updateData.password = await hashPassword(body.password);
+      } else if (
+        ["workExperience", "education", "certifications", "spokenLanguages", "skills"].includes(key) &&
+        typeof body[key] === "object"
+      ) {
+        updateData[key] = JSON.stringify(body[key]);
+      } else {
+        updateData[key] = body[key];
       }
     }
 

@@ -2,76 +2,65 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { employees, departments } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { employeePublicSelect } from "@/lib/employee-fields";
+import { hashPassword, verifyPassword, matchesLegacyPlaintext, isHashed } from "@/lib/password";
+import { setSessionCookie } from "@/lib/session";
+
+const INVALID_CREDENTIALS = "Invalid email or password.";
+
+// Used to spend the same hashing time when the email does not exist.
+let dummyHash: Promise<string> | null = null;
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const { email, password } = body;
+    const body = await req.json().catch(() => ({}));
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const password = typeof body.password === "string" ? body.password : "";
 
-    if (!email) {
-      return NextResponse.json({ error: "Email is required" }, { status: 400 });
+    if (!email || !password) {
+      return NextResponse.json({ error: "Email and password are required" }, { status: 400 });
     }
 
     const [user] = await db
-      .select({
-        id: employees.id,
-        name: employees.name,
-        email: employees.email,
-        role: employees.role,
-        preferredLanguage: employees.preferredLanguage,
-        password: employees.password,
-        departmentId: employees.departmentId,
-        departmentName: departments.name,
-        departmentCode: departments.code,
-        title: employees.title,
-        level: employees.level,
-        managerId: employees.managerId,
-        managerName: employees.managerName,
-        avatarUrl: employees.avatarUrl,
-        hireDate: employees.hireDate,
-        bio: employees.bio,
-        phone: employees.phone,
-        location: employees.location,
-        linkedinUrl: employees.linkedinUrl,
-        githubUrl: employees.githubUrl,
-        portfolioUrl: employees.portfolioUrl,
-        workExperience: employees.workExperience,
-        education: employees.education,
-        certifications: employees.certifications,
-        skills: employees.skills,
-        spokenLanguages: employees.spokenLanguages,
-        status: employees.status,
-      })
+      .select({ ...employeePublicSelect, password: employees.password })
       .from(employees)
       .leftJoin(departments, eq(employees.departmentId, departments.id))
-      .where(eq(employees.email, email.trim().toLowerCase()));
+      .where(eq(employees.email, email));
 
     if (!user) {
-      return NextResponse.json(
-        { error: "No employee profile found with this corporate email address." },
-        { status: 401 }
-      );
+      dummyHash ??= hashPassword("not-a-real-password");
+      await verifyPassword(password, await dummyHash);
+      return NextResponse.json({ error: INVALID_CREDENTIALS }, { status: 401 });
     }
 
-    // If password provided, verify (or allow default standard "password123" for demo accounts)
-    if (password && user.password && password !== user.password && password !== "password123") {
-      return NextResponse.json(
-        { error: "Invalid password credentials. Demo password is 'password123'." },
-        { status: 401 }
-      );
+    let valid = false;
+    if (isHashed(user.password)) {
+      valid = await verifyPassword(password, user.password);
+    } else if (matchesLegacyPlaintext(password, user.password)) {
+      // Row from before password hashing: accept once, then store a hash.
+      valid = true;
+      await db
+        .update(employees)
+        .set({ password: await hashPassword(password) })
+        .where(eq(employees.id, user.id));
     }
 
-    // Do not return password to client
-    const { password: _, ...userSafe } = user;
+    if (!valid) {
+      return NextResponse.json({ error: INVALID_CREDENTIALS }, { status: 401 });
+    }
 
-    return NextResponse.json({
+    // Never return the password (hash) to the client
+    const { password: _password, ...userSafe } = user;
+
+    const res = NextResponse.json({
       success: true,
       user: userSafe,
       message: `Welcome back, ${user.name}!`,
     });
+    setSessionCookie(res, user.id, user.role);
+    return res;
   } catch (error: unknown) {
     console.error("Login failed:", error);
-    const message = error instanceof Error ? error.message : "Internal error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: "Internal error" }, { status: 500 });
   }
 }
