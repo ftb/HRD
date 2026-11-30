@@ -13,7 +13,7 @@ export async function PATCH(
     const compId = parseInt(id, 10);
     const body = await req.json();
 
-    if (!isAuthorizedAdminOrHr(req, body.userRole)) {
+    if (!isAuthorizedAdminOrHr(req)) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can modify competencies." },
         { status: 403 }
@@ -54,9 +54,8 @@ export async function DELETE(
   try {
     const { id } = await context.params;
     const compId = parseInt(id, 10);
-    const roleHeader = req.headers.get("x-user-role");
 
-    if (!isAuthorizedAdminOrHr(req, roleHeader || undefined)) {
+    if (!isAuthorizedAdminOrHr(req)) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can delete competencies." },
         { status: 403 }

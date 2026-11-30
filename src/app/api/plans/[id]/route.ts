@@ -10,13 +10,18 @@ import {
   competencies,
 } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
-import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
+import { isAuthorizedAdminOrHr, isPrivilegedRole, requireSession } from "@/lib/auth-check";
+import { getCallerName, getEmployeeRef, canSeeSensitive, isManagerOf } from "@/lib/employee-fields";
 
 export async function GET(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = requireSession(req);
+    if ("response" in auth) return auth.response;
+    const { session } = auth;
+
     const { id } = await context.params;
     const planId = parseInt(id, 10);
 
@@ -52,6 +57,8 @@ export async function GET(
         employeeTitle: employees.title,
         employeeLevel: employees.level,
         employeeAvatar: employees.avatarUrl,
+        employeeManagerId: employees.managerId,
+        employeeManagerName: employees.managerName,
         departmentId: employees.departmentId,
         departmentName: departments.name,
         departmentCode: departments.code,
@@ -64,6 +71,14 @@ export async function GET(
     if (!plan) {
       return NextResponse.json({ error: "Plan not found" }, { status: 404 });
     }
+
+    // Visible to the plan's employee, their manager, administrators and HR only.
+    const callerName = await getCallerName(session);
+    const owner = { id: plan.employeeId, managerId: plan.employeeManagerId, managerName: plan.employeeManagerName };
+    if (!canSeeSensitive(session, callerName, owner)) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+    const { employeeManagerId: _mid, employeeManagerName: _mname, ...planPublic } = plan;
 
     // Fetch goals
     const goals = await db
@@ -101,7 +116,7 @@ export async function GET(
     const calcSpent = goals.reduce((acc, g) => acc + (g.cost || 0), 0);
 
     return NextResponse.json({
-      ...plan,
+      ...planPublic,
       completionPercentage: calcPercentage,
       calculatedBudgetSpent: calcSpent,
       totalGoals,
@@ -122,9 +137,41 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = requireSession(req);
+    if ("response" in auth) return auth.response;
+    const { session } = auth;
+
     const { id } = await context.params;
     const planId = parseInt(id, 10);
+    if (Number.isNaN(planId)) {
+      return NextResponse.json({ error: "Invalid plan ID" }, { status: 400 });
+    }
+
+    const [planRow] = await db
+      .select({ employeeId: developmentPlans.employeeId })
+      .from(developmentPlans)
+      .where(eq(developmentPlans.id, planId));
+    if (!planRow) {
+      return NextResponse.json({ error: "Plan not found" }, { status: 404 });
+    }
+
+    // Any change requires being the plan's employee, their manager, administrator or HR.
+    const owner = await getEmployeeRef(planRow.employeeId);
+    const callerName = await getCallerName(session);
+    if (!owner || !canSeeSensitive(session, callerName, owner)) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     const body = await req.json();
+
+    // Sign-offs: the manager signs for the manager, the employee for themselves (HR/admin for either).
+    const privileged = isPrivilegedRole(session.role);
+    if (body.managerSignoff !== undefined && !privileged && !isManagerOf(session, callerName, owner)) {
+      return NextResponse.json({ error: "Forbidden: only the manager can sign off as manager." }, { status: 403 });
+    }
+    if (body.employeeSignoff !== undefined && !privileged && session.uid !== owner.id) {
+      return NextResponse.json({ error: "Forbidden: only the employee can sign off as employee." }, { status: 403 });
+    }
 
     // Check permissions if modifying core plan structure
     const isCoreModification =
@@ -135,7 +182,7 @@ export async function PATCH(
       body.strengths !== undefined ||
       body.areasForGrowth !== undefined;
 
-    if (isCoreModification && !isAuthorizedAdminOrHr(req, body.userRole)) {
+    if (isCoreModification && !isAuthorizedAdminOrHr(req)) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can modify development plans." },
         { status: 403 }
@@ -191,9 +238,8 @@ export async function DELETE(
   try {
     const { id } = await context.params;
     const planId = parseInt(id, 10);
-    const roleHeader = req.headers.get("x-user-role");
 
-    if (!isAuthorizedAdminOrHr(req, roleHeader || undefined)) {
+    if (!isAuthorizedAdminOrHr(req)) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can delete development plans." },
         { status: 403 }

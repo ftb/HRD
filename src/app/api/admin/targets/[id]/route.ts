@@ -13,7 +13,7 @@ export async function PATCH(
     const targetId = parseInt(id, 10);
     const body = await req.json();
 
-    if (!isAuthorizedAdminOrHr(req, body.userRole)) {
+    if (!isAuthorizedAdminOrHr(req)) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can modify target roles." },
         { status: 403 }
@@ -68,9 +68,8 @@ export async function DELETE(
   try {
     const { id } = await context.params;
     const targetId = parseInt(id, 10);
-    const roleHeader = req.headers.get("x-user-role");
 
-    if (!isAuthorizedAdminOrHr(req, roleHeader || undefined)) {
+    if (!isAuthorizedAdminOrHr(req)) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can delete target roles." },
         { status: 403 }

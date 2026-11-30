@@ -2,10 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { trainingCourses } from "@/db/schema";
 import { desc, eq } from "drizzle-orm";
-import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
+import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
 
 export async function GET(req: NextRequest) {
   try {
+    const auth = requireSession(req);
+    if ("response" in auth) return auth.response;
+
     const { searchParams } = new URL(req.url);
     const category = searchParams.get("category");
     const search = searchParams.get("search");
@@ -49,10 +52,9 @@ export async function POST(req: NextRequest) {
       skillsCovered = "",
       certificationOffered = true,
       url = "",
-      userRole,
     } = body;
 
-    if (!isAuthorizedAdminOrHr(req, userRole)) {
+    if (!isAuthorizedAdminOrHr(req)) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can add training courses." },
         { status: 403 }

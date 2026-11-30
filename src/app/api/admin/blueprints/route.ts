@@ -2,9 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { careerBlueprints } from "@/db/schema";
 import { desc } from "drizzle-orm";
+import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const auth = requireSession(req);
+    if ("response" in auth) return auth.response;
+
     const list = await db.select().from(careerBlueprints).orderBy(desc(careerBlueprints.id));
 
     const formatted = list.map((item) => {
@@ -30,7 +34,6 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    const roleHeader = req.headers.get("x-user-role");
     const body = await req.json();
     const {
       name,
@@ -42,11 +45,9 @@ export async function POST(req: NextRequest) {
       areasForGrowth = "",
       budgetAllocated = 2500,
       goals = [],
-      userRole,
     } = body;
 
-    const callerRole = userRole || roleHeader;
-    if (callerRole && callerRole !== "administrator" && callerRole !== "hr_director") {
+    if (!isAuthorizedAdminOrHr(req)) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can create career blueprints." },
         { status: 403 }

@@ -2,10 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { targetRoles } from "@/db/schema";
 import { desc } from "drizzle-orm";
-import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
+import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const auth = requireSession(req);
+    if ("response" in auth) return auth.response;
+
     const list = await db.select().from(targetRoles).orderBy(desc(targetRoles.id));
     return NextResponse.json(list);
   } catch (error: unknown) {
@@ -27,10 +30,9 @@ export async function POST(req: NextRequest) {
       targetAnnualBudget = 2500,
       experienceYears = "3-5 years",
       description = "",
-      userRole,
     } = body;
 
-    if (!isAuthorizedAdminOrHr(req, userRole)) {
+    if (!isAuthorizedAdminOrHr(req)) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can add target roles." },
         { status: 403 }

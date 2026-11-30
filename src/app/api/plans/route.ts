@@ -2,10 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { developmentPlans, employees, departments, planGoals } from "@/db/schema";
 import { eq, desc, and } from "drizzle-orm";
-import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
+import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
+import { getCallerName, canSeeSensitive } from "@/lib/employee-fields";
 
 export async function GET(req: NextRequest) {
   try {
+    const auth = requireSession(req);
+    if ("response" in auth) return auth.response;
+    const { session } = auth;
+
     const { searchParams } = new URL(req.url);
     const departmentId = searchParams.get("departmentId");
     const status = searchParams.get("status");
@@ -15,7 +20,11 @@ export async function GET(req: NextRequest) {
     const conditions = [];
 
     if (departmentId && departmentId !== "all") {
-      conditions.push(eq(employees.departmentId, parseInt(departmentId, 10)));
+      const parsed = parseInt(departmentId, 10);
+      if (Number.isNaN(parsed)) {
+        return NextResponse.json({ error: "Invalid departmentId" }, { status: 400 });
+      }
+      conditions.push(eq(employees.departmentId, parsed));
     }
 
     if (status && status !== "all") {
@@ -23,7 +32,11 @@ export async function GET(req: NextRequest) {
     }
 
     if (employeeId) {
-      conditions.push(eq(developmentPlans.employeeId, parseInt(employeeId, 10)));
+      const parsed = parseInt(employeeId, 10);
+      if (Number.isNaN(parsed)) {
+        return NextResponse.json({ error: "Invalid employeeId" }, { status: 400 });
+      }
+      conditions.push(eq(developmentPlans.employeeId, parsed));
     }
 
     const query = db
@@ -54,6 +67,8 @@ export async function GET(req: NextRequest) {
         employeeTitle: employees.title,
         employeeLevel: employees.level,
         employeeAvatar: employees.avatarUrl,
+        employeeManagerId: employees.managerId,
+        employeeManagerName: employees.managerName,
         departmentId: employees.departmentId,
         departmentName: departments.name,
         departmentCode: departments.code,
@@ -63,7 +78,19 @@ export async function GET(req: NextRequest) {
       .leftJoin(departments, eq(employees.departmentId, departments.id))
       .orderBy(desc(developmentPlans.updatedAt));
 
-    let results = await (conditions.length > 0 ? query.where(and(...conditions)) : query);
+    const rows = await (conditions.length > 0 ? query.where(and(...conditions)) : query);
+
+    // Plans are visible to their employee, the employee's manager, administrators and HR only.
+    const callerName = await getCallerName(session);
+    let results = rows
+      .filter((r) =>
+        canSeeSensitive(session, callerName, {
+          id: r.employeeId,
+          managerId: r.employeeManagerId,
+          managerName: r.employeeManagerName,
+        })
+      )
+      .map(({ employeeManagerId: _mid, employeeManagerName: _mname, ...plan }) => plan);
 
     if (search) {
       const s = search.toLowerCase();
@@ -117,11 +144,10 @@ export async function POST(req: NextRequest) {
       startDate = new Date().toISOString().split("T")[0],
       targetCompletionDate = "",
       goals = [],
-      userRole,
     } = body;
 
     // RBAC: Only admin and hr can insert development plans
-    if (!isAuthorizedAdminOrHr(req, userRole)) {
+    if (!isAuthorizedAdminOrHr(req)) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can create development plans." },
         { status: 403 }

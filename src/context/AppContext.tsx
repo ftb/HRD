@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { Employee, SupportedLocale, RoleType } from "@/types";
 import { translations, TranslationDictionary } from "@/lib/i18n";
+import { DEMO_MODE, DEMO_PASSWORD } from "@/lib/demo";
 
 interface AppContextType {
   user: Employee | null;
@@ -62,35 +63,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           setLocaleState(storedLocale);
         }
 
-        const storedUserJson = localStorage.getItem("talentforge_user");
-        if (storedUserJson) {
-          const parsedUser = JSON.parse(storedUserJson);
-          setUser(parsedUser);
-          if (parsedUser.role) {
-            setRole(parsedUser.role);
-          }
-          if (parsedUser.preferredLanguage && ["en", "es", "fr", "de", "it"].includes(parsedUser.preferredLanguage)) {
-            setLocaleState(parsedUser.preferredLanguage as SupportedLocale);
+        // The signed server session is the only source of identity and role.
+        const meRes = await fetch("/api/auth/me");
+        if (meRes.ok) {
+          const { user: sessionUser } = await meRes.json();
+          setUser(sessionUser);
+          setRole((sessionUser.role as RoleType) || "employee");
+          if (sessionUser.preferredLanguage && ["en", "es", "fr", "de", "it"].includes(sessionUser.preferredLanguage)) {
+            setLocaleState(sessionUser.preferredLanguage as SupportedLocale);
           }
         } else {
-          // Default demo initial state: Sophia Thorne (Administrator)
-          const defaultUser: Employee = {
-            id: 10,
-            name: "Sophia Thorne",
-            email: "admin@company.internal",
-            role: "administrator",
-            preferredLanguage: "en",
-            title: "Enterprise System Administrator",
-            level: "Director",
-            departmentId: 3,
-            departmentName: "People & Talent (HR)",
-            departmentCode: "HR",
-            avatarUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=256&h=256&q=80",
-            status: "active",
-          };
-          setUser(defaultUser);
-          setRole("administrator");
+          setUser(null);
+          setRole("employee");
         }
+        try {
+          localStorage.removeItem("talentforge_user"); // legacy, no longer trusted
+        } catch {}
       } catch (e) {
         console.error("Failed to load stored auth state:", e);
       } finally {
@@ -116,7 +104,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       try {
         const updatedUser = { ...user, preferredLanguage: newLocale };
         setUser(updatedUser);
-        localStorage.setItem("talentforge_user", JSON.stringify(updatedUser));
         await fetch(`/api/employees/${user.id}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -148,7 +135,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const updatedSafeUser = await res.json();
       const mergedUser = { ...user, ...updatedSafeUser };
       setUser(mergedUser);
-      localStorage.setItem("talentforge_user", JSON.stringify(mergedUser));
 
       if (updates.preferredLanguage && ["en", "es", "fr", "de", "it"].includes(updates.preferredLanguage)) {
         setLocale(updates.preferredLanguage as SupportedLocale);
@@ -181,7 +167,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setLocale(loggedUser.preferredLanguage as SupportedLocale);
       }
 
-      localStorage.setItem("talentforge_user", JSON.stringify(loggedUser));
       return { success: true, user: loggedUser };
     } catch (err: any) {
       return { success: false, error: err.message || "Network error" };
@@ -191,13 +176,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const logout = () => {
     setUser(null);
     setRole("employee");
-    try {
-      localStorage.removeItem("talentforge_user");
-    } catch (e) {}
+    fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
   };
 
   const quickLoginAsPersona = async (email: string) => {
-    const res = await login(email, "password123");
+    if (!DEMO_MODE) return false;
+    const res = await login(email, DEMO_PASSWORD);
     return res.success;
   };
 

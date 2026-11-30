@@ -41,7 +41,7 @@ import {
 } from "lucide-react";
 
 export default function HRDevelopmentPlansPage() {
-  const { user, role, setRole, t } = useApp();
+  const { user, role, t } = useApp();
 
   const [currentTab, setCurrentTab] = useState<string>("plans");
   const [plans, setPlans] = useState<DevelopmentPlan[]>([]);
@@ -270,15 +270,6 @@ export default function HRDevelopmentPlansPage() {
               <span>{user ? t.switchAccount : t.signInBtn}</span>
             </Link>
 
-            {role !== "administrator" && (
-              <button
-                type="button"
-                onClick={() => setRole("administrator")}
-                className="text-[11px] text-purple-300 hover:text-purple-200 font-medium border border-purple-500/40 px-2.5 py-0.5 rounded-lg transition cursor-pointer"
-              >
-                Switch to Administrator
-              </button>
-            )}
           </div>
         </div>
       </div>

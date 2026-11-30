@@ -2,14 +2,34 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { employeeCompetencies } from "@/db/schema";
 import { eq, and } from "drizzle-orm";
+import { requireSession } from "@/lib/auth-check";
+import { getCallerName, getEmployeeRef, canSeeSensitive } from "@/lib/employee-fields";
 
 export async function POST(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = requireSession(req);
+    if ("response" in auth) return auth.response;
+    const { session } = auth;
+
     const { id } = await context.params;
     const employeeId = parseInt(id, 10);
+    if (Number.isNaN(employeeId)) {
+      return NextResponse.json({ error: "Invalid employee id" }, { status: 400 });
+    }
+
+    // Assessments may be written by the employee, their manager, administrators and HR only.
+    const target = await getEmployeeRef(employeeId);
+    if (!target) {
+      return NextResponse.json({ error: "Employee not found" }, { status: 404 });
+    }
+    const callerName = await getCallerName(session);
+    if (!canSeeSensitive(session, callerName, target)) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     const body = await req.json();
 
     const { competencyId, currentScore, targetScore, notes } = body;

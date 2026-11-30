@@ -2,18 +2,47 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { planReviews, developmentPlans } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { requireSession } from "@/lib/auth-check";
+import { getCallerName, getEmployeeRef, canSeeSensitive } from "@/lib/employee-fields";
+import { employees } from "@/db/schema";
 
 export async function POST(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = requireSession(req);
+    if ("response" in auth) return auth.response;
+    const { session } = auth;
+
     const { id } = await context.params;
     const planId = parseInt(id, 10);
+    if (Number.isNaN(planId)) {
+      return NextResponse.json({ error: "Invalid plan id" }, { status: 400 });
+    }
+
+    const [plan] = await db
+      .select({ employeeId: developmentPlans.employeeId })
+      .from(developmentPlans)
+      .where(eq(developmentPlans.id, planId));
+    if (!plan) {
+      return NextResponse.json({ error: "Plan not found" }, { status: 404 });
+    }
+
+    // Reviews may be added by the plan's employee, their manager, administrators and HR.
+    const owner = await getEmployeeRef(plan.employeeId);
+    const callerName = await getCallerName(session);
+    if (!owner || !canSeeSensitive(session, callerName, owner)) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     const body = await req.json();
 
+    // The reviewer is the signed-in user; a name sent by the client is ignored.
+    const [reviewer] = await db.select({ name: employees.name }).from(employees).where(eq(employees.id, session.uid));
+    const reviewerName = reviewer?.name;
+
     const {
-      reviewerName,
       reviewerRole = "Manager",
       reviewDate = new Date().toISOString().split("T")[0],
       overallRating = "On Track",
