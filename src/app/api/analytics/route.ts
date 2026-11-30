@@ -1,0 +1,148 @@
+import { NextResponse } from "next/server";
+import { db } from "@/db";
+import {
+  developmentPlans,
+  employees,
+  departments,
+  planGoals,
+  planReviews,
+  competencies,
+  employeeCompetencies,
+} from "@/db/schema";
+import { eq, desc } from "drizzle-orm";
+
+export async function GET() {
+  try {
+    const allEmployees = await db.select().from(employees);
+    const allPlans = await db.select().from(developmentPlans);
+    const allGoals = await db.select().from(planGoals);
+    const allReviews = await db
+      .select({
+        id: planReviews.id,
+        planId: planReviews.planId,
+        reviewerName: planReviews.reviewerName,
+        reviewerRole: planReviews.reviewerRole,
+        reviewDate: planReviews.reviewDate,
+        overallRating: planReviews.overallRating,
+        feedback: planReviews.feedback,
+        keyAchievements: planReviews.keyAchievements,
+        nextMilestones: planReviews.nextMilestones,
+        planTitle: developmentPlans.title,
+        employeeName: employees.name,
+      })
+      .from(planReviews)
+      .innerJoin(developmentPlans, eq(planReviews.planId, developmentPlans.id))
+      .innerJoin(employees, eq(developmentPlans.employeeId, employees.id))
+      .orderBy(desc(planReviews.reviewDate))
+      .limit(6);
+
+    const allDepts = await db.select().from(departments);
+    const allComps = await db.select().from(competencies);
+    const allAssessments = await db.select().from(employeeCompetencies);
+
+    // High level metrics
+    const totalEmployees = allEmployees.length;
+    const totalPlans = allPlans.length;
+    const activePlans = allPlans.filter((p) => p.status === "in_progress" || p.status === "under_review").length;
+    const completedPlans = allPlans.filter((p) => p.status === "completed").length;
+
+    const totalBudgetAllocated = allPlans.reduce((sum, p) => sum + (p.budgetAllocated || 0), 0);
+    const totalBudgetSpent = allPlans.reduce((sum, p) => sum + (p.budgetSpent || 0), 0);
+
+    const avgCompletion =
+      allPlans.length > 0
+        ? Math.round(allPlans.reduce((sum, p) => sum + p.completionPercentage, 0) / allPlans.length)
+        : 0;
+
+    // 70-20-10 distribution
+    const frameworkStats = {
+      experiential: {
+        total: allGoals.filter((g) => g.frameworkCategory === "experiential_70").length,
+        completed: allGoals.filter((g) => g.frameworkCategory === "experiential_70" && g.status === "completed").length,
+      },
+      social: {
+        total: allGoals.filter((g) => g.frameworkCategory === "social_20").length,
+        completed: allGoals.filter((g) => g.frameworkCategory === "social_20" && g.status === "completed").length,
+      },
+      formal: {
+        total: allGoals.filter((g) => g.frameworkCategory === "formal_10").length,
+        completed: allGoals.filter((g) => g.frameworkCategory === "formal_10" && g.status === "completed").length,
+      },
+    };
+
+    // Plans by status
+    const statusCounts = {
+      in_progress: allPlans.filter((p) => p.status === "in_progress").length,
+      under_review: allPlans.filter((p) => p.status === "under_review").length,
+      completed: allPlans.filter((p) => p.status === "completed").length,
+      draft: allPlans.filter((p) => p.status === "draft").length,
+    };
+
+    // Department breakdown
+    const departmentBreakdown = allDepts.map((d) => {
+      const deptEmployees = allEmployees.filter((e) => e.departmentId === d.id);
+      const empIds = new Set(deptEmployees.map((e) => e.id));
+      const deptPlans = allPlans.filter((p) => empIds.has(p.employeeId));
+      const deptSpent = deptPlans.reduce((sum, p) => sum + (p.budgetSpent || 0), 0);
+      const deptAllocated = deptPlans.reduce((sum, p) => sum + (p.budgetAllocated || 0), 0);
+      const deptAvgComp =
+        deptPlans.length > 0
+          ? Math.round(deptPlans.reduce((sum, p) => sum + p.completionPercentage, 0) / deptPlans.length)
+          : 0;
+
+      return {
+        id: d.id,
+        name: d.name,
+        code: d.code,
+        budget: d.budget,
+        headcount: deptEmployees.length,
+        plansCount: deptPlans.length,
+        budgetSpent: deptSpent,
+        budgetAllocated: deptAllocated,
+        avgCompletion: deptAvgComp,
+      };
+    });
+
+    // Top Skill Gaps
+    const skillGaps = allComps
+      .map((c) => {
+        const assessments = allAssessments.filter((a) => a.competencyId === c.id);
+        const count = assessments.length;
+        if (count === 0) return null;
+        const avgCur = assessments.reduce((s, a) => s + a.currentScore, 0) / count;
+        const avgTar = assessments.reduce((s, a) => s + a.targetScore, 0) / count;
+        const gap = avgTar - avgCur;
+        return {
+          id: c.id,
+          name: c.name,
+          category: c.category,
+          avgCurrent: Number(avgCur.toFixed(1)),
+          avgTarget: Number(avgTar.toFixed(1)),
+          gap: Number(gap.toFixed(1)),
+          evaluatedEmployees: count,
+        };
+      })
+      .filter((s): s is NonNullable<typeof s> => s !== null && s.gap > 0)
+      .sort((a, b) => b.gap - a.gap)
+      .slice(0, 5);
+
+    return NextResponse.json({
+      totalEmployees,
+      totalPlans,
+      activePlans,
+      completedPlans,
+      totalBudgetAllocated,
+      totalBudgetSpent,
+      avgCompletion,
+      frameworkStats,
+      statusCounts,
+      departmentBreakdown,
+      skillGaps,
+      recentReviews: allReviews,
+    });
+  } catch (error: unknown) {
+    console.error("Error generating analytics:", error);
+    const message = error instanceof Error ? error.message : "Internal error";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}

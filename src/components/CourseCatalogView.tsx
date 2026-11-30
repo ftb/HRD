@@ -1,0 +1,486 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { TrainingCourse, DevelopmentPlan } from "@/types";
+import {
+  BookOpen,
+  Award,
+  DollarSign,
+  Clock,
+  ExternalLink,
+  Plus,
+  Search,
+  Filter,
+  CheckCircle2,
+  Sparkles,
+  Building,
+} from "lucide-react";
+
+interface CourseCatalogViewProps {
+  plans: DevelopmentPlan[];
+  onCourseAddedToPlan: () => void;
+}
+
+import { useApp } from "@/context/AppContext";
+
+export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogViewProps) {
+  const { t, role } = useApp();
+  const [courses, setCourses] = useState<TrainingCourse[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState<string>("");
+
+  // Add to plan modal
+  const [isAssigning, setIsAssigning] = useState<boolean>(false);
+  const [selectedCourse, setSelectedCourse] = useState<TrainingCourse | null>(null);
+  const [selectedPlanId, setSelectedPlanId] = useState<string>("");
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [successToast, setSuccessToast] = useState<string | null>(null);
+
+  // New course modal
+  const [isCreatingCourse, setIsCreatingCourse] = useState<boolean>(false);
+  const [newCourse, setNewCourse] = useState({
+    title: "",
+    provider: "",
+    category: "Leadership",
+    frameworkCategory: "formal_10",
+    durationHours: 16,
+    cost: 500,
+    level: "Intermediate",
+    description: "",
+    skillsCovered: "",
+    certificationOffered: true,
+    url: "",
+  });
+
+  const fetchCourses = async () => {
+    try {
+      setLoading(true);
+      const res = await fetch("/api/courses");
+      if (res.ok) {
+        const data = await res.json();
+        setCourses(data);
+      }
+    } catch (err) {
+      console.error("Failed to load courses:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchCourses();
+  }, []);
+
+  const handleOpenAssign = (course: TrainingCourse) => {
+    setSelectedCourse(course);
+    if (plans.length > 0) setSelectedPlanId(String(plans[0].id));
+    setIsAssigning(true);
+  };
+
+  const handleAssignToPlan = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedCourse || !selectedPlanId) return;
+
+    try {
+      setIsSubmitting(true);
+      const res = await fetch(`/api/plans/${selectedPlanId}/goals`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: `Formal Course: ${selectedCourse.title}`,
+          frameworkCategory: "formal_10",
+          description: `Enroll in and complete certification from ${selectedCourse.provider}. Skills: ${selectedCourse.skillsCovered || "Professional development"}.`,
+          priority: "high",
+          estimatedHours: selectedCourse.durationHours,
+          cost: selectedCourse.cost,
+          successCriteria: `Achieve passing certificate/credential from ${selectedCourse.provider}.`,
+        }),
+      });
+
+      if (res.ok) {
+        setSuccessToast(`"${selectedCourse.title}" successfully added to development plan!`);
+        setTimeout(() => setSuccessToast(null), 3500);
+        setIsAssigning(false);
+        onCourseAddedToPlan();
+      }
+    } catch (err) {
+      console.error("Failed to assign course:", err);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleCreateCourse = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newCourse.title || !newCourse.provider) return;
+
+    try {
+      setIsSubmitting(true);
+      const res = await fetch("/api/courses", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newCourse),
+      });
+
+      if (res.ok) {
+        setIsCreatingCourse(false);
+        setNewCourse({
+          title: "",
+          provider: "",
+          category: "Leadership",
+          frameworkCategory: "formal_10",
+          durationHours: 16,
+          cost: 500,
+          level: "Intermediate",
+          description: "",
+          skillsCovered: "",
+          certificationOffered: true,
+          url: "",
+        });
+        fetchCourses();
+      }
+    } catch (err) {
+      console.error("Failed to add course:", err);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const categories = ["all", "Leadership", "Tech & Engineering", "Product & Strategy", "Communication", "Data & AI"];
+
+  const filtered = courses.filter((c) => {
+    const matchesCat = selectedCategory === "all" || c.category === selectedCategory;
+    const matchesSearch =
+      c.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      c.provider.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (c.skillsCovered && c.skillsCovered.toLowerCase().includes(searchQuery.toLowerCase()));
+    return matchesCat && matchesSearch;
+  });
+
+  return (
+    <div className="space-y-6 animate-in fade-in duration-200">
+      {/* Top Banner */}
+      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="p-1 rounded-lg bg-emerald-50 text-emerald-700">
+              <BookOpen className="w-4 h-4" />
+            </span>
+            <h2 className="text-xl font-bold text-slate-900">{t.catalogTitle}</h2>
+          </div>
+          <p className="text-xs text-slate-500 mt-1 max-w-2xl">
+            {t.catalogDesc}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {successToast && (
+            <span className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5" /> {successToast}
+            </span>
+          )}
+          {(role === "administrator" || role === "hr_director") && (
+            <button
+              type="button"
+              onClick={() => setIsCreatingCourse(true)}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition cursor-pointer"
+            >
+              <Plus className="w-4 h-4" /> {t.addTrainingCourse}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Filter and Search Bar */}
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-medium overflow-x-auto w-full sm:w-auto">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setSelectedCategory(cat)}
+              className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition ${
+                selectedCategory === cat
+                  ? "bg-white text-indigo-700 font-bold shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              {cat === "all" ? "All Domains" : cat}
+            </button>
+          ))}
+        </div>
+
+        <div className="relative w-full sm:w-64 text-xs">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+          <input
+            type="text"
+            placeholder="Search programs or skills..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+          />
+        </div>
+      </div>
+
+      {/* Catalog Grid */}
+      {loading ? (
+        <div className="p-16 flex flex-col items-center justify-center text-slate-500 space-y-2">
+          <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+          <p className="text-sm font-medium">Loading training catalog...</p>
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="p-12 text-center text-slate-500 bg-white rounded-2xl border border-slate-200">
+          <BookOpen className="w-8 h-8 mx-auto text-slate-400 mb-2" />
+          <p className="font-semibold text-sm">No courses match the current filter.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {filtered.map((course) => (
+            <div
+              key={course.id}
+              className="bg-white rounded-2xl border border-slate-200 shadow-xs hover:shadow-md hover:border-indigo-300 transition-all p-5 flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                    {course.category}
+                  </span>
+                  <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+                    {course.level}
+                  </span>
+                </div>
+
+                <h3 className="font-bold text-slate-900 text-sm leading-snug mb-1">
+                  {course.title}
+                </h3>
+
+                <div className="flex items-center gap-1.5 text-xs text-indigo-700 font-semibold mb-3">
+                  <Building className="w-3.5 h-3.5" />
+                  <span>{course.provider}</span>
+                </div>
+
+                <p className="text-xs text-slate-600 line-clamp-3 mb-4 leading-relaxed">
+                  {course.description}
+                </p>
+
+                {course.skillsCovered && (
+                  <div className="flex flex-wrap gap-1 mb-4">
+                    {course.skillsCovered.split(",").map((s, idx) => (
+                      <span
+                        key={idx}
+                        className="text-[10px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-medium"
+                      >
+                        {s.trim()}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <div className="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs text-slate-600 mb-3">
+                  <div className="flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5 text-slate-400" />
+                    <span>{course.durationHours} hours</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <DollarSign className="w-3.5 h-3.5 text-slate-400" />
+                    <span className="font-bold text-slate-900">${course.cost}</span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleOpenAssign(course)}
+                  className="w-full py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs border border-indigo-200 transition flex items-center justify-center gap-1.5"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add to Employee Plan
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Assign to Plan Modal */}
+      {isAssigning && selectedCourse && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4 animate-in fade-in duration-150">
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-slate-900 text-base">Add Program to Development Plan</h3>
+              <button
+                type="button"
+                onClick={() => setIsAssigning(false)}
+                className="text-slate-400 hover:text-slate-600"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="bg-indigo-50/70 p-3 rounded-xl border border-indigo-100 text-xs space-y-1">
+              <span className="font-bold text-indigo-900">{selectedCourse.title}</span>
+              <p className="text-slate-600">Provider: {selectedCourse.provider} &bull; Cost: ${selectedCourse.cost}</p>
+            </div>
+
+            <form onSubmit={handleAssignToPlan} className="space-y-4 text-xs">
+              <div>
+                <label className="block font-medium text-slate-700 mb-1">Select Employee Plan *</label>
+                <select
+                  required
+                  value={selectedPlanId}
+                  onChange={(e) => setSelectedPlanId(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900"
+                >
+                  {plans.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.employeeName} — {p.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setIsAssigning(false)}
+                  className="px-3 py-1.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="px-4 py-1.5 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 disabled:opacity-50"
+                >
+                  {isSubmitting ? "Adding..." : "Confirm & Attach to Plan"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Create New Course Modal */}
+      {isCreatingCourse && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 animate-in fade-in duration-150">
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-slate-900 text-base">Add New Course to Catalog</h3>
+              <button
+                type="button"
+                onClick={() => setIsCreatingCourse(false)}
+                className="text-slate-400 hover:text-slate-600"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateCourse} className="space-y-3 text-xs">
+              <div>
+                <label className="block font-medium text-slate-700 mb-1">Course / Program Title *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g., Executive Strategic Decision Making"
+                  value={newCourse.title}
+                  onChange={(e) => setNewCourse({ ...newCourse, title: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-medium text-slate-700 mb-1">Provider / Institution *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g., MIT Professional Education"
+                    value={newCourse.provider}
+                    onChange={(e) => setNewCourse({ ...newCourse, provider: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-medium text-slate-700 mb-1">Domain Category</label>
+                  <select
+                    value={newCourse.category}
+                    onChange={(e) => setNewCourse({ ...newCourse, category: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                  >
+                    <option value="Leadership">Leadership</option>
+                    <option value="Tech & Engineering">Tech & Engineering</option>
+                    <option value="Product & Strategy">Product & Strategy</option>
+                    <option value="Communication">Communication</option>
+                    <option value="Data & AI">Data & AI</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-medium text-slate-700 mb-1">Duration (Hours)</label>
+                  <input
+                    type="number"
+                    value={newCourse.durationHours}
+                    onChange={(e) => setNewCourse({ ...newCourse, durationHours: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-medium text-slate-700 mb-1">Tuition / Cost ($)</label>
+                  <input
+                    type="number"
+                    value={newCourse.cost}
+                    onChange={(e) => setNewCourse({ ...newCourse, cost: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-medium text-slate-700 mb-1">Skills Covered (comma-separated)</label>
+                <input
+                  type="text"
+                  placeholder="e.g., Strategic Thinking, Negotiation, OKRs"
+                  value={newCourse.skillsCovered}
+                  onChange={(e) => setNewCourse({ ...newCourse, skillsCovered: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                />
+              </div>
+
+              <div>
+                <label className="block font-medium text-slate-700 mb-1">Description & Syllabus</label>
+                <textarea
+                  rows={2}
+                  value={newCourse.description}
+                  onChange={(e) => setNewCourse({ ...newCourse, description: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setIsCreatingCourse(false)}
+                  className="px-3 py-1.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="px-4 py-1.5 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 disabled:opacity-50"
+                >
+                  {isSubmitting ? "Saving..." : "Add to Catalog"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

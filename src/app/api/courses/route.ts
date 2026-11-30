@@ -1,0 +1,89 @@
+import { NextRequest, NextResponse } from "next/server";
+import { db } from "@/db";
+import { trainingCourses } from "@/db/schema";
+import { desc, eq } from "drizzle-orm";
+import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
+
+export async function GET(req: NextRequest) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const category = searchParams.get("category");
+    const search = searchParams.get("search");
+
+    let courses = await db.select().from(trainingCourses).orderBy(trainingCourses.title);
+
+    if (category && category !== "all") {
+      courses = courses.filter((c) => c.category === category);
+    }
+
+    if (search) {
+      const s = search.toLowerCase();
+      courses = courses.filter(
+        (c) =>
+          c.title.toLowerCase().includes(s) ||
+          c.provider.toLowerCase().includes(s) ||
+          (c.skillsCovered && c.skillsCovered.toLowerCase().includes(s))
+      );
+    }
+
+    return NextResponse.json(courses);
+  } catch (error: unknown) {
+    console.error("Error fetching courses:", error);
+    const message = error instanceof Error ? error.message : "Internal error";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const {
+      title,
+      provider,
+      category = "Leadership",
+      frameworkCategory = "formal_10",
+      durationHours = 10,
+      cost = 0,
+      level = "Intermediate",
+      description = "",
+      skillsCovered = "",
+      certificationOffered = true,
+      url = "",
+      userRole,
+    } = body;
+
+    if (!isAuthorizedAdminOrHr(req, userRole)) {
+      return NextResponse.json(
+        { error: "Forbidden: Only Administrator and HR Director can add training courses." },
+        { status: 403 }
+      );
+    }
+
+    if (!title || !provider) {
+      return NextResponse.json({ error: "Title and provider are required" }, { status: 400 });
+    }
+
+    const [newCourse] = await db
+      .insert(trainingCourses)
+      .values({
+        title,
+        provider,
+        category,
+        frameworkCategory,
+        durationHours: Number(durationHours) || 0,
+        cost: Number(cost) || 0,
+        level,
+        description,
+        skillsCovered,
+        certificationOffered: Boolean(certificationOffered),
+        url,
+      })
+      .returning();
+
+    return NextResponse.json(newCourse, { status: 201 });
+  } catch (error: unknown) {
+    console.error("Error creating course:", error);
+    const message = error instanceof Error ? error.message : "Internal error";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}

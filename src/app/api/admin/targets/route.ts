@@ -1,0 +1,67 @@
+import { NextRequest, NextResponse } from "next/server";
+import { db } from "@/db";
+import { targetRoles } from "@/db/schema";
+import { desc } from "drizzle-orm";
+import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
+
+export async function GET() {
+  try {
+    const list = await db.select().from(targetRoles).orderBy(desc(targetRoles.id));
+    return NextResponse.json(list);
+  } catch (error: unknown) {
+    console.error("Error fetching target roles:", error);
+    const message = error instanceof Error ? error.message : "Internal error";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const {
+      title,
+      department,
+      level = "Senior",
+      coreCompetencies = "",
+      benchmarkTargetScore = 4,
+      targetAnnualBudget = 2500,
+      experienceYears = "3-5 years",
+      description = "",
+      userRole,
+    } = body;
+
+    if (!isAuthorizedAdminOrHr(req, userRole)) {
+      return NextResponse.json(
+        { error: "Forbidden: Only Administrator and HR Director can add target roles." },
+        { status: 403 }
+      );
+    }
+
+    if (!title || !department) {
+      return NextResponse.json(
+        { error: "Target role title and department are required" },
+        { status: 400 }
+      );
+    }
+
+    const [created] = await db
+      .insert(targetRoles)
+      .values({
+        title,
+        department,
+        level,
+        coreCompetencies,
+        benchmarkTargetScore: Number(benchmarkTargetScore) || 4,
+        targetAnnualBudget: Number(targetAnnualBudget) || 2500,
+        experienceYears,
+        description,
+      })
+      .returning();
+
+    return NextResponse.json(created, { status: 201 });
+  } catch (error: unknown) {
+    console.error("Error creating target role:", error);
+    const message = error instanceof Error ? error.message : "Internal error";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}

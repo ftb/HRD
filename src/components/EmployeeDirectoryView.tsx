@@ -1,0 +1,706 @@
+"use client";
+
+import React, { useState } from "react";
+import { Employee, Department, DevelopmentPlan } from "@/types";
+import {
+  Users,
+  Search,
+  Filter,
+  Plus,
+  Mail,
+  Briefcase,
+  UserCheck,
+  Award,
+  ArrowRight,
+  TrendingUp,
+  FileText,
+  MapPin,
+  Phone,
+  BadgeCheck,
+  GraduationCap,
+  Languages,
+  Printer,
+  X,
+  ExternalLink,
+} from "lucide-react";
+
+interface EmployeeDirectoryViewProps {
+  employees: Employee[];
+  departments: Department[];
+  onSelectEmployeePlan: (planId: number) => void;
+  onOpenCreatePlanForEmployee: (employeeId: number) => void;
+  onEmployeeCreated: () => void;
+}
+
+import { useApp } from "@/context/AppContext";
+
+export function EmployeeDirectoryView({
+  employees,
+  departments,
+  onSelectEmployeePlan,
+  onOpenCreatePlanForEmployee,
+  onEmployeeCreated,
+}: EmployeeDirectoryViewProps) {
+  const { t, role } = useApp();
+  const canManage = role === "administrator" || role === "hr_director";
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [selectedDeptId, setSelectedDeptId] = useState<string>("all");
+  const [selectedCvEmployee, setSelectedCvEmployee] = useState<Employee | null>(null);
+
+  // New employee modal
+  const [isAddingEmp, setIsAddingEmp] = useState<boolean>(false);
+  const [empForm, setEmpForm] = useState({
+    name: "",
+    email: "",
+    departmentId: departments[0]?.id ? String(departments[0].id) : "",
+    title: "",
+    level: "Mid-Level",
+    managerName: "",
+    bio: "",
+  });
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+
+  const filteredEmployees = employees.filter((emp) => {
+    const matchesDept = selectedDeptId === "all" || String(emp.departmentId) === selectedDeptId;
+    const matchesSearch =
+      emp.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      emp.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      emp.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (emp.departmentName && emp.departmentName.toLowerCase().includes(searchQuery.toLowerCase()));
+    return matchesDept && matchesSearch;
+  });
+
+  const handleCreateEmployee = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!empForm.name || !empForm.email || !empForm.title) return;
+
+    try {
+      setIsSubmitting(true);
+      const res = await fetch("/api/employees", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(empForm),
+      });
+
+      if (res.ok) {
+        setIsAddingEmp(false);
+        setEmpForm({
+          name: "",
+          email: "",
+          departmentId: departments[0]?.id ? String(departments[0].id) : "",
+          title: "",
+          level: "Mid-Level",
+          managerName: "",
+          bio: "",
+        });
+        onEmployeeCreated();
+      }
+    } catch (err) {
+      console.error("Failed to create employee:", err);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6 animate-in fade-in duration-200">
+      {/* Header */}
+      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="p-1 rounded-lg bg-indigo-50 text-indigo-700">
+              <Users className="w-4 h-4" />
+            </span>
+            <h2 className="text-xl font-bold text-slate-900">{t.talentDirectoryTitle}</h2>
+          </div>
+          <p className="text-xs text-slate-500 mt-1 max-w-2xl">
+            {t.talentDirectoryDesc}
+          </p>
+        </div>
+
+        {canManage && (
+          <button
+            type="button"
+            onClick={() => setIsAddingEmp(true)}
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition cursor-pointer"
+          >
+            <Plus className="w-4 h-4" /> {t.addTeamMember}
+          </button>
+        )}
+      </div>
+
+      {/* Filters & Search */}
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-medium overflow-x-auto w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={() => setSelectedDeptId("all")}
+            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition ${
+              selectedDeptId === "all"
+                ? "bg-white text-indigo-700 font-bold shadow-xs"
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            All Departments ({employees.length})
+          </button>
+          {departments.map((d) => (
+            <button
+              key={d.id}
+              type="button"
+              onClick={() => setSelectedDeptId(String(d.id))}
+              className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition ${
+                selectedDeptId === String(d.id)
+                  ? "bg-white text-indigo-700 font-bold shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              {d.name}
+            </button>
+          ))}
+        </div>
+
+        <div className="relative w-full sm:w-64 text-xs">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+          <input
+            type="text"
+            placeholder="Search by name, title, email..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+          />
+        </div>
+      </div>
+
+      {/* Employee Cards Grid */}
+      {filteredEmployees.length === 0 ? (
+        <div className="p-12 text-center text-slate-500 bg-white rounded-2xl border border-slate-200">
+          <Users className="w-8 h-8 mx-auto text-slate-400 mb-2" />
+          <p className="font-semibold text-sm">No employees match your search.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {filteredEmployees.map((emp) => {
+            const hasPlan = Boolean(emp.activePlan);
+
+            return (
+              <div
+                key={emp.id}
+                className="bg-white rounded-2xl border border-slate-200 shadow-xs hover:border-indigo-300 transition-all p-5 flex flex-col justify-between"
+              >
+                <div>
+                  {/* Top Bar */}
+                  <div className="flex items-start gap-3 mb-3">
+                    {emp.avatarUrl ? (
+                      <img
+                        src={emp.avatarUrl}
+                        alt={emp.name}
+                        className="w-12 h-12 rounded-full object-cover border-2 border-indigo-100 shrink-0"
+                      />
+                    ) : (
+                      <div className="w-12 h-12 rounded-full bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center shrink-0">
+                        {emp.name.charAt(0)}
+                      </div>
+                    )}
+                    <div>
+                      <h4 className="font-bold text-slate-900 text-base">{emp.name}</h4>
+                      <p className="text-xs text-slate-500 leading-snug">{emp.title}</p>
+                      <div className="flex items-center gap-1.5 mt-1">
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">
+                          {emp.departmentName || "Department"}
+                        </span>
+                        <span className="text-[10px] text-slate-400 font-medium">
+                          {emp.level}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {emp.bio && (
+                    <p className="text-xs text-slate-600 line-clamp-2 mb-3 bg-slate-50 p-2 rounded-lg border border-slate-100">
+                      {emp.bio}
+                    </p>
+                  )}
+
+                  {emp.managerName && (
+                    <div className="text-xs text-slate-500 flex items-center gap-1 mb-3">
+                      <UserCheck className="w-3.5 h-3.5 text-slate-400" />
+                      <span>Manager: <strong className="text-slate-700">{emp.managerName}</strong></span>
+                    </div>
+                  )}
+
+                  {/* Active Plan Preview */}
+                  {hasPlan && emp.activePlan ? (
+                    <div className="p-3 bg-indigo-50/60 rounded-xl border border-indigo-100 space-y-2 mb-3">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-bold text-indigo-900 truncate flex items-center gap-1">
+                          <Award className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                          {emp.activePlan.targetRole}
+                        </span>
+                        <span className="font-bold text-indigo-700 shrink-0">
+                          {emp.activePlan.completionPercentage}%
+                        </span>
+                      </div>
+                      <div className="w-full h-1.5 bg-indigo-200/50 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-indigo-600 rounded-full"
+                          style={{ width: `${emp.activePlan.completionPercentage}%` }}
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="p-3 bg-slate-50 rounded-xl border border-dashed border-slate-200 text-xs text-slate-500 mb-3 text-center">
+                      No active growth roadmap assigned
+                    </div>
+                  )}
+                </div>
+
+                {/* Footer action */}
+                <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCvEmployee(emp)}
+                    className="flex items-center gap-1 font-semibold text-slate-600 hover:text-indigo-600 transition p-1 cursor-pointer"
+                    title="View Complete Curriculum Vitae"
+                  >
+                    <FileText className="w-3.5 h-3.5 text-indigo-600" />
+                    <span>View CV</span>
+                  </button>
+
+                  {hasPlan && emp.activePlan ? (
+                    <button
+                      type="button"
+                      onClick={() => onSelectEmployeePlan(emp.activePlan!.id)}
+                      className="flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800 transition cursor-pointer"
+                    >
+                      View Roadmap <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  ) : canManage ? (
+                    <button
+                      type="button"
+                      onClick={() => onOpenCreatePlanForEmployee(emp.id)}
+                      className="flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800 transition cursor-pointer"
+                    >
+                      + Create Roadmap
+                    </button>
+                  ) : (
+                    <span className="text-[11px] text-slate-400 italic">No Active Plan</span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Add Employee Modal */}
+      {isAddingEmp && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 animate-in fade-in duration-150">
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-slate-900 text-base">Add New Team Member</h3>
+              <button
+                type="button"
+                onClick={() => setIsAddingEmp(false)}
+                className="text-slate-400 hover:text-slate-600"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateEmployee} className="space-y-3 text-xs">
+              <div>
+                <label className="block font-medium text-slate-700 mb-1">Full Name *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g., Camille Dupont"
+                  value={empForm.name}
+                  onChange={(e) => setEmpForm({ ...empForm, name: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                />
+              </div>
+
+              <div>
+                <label className="block font-medium text-slate-700 mb-1">Corporate Email *</label>
+                <input
+                  type="email"
+                  required
+                  placeholder="e.g., camille.dupont@company.internal"
+                  value={empForm.email}
+                  onChange={(e) => setEmpForm({ ...empForm, email: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-medium text-slate-700 mb-1">Department</label>
+                  <select
+                    value={empForm.departmentId}
+                    onChange={(e) => setEmpForm({ ...empForm, departmentId: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                  >
+                    {departments.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-medium text-slate-700 mb-1">Seniority Level</label>
+                  <select
+                    value={empForm.level}
+                    onChange={(e) => setEmpForm({ ...empForm, level: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                  >
+                    <option value="Junior">Junior</option>
+                    <option value="Mid-Level">Mid-Level</option>
+                    <option value="Senior">Senior</option>
+                    <option value="Lead">Lead</option>
+                    <option value="Manager">Manager</option>
+                    <option value="Director">Director</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-medium text-slate-700 mb-1">Job Title *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g., Senior Systems Engineer"
+                    value={empForm.title}
+                    onChange={(e) => setEmpForm({ ...empForm, title: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-medium text-slate-700 mb-1">Direct Manager</label>
+                  <input
+                    type="text"
+                    placeholder="e.g., Sarah Jenkins"
+                    value={empForm.managerName}
+                    onChange={(e) => setEmpForm({ ...empForm, managerName: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-medium text-slate-700 mb-1">Bio / Growth Focus</label>
+                <textarea
+                  rows={2}
+                  placeholder="Summary of responsibilities and career aspirations..."
+                  value={empForm.bio}
+                  onChange={(e) => setEmpForm({ ...empForm, bio: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setIsAddingEmp(false)}
+                  className="px-3 py-1.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="px-4 py-1.5 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 disabled:opacity-50"
+                >
+                  {isSubmitting ? "Creating..." : "Add Member"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Complete CV Viewer Modal */}
+      {selectedCvEmployee && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+          <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-4xl my-auto max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in-50 duration-200 text-xs">
+            {/* Modal Header */}
+            <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-xl bg-indigo-600/50">
+                  <FileText className="w-4 h-4 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-base text-white">{selectedCvEmployee.name} — Curriculum Vitae</h3>
+                  <p className="text-[11px] text-slate-400">
+                    {selectedCvEmployee.title} &bull; {selectedCvEmployee.departmentName || "Engineering"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>Print CV</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedCvEmployee(null)}
+                  className="p-1.5 rounded-xl text-slate-400 hover:text-white"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Modal Body / Formatted CV Content */}
+            <div className="p-6 sm:p-8 overflow-y-auto space-y-6">
+              {/* Header profile info */}
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+                <div className="flex items-center gap-4">
+                  {selectedCvEmployee.avatarUrl ? (
+                    <img
+                      src={selectedCvEmployee.avatarUrl}
+                      alt={selectedCvEmployee.name}
+                      className="w-16 h-16 rounded-2xl object-cover border-2 border-slate-200 shrink-0"
+                    />
+                  ) : (
+                    <div className="w-16 h-16 rounded-2xl bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-xl shrink-0">
+                      {selectedCvEmployee.name.charAt(0)}
+                    </div>
+                  )}
+                  <div>
+                    <h2 className="text-xl font-bold text-slate-900">{selectedCvEmployee.name}</h2>
+                    <p className="text-sm font-semibold text-indigo-700">{selectedCvEmployee.title}</p>
+                    <p className="text-xs text-slate-500">
+                      Level: {selectedCvEmployee.level} &bull; Department: {selectedCvEmployee.departmentName || "General"}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Contact Badges */}
+                <div className="flex flex-wrap gap-2 text-xs text-slate-600">
+                  <div className="flex items-center gap-1 bg-slate-100 px-2.5 py-1 rounded-lg">
+                    <Mail className="w-3.5 h-3.5 text-slate-400" />
+                    <span>{selectedCvEmployee.email}</span>
+                  </div>
+                  {selectedCvEmployee.phone && (
+                    <div className="flex items-center gap-1 bg-slate-100 px-2.5 py-1 rounded-lg">
+                      <Phone className="w-3.5 h-3.5 text-slate-400" />
+                      <span>{selectedCvEmployee.phone}</span>
+                    </div>
+                  )}
+                  {selectedCvEmployee.location && (
+                    <div className="flex items-center gap-1 bg-slate-100 px-2.5 py-1 rounded-lg">
+                      <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                      <span>{selectedCvEmployee.location}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Bio / Summary */}
+              {selectedCvEmployee.bio && (
+                <div className="space-y-1">
+                  <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider text-slate-500">
+                    Professional Summary
+                  </h4>
+                  <p className="text-slate-700 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                    {selectedCvEmployee.bio}
+                  </p>
+                </div>
+              )}
+
+              {/* Work Experience */}
+              {(() => {
+                let experiences: any[] = [];
+                try {
+                  experiences = typeof selectedCvEmployee.workExperience === "string"
+                    ? JSON.parse(selectedCvEmployee.workExperience)
+                    : selectedCvEmployee.workExperience || [];
+                } catch {
+                  experiences = [];
+                }
+
+                if (experiences.length === 0) return null;
+
+                return (
+                  <div className="space-y-3">
+                    <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider text-slate-500 border-b border-slate-100 pb-1">
+                      Work Experience
+                    </h4>
+                    <div className="space-y-3">
+                      {experiences.map((exp: any, i: number) => (
+                        <div key={i} className="p-3.5 bg-slate-50/70 rounded-xl border border-slate-200 space-y-1">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="font-bold text-slate-900 text-sm">
+                              {exp.title} &bull; <span className="text-indigo-700">{exp.company}</span>
+                            </span>
+                            <span className="text-slate-500 text-[11px] font-medium">{exp.period}</span>
+                          </div>
+                          {exp.description && <p className="text-slate-600">{exp.description}</p>}
+                          {exp.achievements && exp.achievements.length > 0 && (
+                            <ul className="list-disc list-inside space-y-0.5 text-slate-600 text-[11px] pt-1">
+                              {exp.achievements.map((ach: string, j: number) => (
+                                <li key={j}>{ach}</li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* Education */}
+              {(() => {
+                let educationItems: any[] = [];
+                try {
+                  educationItems = typeof selectedCvEmployee.education === "string"
+                    ? JSON.parse(selectedCvEmployee.education)
+                    : selectedCvEmployee.education || [];
+                } catch {
+                  educationItems = [];
+                }
+
+                if (educationItems.length === 0) return null;
+
+                return (
+                  <div className="space-y-3">
+                    <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider text-slate-500 border-b border-slate-100 pb-1">
+                      Education & Academic Background
+                    </h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {educationItems.map((edu: any, i: number) => (
+                        <div key={i} className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                          <div className="font-bold text-slate-900">{edu.degree}</div>
+                          <div className="text-slate-700">{edu.institution}</div>
+                          <div className="text-[11px] text-slate-500 mt-1 flex justify-between">
+                            <span>{edu.year}</span>
+                            {edu.gradeHonors && <span className="text-indigo-700 font-semibold">{edu.gradeHonors}</span>}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* Certifications */}
+              {(() => {
+                let certs: any[] = [];
+                try {
+                  certs = typeof selectedCvEmployee.certifications === "string"
+                    ? JSON.parse(selectedCvEmployee.certifications)
+                    : selectedCvEmployee.certifications || [];
+                } catch {
+                  certs = [];
+                }
+
+                if (certs.length === 0) return null;
+
+                return (
+                  <div className="space-y-3">
+                    <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider text-slate-500 border-b border-slate-100 pb-1">
+                      Certifications & Accreditations
+                    </h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {certs.map((c: any, i: number) => (
+                        <div key={i} className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                          <div className="font-bold text-slate-900 flex items-center gap-1.5">
+                            <BadgeCheck className="w-3.5 h-3.5 text-emerald-600" />
+                            <span>{c.name}</span>
+                          </div>
+                          <div className="text-slate-600 text-[11px] mt-0.5">
+                            {c.issuer} &bull; {c.issueDate}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* Skills */}
+              {(() => {
+                let skillList: string[] = [];
+                try {
+                  skillList = typeof selectedCvEmployee.skills === "string"
+                    ? JSON.parse(selectedCvEmployee.skills)
+                    : selectedCvEmployee.skills || [];
+                } catch {
+                  skillList = [];
+                }
+
+                if (skillList.length === 0) return null;
+
+                return (
+                  <div className="space-y-2">
+                    <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider text-slate-500 border-b border-slate-100 pb-1">
+                      Technical & Professional Skills
+                    </h4>
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {skillList.map((s: string, i: number) => (
+                        <span key={i} className="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200">
+                          {s}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* Spoken Languages */}
+              {(() => {
+                let langList: any[] = [];
+                try {
+                  langList = typeof selectedCvEmployee.spokenLanguages === "string"
+                    ? JSON.parse(selectedCvEmployee.spokenLanguages)
+                    : selectedCvEmployee.spokenLanguages || [];
+                } catch {
+                  langList = [];
+                }
+
+                if (langList.length === 0) return null;
+
+                return (
+                  <div className="space-y-2">
+                    <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider text-slate-500 border-b border-slate-100 pb-1">
+                      Languages Spoken
+                    </h4>
+                    <div className="flex flex-wrap gap-3">
+                      {langList.map((l: any, i: number) => (
+                        <div key={i} className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 min-w-[120px]">
+                          <span className="font-bold text-slate-900 block">{l.language}</span>
+                          <span className="text-indigo-600 text-[11px] font-semibold">{l.proficiency}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+
+            {/* Modal Footer */}
+            <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setSelectedCvEmployee(null)}
+                className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl transition"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

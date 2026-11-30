@@ -1,0 +1,294 @@
+export interface Department {
+  id: number;
+  name: string;
+  code: string;
+  budget: number;
+  description?: string | null;
+  icon?: string | null;
+  headcount?: number;
+  plansCount?: number;
+  totalBudgetSpent?: number;
+  avgCompletion?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export type RoleType = "administrator" | "hr_director" | "manager" | "employee";
+export type SupportedLocale = "en" | "es" | "fr" | "de" | "it";
+
+export interface WorkExperienceItem {
+  id: string;
+  title: string;
+  company: string;
+  location?: string;
+  period: string; // e.g. "2023 - Present"
+  current?: boolean;
+  description: string;
+  achievements?: string[];
+}
+
+export interface EducationItem {
+  id: string;
+  degree: string; // e.g. "B.S. in Computer Science"
+  institution: string; // e.g. "Stanford University"
+  year: string; // e.g. "2018 - 2022"
+  gradeHonors?: string;
+}
+
+export interface CertificationItem {
+  id: string;
+  name: string;
+  issuer: string;
+  issueDate: string;
+  credentialId?: string;
+  credentialUrl?: string;
+}
+
+export interface SpokenLanguageItem {
+  id: string;
+  language: string;
+  proficiency: "Native" | "Fluent" | "Professional" | "Intermediate" | "Elementary";
+}
+
+export interface Employee {
+  id: number;
+  name: string;
+  email: string;
+  role?: RoleType;
+  preferredLanguage?: SupportedLocale;
+  departmentId: number | null;
+  departmentName?: string | null;
+  departmentCode?: string | null;
+  title: string;
+  level: string;
+  managerId?: number | null;
+  managerName?: string | null;
+  avatarUrl?: string | null;
+  hireDate?: string | null;
+  bio?: string | null;
+  phone?: string | null;
+  location?: string | null;
+  linkedinUrl?: string | null;
+  githubUrl?: string | null;
+  portfolioUrl?: string | null;
+  workExperience?: string | null;
+  education?: string | null;
+  certifications?: string | null;
+  skills?: string | null;
+  spokenLanguages?: string | null;
+  status: string;
+  plansCount?: number;
+  activePlan?: DevelopmentPlan | null;
+  competencies?: EmployeeCompetency[];
+  developmentPlans?: DevelopmentPlan[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface SystemSetting {
+  id: number;
+  key: string;
+  value: string;
+  description?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface Competency {
+  id: number;
+  name: string;
+  category: "Technical" | "Leadership" | "Communication" | "Strategic" | "Execution" | string;
+  description: string;
+  benchmarks?: string | null;
+  assessedEmployeesCount?: number;
+  avgCurrentScore?: number;
+  avgTargetScore?: number;
+  gapScore?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface EmployeeCompetency {
+  id: number;
+  competencyId: number;
+  name: string;
+  category: string;
+  description: string;
+  currentScore: number;
+  targetScore: number;
+  notes?: string | null;
+  lastAssessedDate?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface PlanGoal {
+  id: number;
+  planId: number;
+  title: string;
+  frameworkCategory: "experiential_70" | "social_20" | "formal_10";
+  description?: string | null;
+  targetDate?: string | null;
+  status: "not_started" | "in_progress" | "completed";
+  priority: "low" | "medium" | "high";
+  successCriteria?: string | null;
+  evidenceNotes?: string | null;
+  estimatedHours: number;
+  cost: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface PlanReview {
+  id: number;
+  planId: number;
+  reviewerName: string;
+  reviewerRole: string;
+  reviewDate: string;
+  overallRating: "Exceeding Expectations" | "On Track" | "Needs Attention" | "Blocked" | string;
+  keyAchievements?: string | null;
+  feedback: string;
+  employeeReflections?: string | null;
+  nextMilestones?: string | null;
+  status: string;
+  planTitle?: string;
+  employeeName?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface DevelopmentPlan {
+  id: number;
+  employeeId: number;
+  title: string;
+  period: string;
+  targetRole: string;
+  status: "draft" | "in_progress" | "under_review" | "completed" | "needs_attention";
+  priority: "low" | "medium" | "high";
+  careerVision?: string | null;
+  strengths?: string | null;
+  areasForGrowth?: string | null;
+  budgetAllocated: number;
+  budgetSpent: number;
+  mentorName?: string | null;
+  mentorTitle?: string | null;
+  completionPercentage: number;
+  startDate?: string | null;
+  targetCompletionDate?: string | null;
+  managerSignoff: boolean;
+  employeeSignoff: boolean;
+  createdAt: string;
+  updatedAt: string;
+  // Joined fields
+  employeeName?: string;
+  employeeEmail?: string;
+  employeeTitle?: string;
+  employeeLevel?: string;
+  employeeAvatar?: string | null;
+  departmentId?: number | null;
+  departmentName?: string | null;
+  departmentCode?: string | null;
+  totalGoals?: number;
+  completedGoals?: number;
+  goals?: PlanGoal[];
+  reviews?: PlanReview[];
+  competencies?: EmployeeCompetency[];
+  calculatedBudgetSpent?: number;
+}
+
+export interface TrainingCourse {
+  id: number;
+  title: string;
+  provider: string;
+  category: string;
+  frameworkCategory: string;
+  durationHours: number;
+  cost: number;
+  level: string;
+  description: string;
+  skillsCovered?: string | null;
+  certificationOffered: boolean;
+  url?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface CareerBlueprint {
+  id: number;
+  name: string;
+  targetRole: string;
+  departmentName: string;
+  period: string;
+  careerVision?: string | null;
+  strengths?: string | null;
+  areasForGrowth?: string | null;
+  budgetAllocated: number;
+  goalsJson: string;
+  goals?: Array<{
+    title: string;
+    frameworkCategory: "experiential_70" | "social_20" | "formal_10";
+    description: string;
+    priority: "low" | "medium" | "high";
+    estimatedHours: number;
+    cost: number;
+    successCriteria: string;
+  }>;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface TargetRole {
+  id: number;
+  title: string;
+  department: string;
+  level: string;
+  coreCompetencies?: string | null;
+  benchmarkTargetScore: number;
+  targetAnnualBudget: number;
+  experienceYears?: string | null;
+  description?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface AnalyticsData {
+  totalEmployees: number;
+  totalPlans: number;
+  activePlans: number;
+  completedPlans: number;
+  totalBudgetAllocated: number;
+  totalBudgetSpent: number;
+  avgCompletion: number;
+  frameworkStats: {
+    experiential: { total: number; completed: number };
+    social: { total: number; completed: number };
+    formal: { total: number; completed: number };
+  };
+  statusCounts: {
+    in_progress: number;
+    under_review: number;
+    completed: number;
+    draft: number;
+  };
+  departmentBreakdown: Array<{
+    id: number;
+    name: string;
+    code: string;
+    budget: number;
+    headcount: number;
+    plansCount: number;
+    budgetSpent: number;
+    budgetAllocated: number;
+    avgCompletion: number;
+  }>;
+  skillGaps: Array<{
+    id: number;
+    name: string;
+    category: string;
+    avgCurrent: number;
+    avgTarget: number;
+    gap: number;
+    evaluatedEmployees: number;
+  }>;
+  recentReviews: PlanReview[];
+}

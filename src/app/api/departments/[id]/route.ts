@@ -1,0 +1,80 @@
+import { NextRequest, NextResponse } from "next/server";
+import { db } from "@/db";
+import { departments } from "@/db/schema";
+import { eq } from "drizzle-orm";
+import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
+
+export async function PATCH(
+  req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await context.params;
+    const deptId = parseInt(id, 10);
+    const body = await req.json();
+
+    if (!isAuthorizedAdminOrHr(req, body.userRole)) {
+      return NextResponse.json(
+        { error: "Forbidden: Only Administrator and HR Director can modify departments." },
+        { status: 403 }
+      );
+    }
+
+    const allowed = ["name", "code", "budget", "description", "icon"];
+    const updateData: Record<string, any> = { updatedAt: new Date() };
+
+    for (const key of allowed) {
+      if (body[key] !== undefined) {
+        if (key === "budget") {
+          updateData[key] = Number(body[key]);
+        } else if (key === "code") {
+          updateData[key] = body[key].trim().toUpperCase();
+        } else {
+          updateData[key] = body[key];
+        }
+      }
+    }
+
+    const [updated] = await db
+      .update(departments)
+      .set(updateData)
+      .where(eq(departments.id, deptId))
+      .returning();
+
+    if (!updated) {
+      return NextResponse.json({ error: "Department not found" }, { status: 404 });
+    }
+
+    return NextResponse.json(updated);
+  } catch (error: unknown) {
+    console.error("Error updating department:", error);
+    const message = error instanceof Error ? error.message : "Internal error";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
+
+export async function DELETE(
+  req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await context.params;
+    const deptId = parseInt(id, 10);
+    const roleHeader = req.headers.get("x-user-role");
+
+    if (!isAuthorizedAdminOrHr(req, roleHeader || undefined)) {
+      return NextResponse.json(
+        { error: "Forbidden: Only Administrator and HR Director can delete departments." },
+        { status: 403 }
+      );
+    }
+
+    await db.delete(departments).where(eq(departments.id, deptId));
+
+    return NextResponse.json({ success: true, message: "Department deleted" });
+  } catch (error: unknown) {
+    console.error("Error deleting department:", error);
+    const message = error instanceof Error ? error.message : "Internal error";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}

@@ -1,0 +1,76 @@
+import { NextRequest, NextResponse } from "next/server";
+import { db } from "@/db";
+import { departments, employees, developmentPlans } from "@/db/schema";
+import { eq } from "drizzle-orm";
+import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
+
+export async function GET() {
+  try {
+    const allDepts = await db.select().from(departments);
+    const allEmps = await db.select().from(employees);
+    const allPlans = await db.select().from(developmentPlans);
+
+    const data = allDepts.map((d) => {
+      const deptEmployees = allEmps.filter((e) => e.departmentId === d.id);
+      const deptEmpIds = new Set(deptEmployees.map((e) => e.id));
+      const deptPlans = allPlans.filter((p) => deptEmpIds.has(p.employeeId));
+      const totalBudgetSpent = deptPlans.reduce((sum, p) => sum + (p.budgetSpent || 0), 0);
+      const avgCompletion =
+        deptPlans.length > 0
+          ? Math.round(deptPlans.reduce((sum, p) => sum + p.completionPercentage, 0) / deptPlans.length)
+          : 0;
+
+      return {
+        ...d,
+        headcount: deptEmployees.length,
+        plansCount: deptPlans.length,
+        totalBudgetSpent,
+        avgCompletion,
+      };
+    });
+
+    return NextResponse.json(data);
+  } catch (error: unknown) {
+    console.error("Error fetching departments:", error);
+    const message = error instanceof Error ? error.message : "Internal error";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { name, code, budget, description, icon, userRole } = body;
+
+    if (!isAuthorizedAdminOrHr(req, userRole)) {
+      return NextResponse.json(
+        { error: "Forbidden: Only Administrator and HR Director can add departments." },
+        { status: 403 }
+      );
+    }
+
+    if (!name || !code) {
+      return NextResponse.json(
+        { error: "Department name and code are required" },
+        { status: 400 }
+      );
+    }
+
+    const [newDept] = await db
+      .insert(departments)
+      .values({
+        name,
+        code: code.trim().toUpperCase(),
+        budget: Number(budget) || 25000,
+        description: description || "",
+        icon: icon || "Briefcase",
+      })
+      .returning();
+
+    return NextResponse.json(newDept, { status: 201 });
+  } catch (error: unknown) {
+    console.error("Error creating department:", error);
+    const message = error instanceof Error ? error.message : "Internal error";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}

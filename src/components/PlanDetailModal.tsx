@@ -1,0 +1,1304 @@
+"use client";
+
+import React, { useState } from "react";
+import { DevelopmentPlan, PlanGoal, PlanReview, EmployeeCompetency } from "@/types";
+import {
+  X,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  DollarSign,
+  UserCheck,
+  Award,
+  Layers,
+  Plus,
+  Trash2,
+  FileText,
+  FileCheck,
+  ExternalLink,
+  MessageSquare,
+  ShieldCheck,
+  Check,
+  ChevronRight,
+  TrendingUp,
+  AlertCircle,
+  Briefcase,
+  Lightbulb,
+  Printer,
+  Sparkles,
+} from "lucide-react";
+
+interface PlanDetailModalProps {
+  planId: number | null;
+  onClose: () => void;
+  onPlanUpdated: () => void;
+}
+
+import { useApp } from "@/context/AppContext";
+
+export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailModalProps) {
+  const { t, role } = useApp();
+  const canManagePlan = role === "administrator" || role === "hr_director";
+  const [plan, setPlan] = useState<DevelopmentPlan | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<"goals" | "competencies" | "reviews" | "vision">("goals");
+  const [goalFilter, setGoalFilter] = useState<"all" | "experiential_70" | "social_20" | "formal_10">("all");
+
+  // New goal modal state
+  const [isAddingGoal, setIsAddingGoal] = useState<boolean>(false);
+  const [goalForm, setGoalForm] = useState({
+    title: "",
+    frameworkCategory: "experiential_70" as "experiential_70" | "social_20" | "formal_10",
+    description: "",
+    targetDate: "",
+    priority: "medium" as "low" | "medium" | "high",
+    successCriteria: "",
+    estimatedHours: 15,
+    cost: 0,
+  });
+
+  // New review modal state
+  const [isAddingReview, setIsAddingReview] = useState<boolean>(false);
+  const [reviewForm, setReviewForm] = useState({
+    reviewerName: "",
+    reviewerRole: "Manager",
+    reviewDate: new Date().toISOString().split("T")[0],
+    overallRating: "On Track",
+    keyAchievements: "",
+    feedback: "",
+    employeeReflections: "",
+    nextMilestones: "",
+  });
+
+  // Edit vision state
+  const [isEditingVision, setIsEditingVision] = useState<boolean>(false);
+  const [visionForm, setVisionForm] = useState({
+    careerVision: "",
+    strengths: "",
+    areasForGrowth: "",
+    targetRole: "",
+    period: "",
+    budgetAllocated: 2000,
+  });
+
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+
+  // Load plan details
+  const fetchPlanDetail = React.useCallback(async () => {
+    if (!planId) return;
+    try {
+      setLoading(true);
+      setError(null);
+      const res = await fetch(`/api/plans/${planId}`);
+      if (!res.ok) throw new Error("Failed to load plan details");
+      const data = await res.json();
+      setPlan(data);
+      setVisionForm({
+        careerVision: data.careerVision || "",
+        strengths: data.strengths || "",
+        areasForGrowth: data.areasForGrowth || "",
+        targetRole: data.targetRole || "",
+        period: data.period || "",
+        budgetAllocated: data.budgetAllocated || 2000,
+      });
+      // Pre-fill reviewer name if mentor is known
+      if (data.mentorName) {
+        setReviewForm((prev) => ({ ...prev, reviewerName: data.mentorName || "" }));
+      }
+    } catch (err: any) {
+      setError(err.message || "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
+  }, [planId]);
+
+  React.useEffect(() => {
+    fetchPlanDetail();
+  }, [fetchPlanDetail]);
+
+  if (!planId) return null;
+
+  // Toggle goal status
+  const handleToggleGoalStatus = async (goal: PlanGoal) => {
+    const nextStatus =
+      goal.status === "completed"
+        ? "in_progress"
+        : goal.status === "in_progress"
+        ? "completed"
+        : "in_progress";
+
+    try {
+      const res = await fetch(`/api/goals/${goal.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      if (res.ok) {
+        await fetchPlanDetail();
+        onPlanUpdated();
+      }
+    } catch (err) {
+      console.error("Failed to update goal:", err);
+    }
+  };
+
+  // Delete goal
+  const handleDeleteGoal = async (goalId: number) => {
+    if (!confirm("Are you sure you want to remove this development objective?")) return;
+    try {
+      const res = await fetch(`/api/goals/${goalId}`, { method: "DELETE" });
+      if (res.ok) {
+        await fetchPlanDetail();
+        onPlanUpdated();
+      }
+    } catch (err) {
+      console.error("Failed to delete goal:", err);
+    }
+  };
+
+  // Submit new goal
+  const handleCreateGoal = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!goalForm.title.trim()) return;
+    try {
+      setIsSubmitting(true);
+      const res = await fetch(`/api/plans/${planId}/goals`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(goalForm),
+      });
+      if (res.ok) {
+        setIsAddingGoal(false);
+        setGoalForm({
+          title: "",
+          frameworkCategory: "experiential_70",
+          description: "",
+          targetDate: "",
+          priority: "medium",
+          successCriteria: "",
+          estimatedHours: 15,
+          cost: 0,
+        });
+        await fetchPlanDetail();
+        onPlanUpdated();
+      }
+    } catch (err) {
+      console.error("Failed to add goal:", err);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Submit new review
+  const handleCreateReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reviewForm.reviewerName.trim() || !reviewForm.feedback.trim()) return;
+    try {
+      setIsSubmitting(true);
+      const res = await fetch(`/api/plans/${planId}/reviews`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(reviewForm),
+      });
+      if (res.ok) {
+        setIsAddingReview(false);
+        setReviewForm({
+          reviewerName: plan?.mentorName || "",
+          reviewerRole: "Manager",
+          reviewDate: new Date().toISOString().split("T")[0],
+          overallRating: "On Track",
+          keyAchievements: "",
+          feedback: "",
+          employeeReflections: "",
+          nextMilestones: "",
+        });
+        await fetchPlanDetail();
+        onPlanUpdated();
+      }
+    } catch (err) {
+      console.error("Failed to add review:", err);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Update plan metadata / status
+  const handleUpdatePlanField = async (fields: Partial<DevelopmentPlan>) => {
+    try {
+      const res = await fetch(`/api/plans/${planId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(fields),
+      });
+      if (res.ok) {
+        await fetchPlanDetail();
+        onPlanUpdated();
+      }
+    } catch (err) {
+      console.error("Failed to update plan field:", err);
+    }
+  };
+
+  // Save vision form
+  const handleSaveVision = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      setIsSubmitting(true);
+      await handleUpdatePlanField(visionForm);
+      setIsEditingVision(false);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Print view
+  const handlePrint = () => {
+    window.print();
+  };
+
+  const goals = plan?.goals || [];
+  const filteredGoals = goals.filter((g) => {
+    if (goalFilter === "all") return true;
+    return g.frameworkCategory === goalFilter;
+  });
+
+  const experientialGoals = goals.filter((g) => g.frameworkCategory === "experiential_70");
+  const socialGoals = goals.filter((g) => g.frameworkCategory === "social_20");
+  const formalGoals = goals.filter((g) => g.frameworkCategory === "formal_10");
+
+  const pct = plan?.completionPercentage || 0;
+  const budgetSpent = plan?.budgetSpent ?? plan?.calculatedBudgetSpent ?? 0;
+  const budgetAllocated = plan?.budgetAllocated || 2000;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl my-auto max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in-50 duration-200">
+        {/* Top Header */}
+        <div className="px-6 py-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex items-start justify-between shrink-0">
+          <div className="flex items-start gap-4">
+            {plan?.employeeAvatar ? (
+              <img
+                src={plan.employeeAvatar}
+                alt={plan.employeeName || "Employee"}
+                className="w-14 h-14 rounded-full object-cover border-2 border-indigo-400/50 shadow-md"
+              />
+            ) : (
+              <div className="w-14 h-14 rounded-full bg-indigo-500/30 text-white font-bold flex items-center justify-center text-xl border border-indigo-400/30">
+                {plan?.employeeName?.charAt(0) || "U"}
+              </div>
+            )}
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
+                  {plan?.departmentName || "Department"}
+                </span>
+                <span className="text-xs text-slate-400">Period: {plan?.period}</span>
+              </div>
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
+                {plan?.title || "Development Plan"}
+              </h2>
+              <div className="flex items-center gap-2 text-sm text-indigo-200 mt-1">
+                <span>{plan?.employeeName}</span>
+                <span>&bull;</span>
+                <span className="text-slate-300">{plan?.employeeTitle}</span>
+                <span>&bull;</span>
+                <span className="inline-flex items-center gap-1 font-semibold text-amber-300">
+                  <Award className="w-4 h-4" /> Target: {plan?.targetRole}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handlePrint}
+              className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition text-xs flex items-center gap-1"
+              title="Print / Save as PDF"
+            >
+              <Printer className="w-4 h-4" />
+              <span className="hidden sm:inline">Print</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition"
+              title="Close"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Loading / Error States */}
+        {loading ? (
+          <div className="p-16 flex flex-col items-center justify-center text-slate-500 space-y-3">
+            <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+            <p className="text-sm font-medium">Loading development plan roadmap...</p>
+          </div>
+        ) : error ? (
+          <div className="p-8 text-center text-rose-600">
+            <AlertCircle className="w-8 h-8 mx-auto mb-2" />
+            <p className="font-semibold">{error}</p>
+          </div>
+        ) : plan ? (
+          <>
+            {/* KPI Banner / Controls */}
+            <div className="px-6 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4 text-xs shrink-0">
+              {/* Progress & Goals */}
+              <div className="flex items-center gap-4">
+                <div>
+                  <div className="text-slate-500 font-medium">{t.overallProgress}</div>
+                  <div className="text-base font-bold text-slate-900 flex items-center gap-1.5">
+                    {pct}%
+                    <span className="text-xs font-normal text-slate-500">
+                      ({goals.filter((g) => g.status === "completed").length}/{goals.length} milestones)
+                    </span>
+                  </div>
+                </div>
+                <div className="w-32 hidden sm:block">
+                  <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-indigo-600 rounded-full transition-all"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Training Budget */}
+              <div className="flex items-center gap-3 border-l border-slate-200 pl-4">
+                <div>
+                  <div className="text-slate-500 font-medium">{t.trainingBudget}</div>
+                  <div className="text-base font-bold text-slate-900">
+                    ${budgetSpent}{" "}
+                    <span className="text-xs font-normal text-slate-500">/ ${budgetAllocated}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Status Switcher */}
+              <div className="flex items-center gap-2 border-l border-slate-200 pl-4">
+                <span className="text-slate-500 font-medium">{t.statusFilter}</span>
+                <select
+                  value={plan.status}
+                  onChange={(e) => handleUpdatePlanField({ status: e.target.value as any })}
+                  className="bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+                >
+                  <option value="draft">{t.statusDraft}</option>
+                  <option value="in_progress">{t.statusInProgress}</option>
+                  <option value="under_review">{t.statusUnderReview}</option>
+                  <option value="completed">{t.statusCompleted}</option>
+                  <option value="needs_attention">{t.statusNeedsAttention}</option>
+                </select>
+              </div>
+
+              {/* Manager & Employee Signoffs */}
+              <div className="flex items-center gap-2 border-l border-slate-200 pl-4">
+                <button
+                  type="button"
+                  onClick={() => handleUpdatePlanField({ managerSignoff: !plan.managerSignoff })}
+                  className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border font-medium transition cursor-pointer ${
+                    plan.managerSignoff
+                      ? "bg-emerald-50 text-emerald-700 border-emerald-300"
+                      : "bg-white text-slate-600 border-slate-300 hover:bg-slate-100"
+                  }`}
+                  title="Click to toggle Manager approval"
+                >
+                  <FileCheck className="w-3.5 h-3.5" />
+                  <span>{t.managerSignoff}: {plan.managerSignoff ? t.signed : t.pending}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleUpdatePlanField({ employeeSignoff: !plan.employeeSignoff })}
+                  className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border font-medium transition cursor-pointer ${
+                    plan.employeeSignoff
+                      ? "bg-emerald-50 text-emerald-700 border-emerald-300"
+                      : "bg-white text-slate-600 border-slate-300 hover:bg-slate-100"
+                  }`}
+                  title="Click to toggle Employee signoff"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>{t.employeeSignoff}: {plan.employeeSignoff ? t.signed : t.pending}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Tab Navigation */}
+            <div className="flex border-b border-slate-200 px-6 bg-white gap-6 shrink-0 text-sm font-medium">
+              <button
+                type="button"
+                onClick={() => setActiveTab("goals")}
+                className={`py-3 flex items-center gap-2 border-b-2 transition ${
+                  activeTab === "goals"
+                    ? "border-indigo-600 text-indigo-600 font-semibold"
+                    : "border-transparent text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                <Layers className="w-4 h-4" />
+                <span>{t.modalGoalsTab} ({goals.length})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab("competencies")}
+                className={`py-3 flex items-center gap-2 border-b-2 transition ${
+                  activeTab === "competencies"
+                    ? "border-indigo-600 text-indigo-600 font-semibold"
+                    : "border-transparent text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                <Sparkles className="w-4 h-4" />
+                <span>{t.modalSkillAlignmentTab} ({plan.competencies?.length || 0})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab("reviews")}
+                className={`py-3 flex items-center gap-2 border-b-2 transition ${
+                  activeTab === "reviews"
+                    ? "border-indigo-600 text-indigo-600 font-semibold"
+                    : "border-transparent text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                <MessageSquare className="w-4 h-4" />
+                <span>{t.modalReviewsTab} ({plan.reviews?.length || 0})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab("vision")}
+                className={`py-3 flex items-center gap-2 border-b-2 transition ${
+                  activeTab === "vision"
+                    ? "border-indigo-600 text-indigo-600 font-semibold"
+                    : "border-transparent text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                <Briefcase className="w-4 h-4" />
+                <span>{t.modalVisionTab}</span>
+              </button>
+            </div>
+
+            {/* Modal Body / Tab Contents */}
+            <div className="p-6 overflow-y-auto grow space-y-6">
+              {/* TAB 1: 70-20-10 Goals */}
+              {activeTab === "goals" && (
+                <div className="space-y-6">
+                  {/* Framework Overview Summary Card */}
+                  <div className="bg-gradient-to-r from-indigo-50/70 via-purple-50/40 to-slate-50 p-4 rounded-xl border border-indigo-100 flex flex-wrap items-center justify-between gap-4">
+                    <div className="space-y-1">
+                      <h3 className="font-semibold text-slate-900 text-sm flex items-center gap-1.5">
+                        <Lightbulb className="w-4 h-4 text-indigo-600" />
+                        70-20-10 Strategic Learning Model
+                      </h3>
+                      <p className="text-xs text-slate-600 max-w-xl">
+                        Industry-standard capability building: 70% experiential on-the-job projects, 20% social coaching & mentorship, and 10% formal learning courses.
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 flex-wrap text-xs font-semibold">
+                      <span className="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800">
+                        70% Exp: {experientialGoals.length} goals
+                      </span>
+                      <span className="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-800">
+                        20% Social: {socialGoals.length} goals
+                      </span>
+                      <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">
+                        10% Formal: {formalGoals.length} goals
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Filter and Add Goal CTA */}
+                  <div className="flex items-center justify-between gap-3 flex-wrap">
+                    <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-medium">
+                      <button
+                        type="button"
+                        onClick={() => setGoalFilter("all")}
+                        className={`px-3 py-1 rounded-lg transition ${
+                          goalFilter === "all" ? "bg-white text-indigo-700 shadow-xs font-semibold" : "text-slate-600"
+                        }`}
+                      >
+                        All Milestones ({goals.length})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setGoalFilter("experiential_70")}
+                        className={`px-3 py-1 rounded-lg transition ${
+                          goalFilter === "experiential_70"
+                            ? "bg-white text-indigo-700 shadow-xs font-semibold"
+                            : "text-slate-600"
+                        }`}
+                      >
+                        70% Experiential ({experientialGoals.length})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setGoalFilter("social_20")}
+                        className={`px-3 py-1 rounded-lg transition ${
+                          goalFilter === "social_20"
+                            ? "bg-white text-purple-700 shadow-xs font-semibold"
+                            : "text-slate-600"
+                        }`}
+                      >
+                        20% Social ({socialGoals.length})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setGoalFilter("formal_10")}
+                        className={`px-3 py-1 rounded-lg transition ${
+                          goalFilter === "formal_10"
+                            ? "bg-white text-emerald-700 shadow-xs font-semibold"
+                            : "text-slate-600"
+                        }`}
+                      >
+                        10% Formal ({formalGoals.length})
+                      </button>
+                    </div>
+
+                    {canManagePlan && (
+                      <button
+                        type="button"
+                        onClick={() => setIsAddingGoal(true)}
+                        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition cursor-pointer"
+                      >
+                        <Plus className="w-4 h-4" /> Add Action Item
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Add Goal Form Inline Modal / Drawer */}
+                  {isAddingGoal && (
+                    <form
+                      onSubmit={handleCreateGoal}
+                      className="p-4 bg-slate-50 rounded-xl border border-indigo-200 space-y-4 animate-in fade-in duration-150"
+                    >
+                      <div className="flex items-center justify-between">
+                        <h4 className="font-bold text-slate-900 text-sm">Add New Development Action Item</h4>
+                        <button
+                          type="button"
+                          onClick={() => setIsAddingGoal(false)}
+                          className="text-slate-400 hover:text-slate-600"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div className="sm:col-span-2">
+                          <label className="block font-medium text-slate-700 mb-1">Objective / Action Title *</label>
+                          <input
+                            type="text"
+                            required
+                            placeholder="e.g., Lead cross-functional migration to event-driven services"
+                            value={goalForm.title}
+                            onChange={(e) => setGoalForm({ ...goalForm, title: e.target.value })}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block font-medium text-slate-700 mb-1">Framework Category</label>
+                          <select
+                            value={goalForm.frameworkCategory}
+                            onChange={(e) =>
+                              setGoalForm({
+                                ...goalForm,
+                                frameworkCategory: e.target.value as any,
+                              })
+                            }
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                          >
+                            <option value="experiential_70">70% Experiential (On-the-job project / assignment)</option>
+                            <option value="social_20">20% Social / Exposure (Mentorship / coaching / shadowing)</option>
+                            <option value="formal_10">10% Formal Learning (Course / certification / workshop)</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block font-medium text-slate-700 mb-1">Target Completion Date</label>
+                          <input
+                            type="date"
+                            value={goalForm.targetDate}
+                            onChange={(e) => setGoalForm({ ...goalForm, targetDate: e.target.value })}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block font-medium text-slate-700 mb-1">Estimated Hours</label>
+                          <input
+                            type="number"
+                            min="1"
+                            value={goalForm.estimatedHours}
+                            onChange={(e) => setGoalForm({ ...goalForm, estimatedHours: Number(e.target.value) })}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block font-medium text-slate-700 mb-1">Estimated Cost ($)</label>
+                          <input
+                            type="number"
+                            min="0"
+                            value={goalForm.cost}
+                            onChange={(e) => setGoalForm({ ...goalForm, cost: Number(e.target.value) })}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                          />
+                        </div>
+
+                        <div className="sm:col-span-2">
+                          <label className="block font-medium text-slate-700 mb-1">Description & Scope</label>
+                          <textarea
+                            rows={2}
+                            placeholder="Specific deliverables, key partners, technologies or methodologies involved..."
+                            value={goalForm.description}
+                            onChange={(e) => setGoalForm({ ...goalForm, description: e.target.value })}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                          />
+                        </div>
+
+                        <div className="sm:col-span-2">
+                          <label className="block font-medium text-slate-700 mb-1">Success Criteria / Verifiable Proof</label>
+                          <input
+                            type="text"
+                            placeholder="e.g., Tech Board approves RFC; zero production incidents; certification issued"
+                            value={goalForm.successCriteria}
+                            onChange={(e) => setGoalForm({ ...goalForm, successCriteria: e.target.value })}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex justify-end gap-2 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setIsAddingGoal(false)}
+                          className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-700 hover:bg-slate-100"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={isSubmitting}
+                          className="px-4 py-1.5 rounded-lg bg-indigo-600 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                        >
+                          {isSubmitting ? "Saving..." : "Add Goal"}
+                        </button>
+                      </div>
+                    </form>
+                  )}
+
+                  {/* Goal Cards List */}
+                  {filteredGoals.length === 0 ? (
+                    <div className="p-8 text-center text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                      <Layers className="w-8 h-8 mx-auto text-slate-400 mb-2" />
+                      <p className="font-semibold text-sm">No action items found in this category.</p>
+                      <p className="text-xs text-slate-500 mt-1">
+                        Click &ldquo;Add Action Item&rdquo; above to structure high-impact milestones.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {filteredGoals.map((goal) => {
+                        const isDone = goal.status === "completed";
+                        const isWorking = goal.status === "in_progress";
+
+                        const getCategoryPill = (cat: string) => {
+                          if (cat === "experiential_70") {
+                            return (
+                              <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-100 text-indigo-800">
+                                70% Experiential
+                              </span>
+                            );
+                          }
+                          if (cat === "social_20") {
+                            return (
+                              <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-purple-100 text-purple-800">
+                                20% Social / Exposure
+                              </span>
+                            );
+                          }
+                          return (
+                            <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-800">
+                              10% Formal Learning
+                            </span>
+                          );
+                        };
+
+                        return (
+                          <div
+                            key={goal.id}
+                            className={`p-4 rounded-xl border transition-all ${
+                              isDone
+                                ? "bg-emerald-50/40 border-emerald-200 text-slate-800"
+                                : isWorking
+                                ? "bg-white border-indigo-200 shadow-xs"
+                                : "bg-white border-slate-200"
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-3">
+                              {/* Left Checkbox & Title */}
+                              <div className="flex items-start gap-3">
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleGoalStatus(goal)}
+                                  className={`mt-0.5 w-5 h-5 rounded flex items-center justify-center transition border ${
+                                    isDone
+                                      ? "bg-emerald-600 border-emerald-600 text-white"
+                                      : isWorking
+                                      ? "bg-indigo-50 border-indigo-500 text-indigo-600"
+                                      : "border-slate-300 hover:border-indigo-400 bg-white"
+                                  }`}
+                                  title={`Click to mark ${isDone ? "In Progress" : "Completed"}`}
+                                >
+                                  {isDone ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : isWorking ? <Clock className="w-3 h-3" /> : null}
+                                </button>
+
+                                <div className="space-y-1">
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    {getCategoryPill(goal.frameworkCategory)}
+                                    <span
+                                      className={`text-[11px] font-semibold px-2 py-0.2 rounded ${
+                                        goal.priority === "high"
+                                          ? "text-rose-700 bg-rose-50"
+                                          : goal.priority === "low"
+                                          ? "text-slate-600 bg-slate-100"
+                                          : "text-amber-700 bg-amber-50"
+                                      }`}
+                                    >
+                                      {goal.priority.toUpperCase()}
+                                    </span>
+                                    <span
+                                      className={`text-[11px] font-medium px-2 py-0.2 rounded ${
+                                        isDone
+                                          ? "text-emerald-700 bg-emerald-100"
+                                          : isWorking
+                                          ? "text-blue-700 bg-blue-100"
+                                          : "text-slate-600 bg-slate-100"
+                                      }`}
+                                    >
+                                      {goal.status.replace("_", " ")}
+                                    </span>
+                                  </div>
+
+                                  <h4
+                                    className={`text-sm font-semibold text-slate-900 ${
+                                      isDone ? "line-through text-slate-500" : ""
+                                    }`}
+                                  >
+                                    {goal.title}
+                                  </h4>
+
+                                  {goal.description && (
+                                    <p className="text-xs text-slate-600 leading-relaxed">{goal.description}</p>
+                                  )}
+
+                                  {goal.successCriteria && (
+                                    <div className="text-xs text-slate-700 bg-slate-50 p-2 rounded-lg border border-slate-100 mt-2">
+                                      <strong className="text-slate-800">Success Criteria:</strong> {goal.successCriteria}
+                                    </div>
+                                  )}
+
+                                  {goal.evidenceNotes && (
+                                    <div className="text-xs text-emerald-800 bg-emerald-50/80 p-2 rounded-lg border border-emerald-200 mt-1 flex items-start gap-1.5">
+                                      <FileCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                                      <div>
+                                        <strong>Completion Evidence:</strong> {goal.evidenceNotes}
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* Right Metadata & Delete */}
+                              <div className="flex flex-col items-end gap-2 shrink-0">
+                                <div className="text-right text-xs text-slate-500 space-y-0.5">
+                                  {goal.targetDate && (
+                                    <div className="flex items-center gap-1 justify-end">
+                                      <Calendar className="w-3 h-3 text-slate-400" />
+                                      <span>{goal.targetDate}</span>
+                                    </div>
+                                  )}
+                                  <div className="flex items-center gap-2 justify-end">
+                                    <span>{goal.estimatedHours} hrs</span>
+                                    {goal.cost > 0 && <span className="font-semibold text-slate-700">${goal.cost}</span>}
+                                  </div>
+                                </div>
+
+                                {canManagePlan && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteGoal(goal.id)}
+                                    className="text-slate-400 hover:text-rose-600 transition p-1 cursor-pointer"
+                                    title="Delete action item"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* TAB 2: Competency & Skill Gap Alignment */}
+              {activeTab === "competencies" && (
+                <div className="space-y-6">
+                  <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 flex items-center justify-between">
+                    <div>
+                      <h4 className="font-bold text-slate-900 text-sm">Target Role Competency Gap Analysis</h4>
+                      <p className="text-xs text-slate-600">
+                        Comparing current evaluated proficiency against benchmark for{" "}
+                        <strong className="text-indigo-700">{plan.targetRole}</strong>.
+                      </p>
+                    </div>
+                    <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700">
+                      Scale: 1 (Novice) to 5 (Expert)
+                    </span>
+                  </div>
+
+                  {(!plan.competencies || plan.competencies.length === 0) ? (
+                    <div className="p-8 text-center text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                      <Sparkles className="w-8 h-8 mx-auto text-slate-400 mb-2" />
+                      <p className="font-semibold text-sm">No skills mapped to this employee yet.</p>
+                      <p className="text-xs text-slate-500 mt-1">
+                        Use the Skills & Competency Matrix tab in the top navbar to assess capabilities.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {plan.competencies.map((comp) => {
+                        const gap = comp.targetScore - comp.currentScore;
+                        return (
+                          <div key={comp.id} className="p-4 bg-white rounded-xl border border-slate-200 shadow-xs">
+                            <div className="flex items-start justify-between gap-2 mb-2">
+                              <div>
+                                <span className="text-[10px] font-semibold uppercase tracking-wider text-indigo-600">
+                                  {comp.category}
+                                </span>
+                                <h5 className="font-bold text-slate-900 text-sm">{comp.name}</h5>
+                              </div>
+                              <span
+                                className={`text-xs font-bold px-2 py-0.5 rounded ${
+                                  gap > 0
+                                    ? "bg-amber-50 text-amber-700 border border-amber-200"
+                                    : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                }`}
+                              >
+                                {gap > 0 ? `Gap: -${gap}` : "Target Met"}
+                              </span>
+                            </div>
+
+                            <p className="text-xs text-slate-500 line-clamp-2 mb-3">{comp.description}</p>
+
+                            {/* Dual Visual Bar */}
+                            <div className="space-y-1.5 text-xs">
+                              <div className="flex justify-between text-slate-600">
+                                <span>Current: <strong>{comp.currentScore}/5</strong></span>
+                                <span>Target: <strong className="text-indigo-600">{comp.targetScore}/5</strong></span>
+                              </div>
+                              <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden relative">
+                                <div
+                                  className="h-full bg-slate-300 rounded-full absolute"
+                                  style={{ width: `${(comp.targetScore / 5) * 100}%` }}
+                                />
+                                <div
+                                  className="h-full bg-indigo-600 rounded-full absolute"
+                                  style={{ width: `${(comp.currentScore / 5) * 100}%` }}
+                                />
+                              </div>
+                            </div>
+
+                            {comp.notes && (
+                              <p className="text-xs text-slate-600 bg-slate-50 p-2 rounded-lg border border-slate-100 mt-3 italic">
+                                &ldquo;{comp.notes}&rdquo;
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* TAB 3: Check-ins & Manager Reviews */}
+              {activeTab === "reviews" && (
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h4 className="font-bold text-slate-900 text-sm">Manager Check-in Reviews & 1-on-1 Feedback</h4>
+                      <p className="text-xs text-slate-500">
+                        Formal milestone checkpoints to evaluate progress, eliminate blockers, and calibrate goals.
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsAddingReview(true)}
+                      className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition"
+                    >
+                      <Plus className="w-4 h-4" /> Log New Review
+                    </button>
+                  </div>
+
+                  {/* Add Review Inline Form */}
+                  {isAddingReview && (
+                    <form
+                      onSubmit={handleCreateReview}
+                      className="p-5 bg-slate-50 rounded-xl border border-indigo-200 space-y-4 animate-in fade-in duration-150"
+                    >
+                      <div className="flex items-center justify-between">
+                        <h4 className="font-bold text-slate-900 text-sm">Log 1-on-1 Check-in Review</h4>
+                        <button
+                          type="button"
+                          onClick={() => setIsAddingReview(false)}
+                          className="text-slate-400 hover:text-slate-600"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div>
+                          <label className="block font-medium text-slate-700 mb-1">Reviewer Name *</label>
+                          <input
+                            type="text"
+                            required
+                            placeholder="e.g., Sarah Jenkins"
+                            value={reviewForm.reviewerName}
+                            onChange={(e) => setReviewForm({ ...reviewForm, reviewerName: e.target.value })}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block font-medium text-slate-700 mb-1">Reviewer Role</label>
+                          <select
+                            value={reviewForm.reviewerRole}
+                            onChange={(e) => setReviewForm({ ...reviewForm, reviewerRole: e.target.value })}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                          >
+                            <option value="Manager">Direct Manager</option>
+                            <option value="VP / Director">VP / Executive</option>
+                            <option value="HR Business Partner">HR Business Partner</option>
+                            <option value="Mentor">Assigned Mentor</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block font-medium text-slate-700 mb-1">Overall Assessment</label>
+                          <select
+                            value={reviewForm.overallRating}
+                            onChange={(e) => setReviewForm({ ...reviewForm, overallRating: e.target.value })}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                          >
+                            <option value="Exceeding Expectations">Exceeding Expectations</option>
+                            <option value="On Track">On Track</option>
+                            <option value="Needs Attention">Needs Attention</option>
+                            <option value="Blocked">Blocked</option>
+                          </select>
+                        </div>
+
+                        <div className="sm:col-span-3">
+                          <label className="block font-medium text-slate-700 mb-1">Key Achievements & Progress</label>
+                          <textarea
+                            rows={2}
+                            placeholder="What milestones or competencies were demonstrated since last check-in?"
+                            value={reviewForm.keyAchievements}
+                            onChange={(e) => setReviewForm({ ...reviewForm, keyAchievements: e.target.value })}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                          />
+                        </div>
+
+                        <div className="sm:col-span-3">
+                          <label className="block font-medium text-slate-700 mb-1">Constructive Manager Feedback *</label>
+                          <textarea
+                            rows={3}
+                            required
+                            placeholder="Specific feedback, strengths recognized, areas to lean into next..."
+                            value={reviewForm.feedback}
+                            onChange={(e) => setReviewForm({ ...reviewForm, feedback: e.target.value })}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                          />
+                        </div>
+
+                        <div className="sm:col-span-3">
+                          <label className="block font-medium text-slate-700 mb-1">Employee Reflections / Self-Assessment</label>
+                          <textarea
+                            rows={2}
+                            placeholder="Employee's perspective on progress, challenges faced, or support needed..."
+                            value={reviewForm.employeeReflections}
+                            onChange={(e) => setReviewForm({ ...reviewForm, employeeReflections: e.target.value })}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex justify-end gap-2 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setIsAddingReview(false)}
+                          className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-700 hover:bg-slate-100"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={isSubmitting}
+                          className="px-4 py-1.5 rounded-lg bg-indigo-600 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                        >
+                          {isSubmitting ? "Saving..." : "Save Review"}
+                        </button>
+                      </div>
+                    </form>
+                  )}
+
+                  {/* Reviews Timeline */}
+                  {(!plan.reviews || plan.reviews.length === 0) ? (
+                    <div className="p-8 text-center text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                      <MessageSquare className="w-8 h-8 mx-auto text-slate-400 mb-2" />
+                      <p className="font-semibold text-sm">No review checkpoints recorded yet.</p>
+                      <p className="text-xs text-slate-500 mt-1">
+                        Schedule and log periodic 1-on-1s to provide actionable growth feedback.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {plan.reviews.map((rev) => (
+                        <div key={rev.id} className="p-5 bg-white rounded-xl border border-slate-200 shadow-xs space-y-3">
+                          <div className="flex items-start justify-between gap-3 flex-wrap">
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <span className="font-bold text-slate-900 text-sm">{rev.reviewerName}</span>
+                                <span className="text-xs text-slate-500 font-medium">({rev.reviewerRole})</span>
+                              </div>
+                              <div className="text-xs text-slate-400 flex items-center gap-1 mt-0.5">
+                                <Calendar className="w-3 h-3" />
+                                <span>{rev.reviewDate}</span>
+                              </div>
+                            </div>
+
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                                rev.overallRating === "Exceeding Expectations"
+                                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                  : rev.overallRating === "Needs Attention"
+                                  ? "bg-rose-50 text-rose-700 border border-rose-200"
+                                  : "bg-blue-50 text-blue-700 border border-blue-200"
+                              }`}
+                            >
+                              {rev.overallRating}
+                            </span>
+                          </div>
+
+                          {rev.keyAchievements && (
+                            <div className="text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+                              <strong className="text-slate-800">Key Achievements:</strong>{" "}
+                              <span className="text-slate-700">{rev.keyAchievements}</span>
+                            </div>
+                          )}
+
+                          <div className="text-xs space-y-1">
+                            <span className="font-bold text-slate-800">Manager Feedback:</span>
+                            <p className="text-slate-700 leading-relaxed bg-indigo-50/40 p-3 rounded-lg border border-indigo-100/70">
+                              {rev.feedback}
+                            </p>
+                          </div>
+
+                          {rev.employeeReflections && (
+                            <div className="text-xs space-y-1">
+                              <span className="font-bold text-slate-800">Employee Reflections:</span>
+                              <p className="text-slate-600 italic bg-amber-50/30 p-2.5 rounded-lg border border-amber-100">
+                                &ldquo;{rev.employeeReflections}&rdquo;
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* TAB 4: Strategic Career Vision & Strengths */}
+              {activeTab === "vision" && (
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h4 className="font-bold text-slate-900 text-sm">Strategic Vision & Capability Foundation</h4>
+                      <p className="text-xs text-slate-500">
+                        Long-term aspirational milestones, leverageable strengths, and targeted development areas.
+                      </p>
+                    </div>
+
+                    {canManagePlan && (!isEditingVision ? (
+                      <button
+                        type="button"
+                        onClick={() => setIsEditingVision(true)}
+                        className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer"
+                      >
+                        Edit Strategic Vision
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setIsEditingVision(false)}
+                        className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    ))}
+                  </div>
+
+                  {!isEditingVision ? (
+                    <div className="space-y-4">
+                      {/* Career Vision Card */}
+                      <div className="p-5 bg-gradient-to-r from-indigo-50/50 to-purple-50/40 rounded-xl border border-indigo-100 space-y-2">
+                        <div className="flex items-center gap-2 text-indigo-800 font-bold text-xs uppercase tracking-wider">
+                          <Award className="w-4 h-4 text-indigo-600" />
+                          <span>Long-term Career Vision & Target Role</span>
+                        </div>
+                        <p className="text-sm font-medium text-slate-800 leading-relaxed">
+                          {plan.careerVision || "No career vision documented yet."}
+                        </p>
+                      </div>
+
+                      {/* Strengths & Growth Columns */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="p-5 bg-emerald-50/40 rounded-xl border border-emerald-200/80 space-y-2">
+                          <div className="flex items-center gap-2 text-emerald-800 font-bold text-xs uppercase tracking-wider">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                            <span>Core Strengths to Leverage</span>
+                          </div>
+                          <p className="text-xs text-slate-700 leading-relaxed">
+                            {plan.strengths || "Strengths not specified."}
+                          </p>
+                        </div>
+
+                        <div className="p-5 bg-amber-50/40 rounded-xl border border-amber-200/80 space-y-2">
+                          <div className="flex items-center gap-2 text-amber-800 font-bold text-xs uppercase tracking-wider">
+                            <TrendingUp className="w-4 h-4 text-amber-600" />
+                            <span>High-Impact Growth Areas</span>
+                          </div>
+                          <p className="text-xs text-slate-700 leading-relaxed">
+                            {plan.areasForGrowth || "Growth areas not specified."}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Mentorship & Budget summary */}
+                      <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div>
+                          <span className="text-slate-500 font-medium">Assigned Mentor:</span>
+                          <div className="font-bold text-slate-900 mt-0.5">
+                            {plan.mentorName || "None assigned"} {plan.mentorTitle && `(${plan.mentorTitle})`}
+                          </div>
+                        </div>
+
+                        <div>
+                          <span className="text-slate-500 font-medium">Allocated Learning Budget:</span>
+                          <div className="font-bold text-slate-900 mt-0.5">
+                            ${plan.budgetAllocated} (Spent: ${budgetSpent})
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleSaveVision} className="p-5 bg-slate-50 rounded-xl border border-indigo-200 space-y-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div>
+                          <label className="block font-medium text-slate-700 mb-1">Target Role</label>
+                          <input
+                            type="text"
+                            value={visionForm.targetRole}
+                            onChange={(e) => setVisionForm({ ...visionForm, targetRole: e.target.value })}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block font-medium text-slate-700 mb-1">Period</label>
+                          <input
+                            type="text"
+                            value={visionForm.period}
+                            onChange={(e) => setVisionForm({ ...visionForm, period: e.target.value })}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900"
+                          />
+                        </div>
+
+                        <div className="sm:col-span-2">
+                          <label className="block font-medium text-slate-700 mb-1">Career Vision</label>
+                          <textarea
+                            rows={3}
+                            value={visionForm.careerVision}
+                            onChange={(e) => setVisionForm({ ...visionForm, careerVision: e.target.value })}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block font-medium text-slate-700 mb-1">Strengths to Leverage</label>
+                          <textarea
+                            rows={3}
+                            value={visionForm.strengths}
+                            onChange={(e) => setVisionForm({ ...visionForm, strengths: e.target.value })}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block font-medium text-slate-700 mb-1">Areas for Targeted Growth</label>
+                          <textarea
+                            rows={3}
+                            value={visionForm.areasForGrowth}
+                            onChange={(e) => setVisionForm({ ...visionForm, areasForGrowth: e.target.value })}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block font-medium text-slate-700 mb-1">Learning Budget ($)</label>
+                          <input
+                            type="number"
+                            value={visionForm.budgetAllocated}
+                            onChange={(e) => setVisionForm({ ...visionForm, budgetAllocated: Number(e.target.value) })}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex justify-end gap-2 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setIsEditingVision(false)}
+                          className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-700 hover:bg-slate-100"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={isSubmitting}
+                          className="px-4 py-1.5 rounded-lg bg-indigo-600 text-xs font-semibold text-white hover:bg-indigo-700"
+                        >
+                          {isSubmitting ? "Saving..." : "Save Changes"}
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </div>
+              )}
+            </div>
+          </>
+        ) : null}
+      </div>
+    </div>
+  );
+}
