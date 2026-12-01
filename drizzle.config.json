@@ -2,6 +2,6 @@
   "dialect": "mysql",
   "schema": "./src/db/schema.ts",
   "dbCredentials": {
-    "url": "mysql://root:root@127.0.0.1:3306/app_db"
+    "url": "mysql://hrd:hrd@127.0.0.1:3306/hrd"
   }
 }

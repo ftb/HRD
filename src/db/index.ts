@@ -4,7 +4,7 @@ import * as schema from "./schema";
 
 // MariaDB connection string, e.g. mysql://user:password@127.0.0.1:3306/app_db
 // Create the database with: CREATE DATABASE app_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-const databaseUrl = process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/app_db";
+const databaseUrl = process.env.DATABASE_URL || "mysql://hrd:hrd@127.0.0.1:3306/hrd";
 
 const globalForDb = globalThis as typeof globalThis & {
   __hrdMariadbPool?: mysql.Pool;

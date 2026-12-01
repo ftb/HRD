@@ -1,5 +1,5 @@
 -- =====================================================================
--- TalentForge - Opzione B: Piani di Sviluppo Risorse Umane (HRDP & IDP)
+-- TalentForge - Piani di Sviluppo Risorse Umane (HRDP & IDP)
 -- Database Engine: MariaDB (10.11+ LTS / 11.x)
 -- Character Set: utf8mb4, Collation: utf8mb4_unicode_ci
 -- =====================================================================
@@ -405,6 +405,6 @@ INSERT INTO `target_roles` (`id`, `title`, `department`, `level`, `core_competen
 INSERT INTO `system_settings` (`key`, `value`, `description`) VALUES
 ('default_language', 'it', 'Lingua predefinita del portale (it, en, es, fr, de)'),
 ('organization_name', 'TalentForge Enterprise', 'Nome aziendale dell ente'),
-('project_specification', 'Opzione B - Piani di Sviluppo Risorse Umane (HRDP & IDP)', 'Project specification: Opzione B'),
+('project_specification', 'Piani di Sviluppo Risorse Umane (HRDP & IDP)', 'Project specification: beta'),
 ('database_engine', 'MariaDB 10.11+ LTS / PostgreSQL 15+', 'Database engine architecture'),
 ('default_plan_period', 'Annual 2026', 'Periodo del ciclo di pianificazione predefinito');

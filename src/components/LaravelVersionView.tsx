@@ -42,7 +42,7 @@ return [
     | Default Database Connection Name
     |--------------------------------------------------------------------------
     |
-    | Opzione B uses MariaDB as its primary enterprise database engine.
+    | App uses MariaDB as its primary enterprise database engine.
     | Laravel 11 natively provides first-class support for the 'mariadb' driver.
     |
     */
@@ -81,7 +81,7 @@ return [
         name: ".env.example",
         path: ".env.example",
         language: "bash",
-        content: `APP_NAME="TalentForge - Opzione B"
+        content: `APP_NAME="TalentForge"
 APP_ENV=local
 APP_KEY=base64:u3GZ69rV0E4V0zL2LgYmK8T1mGfR6Q8P1nL2M3V4W5X=
 APP_DEBUG=true
@@ -93,7 +93,7 @@ APP_FALLBACK_LOCALE=en
 LOG_CHANNEL=stack
 LOG_LEVEL=debug
 
-# Database configuration - MariaDB (Opzione B)
+# Database configuration - MariaDB
 DB_CONNECTION=mariadb
 DB_HOST=127.0.0.1
 DB_PORT=3306
@@ -141,7 +141,7 @@ volumes:
         name: "mariadb_opzione_b.sql",
         path: "database/mariadb_opzione_b.sql",
         language: "sql",
-        content: `-- MariaDB Schema and Seed for Opzione B (HRDP & IDP)
+        content: `-- MariaDB Schema and Seed (HRDP & IDP)
 CREATE DATABASE IF NOT EXISTS \`talentforge_db\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE \`talentforge_db\`;
 
@@ -758,7 +758,7 @@ Route::middleware(['web'])->group(function () {
               <span className="w-2 h-2 rounded-full bg-teal-400 animate-pulse" />
               Laravel 11 &bull; MariaDB 10.11+ LTS &bull; PHP 8.2+ &bull; Eloquent ORM
             </span>
-            <span className="text-xs text-slate-400">Opzione B: Piani di Sviluppo Risorse Umane</span>
+            <span className="text-xs text-slate-400">Piani di Sviluppo Risorse Umane</span>
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">{t.laravelTitle}</h1>
@@ -897,7 +897,7 @@ Route::middleware(['web'])->group(function () {
       <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4 text-xs">
         <div className="flex items-center gap-2">
           <Terminal className="w-5 h-5 text-teal-600" />
-          <h3 className="font-bold text-slate-900 text-base">Come Avviare la Versione Laravel di Opzione B con MariaDB</h3>
+          <h3 className="font-bold text-slate-900 text-base">Come Avviare la Versione Laravel con MariaDB</h3>
         </div>
 
         <div className="bg-slate-900 text-slate-200 p-4 rounded-2xl font-mono text-xs space-y-2 overflow-x-auto">
@@ -909,7 +909,7 @@ Route::middleware(['web'])->group(function () {
           <p className="text-emerald-400">composer install</p>
           <p className="text-slate-500"># 4. Configurare l&apos;ambiente per MariaDB e generare la chiave</p>
           <p className="text-emerald-400">cp .env.example .env && php artisan key:generate</p>
-          <p className="text-slate-500"># 5. Eseguire le 11 migrazioni e il seeder di Opzione B su MariaDB</p>
+          <p className="text-slate-500"># 5. Eseguire le 11 migrazioni e il seeder su MariaDB</p>
           <p className="text-emerald-400">php artisan migrate --seed</p>
           <p className="text-slate-500"># 6. Avviare il server Laravel</p>
           <p className="text-emerald-400">php artisan serve</p>

@@ -19,8 +19,8 @@ const DEFAULT_SETTINGS = [
   },
   {
     key: "project_specification",
-    value: "Opzione B - Piani di Sviluppo Risorse Umane (HRDP & IDP)",
-    description: "Project specification: Opzione B",
+    value: "Piani di Sviluppo Risorse Umane (HRDP & IDP)",
+    description: "Project specification:beta",
   },
   {
     key: "database_engine",

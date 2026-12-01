@@ -609,7 +609,7 @@ export default function HRDevelopmentPlansPage() {
           />
         )}
 
-        {/* TAB: LARAVEL VERSION (OPZIONE B) */}
+        {/* TAB: LARAVEL VERSION */}
         {currentTab === "laravel" && <LaravelVersionView />}
 
         {/* TAB 6: ADMINISTRATION SECTION - Restricted exclusively to administrator and hr_director roles */}

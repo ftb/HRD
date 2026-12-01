@@ -4,9 +4,9 @@ import "./globals.css";
 import { AppProvider } from "@/context/AppContext";
 
 export const metadata: Metadata = {
-  title: "TalentForge | Opzione B — Piani di Sviluppo Risorse Umane & IDP (MariaDB)",
+  title: "TalentForge | Piani di Sviluppo Risorse Umane & IDP (MariaDB)",
   description:
-    "Opzione B: Piattaforma aziendale multilingue per la gestione dei Piani di Sviluppo delle Risorse Umane (HRDP & IDP), architettura 70-20-10, matrice delle competenze e governance su MariaDB.",
+    "Piattaforma aziendale multilingue per la gestione dei Piani di Sviluppo delle Risorse Umane (HRDP & IDP), architettura 70-20-10, matrice delle competenze e governance su MariaDB.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
