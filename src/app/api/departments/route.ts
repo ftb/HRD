@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
+import { insertReturning } from "@/db/helpers";
 import { departments, employees, developmentPlans } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
 
 export async function GET(req: NextRequest) {
   try {
-    const auth = requireSession(req);
+    const auth = await requireSession(req);
     if ("response" in auth) return auth.response;
 
     const allDepts = await db.select().from(departments);
@@ -45,7 +46,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { name, code, budget, description, icon } = body;
 
-    if (!isAuthorizedAdminOrHr(req)) {
+    if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can add departments." },
         { status: 403 }
@@ -59,16 +60,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const [newDept] = await db
-      .insert(departments)
-      .values({
+    const newDept = await insertReturning(departments, {
         name,
         code: code.trim().toUpperCase(),
         budget: Number(budget) || 25000,
         description: description || "",
         icon: icon || "Briefcase",
-      })
-      .returning();
+      });
 
     return NextResponse.json(newDept, { status: 201 });
   } catch (error: unknown) {

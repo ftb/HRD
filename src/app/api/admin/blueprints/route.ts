@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
+import { insertReturning } from "@/db/helpers";
 import { careerBlueprints } from "@/db/schema";
 import { desc } from "drizzle-orm";
 import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
 
 export async function GET(req: NextRequest) {
   try {
-    const auth = requireSession(req);
+    const auth = await requireSession(req);
     if ("response" in auth) return auth.response;
 
     const list = await db.select().from(careerBlueprints).orderBy(desc(careerBlueprints.id));
@@ -47,7 +48,7 @@ export async function POST(req: NextRequest) {
       goals = [],
     } = body;
 
-    if (!isAuthorizedAdminOrHr(req)) {
+    if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can create career blueprints." },
         { status: 403 }
@@ -63,9 +64,7 @@ export async function POST(req: NextRequest) {
 
     const goalsJson = typeof goals === "string" ? goals : JSON.stringify(goals || []);
 
-    const [created] = await db
-      .insert(careerBlueprints)
-      .values({
+    const created = await insertReturning(careerBlueprints, {
         name,
         targetRole,
         departmentName,
@@ -75,8 +74,7 @@ export async function POST(req: NextRequest) {
         areasForGrowth,
         budgetAllocated: Number(budgetAllocated) || 2500,
         goalsJson,
-      })
-      .returning();
+      });
 
     return NextResponse.json(
       {

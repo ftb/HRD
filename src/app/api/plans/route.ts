@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
+import { insertReturning } from "@/db/helpers";
 import { developmentPlans, employees, departments, planGoals } from "@/db/schema";
 import { eq, desc, and } from "drizzle-orm";
 import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
@@ -7,7 +8,7 @@ import { getCallerName, canSeeSensitive } from "@/lib/employee-fields";
 
 export async function GET(req: NextRequest) {
   try {
-    const auth = requireSession(req);
+    const auth = await requireSession(req);
     if ("response" in auth) return auth.response;
     const { session } = auth;
 
@@ -147,7 +148,7 @@ export async function POST(req: NextRequest) {
     } = body;
 
     // RBAC: Only admin and hr can insert development plans
-    if (!isAuthorizedAdminOrHr(req)) {
+    if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can create development plans." },
         { status: 403 }
@@ -161,9 +162,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const [newPlan] = await db
-      .insert(developmentPlans)
-      .values({
+    const newPlan = await insertReturning(developmentPlans, {
         employeeId: parseInt(employeeId, 10),
         title,
         period: period || "Annual 2026",
@@ -182,8 +181,7 @@ export async function POST(req: NextRequest) {
         targetCompletionDate: targetCompletionDate || null,
         managerSignoff: false,
         employeeSignoff: false,
-      })
-      .returning();
+      });
 
     if (goals && Array.isArray(goals) && goals.length > 0) {
       const goalsToInsert = goals.map((g: any) => ({

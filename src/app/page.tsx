@@ -43,7 +43,7 @@ import {
 export default function HRDevelopmentPlansPage() {
   const { user, role, t } = useApp();
 
-  const [currentTab, setCurrentTab] = useState<string>("plans");
+  const [selectedTab, setCurrentTab] = useState<string>("plans");
   const [plans, setPlans] = useState<DevelopmentPlan[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -63,8 +63,12 @@ export default function HRDevelopmentPlansPage() {
 
   // Load all initial data
   const fetchData = async () => {
+    setLoading(true);
+    await fetchDataCore();
+  };
+
+  const fetchDataCore = async () => {
     try {
-      setLoading(true);
       const [plansRes, deptsRes, empsRes] = await Promise.all([
         fetch("/api/plans"),
         fetch("/api/departments"),
@@ -91,15 +95,12 @@ export default function HRDevelopmentPlansPage() {
   };
 
   useEffect(() => {
-    fetchData();
+    fetchDataCore();
   }, []);
 
   // Protect admin tab: only administrator and hr_director can access admin section
-  useEffect(() => {
-    if (role !== "administrator" && role !== "hr_director" && currentTab === "admin") {
-      setCurrentTab("plans");
-    }
-  }, [role, currentTab]);
+  const currentTab =
+    selectedTab === "admin" && role !== "administrator" && role !== "hr_director" ? "plans" : selectedTab;
 
   // Trigger Seeding
   const handleSeedData = async () => {

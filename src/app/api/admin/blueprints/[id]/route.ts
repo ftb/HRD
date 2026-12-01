@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
+import { updateReturning } from "@/db/helpers";
 import { careerBlueprints } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
@@ -13,7 +14,7 @@ export async function PATCH(
     const blueprintId = parseInt(id, 10);
     const body = await req.json();
 
-    if (!isAuthorizedAdminOrHr(req)) {
+    if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can modify career blueprints." },
         { status: 403 }
@@ -49,11 +50,7 @@ export async function PATCH(
       updateData.goalsJson = body.goalsJson;
     }
 
-    const [updated] = await db
-      .update(careerBlueprints)
-      .set(updateData)
-      .where(eq(careerBlueprints.id, blueprintId))
-      .returning();
+    const updated = await updateReturning(careerBlueprints, blueprintId, updateData);
 
     if (!updated) {
       return NextResponse.json({ error: "Blueprint not found" }, { status: 404 });
@@ -85,7 +82,7 @@ export async function DELETE(
     const { id } = await context.params;
     const blueprintId = parseInt(id, 10);
 
-    if (!isAuthorizedAdminOrHr(req)) {
+    if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can delete career blueprints." },
         { status: 403 }

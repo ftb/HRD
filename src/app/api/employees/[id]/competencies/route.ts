@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
+import { insertReturning, updateReturning } from "@/db/helpers";
 import { employeeCompetencies } from "@/db/schema";
 import { eq, and } from "drizzle-orm";
 import { requireSession } from "@/lib/auth-check";
@@ -10,7 +11,7 @@ export async function POST(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const auth = requireSession(req);
+    const auth = await requireSession(req);
     if ("response" in auth) return auth.response;
     const { session } = auth;
 
@@ -54,31 +55,24 @@ export async function POST(
     const today = new Date().toISOString().split("T")[0];
 
     if (existing) {
-      const [updated] = await db
-        .update(employeeCompetencies)
-        .set({
+      const updated = await updateReturning(employeeCompetencies, existing.id, {
           currentScore: Number(currentScore),
           targetScore: targetScore !== undefined ? Number(targetScore) : existing.targetScore,
           notes: notes !== undefined ? notes : existing.notes,
           lastAssessedDate: today,
           updatedAt: new Date(),
-        })
-        .where(eq(employeeCompetencies.id, existing.id))
-        .returning();
+        });
 
       return NextResponse.json(updated);
     } else {
-      const [inserted] = await db
-        .insert(employeeCompetencies)
-        .values({
+      const inserted = await insertReturning(employeeCompetencies, {
           employeeId,
           competencyId: parseInt(competencyId, 10),
           currentScore: Number(currentScore),
           targetScore: targetScore !== undefined ? Number(targetScore) : 4,
           notes: notes || "",
           lastAssessedDate: today,
-        })
-        .returning();
+        });
 
       return NextResponse.json(inserted, { status: 201 });
     }

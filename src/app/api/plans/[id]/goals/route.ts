@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
+import { insertReturning } from "@/db/helpers";
 import { planGoals, developmentPlans } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
@@ -27,7 +28,7 @@ export async function POST(
     } = body;
 
     // RBAC: only admin and hr can insert development plan goals
-    if (!isAuthorizedAdminOrHr(req)) {
+    if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can add development plan milestones." },
         { status: 403 }
@@ -38,9 +39,7 @@ export async function POST(
       return NextResponse.json({ error: "Goal title is required" }, { status: 400 });
     }
 
-    const [newGoal] = await db
-      .insert(planGoals)
-      .values({
+    const newGoal = await insertReturning(planGoals, {
         planId,
         title,
         frameworkCategory,
@@ -52,8 +51,7 @@ export async function POST(
         evidenceNotes,
         estimatedHours: Number(estimatedHours) || 0,
         cost: Number(cost) || 0,
-      })
-      .returning();
+      });
 
     // Recalculate plan completion percentage
     const allGoals = await db.select().from(planGoals).where(eq(planGoals.planId, planId));

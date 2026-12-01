@@ -3,7 +3,7 @@ import { count } from "drizzle-orm";
 import { db } from "@/db";
 import { employees } from "@/db/schema";
 import { seedDatabase } from "@/lib/seed-data";
-import { readSession } from "@/lib/session";
+import { requireSession } from "@/lib/auth-check";
 
 // Seeding truncates every table, so there is deliberately no GET handler.
 export async function POST(req: NextRequest) {
@@ -16,11 +16,11 @@ export async function POST(req: NextRequest) {
     // Allowed on a completely empty database (first run), otherwise administrators only.
     const [{ total }] = await db.select({ total: count() }).from(employees);
     if (total > 0) {
-      const session = readSession(req);
-      if (!session) {
+      const auth = await requireSession(req);
+      if ("response" in auth) {
         return NextResponse.json({ success: false, error: "Authentication required" }, { status: 401 });
       }
-      if (session.role !== "administrator") {
+      if (auth.session.role !== "administrator") {
         return NextResponse.json({ success: false, error: "Forbidden: administrators only" }, { status: 403 });
       }
     }

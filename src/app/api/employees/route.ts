@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
+import { insertReturning } from "@/db/helpers";
 import { employees, departments, developmentPlans } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { randomBytes } from "node:crypto";
@@ -14,7 +15,7 @@ import { hashPassword } from "@/lib/password";
 
 export async function GET(req: NextRequest) {
   try {
-    const auth = requireSession(req);
+    const auth = await requireSession(req);
     if ("response" in auth) return auth.response;
     const { session } = auth;
 
@@ -66,7 +67,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { name, email: rawEmail, departmentId, title, level = "Mid-Level", managerName = "", bio = "", password } = body;
 
-    if (!isAuthorizedAdminOrHr(req)) {
+    if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can onboard team members." },
         { status: 403 }
@@ -90,9 +91,7 @@ export async function POST(req: NextRequest) {
     const temporaryPassword = password ? undefined : randomBytes(12).toString("base64url");
     const passwordHash = await hashPassword(password ?? temporaryPassword!);
 
-    const [created] = await db
-      .insert(employees)
-      .values({
+    const created = await insertReturning(employees, {
         name,
         email,
         password: passwordHash,
@@ -103,8 +102,7 @@ export async function POST(req: NextRequest) {
         bio,
         avatarUrl: `https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=256&h=256&q=80`,
         status: "active",
-      })
-      .returning();
+      });
 
     const { password: _password, ...newEmp } = created;
 

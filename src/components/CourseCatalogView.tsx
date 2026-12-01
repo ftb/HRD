@@ -54,8 +54,12 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
   });
 
   const fetchCourses = async () => {
+    setLoading(true);
+    await fetchCoursesCore();
+  };
+
+  const fetchCoursesCore = async () => {
     try {
-      setLoading(true);
       const res = await fetch("/api/courses");
       if (res.ok) {
         const data = await res.json();
@@ -69,7 +73,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
   };
 
   useEffect(() => {
-    fetchCourses();
+    fetchCoursesCore();
   }, []);
 
   const handleOpenAssign = (course: TrainingCourse) => {

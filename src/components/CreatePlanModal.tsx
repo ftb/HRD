@@ -63,12 +63,8 @@ export function CreatePlanModal({
       .catch(() => {});
   }, []);
 
-  // Sync default employee when employees list changes
-  React.useEffect(() => {
-    if (employees.length > 0 && !employeeId) {
-      setEmployeeId(String(employees[0].id));
-    }
-  }, [employees, employeeId]);
+  // Default to the first employee until one is picked explicitly
+  const effectiveEmployeeId = employeeId || (employees.length > 0 ? String(employees[0].id) : "");
 
   if (!isOpen) return null;
 
@@ -90,7 +86,7 @@ export function CreatePlanModal({
       return;
     }
 
-    if (!employeeId || !title || !targetRole) {
+    if (!effectiveEmployeeId || !title || !targetRole) {
       setError("Please select an employee and fill in the title and target role.");
       return;
     }
@@ -110,7 +106,7 @@ export function CreatePlanModal({
       }
 
       const payload = {
-        employeeId: parseInt(employeeId, 10),
+        employeeId: parseInt(effectiveEmployeeId, 10),
         title,
         targetRole,
         period,
@@ -210,7 +206,7 @@ export function CreatePlanModal({
               <label className="block font-medium text-slate-700 mb-1">Target Team Member *</label>
               <select
                 required
-                value={employeeId}
+                value={effectiveEmployeeId}
                 onChange={(e) => setEmployeeId(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
               >

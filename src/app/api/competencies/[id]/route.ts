@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
+import { updateReturning } from "@/db/helpers";
 import { competencies } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
@@ -13,7 +14,7 @@ export async function PATCH(
     const compId = parseInt(id, 10);
     const body = await req.json();
 
-    if (!isAuthorizedAdminOrHr(req)) {
+    if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can modify competencies." },
         { status: 403 }
@@ -29,11 +30,7 @@ export async function PATCH(
       }
     }
 
-    const [updated] = await db
-      .update(competencies)
-      .set(updateData)
-      .where(eq(competencies.id, compId))
-      .returning();
+    const updated = await updateReturning(competencies, compId, updateData);
 
     if (!updated) {
       return NextResponse.json({ error: "Competency not found" }, { status: 404 });
@@ -55,7 +52,7 @@ export async function DELETE(
     const { id } = await context.params;
     const compId = parseInt(id, 10);
 
-    if (!isAuthorizedAdminOrHr(req)) {
+    if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can delete competencies." },
         { status: 403 }

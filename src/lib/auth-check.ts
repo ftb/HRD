@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readSession, SessionData } from "@/lib/session";
+import { eq } from "drizzle-orm";
+import { db } from "@/db";
+import { employees } from "@/db/schema";
+import { clearSessionCookie, readSession, SessionData } from "@/lib/session";
 
 const PRIVILEGED_ROLES = ["administrator", "hr_director"];
 
@@ -8,19 +11,36 @@ export function isPrivilegedRole(role: string | undefined | null): boolean {
 }
 
 /**
- * Deny by default: access is granted only when the request carries a valid
- * server-issued session whose role is administrator or hr_director.
+ * Returns the caller's session, or a 401 response to return from the handler.
+ *
+ * The signed cookie only proves who the caller is. The role is read from the database on every
+ * request, so a demoted or deleted user loses access immediately instead of when the cookie expires.
  * A role sent by the client (body or header) is never read.
  */
-export function isAuthorizedAdminOrHr(req: NextRequest): boolean {
-  return isPrivilegedRole(readSession(req)?.role);
-}
-
-/** Returns the session, or a 401 response to return from the handler. */
-export function requireSession(req: NextRequest): { session: SessionData } | { response: NextResponse } {
-  const session = readSession(req);
-  if (!session) {
+export async function requireSession(
+  req: NextRequest
+): Promise<{ session: SessionData } | { response: NextResponse }> {
+  const cookie = readSession(req);
+  if (!cookie) {
     return { response: NextResponse.json({ error: "Authentication required" }, { status: 401 }) };
   }
-  return { session };
+
+  const [user] = await db
+    .select({ role: employees.role })
+    .from(employees)
+    .where(eq(employees.id, cookie.uid));
+
+  if (!user) {
+    const response = NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    clearSessionCookie(response);
+    return { response };
+  }
+
+  return { session: { ...cookie, role: user.role } };
+}
+
+/** Deny by default: true only for a signed-in user who is currently an administrator or hr_director. */
+export async function isAuthorizedAdminOrHr(req: NextRequest): Promise<boolean> {
+  const auth = await requireSession(req);
+  return "session" in auth && isPrivilegedRole(auth.session.role);
 }

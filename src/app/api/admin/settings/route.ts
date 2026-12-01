@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
+import { insertReturning, updateReturning } from "@/db/helpers";
 import { systemSettings } from "@/db/schema";
 import { eq } from "drizzle-orm";
-import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
-import { readSession } from "@/lib/session";
+import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
+
 
 const DEFAULT_SETTINGS = [
   {
@@ -23,7 +24,7 @@ const DEFAULT_SETTINGS = [
   },
   {
     key: "database_engine",
-    value: "MariaDB 10.11+ LTS / PostgreSQL 15+",
+    value: "MariaDB 10.11+ LTS",
     description: "Database engine architecture",
   },
   {
@@ -49,7 +50,7 @@ export async function GET(req: NextRequest) {
 
     // Before sign-in only the values the login screen needs are exposed.
     const PUBLIC_KEYS = ["default_language", "organization_name"];
-    if (!readSession(req)) {
+    if (!("session" in (await requireSession(req)))) {
       settings = settings.filter((s) => PUBLIC_KEYS.includes(s.key));
     }
 
@@ -75,7 +76,7 @@ export async function PATCH(req: NextRequest) {
     const body = await req.json();
     const { key, value } = body;
 
-    if (!isAuthorizedAdminOrHr(req)) {
+    if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can update system settings." },
         { status: 403 }
@@ -95,25 +96,18 @@ export async function PATCH(req: NextRequest) {
       .where(eq(systemSettings.key, key));
 
     if (existing) {
-      const [updated] = await db
-        .update(systemSettings)
-        .set({
-          value: String(value),
-          updatedAt: new Date(),
-        })
-        .where(eq(systemSettings.key, key))
-        .returning();
+      const updated = await updateReturning(systemSettings, existing.id, {
+        value: String(value),
+        updatedAt: new Date(),
+      });
 
       return NextResponse.json(updated);
     } else {
-      const [created] = await db
-        .insert(systemSettings)
-        .values({
+      const created = await insertReturning(systemSettings, {
           key,
           value: String(value),
           description: body.description || "",
-        })
-        .returning();
+        });
 
       return NextResponse.json(created, { status: 201 });
     }
