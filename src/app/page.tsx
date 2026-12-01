@@ -110,6 +110,10 @@ export default function HRDevelopmentPlansPage() {
       if (res.ok) {
         showToast("Demo HR development plans and competencies successfully reloaded!");
         await fetchData();
+      } else if (res.status === 409) {
+        showToast("Seeding is already in progress, please wait.");
+      } else {
+        showToast("Seeding failed. Check the server log for details.");
       }
     } catch (err) {
       console.error("Seeding error:", err);
