@@ -27,8 +27,12 @@ export function AnalyticsView() {
   const [error, setError] = useState<string | null>(null);
 
   const fetchAnalytics = async () => {
+    setLoading(true);
+    await fetchAnalyticsCore();
+  };
+
+  const fetchAnalyticsCore = async () => {
     try {
-      setLoading(true);
       const res = await fetch("/api/analytics");
       if (!res.ok) throw new Error("Failed to load analytics");
       const json = await res.json();
@@ -41,7 +45,7 @@ export function AnalyticsView() {
   };
 
   useEffect(() => {
-    fetchAnalytics();
+    fetchAnalyticsCore();
   }, []);
 
   if (loading) {

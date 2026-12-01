@@ -815,7 +815,7 @@ Route::middleware(['web'])->group(function () {
           </div>
           <h3 className="font-bold text-slate-900 text-sm">Ruoli & Gatekeeper</h3>
           <p className="text-slate-600 leading-relaxed">
-            Middleware <code>EnsureUserIsAdministrator</code> per proteggere l'area <code>/admin</code> (riservata al ruolo <code>administrator</code>).
+            Middleware <code>EnsureUserIsAdministrator</code> per proteggere l&apos;area <code>/admin</code> (riservata al ruolo <code>administrator</code>).
           </p>
         </div>
 

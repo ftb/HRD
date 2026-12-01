@@ -36,6 +36,12 @@ interface PlanDetailModalProps {
 
 import { useApp } from "@/context/AppContext";
 
+async function requestPlan(planId: number) {
+  const res = await fetch(`/api/plans/${planId}`);
+  if (!res.ok) throw new Error("Failed to load plan details");
+  return res.json();
+}
+
 export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailModalProps) {
   const { t, role } = useApp();
   const canManagePlan = role === "administrator" || role === "hr_director";
@@ -84,38 +90,56 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
 
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
-  // Load plan details
+  // Copy a freshly loaded plan into component state
+  const applyPlan = React.useCallback((data: any) => {
+    setPlan(data);
+    setVisionForm({
+      careerVision: data.careerVision || "",
+      strengths: data.strengths || "",
+      areasForGrowth: data.areasForGrowth || "",
+      targetRole: data.targetRole || "",
+      period: data.period || "",
+      budgetAllocated: data.budgetAllocated || 2000,
+    });
+    // Pre-fill reviewer name if mentor is known
+    if (data.mentorName) {
+      setReviewForm((prev) => ({ ...prev, reviewerName: data.mentorName || "" }));
+    }
+  }, []);
+
+  // Re-fetch with a visible loading state (used after edits)
   const fetchPlanDetail = React.useCallback(async () => {
     if (!planId) return;
     try {
       setLoading(true);
       setError(null);
-      const res = await fetch(`/api/plans/${planId}`);
-      if (!res.ok) throw new Error("Failed to load plan details");
-      const data = await res.json();
-      setPlan(data);
-      setVisionForm({
-        careerVision: data.careerVision || "",
-        strengths: data.strengths || "",
-        areasForGrowth: data.areasForGrowth || "",
-        targetRole: data.targetRole || "",
-        period: data.period || "",
-        budgetAllocated: data.budgetAllocated || 2000,
-      });
-      // Pre-fill reviewer name if mentor is known
-      if (data.mentorName) {
-        setReviewForm((prev) => ({ ...prev, reviewerName: data.mentorName || "" }));
-      }
+      applyPlan(await requestPlan(planId));
     } catch (err: any) {
       setError(err.message || "Something went wrong");
     } finally {
       setLoading(false);
     }
-  }, [planId]);
+  }, [planId, applyPlan]);
 
+  // Load the plan when the modal opens or points at another plan. State is only set from the
+  // promise callbacks, and ignored if the plan changed or the modal closed in the meantime.
   React.useEffect(() => {
-    fetchPlanDetail();
-  }, [fetchPlanDetail]);
+    if (!planId) return;
+    let cancelled = false;
+    requestPlan(planId)
+      .then((data) => {
+        if (!cancelled) applyPlan(data);
+      })
+      .catch((err: any) => {
+        if (!cancelled) setError(err.message || "Something went wrong");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [planId, applyPlan]);
 
   if (!planId) return null;
 

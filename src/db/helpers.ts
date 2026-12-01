@@ -11,9 +11,7 @@ export async function insertReturning<T extends TableWithId>(
   table: T,
   values: T["$inferInsert"]
 ): Promise<T["$inferSelect"]> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [{ id }] = (await (db.insert(table).values(values) as any).$returningId()) as { id: number }[];
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [row] = await (db.select().from(table as any).where(eq(table.id, id)) as any);
   return row;
 }
@@ -24,9 +22,7 @@ export async function updateReturning<T extends TableWithId>(
   id: number,
   values: Partial<T["$inferInsert"]>
 ): Promise<T["$inferSelect"] | undefined> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   await (db.update(table).set(values as any) as any).where(eq(table.id, id));
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [row] = await (db.select().from(table as any).where(eq(table.id, id)) as any);
   return row;
 }

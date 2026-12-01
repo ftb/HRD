@@ -41,8 +41,12 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const fetchCompetencies = async () => {
+    setLoading(true);
+    await fetchCompetenciesCore();
+  };
+
+  const fetchCompetenciesCore = async () => {
     try {
-      setLoading(true);
       const res = await fetch("/api/competencies");
       if (res.ok) {
         const data = await res.json();
@@ -56,7 +60,7 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
   };
 
   useEffect(() => {
-    fetchCompetencies();
+    fetchCompetenciesCore();
   }, []);
 
   const handleOpenAssess = (comp: Competency) => {

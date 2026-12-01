@@ -137,8 +137,12 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
   // Load all tables
   const loadAdminData = async () => {
+    setLoading(true);
+    await loadAdminDataCore();
+  };
+
+  const loadAdminDataCore = async () => {
     try {
-      setLoading(true);
       const [bpRes, trRes, compRes, deptRes, crsRes, stRes] = await Promise.all([
         fetch("/api/admin/blueprints"),
         fetch("/api/admin/targets"),
@@ -201,7 +205,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
   };
 
   useEffect(() => {
-    loadAdminData();
+    loadAdminDataCore();
   }, []);
 
   const notify = (message: string, type: "success" | "error" = "success") => {
