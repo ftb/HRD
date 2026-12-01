@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
+import { insertReturning } from "@/db/helpers";
 import { developmentPlans, employees, departments, planGoals } from "@/db/schema";
 import { eq, desc, and } from "drizzle-orm";
 import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
@@ -161,9 +162,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const [newPlan] = await db
-      .insert(developmentPlans)
-      .values({
+    const newPlan = await insertReturning(developmentPlans, {
         employeeId: parseInt(employeeId, 10),
         title,
         period: period || "Annual 2026",
@@ -182,8 +181,7 @@ export async function POST(req: NextRequest) {
         targetCompletionDate: targetCompletionDate || null,
         managerSignoff: false,
         employeeSignoff: false,
-      })
-      .returning();
+      });
 
     if (goals && Array.isArray(goals) && goals.length > 0) {
       const goalsToInsert = goals.map((g: any) => ({

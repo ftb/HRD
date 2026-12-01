@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
+import { updateReturning } from "@/db/helpers";
 import { competencies } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
@@ -29,11 +30,7 @@ export async function PATCH(
       }
     }
 
-    const [updated] = await db
-      .update(competencies)
-      .set(updateData)
-      .where(eq(competencies.id, compId))
-      .returning();
+    const updated = await updateReturning(competencies, compId, updateData);
 
     if (!updated) {
       return NextResponse.json({ error: "Competency not found" }, { status: 404 });

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
+import { updateReturning } from "@/db/helpers";
 import { targetRoles } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
@@ -43,11 +44,7 @@ export async function PATCH(
       }
     }
 
-    const [updated] = await db
-      .update(targetRoles)
-      .set(updateData)
-      .where(eq(targetRoles.id, targetId))
-      .returning();
+    const updated = await updateReturning(targetRoles, targetId, updateData);
 
     if (!updated) {
       return NextResponse.json({ error: "Target role not found" }, { status: 404 });

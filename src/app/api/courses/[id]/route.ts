@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
+import { updateReturning } from "@/db/helpers";
 import { trainingCourses } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
@@ -48,11 +49,7 @@ export async function PATCH(
       }
     }
 
-    const [updated] = await db
-      .update(trainingCourses)
-      .set(updateData)
-      .where(eq(trainingCourses.id, courseId))
-      .returning();
+    const updated = await updateReturning(trainingCourses, courseId, updateData);
 
     if (!updated) {
       return NextResponse.json({ error: "Course not found" }, { status: 404 });

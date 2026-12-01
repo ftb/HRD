@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
+import { insertReturning } from "@/db/helpers";
 import { trainingCourses } from "@/db/schema";
 import { desc, eq } from "drizzle-orm";
 import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
@@ -65,9 +66,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Title and provider are required" }, { status: 400 });
     }
 
-    const [newCourse] = await db
-      .insert(trainingCourses)
-      .values({
+    const newCourse = await insertReturning(trainingCourses, {
         title,
         provider,
         category,
@@ -79,8 +78,7 @@ export async function POST(req: NextRequest) {
         skillsCovered,
         certificationOffered: Boolean(certificationOffered),
         url,
-      })
-      .returning();
+      });
 
     return NextResponse.json(newCourse, { status: 201 });
   } catch (error: unknown) {

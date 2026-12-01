@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
+import { insertReturning } from "@/db/helpers";
 import { planReviews, developmentPlans } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { requireSession } from "@/lib/auth-check";
@@ -60,9 +61,7 @@ export async function POST(
       );
     }
 
-    const [newReview] = await db
-      .insert(planReviews)
-      .values({
+    const newReview = await insertReturning(planReviews, {
         planId,
         reviewerName,
         reviewerRole,
@@ -73,8 +72,7 @@ export async function POST(
         employeeReflections,
         nextMilestones,
         status,
-      })
-      .returning();
+      });
 
     // Touch plan's updatedAt
     await db

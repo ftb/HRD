@@ -1,5 +1,5 @@
 {
-  "name": "nextjs-postgresql-template",
+  "name": "nextjs-mariadb-template",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -14,14 +14,12 @@
     "lucide-react": "^1.80.0",
     "mysql2": "^3.24.6",
     "next": "16.4.2",
-    "pg": "8.20.0",
     "react": "19.2.6",
     "react-dom": "19.2.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.1.17",
     "@types/node": "22.19.15",
-    "@types/pg": "8.18.0",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "drizzle-kit": "0.31.10",

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
+import { updateReturning } from "@/db/helpers";
 import {
   developmentPlans,
   employees,
@@ -217,11 +218,7 @@ export async function PATCH(
       }
     }
 
-    const [updated] = await db
-      .update(developmentPlans)
-      .set(updateData)
-      .where(eq(developmentPlans.id, planId))
-      .returning();
+    const updated = await updateReturning(developmentPlans, planId, updateData);
 
     return NextResponse.json(updated);
   } catch (error: unknown) {

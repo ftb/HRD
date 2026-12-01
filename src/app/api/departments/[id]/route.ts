@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
+import { updateReturning } from "@/db/helpers";
 import { departments } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
@@ -35,11 +36,7 @@ export async function PATCH(
       }
     }
 
-    const [updated] = await db
-      .update(departments)
-      .set(updateData)
-      .where(eq(departments.id, deptId))
-      .returning();
+    const updated = await updateReturning(departments, deptId, updateData);
 
     if (!updated) {
       return NextResponse.json({ error: "Department not found" }, { status: 404 });

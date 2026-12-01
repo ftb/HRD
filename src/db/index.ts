@@ -1,21 +1,28 @@
-import { drizzle } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
+import { drizzle } from "drizzle-orm/mysql2";
+import mysql from "mysql2/promise";
 import * as schema from "./schema";
 
-const databaseUrl = process.env.DATABASE_URL || "postgresql://postgres:postgres@127.0.0.1:5432/app_db";
+// MariaDB connection string, e.g. mysql://user:password@127.0.0.1:3306/app_db
+// Create the database with: CREATE DATABASE app_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+const databaseUrl = process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/app_db";
 
 const globalForDb = globalThis as typeof globalThis & {
-  __arenaNextJsPostgresqlPool?: Pool;
+  __hrdMariadbPool?: mysql.Pool;
 };
 
-export const pool =
-  globalForDb.__arenaNextJsPostgresqlPool ??
-  new Pool({
-    connectionString: databaseUrl,
+function createPool(): mysql.Pool {
+  const created = mysql.createPool({ uri: databaseUrl, connectionLimit: 10, timezone: "Z" });
+  // Keep every session in UTC so TIMESTAMP columns round-trip identically on any server time zone.
+  created.pool.on("connection", (conn) => {
+    conn.query("SET time_zone = '+00:00'");
   });
-
-if (process.env.NODE_ENV !== "production") {
-  globalForDb.__arenaNextJsPostgresqlPool = pool;
+  return created;
 }
 
-export const db = drizzle(pool, { schema });
+export const pool = globalForDb.__hrdMariadbPool ?? createPool();
+
+if (process.env.NODE_ENV !== "production") {
+  globalForDb.__hrdMariadbPool = pool;
+}
+
+export const db = drizzle(pool, { schema, mode: "default" });

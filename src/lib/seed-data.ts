@@ -25,24 +25,27 @@ export async function seedDatabase() {
   }
   const demoPasswordHash = await hashPassword(demoPassword);
 
-  // Safe truncation compatible with both PostgreSQL and MariaDB
-  try {
-    await db.execute(sql`TRUNCATE TABLE career_blueprints, target_roles, plan_reviews, plan_goals, development_plans, employee_competencies, competencies, employees, departments, training_courses, system_settings RESTART IDENTITY CASCADE`);
-  } catch {
-    await db.execute(sql`SET FOREIGN_KEY_CHECKS = 0`);
-    await db.execute(sql`TRUNCATE TABLE plan_reviews`);
-    await db.execute(sql`TRUNCATE TABLE plan_goals`);
-    await db.execute(sql`TRUNCATE TABLE development_plans`);
-    await db.execute(sql`TRUNCATE TABLE employee_competencies`);
-    await db.execute(sql`TRUNCATE TABLE competencies`);
-    await db.execute(sql`TRUNCATE TABLE employees`);
-    await db.execute(sql`TRUNCATE TABLE departments`);
-    await db.execute(sql`TRUNCATE TABLE training_courses`);
-    await db.execute(sql`TRUNCATE TABLE career_blueprints`);
-    await db.execute(sql`TRUNCATE TABLE target_roles`);
-    await db.execute(sql`TRUNCATE TABLE system_settings`);
-    await db.execute(sql`SET FOREIGN_KEY_CHECKS = 1`);
-  }
+  // Empty every table and reset auto-increment counters. Foreign key checks are a per-connection
+  // setting, so everything runs inside one transaction (a single pooled connection).
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`SET FOREIGN_KEY_CHECKS = 0`);
+    for (const table of [
+      "plan_reviews",
+      "plan_goals",
+      "development_plans",
+      "employee_competencies",
+      "competencies",
+      "employees",
+      "departments",
+      "training_courses",
+      "career_blueprints",
+      "target_roles",
+      "system_settings",
+    ]) {
+      await tx.execute(sql.raw(`TRUNCATE TABLE ${table}`));
+    }
+    await tx.execute(sql`SET FOREIGN_KEY_CHECKS = 1`);
+  });
 
   // 1. Departments
   await db

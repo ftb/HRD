@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
+import { insertReturning } from "@/db/helpers";
 import { targetRoles } from "@/db/schema";
 import { desc } from "drizzle-orm";
 import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
@@ -46,9 +47,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const [created] = await db
-      .insert(targetRoles)
-      .values({
+    const created = await insertReturning(targetRoles, {
         title,
         department,
         level,
@@ -57,8 +56,7 @@ export async function POST(req: NextRequest) {
         targetAnnualBudget: Number(targetAnnualBudget) || 2500,
         experienceYears,
         description,
-      })
-      .returning();
+      });
 
     return NextResponse.json(created, { status: 201 });
   } catch (error: unknown) {

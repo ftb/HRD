@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
+import { insertReturning } from "@/db/helpers";
 import { departments, employees, developmentPlans } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
@@ -59,16 +60,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const [newDept] = await db
-      .insert(departments)
-      .values({
+    const newDept = await insertReturning(departments, {
         name,
         code: code.trim().toUpperCase(),
         budget: Number(budget) || 25000,
         description: description || "",
         icon: icon || "Briefcase",
-      })
-      .returning();
+      });
 
     return NextResponse.json(newDept, { status: 201 });
   } catch (error: unknown) {

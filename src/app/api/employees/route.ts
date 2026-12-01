@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
+import { insertReturning } from "@/db/helpers";
 import { employees, departments, developmentPlans } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { randomBytes } from "node:crypto";
@@ -90,9 +91,7 @@ export async function POST(req: NextRequest) {
     const temporaryPassword = password ? undefined : randomBytes(12).toString("base64url");
     const passwordHash = await hashPassword(password ?? temporaryPassword!);
 
-    const [created] = await db
-      .insert(employees)
-      .values({
+    const created = await insertReturning(employees, {
         name,
         email,
         password: passwordHash,
@@ -103,8 +102,7 @@ export async function POST(req: NextRequest) {
         bio,
         avatarUrl: `https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=256&h=256&q=80`,
         status: "active",
-      })
-      .returning();
+      });
 
     const { password: _password, ...newEmp } = created;
 

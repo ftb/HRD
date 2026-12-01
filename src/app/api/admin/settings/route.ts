@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
+import { insertReturning, updateReturning } from "@/db/helpers";
 import { systemSettings } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
@@ -23,7 +24,7 @@ const DEFAULT_SETTINGS = [
   },
   {
     key: "database_engine",
-    value: "MariaDB 10.11+ LTS / PostgreSQL 15+",
+    value: "MariaDB 10.11+ LTS",
     description: "Database engine architecture",
   },
   {
@@ -95,25 +96,18 @@ export async function PATCH(req: NextRequest) {
       .where(eq(systemSettings.key, key));
 
     if (existing) {
-      const [updated] = await db
-        .update(systemSettings)
-        .set({
-          value: String(value),
-          updatedAt: new Date(),
-        })
-        .where(eq(systemSettings.key, key))
-        .returning();
+      const updated = await updateReturning(systemSettings, existing.id, {
+        value: String(value),
+        updatedAt: new Date(),
+      });
 
       return NextResponse.json(updated);
     } else {
-      const [created] = await db
-        .insert(systemSettings)
-        .values({
+      const created = await insertReturning(systemSettings, {
           key,
           value: String(value),
           description: body.description || "",
-        })
-        .returning();
+        });
 
       return NextResponse.json(created, { status: 201 });
     }
