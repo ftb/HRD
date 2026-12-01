@@ -14,7 +14,7 @@ export async function PATCH(
     const blueprintId = parseInt(id, 10);
     const body = await req.json();
 
-    if (!isAuthorizedAdminOrHr(req)) {
+    if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can modify career blueprints." },
         { status: 403 }
@@ -82,7 +82,7 @@ export async function DELETE(
     const { id } = await context.params;
     const blueprintId = parseInt(id, 10);
 
-    if (!isAuthorizedAdminOrHr(req)) {
+    if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can delete career blueprints." },
         { status: 403 }

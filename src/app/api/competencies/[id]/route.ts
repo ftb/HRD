@@ -14,7 +14,7 @@ export async function PATCH(
     const compId = parseInt(id, 10);
     const body = await req.json();
 
-    if (!isAuthorizedAdminOrHr(req)) {
+    if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can modify competencies." },
         { status: 403 }
@@ -52,7 +52,7 @@ export async function DELETE(
     const { id } = await context.params;
     const compId = parseInt(id, 10);
 
-    if (!isAuthorizedAdminOrHr(req)) {
+    if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can delete competencies." },
         { status: 403 }

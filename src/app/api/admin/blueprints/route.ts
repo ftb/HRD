@@ -7,7 +7,7 @@ import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
 
 export async function GET(req: NextRequest) {
   try {
-    const auth = requireSession(req);
+    const auth = await requireSession(req);
     if ("response" in auth) return auth.response;
 
     const list = await db.select().from(careerBlueprints).orderBy(desc(careerBlueprints.id));
@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
       goals = [],
     } = body;
 
-    if (!isAuthorizedAdminOrHr(req)) {
+    if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can create career blueprints." },
         { status: 403 }

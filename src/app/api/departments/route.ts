@@ -7,7 +7,7 @@ import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
 
 export async function GET(req: NextRequest) {
   try {
-    const auth = requireSession(req);
+    const auth = await requireSession(req);
     if ("response" in auth) return auth.response;
 
     const allDepts = await db.select().from(departments);
@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { name, code, budget, description, icon } = body;
 
-    if (!isAuthorizedAdminOrHr(req)) {
+    if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can add departments." },
         { status: 403 }

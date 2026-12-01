@@ -7,7 +7,7 @@ import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
 
 export async function GET(req: NextRequest) {
   try {
-    const auth = requireSession(req);
+    const auth = await requireSession(req);
     if ("response" in auth) return auth.response;
 
     const allCompetencies = await db.select().from(competencies);
@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { name, category, description, benchmarks } = body;
 
-    if (!isAuthorizedAdminOrHr(req)) {
+    if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can add competencies." },
         { status: 403 }

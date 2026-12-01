@@ -15,7 +15,7 @@ import { hashPassword } from "@/lib/password";
 
 export async function GET(req: NextRequest) {
   try {
-    const auth = requireSession(req);
+    const auth = await requireSession(req);
     if ("response" in auth) return auth.response;
     const { session } = auth;
 
@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { name, email: rawEmail, departmentId, title, level = "Mid-Level", managerName = "", bio = "", password } = body;
 
-    if (!isAuthorizedAdminOrHr(req)) {
+    if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can onboard team members." },
         { status: 403 }

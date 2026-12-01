@@ -14,7 +14,7 @@ export async function PATCH(
     const courseId = parseInt(id, 10);
     const body = await req.json();
 
-    if (!isAuthorizedAdminOrHr(req)) {
+    if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can modify training courses." },
         { status: 403 }
@@ -71,7 +71,7 @@ export async function DELETE(
     const { id } = await context.params;
     const courseId = parseInt(id, 10);
 
-    if (!isAuthorizedAdminOrHr(req)) {
+    if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can delete training courses." },
         { status: 403 }

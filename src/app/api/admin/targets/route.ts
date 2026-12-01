@@ -7,7 +7,7 @@ import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
 
 export async function GET(req: NextRequest) {
   try {
-    const auth = requireSession(req);
+    const auth = await requireSession(req);
     if ("response" in auth) return auth.response;
 
     const list = await db.select().from(targetRoles).orderBy(desc(targetRoles.id));
@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
       description = "",
     } = body;
 
-    if (!isAuthorizedAdminOrHr(req)) {
+    if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can add target roles." },
         { status: 403 }

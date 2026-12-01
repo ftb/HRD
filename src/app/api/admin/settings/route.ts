@@ -3,8 +3,8 @@ import { db } from "@/db";
 import { insertReturning, updateReturning } from "@/db/helpers";
 import { systemSettings } from "@/db/schema";
 import { eq } from "drizzle-orm";
-import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
-import { readSession } from "@/lib/session";
+import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
+
 
 const DEFAULT_SETTINGS = [
   {
@@ -50,7 +50,7 @@ export async function GET(req: NextRequest) {
 
     // Before sign-in only the values the login screen needs are exposed.
     const PUBLIC_KEYS = ["default_language", "organization_name"];
-    if (!readSession(req)) {
+    if (!("session" in (await requireSession(req)))) {
       settings = settings.filter((s) => PUBLIC_KEYS.includes(s.key));
     }
 
@@ -76,7 +76,7 @@ export async function PATCH(req: NextRequest) {
     const body = await req.json();
     const { key, value } = body;
 
-    if (!isAuthorizedAdminOrHr(req)) {
+    if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can update system settings." },
         { status: 403 }

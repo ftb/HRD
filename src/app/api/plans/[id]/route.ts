@@ -19,7 +19,7 @@ export async function GET(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const auth = requireSession(req);
+    const auth = await requireSession(req);
     if ("response" in auth) return auth.response;
     const { session } = auth;
 
@@ -138,7 +138,7 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const auth = requireSession(req);
+    const auth = await requireSession(req);
     if ("response" in auth) return auth.response;
     const { session } = auth;
 
@@ -183,7 +183,7 @@ export async function PATCH(
       body.strengths !== undefined ||
       body.areasForGrowth !== undefined;
 
-    if (isCoreModification && !isAuthorizedAdminOrHr(req)) {
+    if (isCoreModification && !(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can modify development plans." },
         { status: 403 }
@@ -236,7 +236,7 @@ export async function DELETE(
     const { id } = await context.params;
     const planId = parseInt(id, 10);
 
-    if (!isAuthorizedAdminOrHr(req)) {
+    if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can delete development plans." },
         { status: 403 }
