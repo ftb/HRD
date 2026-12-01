@@ -4,7 +4,8 @@ import { insertReturning } from "@/db/helpers";
 import { developmentPlans, employees, departments, planGoals } from "@/db/schema";
 import { eq, desc, and } from "drizzle-orm";
 import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
-import { getCallerName, canSeeSensitive } from "@/lib/employee-fields";
+import { getCallerName } from "@/lib/employee-fields";
+import { planPermissions } from "@/lib/plan-permissions";
 
 export async function GET(req: NextRequest) {
   try {
@@ -83,15 +84,17 @@ export async function GET(req: NextRequest) {
 
     // Plans are visible to their employee, the employee's manager, administrators and HR only.
     const callerName = await getCallerName(session);
-    let results = rows
-      .filter((r) =>
-        canSeeSensitive(session, callerName, {
-          id: r.employeeId,
-          managerId: r.employeeManagerId,
-          managerName: r.employeeManagerName,
-        })
-      )
-      .map(({ employeeManagerId: _mid, employeeManagerName: _mname, ...plan }) => plan);
+    const visible = rows.flatMap((r) => {
+      const permissions = planPermissions(session, callerName, {
+        id: r.employeeId,
+        managerId: r.employeeManagerId,
+        managerName: r.employeeManagerName,
+      });
+      if (!permissions.canView) return [];
+      const { employeeManagerId: _mid, employeeManagerName: _mname, ...plan } = r;
+      return [{ ...plan, permissions }];
+    });
+    let results = visible;
 
     if (search) {
       const s = search.toLowerCase();

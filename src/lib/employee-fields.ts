@@ -16,7 +16,7 @@ export const employeePublicSelect = {
 /** Fields shown only to the employee themselves, their manager, administrators and HR directors. */
 export const SENSITIVE_EMPLOYEE_FIELDS = ["phone", "location"] as const;
 
-type EmployeeRef = { id: number; managerId: number | null; managerName: string | null };
+export type EmployeeRef = { id: number; managerId: number | null; managerName: string | null };
 
 /** Looks up the caller's name; needed only to match managers, which are stored by name in the seed data. */
 export async function getCallerName(session: SessionData): Promise<string | null> {

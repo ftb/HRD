@@ -11,8 +11,29 @@ import {
   competencies,
 } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
-import { isAuthorizedAdminOrHr, isPrivilegedRole, requireSession } from "@/lib/auth-check";
-import { getCallerName, getEmployeeRef, canSeeSensitive, isManagerOf } from "@/lib/employee-fields";
+import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
+import { getCallerName, getEmployeeRef } from "@/lib/employee-fields";
+import { planPermissions } from "@/lib/plan-permissions";
+
+const ALLOWED_PLAN_FIELDS = [
+  "title",
+  "period",
+  "targetRole",
+  "status",
+  "priority",
+  "careerVision",
+  "strengths",
+  "areasForGrowth",
+  "budgetAllocated",
+  "budgetSpent",
+  "mentorName",
+  "mentorTitle",
+  "completionPercentage",
+  "startDate",
+  "targetCompletionDate",
+  "managerSignoff",
+  "employeeSignoff",
+];
 
 export async function GET(
   req: NextRequest,
@@ -76,7 +97,8 @@ export async function GET(
     // Visible to the plan's employee, their manager, administrators and HR only.
     const callerName = await getCallerName(session);
     const owner = { id: plan.employeeId, managerId: plan.employeeManagerId, managerName: plan.employeeManagerName };
-    if (!canSeeSensitive(session, callerName, owner)) {
+    const permissions = planPermissions(session, callerName, owner);
+    if (!permissions.canView) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
     const { employeeManagerId: _mid, employeeManagerName: _mname, ...planPublic } = plan;
@@ -118,6 +140,7 @@ export async function GET(
 
     return NextResponse.json({
       ...planPublic,
+      permissions,
       completionPercentage: calcPercentage,
       calculatedBudgetSpent: calcSpent,
       totalGoals,
@@ -156,63 +179,36 @@ export async function PATCH(
       return NextResponse.json({ error: "Plan not found" }, { status: 404 });
     }
 
-    // Any change requires being the plan's employee, their manager, administrator or HR.
     const owner = await getEmployeeRef(planRow.employeeId);
     const callerName = await getCallerName(session);
-    if (!owner || !canSeeSensitive(session, callerName, owner)) {
+    const perms = owner ? planPermissions(session, callerName, owner) : null;
+    if (!perms || !perms.canView) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     const body = await req.json();
 
-    // Sign-offs: the manager signs for the manager, the employee for themselves (HR/admin for either).
-    const privileged = isPrivilegedRole(session.role);
-    if (body.managerSignoff !== undefined && !privileged && !isManagerOf(session, callerName, owner)) {
-      return NextResponse.json({ error: "Forbidden: only the manager can sign off as manager." }, { status: 403 });
-    }
-    if (body.employeeSignoff !== undefined && !privileged && session.uid !== owner.id) {
-      return NextResponse.json({ error: "Forbidden: only the employee can sign off as employee." }, { status: 403 });
-    }
-
-    // Check permissions if modifying core plan structure
-    const isCoreModification =
-      body.title !== undefined ||
-      body.targetRole !== undefined ||
-      body.budgetAllocated !== undefined ||
-      body.careerVision !== undefined ||
-      body.strengths !== undefined ||
-      body.areasForGrowth !== undefined;
-
-    if (isCoreModification && !(await isAuthorizedAdminOrHr(req))) {
+    // Which permission each field needs. Anything not listed here (plan structure, budget, vision,
+    // dates, mentor, ...) needs canEditPlan, i.e. administrator or HR director.
+    const requiredFor = (field: string): keyof typeof perms => {
+      if (field === "status") return "canChangeStatus";
+      if (field === "managerSignoff") return "canSignAsManager";
+      if (field === "employeeSignoff") return "canSignAsEmployee";
+      return "canEditPlan";
+    };
+    const denied = Object.keys(body).filter(
+      (field) => ALLOWED_PLAN_FIELDS.includes(field) && body[field] !== undefined && !perms[requiredFor(field)]
+    );
+    if (denied.length > 0) {
       return NextResponse.json(
-        { error: "Forbidden: Only Administrator and HR Director can modify development plans." },
+        { error: `Forbidden: you cannot change ${denied.join(", ")} on this plan.` },
         { status: 403 }
       );
     }
 
-    const allowedFields = [
-      "title",
-      "period",
-      "targetRole",
-      "status",
-      "priority",
-      "careerVision",
-      "strengths",
-      "areasForGrowth",
-      "budgetAllocated",
-      "budgetSpent",
-      "mentorName",
-      "mentorTitle",
-      "completionPercentage",
-      "startDate",
-      "targetCompletionDate",
-      "managerSignoff",
-      "employeeSignoff",
-    ];
-
     const updateData: Record<string, any> = { updatedAt: new Date() };
 
-    for (const key of allowedFields) {
+    for (const key of ALLOWED_PLAN_FIELDS) {
       if (body[key] !== undefined) {
         updateData[key] = body[key];
       }

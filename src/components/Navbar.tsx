@@ -44,7 +44,7 @@ export function Navbar({
   totalPlansCount = 0,
 }: NavbarProps) {
   const router = useRouter();
-  const { user, role, setRole, locale, t, logout } = useApp();
+  const { user, role, locale, t, logout } = useApp();
   const [isUserMenuOpen, setIsUserMenuOpen] = useState<boolean>(false);
 
   const flagMap: Record<SupportedLocale, string> = {
@@ -87,64 +87,32 @@ export function Navbar({
 
           {/* Right Controls: Persona Switcher + Profile/Language Link + CTA */}
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Persona Switcher (For quick demonstration) */}
-            <div className="hidden lg:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs">
-              <button
-                type="button"
-                onClick={() => setRole("administrator")}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
-                  role === "administrator"
-                    ? "bg-white text-indigo-700 shadow-xs font-semibold"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-                title="View as System Administrator"
+            {/* Role of the signed-in user (read-only: it comes from the server session) */}
+            {user && (
+              <div
+                className="hidden lg:flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700"
+                title={user.email}
               >
-                <Settings className="w-3.5 h-3.5 text-purple-600" />
-                <span>{t.administratorRole}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setRole("hr_director")}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
-                  role === "hr_director"
-                    ? "bg-white text-indigo-700 shadow-xs font-semibold"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-                title="View as HR Director"
-              >
-                <ShieldCheck className="w-3.5 h-3.5 text-indigo-600" />
-                <span>{t.hrDirectorRole}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setRole("manager")}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
-                  role === "manager"
-                    ? "bg-white text-indigo-700 shadow-xs font-semibold"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-                title="View as Manager"
-              >
-                <UserCheck className="w-3.5 h-3.5 text-amber-600" />
-                <span>{t.managerRole}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setRole("employee")}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
-                  role === "employee"
-                    ? "bg-white text-indigo-700 shadow-xs font-semibold"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-                title="View as Employee"
-              >
-                <User className="w-3.5 h-3.5 text-emerald-600" />
-                <span>{t.employeeRole}</span>
-              </button>
-            </div>
+                {role === "administrator" ? (
+                  <Settings className="w-3.5 h-3.5 text-purple-600" />
+                ) : role === "hr_director" ? (
+                  <ShieldCheck className="w-3.5 h-3.5 text-indigo-600" />
+                ) : role === "manager" ? (
+                  <UserCheck className="w-3.5 h-3.5 text-amber-600" />
+                ) : (
+                  <User className="w-3.5 h-3.5 text-emerald-600" />
+                )}
+                <span>
+                  {role === "administrator"
+                    ? t.administratorRole
+                    : role === "hr_director"
+                    ? t.hrDirectorRole
+                    : role === "manager"
+                    ? t.managerRole
+                    : t.employeeRole}
+                </span>
+              </div>
+            )}
 
             {/* Seed / Reload sample data button */}
             <button
