@@ -38,7 +38,7 @@ export function Navbar({
   totalPlansCount = 0,
 }: NavbarProps) {
   const router = useRouter();
-  const { user, role, locale, t, logout } = useApp();
+  const { user, role, locale, t, logout, organizationName } = useApp();
   const [isUserMenuOpen, setIsUserMenuOpen] = useState<boolean>(false);
 
   const flagMap: Record<SupportedLocale, string> = {
@@ -68,7 +68,7 @@ export function Navbar({
               <div>
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-slate-900 text-lg tracking-tight group-hover:text-indigo-600 transition-colors">
-                    {t.appName}
+                    {organizationName || t.appName}
                   </span>
                   <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/60">
                     {t.portalBadge}

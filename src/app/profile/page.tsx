@@ -46,6 +46,7 @@ export default function UserProfilePage() {
   const {
     user,
     role,
+    organizationName,
     locale,
     systemDefaultLanguage,
     t,
@@ -471,7 +472,7 @@ export default function UserProfilePage() {
               <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white">
                 <Compass className="w-5 h-5" />
               </div>
-              <span className="font-bold text-slate-900 text-sm hidden sm:inline">{t.appName}</span>
+              <span className="font-bold text-slate-900 text-sm hidden sm:inline">{organizationName || t.appName}</span>
             </div>
           </div>
 

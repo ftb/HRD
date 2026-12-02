@@ -10,6 +10,8 @@ interface AppContextType {
   role: RoleType;
   locale: SupportedLocale;
   systemDefaultLanguage: SupportedLocale;
+  /** Company name set by administrators (Administration > Settings); empty until loaded. */
+  organizationName: string;
   t: TranslationDictionary;
   setLocale: (locale: SupportedLocale) => void;
   setUser: (user: Employee | null) => void;
@@ -30,6 +32,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [systemDefaultLanguage, setSystemDefaultLanguage] = useState<SupportedLocale>("en");
   // The role always comes from the signed-in user (the server re-checks it on every request).
   const role: RoleType = (user?.role as RoleType) || "employee";
+  const [organizationName, setOrganizationName] = useState<string>("");
   const [isLoadingAuth, setIsLoadingAuth] = useState<boolean>(true);
 
   // Fetch system default language from admin settings
@@ -38,6 +41,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const res = await fetch("/api/admin/settings");
       if (res.ok) {
         const data = await res.json();
+        setOrganizationName((data.settingsMap?.organization_name || "").trim());
         if (data.defaultLanguage && ["en", "es", "fr", "de", "it"].includes(data.defaultLanguage)) {
           setSystemDefaultLanguage(data.defaultLanguage as SupportedLocale);
           // If no personal preference is stored yet, fall back to system default language
@@ -190,6 +194,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         role,
         locale,
         systemDefaultLanguage,
+        organizationName,
         t,
         setLocale,
         setUser,

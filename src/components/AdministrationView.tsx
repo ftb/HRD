@@ -176,29 +176,31 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
     e.preventDefault();
     setIsSavingSettings(true);
     try {
-      await Promise.all([
-        fetch("/api/admin/settings", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ key: "default_language", value: adminDefaultLang }),
-        }),
-        fetch("/api/admin/settings", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ key: "organization_name", value: adminOrgName }),
-        }),
-        fetch("/api/admin/settings", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ key: "default_plan_period", value: adminDefaultPeriod }),
-        }),
-      ]);
+      const entries = [
+        { key: "default_language", value: adminDefaultLang },
+        { key: "organization_name", value: adminOrgName.trim() },
+        { key: "default_plan_period", value: adminDefaultPeriod },
+      ];
+      const responses = await Promise.all(
+        entries.map((entry) =>
+          fetch("/api/admin/settings", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(entry),
+          })
+        )
+      );
+      const failed = responses.find((r) => !r.ok);
+      if (failed) {
+        const data = await failed.json().catch(() => ({}));
+        throw new Error(data.error || `Request failed (${failed.status})`);
+      }
 
       await refreshSystemSettings();
       notify(t.systemSettingsSaved, "success");
       onDataChanged();
     } catch (err: any) {
-      notify("Failed to save settings", "error");
+      notify(err?.message ? `Failed to save settings: ${err.message}` : "Failed to save settings", "error");
     } finally {
       setIsSavingSettings(false);
     }
