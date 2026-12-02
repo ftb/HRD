@@ -47,3 +47,22 @@ for (const [label, email] of [
     await expect(page.getByTestId("nav-plans")).toHaveClass(/bg-indigo-50/);
   });
 }
+
+test("clicking the logo and name goes back to the plans list from any section", async ({ page }) => {
+  await open(page, USERS.hr);
+  for (const tab of ["analytics", "competencies", "catalog", "employees", "admin"]) {
+    await page.getByTestId(`nav-tab-${tab}`).click();
+    await expect(page.getByTestId(`nav-tab-${tab}`)).toHaveClass(/bg-(indigo|purple)-50/);
+    await page.getByTestId("nav-brand").click();
+    await expect(page.getByTestId("nav-plans")).toHaveClass(/bg-indigo-50/);
+    await expect(page.getByTestId(`nav-tab-${tab}`)).not.toHaveClass(/bg-(indigo|purple)-50/);
+  }
+});
+
+test("the logo also returns an employee to the plans list from the profile page", async ({ page }) => {
+  await open(page, USERS.alex);
+  await page.goto("/profile");
+  await page.locator("a[href='/']").first().click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByTestId("nav-plans")).toHaveClass(/bg-indigo-50/);
+});
