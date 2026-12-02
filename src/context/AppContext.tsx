@@ -10,10 +10,11 @@ interface AppContextType {
   role: RoleType;
   locale: SupportedLocale;
   systemDefaultLanguage: SupportedLocale;
+  /** Company name set by administrators (Administration > Settings); empty until loaded. */
+  organizationName: string;
   t: TranslationDictionary;
   setLocale: (locale: SupportedLocale) => void;
   setUser: (user: Employee | null) => void;
-  setRole: (role: RoleType) => void;
   login: (email: string, password?: string) => Promise<{ success: boolean; error?: string; user?: Employee }>;
   logout: () => void;
   quickLoginAsPersona: (roleOrEmail: string) => Promise<boolean>;
@@ -27,9 +28,11 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<Employee | null>(null);
-  const [role, setRole] = useState<RoleType>("hr_director");
   const [locale, setLocaleState] = useState<SupportedLocale>("en");
   const [systemDefaultLanguage, setSystemDefaultLanguage] = useState<SupportedLocale>("en");
+  // The role always comes from the signed-in user (the server re-checks it on every request).
+  const role: RoleType = (user?.role as RoleType) || "employee";
+  const [organizationName, setOrganizationName] = useState<string>("");
   const [isLoadingAuth, setIsLoadingAuth] = useState<boolean>(true);
 
   // Fetch system default language from admin settings
@@ -38,6 +41,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const res = await fetch("/api/admin/settings");
       if (res.ok) {
         const data = await res.json();
+        setOrganizationName((data.settingsMap?.organization_name || "").trim());
         if (data.defaultLanguage && ["en", "es", "fr", "de", "it"].includes(data.defaultLanguage)) {
           setSystemDefaultLanguage(data.defaultLanguage as SupportedLocale);
           // If no personal preference is stored yet, fall back to system default language
@@ -68,13 +72,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (meRes.ok) {
           const { user: sessionUser } = await meRes.json();
           setUser(sessionUser);
-          setRole((sessionUser.role as RoleType) || "employee");
           if (sessionUser.preferredLanguage && ["en", "es", "fr", "de", "it"].includes(sessionUser.preferredLanguage)) {
             setLocaleState(sessionUser.preferredLanguage as SupportedLocale);
           }
         } else {
           setUser(null);
-          setRole("employee");
         }
         try {
           localStorage.removeItem("talentforge_user"); // legacy, no longer trusted
@@ -161,7 +163,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       const loggedUser = data.user;
       setUser(loggedUser);
-      setRole((loggedUser.role as RoleType) || "employee");
 
       if (loggedUser.preferredLanguage && ["en", "es", "fr", "de", "it"].includes(loggedUser.preferredLanguage)) {
         setLocale(loggedUser.preferredLanguage as SupportedLocale);
@@ -175,7 +176,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const logout = () => {
     setUser(null);
-    setRole("employee");
     fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
   };
 
@@ -194,10 +194,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         role,
         locale,
         systemDefaultLanguage,
+        organizationName,
         t,
         setLocale,
         setUser,
-        setRole,
         login,
         logout,
         quickLoginAsPersona,

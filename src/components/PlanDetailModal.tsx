@@ -43,8 +43,7 @@ async function requestPlan(planId: number) {
 }
 
 export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailModalProps) {
-  const { t, role } = useApp();
-  const canManagePlan = role === "administrator" || role === "hr_director";
+  const { t } = useApp();
   const [plan, setPlan] = useState<DevelopmentPlan | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -89,6 +88,15 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
   });
 
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+
+  // What this user may do on this plan, decided by the server (src/lib/plan-permissions.ts).
+  const perms = plan?.permissions;
+  const canManagePlan = !!perms?.canEditPlan;
+  const canUpdateProgress = !!perms?.canUpdateProgress;
+  const canChangeStatus = !!perms?.canChangeStatus;
+  const canSignAsManager = !!perms?.canSignAsManager;
+  const canSignAsEmployee = !!perms?.canSignAsEmployee;
+  const canAddReview = !!perms?.canAddReview;
 
   // Copy a freshly loaded plan into component state
   const applyPlan = React.useCallback((data: any) => {
@@ -408,7 +416,8 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                 <select
                   value={plan.status}
                   onChange={(e) => handleUpdatePlanField({ status: e.target.value as any })}
-                  className="bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+                  disabled={!canChangeStatus}
+                  className="bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <option value="draft">{t.statusDraft}</option>
                   <option value="in_progress">{t.statusInProgress}</option>
@@ -423,12 +432,13 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                 <button
                   type="button"
                   onClick={() => handleUpdatePlanField({ managerSignoff: !plan.managerSignoff })}
-                  className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border font-medium transition cursor-pointer ${
+                  disabled={!canSignAsManager}
+                  className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${canSignAsManager ? "cursor-pointer" : ""} ${
                     plan.managerSignoff
                       ? "bg-emerald-50 text-emerald-700 border-emerald-300"
                       : "bg-white text-slate-600 border-slate-300 hover:bg-slate-100"
                   }`}
-                  title="Click to toggle Manager approval"
+                  title={canSignAsManager ? "Click to toggle Manager approval" : "Only the employee's manager, HR or an administrator can sign as manager"}
                 >
                   <FileCheck className="w-3.5 h-3.5" />
                   <span>{t.managerSignoff}: {plan.managerSignoff ? t.signed : t.pending}</span>
@@ -437,12 +447,13 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                 <button
                   type="button"
                   onClick={() => handleUpdatePlanField({ employeeSignoff: !plan.employeeSignoff })}
-                  className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border font-medium transition cursor-pointer ${
+                  disabled={!canSignAsEmployee}
+                  className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${canSignAsEmployee ? "cursor-pointer" : ""} ${
                     plan.employeeSignoff
                       ? "bg-emerald-50 text-emerald-700 border-emerald-300"
                       : "bg-white text-slate-600 border-slate-300 hover:bg-slate-100"
                   }`}
-                  title="Click to toggle Employee signoff"
+                  title={canSignAsEmployee ? "Click to toggle Employee signoff" : "Only the employee, HR or an administrator can sign as employee"}
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>{t.employeeSignoff}: {plan.employeeSignoff ? t.signed : t.pending}</span>
@@ -769,7 +780,8 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                                 <button
                                   type="button"
                                   onClick={() => handleToggleGoalStatus(goal)}
-                                  className={`mt-0.5 w-5 h-5 rounded flex items-center justify-center transition border ${
+                                  disabled={!canUpdateProgress}
+                                  className={`mt-0.5 w-5 h-5 rounded flex items-center justify-center transition border disabled:cursor-not-allowed ${
                                     isDone
                                       ? "bg-emerald-600 border-emerald-600 text-white"
                                       : isWorking
@@ -964,17 +976,17 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                       </p>
                     </div>
 
-                    <button
+                    {canAddReview && <button
                       type="button"
                       onClick={() => setIsAddingReview(true)}
                       className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition"
                     >
                       <Plus className="w-4 h-4" /> Log New Review
-                    </button>
+                    </button>}
                   </div>
 
                   {/* Add Review Inline Form */}
-                  {isAddingReview && (
+                  {canAddReview && isAddingReview && (
                     <form
                       onSubmit={handleCreateReview}
                       className="p-5 bg-slate-50 rounded-xl border border-indigo-200 space-y-4 animate-in fade-in duration-150"

@@ -1,0 +1,272 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import { Client, USERS, employeeIdByEmail, loginAs, planIdOfEmployee, reseed } from "./helpers";
+
+/**
+ * Who can see and change a development plan (src/lib/plan-permissions.ts):
+ *  - employee: own plan only; goal progress and own signature
+ *  - manager: own plan + direct reports' plans; progress, manager signature, plan status, reviews
+ *  - HR / administrator: everything
+ */
+
+let alexPlan: number; // Alex Rivera (employee, reports to Sarah)
+let priyaPlan: number; // Priya Patel (employee, reports to Marcus)
+let alexGoals: number[]; // goal ids of Alex's plan
+let priyaGoals: number[];
+
+let admin: Client, hr: Client, sarah: Client, marcus: Client, alex: Client, priya: Client;
+
+const review = { feedback: "Good progress", overallRating: "On Track" };
+
+beforeAll(async () => {
+  await reseed();
+  [admin, hr, sarah, marcus, alex, priya] = await Promise.all(
+    [USERS.admin, USERS.hr, USERS.sarah, USERS.marcus, USERS.alex, USERS.priya].map(loginAs)
+  );
+  alexPlan = await planIdOfEmployee(admin, await employeeIdByEmail(admin, USERS.alex));
+  priyaPlan = await planIdOfEmployee(admin, await employeeIdByEmail(admin, USERS.priya));
+  alexGoals = (await admin.get(`/api/plans/${alexPlan}`)).body.goals.map((g: any) => g.id);
+  priyaGoals = (await admin.get(`/api/plans/${priyaPlan}`)).body.goals.map((g: any) => g.id);
+});
+
+describe("visibility", () => {
+  const names = async (c: Client) => (await c.get<any[]>("/api/plans")).body.map((p) => p.employeeName).sort();
+
+  it("an employee sees only their own plan", async () => {
+    expect(await names(alex)).toEqual(["Alex Rivera"]);
+    expect(await names(priya)).toEqual(["Priya Patel"]);
+  });
+
+  it("a manager sees the plans of their employees", async () => {
+    expect(await names(sarah)).toEqual(["Alex Rivera"]);
+    expect(await names(marcus)).toEqual(["Priya Patel"]);
+  });
+
+  it("HR and administrators see every plan", async () => {
+    const all = await names(admin);
+    expect(all.length).toBeGreaterThanOrEqual(6);
+    expect(await names(hr)).toEqual(all);
+  });
+
+  it("a plan detail is 403 for someone who may not see it", async () => {
+    expect((await alex.get(`/api/plans/${priyaPlan}`)).status).toBe(403);
+    expect((await priya.get(`/api/plans/${alexPlan}`)).status).toBe(403);
+    expect((await sarah.get(`/api/plans/${priyaPlan}`)).status).toBe(403);
+    expect((await marcus.get(`/api/plans/${alexPlan}`)).status).toBe(403);
+  });
+
+  it("filtering by employeeId cannot reveal other people's plans", async () => {
+    const priyaId = await employeeIdByEmail(admin, USERS.priya);
+    expect((await alex.get<any[]>(`/api/plans?employeeId=${priyaId}`)).body).toEqual([]);
+  });
+
+  it("manager sees nothing of their employee's data on an unrelated plan through goals either", async () => {
+    expect((await sarah.patch(`/api/goals/${priyaGoals[0]}`, { status: "completed" })).status).toBe(403);
+  });
+});
+
+describe("permission flags returned to the UI", () => {
+  const flags = async (c: Client, plan: number) => (await c.get(`/api/plans/${plan}`)).body.permissions;
+
+  it("employee", async () => {
+    expect(await flags(alex, alexPlan)).toEqual({
+      canView: true,
+      canUpdateProgress: true,
+      canSignAsEmployee: true,
+      canSignAsManager: false,
+      canChangeStatus: false,
+      canAddReview: false,
+      canEditPlan: false,
+    });
+  });
+
+  it("manager on a direct report", async () => {
+    expect(await flags(sarah, alexPlan)).toEqual({
+      canView: true,
+      canUpdateProgress: true,
+      canSignAsEmployee: false,
+      canSignAsManager: true,
+      canChangeStatus: true,
+      canAddReview: true,
+      canEditPlan: false,
+    });
+  });
+
+  it("HR and administrator", async () => {
+    for (const c of [hr, admin]) {
+      expect(Object.values(await flags(c, priyaPlan)).every((v) => v === true)).toBe(true);
+    }
+  });
+
+  it("the list endpoint carries the same flags", async () => {
+    const list = (await sarah.get<any[]>("/api/plans")).body;
+    expect(list[0].permissions.canSignAsManager).toBe(true);
+    expect(list[0].permissions.canEditPlan).toBe(false);
+  });
+});
+
+describe("employee on their own plan", () => {
+  it("can sign as the employee", async () => {
+    expect((await alex.patch(`/api/plans/${alexPlan}`, { employeeSignoff: true })).status).toBe(200);
+    expect((await alex.get(`/api/plans/${alexPlan}`)).body.employeeSignoff).toBeTruthy();
+  });
+
+  it("can change the progress of a goal, and the plan percentage follows", async () => {
+    const goal = (await alex.get(`/api/plans/${alexPlan}`)).body.goals.find((g: any) => g.status !== "completed");
+    const before = (await alex.get(`/api/plans/${alexPlan}`)).body;
+    expect((await alex.patch(`/api/goals/${goal.id}`, { status: "completed" })).status).toBe(200);
+    const after = (await alex.get(`/api/plans/${alexPlan}`)).body;
+    expect(after.completedGoals).toBe(before.completedGoals + 1);
+    expect(after.completionPercentage).toBeGreaterThan(before.completionPercentage);
+  });
+
+  it("cannot sign as the manager", async () => {
+    expect((await alex.patch(`/api/plans/${alexPlan}`, { managerSignoff: true })).status).toBe(403);
+  });
+
+  it.each([
+    ["status", { status: "completed" }],
+    ["title", { title: "My new title" }],
+    ["budget", { budgetAllocated: 999999 }],
+    ["target role", { targetRole: "CEO" }],
+    ["career vision", { careerVision: "x" }],
+    ["mentor", { mentorName: "x" }],
+    ["dates", { targetCompletionDate: "2030-01-01" }],
+  ])("cannot change the plan %s", async (_label, body) => {
+    expect((await alex.patch(`/api/plans/${alexPlan}`, body)).status).toBe(403);
+  });
+
+  it("cannot sneak a forbidden field in next to an allowed one", async () => {
+    const res = await alex.patch(`/api/plans/${alexPlan}`, { employeeSignoff: false, title: "Hijack" });
+    expect(res.status).toBe(403);
+    const plan = (await alex.get(`/api/plans/${alexPlan}`)).body;
+    expect(plan.title).not.toBe("Hijack");
+    expect(plan.employeeSignoff).toBeTruthy(); // the allowed half was not applied either
+  });
+
+  it("cannot edit a goal beyond its progress", async () => {
+    for (const body of [{ title: "x" }, { cost: 1 }, { description: "x" }, { targetDate: "2030-01-01" }, { evidenceNotes: "x" }]) {
+      expect((await alex.patch(`/api/goals/${alexGoals[0]}`, body)).status).toBe(403);
+    }
+  });
+
+  it("cannot set an invalid goal status", async () => {
+    expect((await alex.patch(`/api/goals/${alexGoals[0]}`, { status: "done!" })).status).toBe(400);
+  });
+
+  it("cannot add or delete goals, add reviews, create or delete plans", async () => {
+    expect((await alex.post(`/api/plans/${alexPlan}/goals`, { title: "g" })).status).toBe(403);
+    expect((await alex.delete(`/api/goals/${alexGoals[0]}`)).status).toBe(403);
+    expect((await alex.post(`/api/plans/${alexPlan}/reviews`, review)).status).toBe(403);
+    expect((await alex.post("/api/plans", { employeeId: 1, title: "t", targetRole: "r" })).status).toBe(403);
+    expect((await alex.delete(`/api/plans/${alexPlan}`)).status).toBe(403);
+  });
+});
+
+describe("employee on someone else's plan", () => {
+  it("can do nothing", async () => {
+    expect((await alex.patch(`/api/plans/${priyaPlan}`, { employeeSignoff: true })).status).toBe(403);
+    expect((await alex.patch(`/api/goals/${priyaGoals[0]}`, { status: "completed" })).status).toBe(403);
+    expect((await alex.post(`/api/plans/${priyaPlan}/reviews`, review)).status).toBe(403);
+    expect((await alex.post(`/api/employees/${await employeeIdByEmail(admin, USERS.priya)}/competencies`, { competencyId: 1, currentScore: 3 })).status).toBe(403);
+  });
+});
+
+describe("manager on a direct report's plan", () => {
+  it("can sign as the manager but not as the employee", async () => {
+    expect((await sarah.patch(`/api/plans/${alexPlan}`, { managerSignoff: true })).status).toBe(200);
+    expect((await sarah.patch(`/api/plans/${alexPlan}`, { employeeSignoff: false })).status).toBe(403);
+  });
+
+  it("can change the plan status", async () => {
+    expect((await sarah.patch(`/api/plans/${alexPlan}`, { status: "under_review" })).status).toBe(200);
+    expect((await sarah.get(`/api/plans/${alexPlan}`)).body.status).toBe("under_review");
+  });
+
+  it("can update goal progress", async () => {
+    expect((await sarah.patch(`/api/goals/${alexGoals[0]}`, { status: "in_progress" })).status).toBe(200);
+  });
+
+  it("can add a review, recorded under their own name whatever the client sends", async () => {
+    const res = await sarah.post(`/api/plans/${alexPlan}/reviews`, { ...review, reviewerName: "Somebody Else" });
+    expect(res.status).toBe(201);
+    expect(res.body.reviewerName).toBe("Sarah Jenkins");
+  });
+
+  it("cannot change plan content, budget, or goals", async () => {
+    expect((await sarah.patch(`/api/plans/${alexPlan}`, { title: "x" })).status).toBe(403);
+    expect((await sarah.patch(`/api/plans/${alexPlan}`, { budgetAllocated: 1 })).status).toBe(403);
+    expect((await sarah.patch(`/api/goals/${alexGoals[0]}`, { title: "x" })).status).toBe(403);
+    expect((await sarah.post(`/api/plans/${alexPlan}/goals`, { title: "g" })).status).toBe(403);
+    expect((await sarah.delete(`/api/goals/${alexGoals[0]}`)).status).toBe(403);
+    expect((await sarah.delete(`/api/plans/${alexPlan}`)).status).toBe(403);
+    expect((await sarah.post("/api/plans", { employeeId: 1, title: "t", targetRole: "r" })).status).toBe(403);
+  });
+});
+
+describe("manager on a plan outside their team", () => {
+  it("can do nothing", async () => {
+    expect((await sarah.patch(`/api/plans/${priyaPlan}`, { status: "completed" })).status).toBe(403);
+    expect((await sarah.patch(`/api/plans/${priyaPlan}`, { managerSignoff: true })).status).toBe(403);
+    expect((await sarah.post(`/api/plans/${priyaPlan}/reviews`, review)).status).toBe(403);
+  });
+});
+
+describe.each([
+  ["HR director", () => hr],
+  ["administrator", () => admin],
+])("%s", (_label, who) => {
+  it("can change every part of any plan", async () => {
+    const c = who();
+    expect((await c.patch(`/api/plans/${priyaPlan}`, { title: "Edited", budgetAllocated: 5000 })).status).toBe(200);
+    expect((await c.patch(`/api/plans/${priyaPlan}`, { status: "in_progress", managerSignoff: true, employeeSignoff: true })).status).toBe(200);
+    const plan = (await c.get(`/api/plans/${priyaPlan}`)).body;
+    expect(plan.title).toBe("Edited");
+    expect(plan.budgetAllocated).toBe(5000);
+  });
+
+  it("can manage goals and add reviews", async () => {
+    const c = who();
+    const added = await c.post(`/api/plans/${priyaPlan}/goals`, { title: "Brand new goal", cost: 100 });
+    expect(added.status).toBe(201);
+    expect((await c.patch(`/api/goals/${added.body.id}`, { title: "Renamed goal", status: "in_progress" })).status).toBe(200);
+    expect((await c.post(`/api/plans/${priyaPlan}/reviews`, review)).status).toBe(201);
+    expect((await c.delete(`/api/goals/${added.body.id}`)).status).toBe(200);
+  });
+
+  it("can create and delete a plan", async () => {
+    const c = who();
+    const david = await employeeIdByEmail(admin, USERS.david);
+    const created = await c.post("/api/plans", {
+      employeeId: david,
+      title: "Created by test",
+      targetRole: "Lead",
+      goals: [{ title: "Goal A" }, { title: "Goal B" }],
+    });
+    expect(created.status).toBe(201);
+    const detail = (await c.get(`/api/plans/${created.body.id}`)).body;
+    expect(detail.goals).toHaveLength(2);
+    expect((await c.delete(`/api/plans/${created.body.id}`)).status).toBe(200);
+    expect((await c.get(`/api/plans/${created.body.id}`)).status).toBe(404);
+  });
+
+  it("gets 400 for a plan without the required fields", async () => {
+    expect((await who().post("/api/plans", { title: "no employee" })).status).toBe(400);
+  });
+});
+
+describe("input handling", () => {
+  it("returns 404 for a missing plan and 400 for a bad id", async () => {
+    expect((await admin.get("/api/plans/999999")).status).toBe(404);
+    expect((await admin.patch("/api/plans/999999", { title: "x" })).status).toBe(404);
+    expect((await admin.get("/api/plans/abc")).status).toBe(400);
+    expect((await admin.patch("/api/goals/abc", { status: "completed" })).status).toBe(400);
+    expect((await admin.patch("/api/goals/999999", { status: "completed" })).status).toBe(404);
+  });
+
+  it("ignores unknown fields instead of writing them", async () => {
+    const res = await admin.patch(`/api/plans/${priyaPlan}`, { title: "Known", id: 12345, employeeId: 1, hacked: true });
+    expect(res.status).toBe(200);
+    const plan = (await admin.get(`/api/plans/${priyaPlan}`)).body;
+    expect(plan.employeeId).not.toBe(1);
+  });
+});

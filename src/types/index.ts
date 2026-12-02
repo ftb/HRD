@@ -157,6 +157,20 @@ export interface PlanReview {
   updatedAt?: string;
 }
 
+/** What the signed-in user may do on one plan. Computed by the server (src/lib/plan-permissions.ts). */
+export interface PlanPermissions {
+  canView: boolean;
+  /** Mark goals as not started / in progress / completed. */
+  canUpdateProgress: boolean;
+  canSignAsEmployee: boolean;
+  canSignAsManager: boolean;
+  /** Change the plan status (draft, in progress, under review, ...). */
+  canChangeStatus: boolean;
+  canAddReview: boolean;
+  /** Plan fields, budget, vision, adding/editing/deleting goals. */
+  canEditPlan: boolean;
+}
+
 export interface DevelopmentPlan {
   id: number;
   employeeId: number;
@@ -194,6 +208,7 @@ export interface DevelopmentPlan {
   reviews?: PlanReview[];
   competencies?: EmployeeCompetency[];
   calculatedBudgetSpent?: number;
+  permissions?: PlanPermissions;
 }
 
 export interface TrainingCourse {

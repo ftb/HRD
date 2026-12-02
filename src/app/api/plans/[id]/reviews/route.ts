@@ -4,7 +4,8 @@ import { insertReturning } from "@/db/helpers";
 import { planReviews, developmentPlans } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { requireSession } from "@/lib/auth-check";
-import { getCallerName, getEmployeeRef, canSeeSensitive } from "@/lib/employee-fields";
+import { getCallerName, getEmployeeRef } from "@/lib/employee-fields";
+import { planPermissions } from "@/lib/plan-permissions";
 import { employees } from "@/db/schema";
 
 export async function POST(
@@ -30,10 +31,10 @@ export async function POST(
       return NextResponse.json({ error: "Plan not found" }, { status: 404 });
     }
 
-    // Reviews may be added by the plan's employee, their manager, administrators and HR.
+    // Reviews may be added by the employee's manager, administrators and HR.
     const owner = await getEmployeeRef(plan.employeeId);
     const callerName = await getCallerName(session);
-    if (!owner || !canSeeSensitive(session, callerName, owner)) {
+    if (!owner || !planPermissions(session, callerName, owner).canAddReview) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 

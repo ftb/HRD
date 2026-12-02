@@ -24,7 +24,7 @@ import {
 
 export default function LoginPage() {
   const router = useRouter();
-  const { user, login, quickLoginAsPersona, locale, setLocale, t } = useApp();
+  const { user, login, quickLoginAsPersona, locale, setLocale, t, organizationName } = useApp();
 
   const [email, setEmail] = useState<string>(DEMO_MODE ? "alex.rivera@company.internal" : "");
   const [password, setPassword] = useState<string>(DEMO_MODE ? DEMO_PASSWORD : "");
@@ -145,7 +145,7 @@ export default function LoginPage() {
             <Compass className="w-6 h-6" />
           </div>
           <div>
-            <span className="font-black text-xl text-white tracking-tight">{t.appName}</span>
+            <span className="font-black text-xl text-white tracking-tight">{organizationName || t.appName}</span>
             <span className="ml-2 text-xs text-indigo-300 hidden sm:inline">&bull; {t.portalBadge}</span>
           </div>
         </div>
@@ -326,7 +326,7 @@ export default function LoginPage() {
 
       {/* Footer */}
       <div className="max-w-6xl w-full mx-auto text-center pt-6 border-t border-indigo-900/60 text-xs text-slate-400">
-        &copy; {new Date().getFullYear()} TalentForge Human Resources Development System &bull; Secure Enterprise Portal
+        &copy; {new Date().getFullYear()} {organizationName || "TalentForge"} Human Resources Development System &bull; Secure Enterprise Portal
       </div>
     </div>
   );

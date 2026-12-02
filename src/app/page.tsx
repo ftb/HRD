@@ -13,7 +13,6 @@ import { CompetencyMatrixView } from "@/components/CompetencyMatrixView";
 import { CourseCatalogView } from "@/components/CourseCatalogView";
 import { EmployeeDirectoryView } from "@/components/EmployeeDirectoryView";
 import { AdministrationView } from "@/components/AdministrationView";
-import { LaravelVersionView } from "@/components/LaravelVersionView";
 import {
   Compass,
   Search,
@@ -26,7 +25,6 @@ import {
   TrendingUp,
   DollarSign,
   AlertCircle,
-  RefreshCw,
   Sparkles,
   Award,
   ArrowRight,
@@ -48,7 +46,6 @@ export default function HRDevelopmentPlansPage() {
   const [departments, setDepartments] = useState<Department[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
-  const [isSeeding, setIsSeeding] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Filters for Plans tab
@@ -130,21 +127,7 @@ export default function HRDevelopmentPlansPage() {
   // Filter plans based on Role View and Selected Filters
   const filteredPlans = useMemo(() => {
     return plans.filter((p) => {
-      // Role View filtering
-      if (role === "manager") {
-        // Sarah Jenkins manages Engineering & DevOps (Alex Rivera, Jordan Hayes)
-        const isDirectReport =
-          p.mentorName?.includes("Sarah") ||
-          p.employeeName?.includes("Alex") ||
-          p.employeeName?.includes("Jordan") ||
-          p.departmentCode === "ENG";
-        if (!isDirectReport) return false;
-      } else if (role === "employee") {
-        // Filter to logged-in user if available, or default demo employee Alex Rivera
-        const targetName = user?.name || "Alex Rivera";
-        const isMatched = p.employeeName?.toLowerCase().includes(targetName.toLowerCase().split(" ")[0]);
-        if (!isMatched && !p.employeeName?.includes("Alex")) return false;
-      }
+      // Which plans a user may see is decided by the server; no role-based filtering here.
 
       // Department filter
       if (selectedDeptId !== "all" && String(p.departmentId) !== selectedDeptId) {
@@ -170,7 +153,7 @@ export default function HRDevelopmentPlansPage() {
 
       return true;
     });
-  }, [plans, role, user, selectedDeptId, selectedStatus, searchQuery]);
+  }, [plans, selectedDeptId, selectedStatus, searchQuery]);
 
   // Aggregate stats for current filter
   const activeCount = filteredPlans.filter((p) => p.status === "in_progress" || p.status === "under_review").length;
@@ -184,15 +167,7 @@ export default function HRDevelopmentPlansPage() {
   // Find user's own active plan
   const myPlan = useMemo(() => {
     if (!user) return null;
-    return (
-      plans.find(
-        (p) =>
-          (user.email && p.employeeEmail === user.email) ||
-          (user.name && p.employeeName?.toLowerCase() === user.name.toLowerCase())
-      ) ||
-      (user.name?.includes("Alex") ? plans.find((p) => p.employeeName?.includes("Alex")) : null) ||
-      null
-    );
+    return plans.find((p) => p.employeeId === user.id) || null;
   }, [plans, user]);
 
   return (
@@ -216,8 +191,6 @@ export default function HRDevelopmentPlansPage() {
         currentTab={currentTab}
         onSelectTab={setCurrentTab}
         onOpenCreatePlan={() => setIsCreatePlanOpen(true)}
-        onSeedData={handleSeedData}
-        isSeeding={isSeeding}
         totalPlansCount={plans.length}
       />
 
@@ -614,7 +587,6 @@ export default function HRDevelopmentPlansPage() {
         )}
 
         {/* TAB: LARAVEL VERSION (OPZIONE B) */}
-        {currentTab === "laravel" && <LaravelVersionView />}
 
         {/* TAB 6: ADMINISTRATION SECTION - Restricted exclusively to administrator and hr_director roles */}
         {currentTab === "admin" && (

@@ -3,17 +3,16 @@ import { db } from "@/db";
 import { planGoals, developmentPlans } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { requireSession } from "@/lib/auth-check";
-import { getCallerName, getEmployeeRef, canSeeSensitive, canManageEmployee } from "@/lib/employee-fields";
+import { getCallerName, getEmployeeRef } from "@/lib/employee-fields";
+import { planPermissions } from "@/lib/plan-permissions";
+import type { PlanPermissions } from "@/types";
 import { SessionData } from "@/lib/session";
 
-type Allowed = "view" | "manage";
-
-/** Resolves the goal and checks the caller may act on its plan's employee; returns a response on failure. */
+/** Resolves the goal and the caller's permissions on its plan; returns a response when the plan is not visible. */
 async function authorizeGoal(
   session: SessionData,
-  goalId: number,
-  mode: Allowed
-): Promise<{ existing: typeof planGoals.$inferSelect } | { response: NextResponse }> {
+  goalId: number
+): Promise<{ existing: typeof planGoals.$inferSelect; perms: PlanPermissions } | { response: NextResponse }> {
   if (Number.isNaN(goalId)) {
     return { response: NextResponse.json({ error: "Invalid goal id" }, { status: 400 }) };
   }
@@ -27,11 +26,11 @@ async function authorizeGoal(
     .where(eq(developmentPlans.id, existing.planId));
   const owner = plan ? await getEmployeeRef(plan.employeeId) : null;
   const callerName = await getCallerName(session);
-  const allowed = owner && (mode === "view" ? canSeeSensitive(session, callerName, owner) : canManageEmployee(session, callerName, owner));
-  if (!allowed) {
+  const perms = owner ? planPermissions(session, callerName, owner) : null;
+  if (!perms || !perms.canView) {
     return { response: NextResponse.json({ error: "Forbidden" }, { status: 403 }) };
   }
-  return { existing };
+  return { existing, perms };
 }
 
 export async function PATCH(
@@ -45,10 +44,9 @@ export async function PATCH(
     const { id } = await context.params;
     const goalId = parseInt(id, 10);
 
-    // The employee, their manager, administrators and HR may update progress on a goal.
-    const checked = await authorizeGoal(auth.session, goalId, "view");
+    const checked = await authorizeGoal(auth.session, goalId);
     if ("response" in checked) return checked.response;
-    const { existing } = checked;
+    const { existing, perms } = checked;
 
     const body = await req.json();
 
@@ -70,6 +68,19 @@ export async function PATCH(
       if (body[key] !== undefined) {
         updateData[key] = body[key];
       }
+    }
+
+    // The progress level (status) can be changed by anyone who can see the plan; every other
+    // goal field is part of the plan itself and is limited to administrators and HR.
+    const needsEdit = Object.keys(updateData).some((k) => k !== "status");
+    if (needsEdit && !perms.canEditPlan) {
+      return NextResponse.json({ error: "Forbidden: you can only update the progress of a goal." }, { status: 403 });
+    }
+    if (updateData.status !== undefined && !perms.canUpdateProgress) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+    if (updateData.status !== undefined && !["not_started", "in_progress", "completed"].includes(updateData.status)) {
+      return NextResponse.json({ error: "Invalid status" }, { status: 400 });
     }
 
     await db
@@ -118,10 +129,13 @@ export async function DELETE(
     const { id } = await context.params;
     const goalId = parseInt(id, 10);
 
-    // Deleting a goal: the employee's manager, administrators and HR only.
-    const checked = await authorizeGoal(auth.session, goalId, "manage");
+    // Deleting a goal changes the plan itself: administrators and HR only.
+    const checked = await authorizeGoal(auth.session, goalId);
     if ("response" in checked) return checked.response;
-    const { existing } = checked;
+    const { existing, perms } = checked;
+    if (!perms.canEditPlan) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
 
     const planId = existing.planId;
     await db.delete(planGoals).where(eq(planGoals.id, goalId));
