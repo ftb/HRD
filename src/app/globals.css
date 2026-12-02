@@ -7,6 +7,32 @@
   }
 }
 
+/*
+ * Pointer cursor on everything clickable. Tailwind 4 leaves buttons with the default arrow, so it
+ * is set once here instead of on each element; disabled controls get the "not allowed" cursor.
+ * Utility classes such as cursor-pointer / cursor-not-allowed still win over these base rules.
+ */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  a[href],
+  summary,
+  select:not(:disabled),
+  label[for],
+  label:has(input:is([type="checkbox"], [type="radio"]):not(:disabled)),
+  input:is([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="range"], [type="file"]):not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:is([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="range"], [type="file"]):disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
 /* Custom smooth scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
