@@ -3,11 +3,11 @@ import { db } from "@/db";
 import { insertReturning } from "@/db/helpers";
 import { departments, employees, developmentPlans } from "@/db/schema";
 import { eq } from "drizzle-orm";
-import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
+import { isAuthorizedAdminOrHr, requireSession, requirePrivileged } from "@/lib/auth-check";
 
 export async function GET(req: NextRequest) {
   try {
-    const auth = await requireSession(req);
+    const auth = await requirePrivileged(req);
     if ("response" in auth) return auth.response;
 
     const allDepts = await db.select().from(departments);

@@ -60,21 +60,23 @@ export default function HRDevelopmentPlansPage() {
 
   const fetchDataCore = async () => {
     try {
+      // Departments and the staff list are for HR and administrators; others only get their plans.
+      const privileged = role === "administrator" || role === "hr_director";
       const [plansRes, deptsRes, empsRes] = await Promise.all([
         fetch("/api/plans"),
-        fetch("/api/departments"),
-        fetch("/api/employees"),
+        privileged ? fetch("/api/departments") : Promise.resolve(null),
+        privileged ? fetch("/api/employees") : Promise.resolve(null),
       ]);
 
       if (plansRes.ok) {
         const plansData = await plansRes.json();
         setPlans(plansData);
       }
-      if (deptsRes.ok) {
+      if (deptsRes?.ok) {
         const deptsData = await deptsRes.json();
         setDepartments(deptsData);
       }
-      if (empsRes.ok) {
+      if (empsRes?.ok) {
         const empsData = await empsRes.json();
         setEmployees(empsData);
       }
@@ -87,7 +89,8 @@ export default function HRDevelopmentPlansPage() {
 
   useEffect(() => {
     fetchDataCore();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [role]);
 
   // Protect admin tab: only administrator and hr_director can access admin section
   const currentTab =

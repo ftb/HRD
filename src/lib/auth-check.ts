@@ -44,3 +44,19 @@ export async function isAuthorizedAdminOrHr(req: NextRequest): Promise<boolean> 
   const auth = await requireSession(req);
   return "session" in auth && isPrivilegedRole(auth.session.role);
 }
+
+/**
+ * Like requireSession, but also demands an administrator or hr_director (403 otherwise).
+ * For endpoints behind the sections only HR and administrators can open: analytics, competency
+ * matrix, course catalog, staff directory and administration.
+ */
+export async function requirePrivileged(
+  req: NextRequest
+): Promise<{ session: SessionData } | { response: NextResponse }> {
+  const auth = await requireSession(req);
+  if ("response" in auth) return auth;
+  if (!isPrivilegedRole(auth.session.role)) {
+    return { response: NextResponse.json({ error: "Forbidden: administrators and HR only" }, { status: 403 }) };
+  }
+  return auth;
+}

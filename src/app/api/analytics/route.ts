@@ -10,11 +10,11 @@ import {
   employeeCompetencies,
 } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
-import { isPrivilegedRole, requireSession } from "@/lib/auth-check";
+import { isPrivilegedRole, requireSession, requirePrivileged } from "@/lib/auth-check";
 
 export async function GET(req: NextRequest) {
   try {
-    const auth = await requireSession(req);
+    const auth = await requirePrivileged(req);
     if ("response" in auth) return auth.response;
 
     // Only ids and departments are needed here; never load password hashes or contact data.
