@@ -1,4 +1,4 @@
-import { db } from "@/db";
+import { db, pool } from "@/db";
 import {
   departments,
   employees,
@@ -16,7 +16,38 @@ import { sql, eq } from "drizzle-orm";
 import { hashPassword } from "@/lib/password";
 import { DEMO_PASSWORD } from "@/lib/demo";
 
+export class SeedInProgressError extends Error {
+  constructor() {
+    super("Seeding is already in progress");
+    this.name = "SeedInProgressError";
+  }
+}
+
+/**
+ * Empties and reseeds the database. Only one seed can run at a time (across requests, server
+ * processes and the seed script): a named MariaDB lock is held on a dedicated connection, and a
+ * second caller gets SeedInProgressError instead of racing the first one (which caused duplicate
+ * keys, foreign key failures and lock timeouts). The lock is released automatically if the
+ * connection drops.
+ */
 export async function seedDatabase() {
+  const lockConn = await pool.getConnection();
+  try {
+    const [rows] = await lockConn.query("SELECT GET_LOCK('hrd_seed', 0) AS acquired");
+    if (!(rows as { acquired: number | null }[])[0]?.acquired) {
+      throw new SeedInProgressError();
+    }
+    await runSeed();
+  } finally {
+    try {
+      await lockConn.query("SELECT RELEASE_LOCK('hrd_seed')");
+    } finally {
+      lockConn.release();
+    }
+  }
+}
+
+async function runSeed() {
   // Demo accounts share one password, stored hashed like any other.
   // In production it must be chosen explicitly; the well-known development default is never used there.
   const demoPassword = process.env.SEED_DEMO_PASSWORD ?? (process.env.NODE_ENV === "production" ? "" : DEMO_PASSWORD);
