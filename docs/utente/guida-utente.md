@@ -1,0 +1,133 @@
+# Guida utente
+
+Questa guida spiega come usare TalentForge, il portale dei **piani di sviluppo** delle risorse umane. Le voci tra virgolette corrispondono ai nomi che si vedono a schermo con la lingua italiana.
+
+> Bozza iniziale scritta a partire dal funzionamento dell'applicazione, senza schermate. Da rivedere insieme agli utenti.
+
+## Cosa fa il portale
+
+Ogni dipendente ha un **piano di sviluppo**: obiettivi di crescita organizzati con il modello **70-20-10**.
+
+- **70% esperienziale**: imparare facendo, con progetti e responsabilità sul lavoro.
+- **20% sociale**: mentoring, coaching, confronto con i colleghi.
+- **10% formale**: corsi e certificazioni.
+
+Il piano ha un ruolo obiettivo, un budget di formazione, un mentore, una visione di carriera, un elenco di obiettivi, i check-in di verifica e due firme (dipendente e manager).
+
+## Chi può fare cosa
+
+| Ruolo | Cosa vede | Cosa può fare |
+|---|---|---|
+| **Dipendente** | Solo il proprio piano | Aggiornare l'avanzamento degli obiettivi e apporre la propria firma |
+| **Manager** | Il proprio piano e quelli dei propri dipendenti | Sul proprio piano come un dipendente; sui piani dei dipendenti: avanzamento, firma manager, stato del piano, check-in |
+| **Direttore HR** | Tutti i piani e le sezioni di analisi e amministrazione | Tutto: creare e modificare piani, obiettivi, budget, firme, anagrafiche, cataloghi |
+| **Amministratore** | Come il Direttore HR | Come il Direttore HR; inoltre può ricaricare i dati demo |
+
+I pulsanti che non puoi usare non compaiono oppure sono disattivati. Se un'operazione non è consentita, anche il server la rifiuta.
+
+## Accedere
+
+1. Apri l'indirizzo del portale. Compare la pagina **"Accedi a TalentForge"**.
+2. Inserisci **Email Aziendale** e **Password**, poi **"Accedi al Portale"**.
+3. Dopo 8 ore la sessione scade e viene richiesto un nuovo accesso.
+
+Per uscire o cambiare utente: clicca sul tuo nome in alto a destra e scegli **"Disconnetti"** o **"Cambia Account"**.
+
+In un ambiente dimostrativo la pagina di accesso mostra anche i profili di prova ("Accesso Rapido con 1 Clic") e la password di prova.
+
+## Muoversi nel portale
+
+- Il **logo e il nome** in alto a sinistra riportano sempre all'elenco dei piani.
+- Il pulsante **"Piani di Sviluppo"** (con il numero dei piani che puoi vedere) è visibile a tutti.
+- Il menu del tuo nome contiene il ruolo, **"Il Mio Profilo"**, **"Cambia Account"** e **"Disconnetti"**.
+- Solo HR e amministratori vedono, sotto l'intestazione, le schede **"70-20-10 & Analitica Risorse Umane"**, **"Matrice delle Competenze"**, **"Catalogo Formazione"**, **"Rubrica del Personale"** e **"Amministrazione"**, e il pulsante **"Nuovo Piano"**.
+
+## Elenco dei piani
+
+La pagina iniziale mostra una scheda per ogni piano che puoi vedere, con titolo, persona, ruolo obiettivo, stato, avanzamento e stato delle due firme.
+
+- **Cerca** per titolo, collaboratore o ruolo.
+- Filtra per **dipartimento** e per **stato**; **"Ripristina Filtri"** li azzera.
+- Gli stati sono: **Bozza**, **In Corso**, **In Revisione**, **Completato**, **Richiede Attenzione**.
+- Clicca una scheda (o **"Visualizza Tabella di Marcia"**) per aprire il dettaglio.
+
+## Il dettaglio del piano
+
+Si apre in una finestra con quattro schede.
+
+### "Obiettivi & Azioni 70-20-10"
+
+Gli obiettivi sono raggruppati nelle tre categorie. Ogni obiettivo ha un quadratino a sinistra: cliccandolo lo stato passa da non iniziato a **in corso**, da in corso a **completato**, e da completato torna a in corso (se hai il permesso di aggiornare l'avanzamento). Il **progresso complessivo** e il **budget usato** si ricalcolano da soli.
+
+Solo HR e amministratori possono aggiungere, modificare o eliminare obiettivi (**"Aggiungi Azione"**), definire criteri di successo e budget.
+
+### "Allineamento Competenze"
+
+Confronto tra il livello attuale e il livello richiesto per il ruolo obiettivo, competenza per competenza (scala da 1 = base a 5 = esperto).
+
+### "Check-in & Valutazioni"
+
+Elenco dei check-in registrati. Il manager del dipendente, HR e amministratori possono aggiungerne uno con **"Registra Check-in"**; il nome di chi lo scrive è quello del tuo account e non si può cambiare.
+
+### "Visione di Carriera & Punti di Forza"
+
+Testo di visione e punti di forza. Solo HR e amministratori possono modificarli (**"Modifica Visione Strategica"**).
+
+### Firme e stato
+
+- **"Firma Dipendente"**: la può apporre il dipendente stesso (o HR/amministratore). Un secondo clic la toglie.
+- **"Approvazione Manager"**: la può apporre il manager del dipendente (o HR/amministratore). Un manager non può firmare come manager il proprio piano.
+- **Stato del piano**: lo cambiano il manager del dipendente, HR e amministratori.
+- **"Stampa / PDF"**: apre la stampa del piano, utilizzabile anche per salvarlo in PDF.
+
+## Il mio profilo
+
+Dal menu del nome scegli **"Il Mio Profilo"**. Il logo riporta all'elenco dei piani; **"Torna alla Dashboard"** fa lo stesso.
+
+| Scheda | Contenuto |
+|---|---|
+| **"Curriculum Vitae (CV)"** | Esperienza lavorativa, istruzione, certificazioni, competenze, lingue, contatti. C'è un'anteprima e la stampa/salvataggio del CV. |
+| **"Informazioni Profilo"** | Nome, ruolo, biografia, telefono, sede. |
+| **"Lingua & Regione"** | Lingua personale dell'interfaccia (italiano, inglese, spagnolo, francese, tedesco). Ha la precedenza sulla lingua predefinita aziendale. |
+| **"Security"** | Cambio della password (almeno 8 caratteri). |
+
+Ricordati di salvare le modifiche. Il ruolo e lo stato di impiego non si cambiano da qui.
+
+## Per HR e amministratori
+
+### Creare un piano
+
+1. Clicca **"Nuovo Piano"**.
+2. Scegli il dipendente, il ruolo obiettivo e il titolo (obbligatori); aggiungi se vuoi periodo di valutazione, priorità, visione di carriera, punti di forza, aree di crescita, budget approvato e mentore.
+3. Salva: il piano compare nell'elenco.
+
+### Analisi, competenze, catalogo, rubrica
+
+- **"70-20-10 & Analitica Risorse Umane"**: piani attivi, avanzamento medio, budget formazione usato, competenza più richiesta, distribuzione 70-20-10.
+- **"Matrice delle Competenze"**: livelli per persona e competenza e divari rispetto agli obiettivi; **"Valuta Dipendente"** registra punteggio attuale e obiettivo.
+- **"Catalogo Formazione"**: corsi e certificazioni; **"Aggiungi Corso"** per inserirne di nuovi, **"Assegna al Piano"** per collegarli a un piano.
+- **"Rubrica del Personale"**: anagrafica del personale; **"Aggiungi Membro"** per inserire un dipendente.
+
+### Amministrazione
+
+La scheda **"Amministrazione"** raccoglie le tabelle di riferimento, in sottoschede:
+
+- **"Modelli di Carriera"** (blueprint) e **"Ruoli Obiettivo & Benchmark"**
+- **"Matrice Competenze"**
+- **"Dipartimenti & Budget"**
+- **"Catalogo Formazione"**
+- **"Impostazioni Sistema"**: lingua predefinita aziendale, **nome dell'organizzazione** (mostrato nell'intestazione e nella pagina di accesso) e periodo predefinito dei piani.
+
+In ogni tabella ci sono i comandi **"Modifica"** ed **"Elimina"**; l'eliminazione chiede conferma e non è annullabile.
+
+## Domande frequenti
+
+**Non vedo il piano di un collega.** Un dipendente vede solo il proprio. Un manager vede quelli dei propri dipendenti diretti. Se manca un tuo dipendente, chiedi a HR di controllare chi risulta come suo manager.
+
+**Il pulsante di firma o di modifica è disattivato.** Il tuo ruolo non lo prevede su quel piano (vedi la tabella "Chi può fare cosa").
+
+**Un'operazione fallisce o la pagina non carica i dati.** Se la sessione è scaduta (8 ore) o il tuo account è stato modificato, esci e accedi di nuovo. Se il messaggio parla di accesso negato ("Forbidden"), l'operazione non è permessa al tuo ruolo.
+
+**Ho dimenticato la password.** Al momento non esiste un recupero automatico: contatta HR o l'amministratore.
+
+**Cambio il nome dell'azienda ma non lo vedo.** Il nome si salva da "Amministrazione" › "Impostazioni Sistema" con **"Salva Impostazioni"** e compare nell'intestazione e nella pagina di accesso.

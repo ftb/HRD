@@ -1,0 +1,74 @@
+# Architettura
+
+## Cos'è
+
+HRD (nome mostrato: TalentForge) è un portale web per i **piani di sviluppo delle persone** in azienda. Ogni dipendente ha un piano con obiettivi organizzati secondo il modello **70-20-10** (70% esperienza sul lavoro, 20% apprendimento sociale e mentoring, 10% formazione formale). Il piano si segue nel tempo con avanzamento degli obiettivi, firme di dipendente e manager, e check-in periodici (review). HR e amministratori dispongono inoltre di analisi, matrice delle competenze, catalogo corsi, rubrica del personale e tabelle di riferimento.
+
+## Stack
+
+| Livello | Tecnologia |
+|---|---|
+| Framework | Next.js 16 (App Router), React 19, TypeScript |
+| Interfaccia | Tailwind CSS 4, icone `lucide-react` |
+| Database | MariaDB 10.11+ |
+| Accesso ai dati | Drizzle ORM 0.45 con driver `mysql2` (pool di connessioni) |
+| Autenticazione | Cookie di sessione firmato HMAC (`hrd_session`), password con scrypt |
+| Test | Vitest (unit e API), Playwright (browser) |
+
+Non c'è un server separato: le API sono i *route handler* di Next.js sotto `src/app/api` e girano nello stesso processo che serve le pagine.
+
+## Struttura del codice
+
+```
+src/
+  app/
+    page.tsx              Pagina principale (elenco piani e sezioni HR)
+    login/page.tsx        Accesso
+    profile/page.tsx      Profilo personale (CV, dati, lingua, password)
+    layout.tsx            Layout radice
+    globals.css           Stili globali e regola del cursore
+    api/                  Endpoint REST (vedi api.md)
+  components/             Navbar, PlanCard, PlanDetailModal, CreatePlanModal,
+                          AnalyticsView, CompetencyMatrixView, CourseCatalogView,
+                          EmployeeDirectoryView, AdministrationView
+  context/AppContext.tsx  Utente, ruolo, lingua, nome azienda, traduzioni
+  db/
+    schema.ts             Definizione delle tabelle (Drizzle, mysql-core)
+    index.ts              Pool mysql2 e istanza `db`
+    helpers.ts            insertReturning / updateReturning
+  lib/
+    auth-check.ts         requireSession, requirePrivileged, isAuthorizedAdminOrHr
+    session.ts            Cookie firmato: creazione, lettura, scadenza
+    password.ts           Hash scrypt, verifica, migrazione password in chiaro
+    plan-permissions.ts   Matrice dei permessi sui piani (fonte unica)
+    employee-fields.ts    Relazione manager/dipendente, campi sensibili
+    seed-data.ts          Dati demo e lock contro seed concorrenti
+    i18n.ts               Traduzioni it, en, es, fr, de
+    demo.ts               Modalità demo e password demo
+    plan-templates.ts     Modelli di piano
+  types/index.ts          Tipi condivisi (RoleType, DevelopmentPlan, PlanPermissions, ...)
+scripts/seed.ts           Script di seed da riga di comando (non collegato a un comando npm)
+tests/                    unit/, api/, e2e/
+```
+
+## Flusso di una richiesta
+
+1. Il browser invia la richiesta con il cookie `hrd_session`.
+2. L'endpoint chiama `requireSession` (o `requirePrivileged`). La funzione verifica firma e scadenza del cookie e poi **rilegge l'utente e il ruolo dal database**. Un utente cancellato riceve 401 e il cookie viene eliminato; un ruolo modificato ha effetto subito.
+3. Per i piani, `planPermissions` calcola cosa l'utente può fare su quel piano (vedere [sicurezza-permessi.md](sicurezza-permessi.md)).
+4. L'endpoint applica le regole campo per campo e risponde 403 se qualcosa non è consentito.
+5. Le risposte sui piani includono l'oggetto `permissions`, che la UI usa per mostrare o disabilitare i pulsanti.
+
+## Scelte di progetto
+
+- **Il server decide, la UI si adegua.** Nessuna regola di accesso dipende dal browser. Il ruolo mostrato nella UI viene dalla sessione, non da un selettore.
+- **Una sola fonte per i permessi sui piani**: `src/lib/plan-permissions.ts`. API e UI la usano entrambe, quindi non possono divergere.
+- **Il cookie prova solo l'identità.** Contiene `uid`, `role` e `exp` firmati, ma il ruolo effettivo è sempre quello nel database.
+- **Niente `RETURNING`.** MariaDB non lo supporta in Drizzle: gli helper in `src/db/helpers.ts` scrivono e poi rileggono la riga per id.
+- **Orari in UTC.** Il pool imposta `time_zone = '+00:00'` su ogni connessione e `timezone: "Z"` nel driver, così i `TIMESTAMP` sono identici su qualsiasi server.
+- **Seed protetto da lock.** `GET_LOCK('hrd_seed')` impedisce due seed contemporanei (il secondo riceve 409).
+- **Dati strutturati come JSON in colonne `text`.** Esperienze, istruzione, certificazioni, competenze e lingue parlate di un dipendente e gli obiettivi dei modelli di carriera sono stringhe JSON.
+
+## Parti non più raggiungibili
+
+`src/components/LaravelVersionView.tsx` (una vista dimostrativa con codice Laravel) è ancora nel repository ma nessuna schermata la usa più. Può essere eliminato.
