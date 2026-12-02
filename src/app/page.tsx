@@ -99,6 +99,26 @@ export default function HRDevelopmentPlansPage() {
   const currentTab =
     selectedTab === "admin" && role !== "administrator" && role !== "hr_director" ? "plans" : selectedTab;
 
+  // Trigger Seeding
+  const handleSeedData = async () => {
+    try {
+      setIsSeeding(true);
+      const res = await fetch("/api/seed", { method: "POST" });
+      if (res.ok) {
+        showToast("Demo HR development plans and competencies successfully reloaded!");
+        await fetchData();
+      } else if (res.status === 409) {
+        showToast("Seeding is already in progress, please wait.");
+      } else {
+        showToast("Seeding failed. Check the server log for details.");
+      }
+    } catch (err) {
+      console.error("Seeding error:", err);
+    } finally {
+      setIsSeeding(false);
+    }
+  };
+
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 4000);

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { count } from "drizzle-orm";
 import { db } from "@/db";
 import { employees } from "@/db/schema";
-import { seedDatabase } from "@/lib/seed-data";
+import { seedDatabase, SeedInProgressError } from "@/lib/seed-data";
 import { requireSession } from "@/lib/auth-check";
 
 // Seeding truncates every table, so there is deliberately no GET handler.
@@ -28,6 +28,12 @@ export async function POST(req: NextRequest) {
     await seedDatabase();
     return NextResponse.json({ success: true, message: "Database seeded successfully" });
   } catch (error: unknown) {
+    if (error instanceof SeedInProgressError) {
+      return NextResponse.json(
+        { success: false, error: "Seeding is already in progress, wait for it to finish" },
+        { status: 409 }
+      );
+    }
     console.error("Seeding failed:", error);
     return NextResponse.json({ success: false, error: "Seeding failed" }, { status: 500 });
   }
