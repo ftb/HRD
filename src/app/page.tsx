@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import Link from "next/link";
 import { DevelopmentPlan, Department, Employee } from "@/types";
 import { useApp } from "@/context/AppContext";
 import { Navbar } from "@/components/Navbar";
@@ -28,14 +27,9 @@ import {
   Sparkles,
   Award,
   ArrowRight,
-  UserCheck,
   Building,
-  LogIn,
   ShieldCheck,
-  User,
   ArrowUpRight,
-  Globe,
-  Settings,
 } from "lucide-react";
 
 export default function HRDevelopmentPlansPage() {
@@ -173,64 +167,6 @@ export default function HRDevelopmentPlansPage() {
         onOpenCreatePlan={() => setIsCreatePlanOpen(true)}
         totalPlansCount={plans.length}
       />
-
-      {/* User Welcome & Persona Strip */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-indigo-100 px-4 py-2.5 text-xs border-b border-indigo-900 shadow-xs">
-        <div className="max-w-7xl mx-auto w-full flex items-center justify-between flex-wrap gap-2">
-          <div className="flex items-center gap-2.5">
-            {user ? (
-              <>
-                <span className="flex items-center gap-1.5 font-bold text-white bg-indigo-600/40 px-2 py-0.5 rounded-lg border border-indigo-400/30">
-                  {role === "administrator" ? (
-                    <Settings className="w-3.5 h-3.5 text-purple-300" />
-                  ) : role === "hr_director" ? (
-                    <ShieldCheck className="w-3.5 h-3.5 text-indigo-300" />
-                  ) : role === "manager" ? (
-                    <UserCheck className="w-3.5 h-3.5 text-amber-300" />
-                  ) : (
-                    <User className="w-3.5 h-3.5 text-emerald-300" />
-                  )}
-                  <span>
-                    {role === "administrator"
-                      ? t.administratorRole
-                      : role === "hr_director"
-                      ? t.hrDirectorRole
-                      : role === "manager"
-                      ? t.managerRole
-                      : t.employeeRole}
-                  </span>
-                </span>
-                <span className="text-slate-300">
-                  {t.loggedInAs}: <strong className="text-white">{user.name}</strong> ({user.title} &bull; {user.departmentName || "Engineering"})
-                </span>
-              </>
-            ) : (
-              <span className="text-slate-300">
-                {t.loginRequiredNotice}
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Link
-              href="/profile"
-              className="flex items-center gap-1 text-indigo-200 hover:text-white underline font-semibold transition"
-            >
-              <Globe className="w-3.5 h-3.5 text-indigo-300" />
-              <span>{t.profileTitle}</span>
-            </Link>
-
-            <Link
-              href="/login"
-              className="flex items-center gap-1 text-indigo-200 hover:text-white underline font-semibold transition"
-            >
-              <LogIn className="w-3.5 h-3.5" />
-              <span>{user ? t.switchAccount : t.signInBtn}</span>
-            </Link>
-
-          </div>
-        </div>
-      </div>
 
       {/* Main Container */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grow w-full">

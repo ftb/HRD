@@ -31,10 +31,13 @@ test.describe("header", () => {
     await expect(page.locator("button[title^='View as']")).toHaveCount(0);
     await expect(page.getByText(/Laravel/i)).toHaveCount(0);
     await expect(page.getByText(/Carica Dati Demo|Load Demo Data|Demo Data/i)).toHaveCount(0);
+    // no dark welcome strip under the header: no "logged in as" line, no profile / switch-account links outside the menu
+    await expect(page.locator("a[href='/profile'], a[href='/login']")).toHaveCount(0);
     // the profile link lives only inside the user menu, not as a button in the header
     await expect(page.locator("header a[href='/profile']")).toHaveCount(0);
     await page.locator("header button", { hasText: /Alex Rivera/ }).first().click();
     await expect(page.locator("header a[href='/profile']")).toHaveCount(1);
+    await expect(page.locator("header a[href='/login']")).toHaveCount(1); // switch account
   });
 });
 
