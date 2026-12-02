@@ -60,7 +60,12 @@ export function Navbar({
         <div className="flex items-center justify-between h-16">
           {/* Logo & Brand */}
           <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-3 group">
+            <Link
+              href="/"
+              data-testid="nav-brand"
+              onClick={() => onSelectTab("plans")}
+              className="flex items-center gap-3 group"
+            >
               <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-700 to-purple-600 flex items-center justify-center text-white shadow-md shadow-indigo-100 group-hover:scale-105 transition-transform">
                 <Compass className="w-6 h-6 animate-pulse" />
               </div>
