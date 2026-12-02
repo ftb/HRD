@@ -1,0 +1,22 @@
+# Documentazione HRD (TalentForge)
+
+Prima stesura. Descrive l'applicazione così com'è nel codice; dove una cosa è un limite noto o una scelta da rivedere, è indicato come tale.
+
+## Documentazione tecnica (per chi sviluppa e gestisce l'applicazione)
+
+| Documento | Contenuto |
+|---|---|
+| [Architettura](tecnica/architettura.md) | Stack, struttura del codice, flusso di una richiesta, scelte di progetto |
+| [Installazione e configurazione](tecnica/installazione-configurazione.md) | Requisiti, database, variabili d'ambiente, avvio, seed, produzione |
+| [Database](tecnica/database.md) | Tabelle, relazioni, convenzioni e note su MariaDB |
+| [API](tecnica/api.md) | Tutti gli endpoint con chi può usarli |
+| [Sicurezza e permessi](tecnica/sicurezza-permessi.md) | Autenticazione, sessione, ruoli, matrice dei permessi sui piani |
+| [Test, qualità e limiti noti](tecnica/test-e-manutenzione.md) | Come eseguire i test, cosa coprono, limiti e punti aperti |
+
+## Guida utente
+
+| Documento | Contenuto |
+|---|---|
+| [Guida utente](utente/guida-utente.md) | Accesso, piani di sviluppo, obiettivi 70-20-10, firme, review, sezioni HR, amministrazione, profilo e lingua |
+
+Il [README del progetto](../README.md) resta la scheda rapida di avvio; [tests/README.md](../tests/README.md) descrive in dettaglio la preparazione dell'ambiente di test.
