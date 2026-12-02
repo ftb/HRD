@@ -13,7 +13,6 @@ import { CompetencyMatrixView } from "@/components/CompetencyMatrixView";
 import { CourseCatalogView } from "@/components/CourseCatalogView";
 import { EmployeeDirectoryView } from "@/components/EmployeeDirectoryView";
 import { AdministrationView } from "@/components/AdministrationView";
-import { LaravelVersionView } from "@/components/LaravelVersionView";
 import {
   Compass,
   Search,
@@ -26,7 +25,6 @@ import {
   TrendingUp,
   DollarSign,
   AlertCircle,
-  RefreshCw,
   Sparkles,
   Award,
   ArrowRight,
@@ -48,7 +46,6 @@ export default function HRDevelopmentPlansPage() {
   const [departments, setDepartments] = useState<Department[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
-  const [isSeeding, setIsSeeding] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Filters for Plans tab
@@ -101,22 +98,6 @@ export default function HRDevelopmentPlansPage() {
   // Protect admin tab: only administrator and hr_director can access admin section
   const currentTab =
     selectedTab === "admin" && role !== "administrator" && role !== "hr_director" ? "plans" : selectedTab;
-
-  // Trigger Seeding
-  const handleSeedData = async () => {
-    try {
-      setIsSeeding(true);
-      const res = await fetch("/api/seed", { method: "POST" });
-      if (res.ok) {
-        showToast("Demo HR development plans and competencies successfully reloaded!");
-        await fetchData();
-      }
-    } catch (err) {
-      console.error("Seeding error:", err);
-    } finally {
-      setIsSeeding(false);
-    }
-  };
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -190,8 +171,6 @@ export default function HRDevelopmentPlansPage() {
         currentTab={currentTab}
         onSelectTab={setCurrentTab}
         onOpenCreatePlan={() => setIsCreatePlanOpen(true)}
-        onSeedData={handleSeedData}
-        isSeeding={isSeeding}
         totalPlansCount={plans.length}
       />
 
@@ -588,7 +567,6 @@ export default function HRDevelopmentPlansPage() {
         )}
 
         {/* TAB: LARAVEL VERSION (OPZIONE B) */}
-        {currentTab === "laravel" && <LaravelVersionView />}
 
         {/* TAB 6: ADMINISTRATION SECTION - Restricted exclusively to administrator and hr_director roles */}
         {currentTab === "admin" && (

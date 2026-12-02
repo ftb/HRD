@@ -19,9 +19,7 @@ import {
   LogOut,
   LogIn,
   ChevronDown,
-  RefreshCw,
   Settings,
-  Code2,
 } from "lucide-react";
 
 export type RoleView = RoleType;
@@ -30,8 +28,6 @@ interface NavbarProps {
   currentTab: string;
   onSelectTab: (tab: string) => void;
   onOpenCreatePlan: () => void;
-  onSeedData: () => Promise<void>;
-  isSeeding: boolean;
   totalPlansCount?: number;
 }
 
@@ -39,8 +35,6 @@ export function Navbar({
   currentTab,
   onSelectTab,
   onOpenCreatePlan,
-  onSeedData,
-  isSeeding,
   totalPlansCount = 0,
 }: NavbarProps) {
   const router = useRouter();
@@ -113,18 +107,6 @@ export function Navbar({
                 </span>
               </div>
             )}
-
-            {/* Seed / Reload sample data button */}
-            <button
-              type="button"
-              onClick={onSeedData}
-              disabled={isSeeding}
-              className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 bg-white border border-slate-200 hover:bg-slate-50 transition cursor-pointer"
-              title="Reload realistic HR development sample data"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${isSeeding ? "animate-spin text-indigo-600" : ""}`} />
-              <span>{isSeeding ? t.loadingDataBtn : t.demoDataBtn}</span>
-            </button>
 
             {/* Profile & Language Settings Button */}
             <Link
@@ -338,22 +320,6 @@ export function Navbar({
           >
             <Users className="w-4 h-4" />
             <span>{t.employeesTab}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onSelectTab("laravel")}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
-              currentTab === "laravel"
-                ? "bg-red-50 text-red-700 font-bold border border-red-200/80"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
-            }`}
-          >
-            <Code2 className="w-4 h-4 text-red-600" />
-            <span>{t.laravelTab}</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-red-100 text-red-700">
-              v11
-            </span>
           </button>
 
           {(role === "administrator" || role === "hr_director") && (
