@@ -37,6 +37,7 @@ export function Navbar({
 }: NavbarProps) {
   const router = useRouter();
   const { user, role, locale, t, logout, organizationName } = useApp();
+  const isPrivileged = role === "administrator" || role === "hr_director";
   const [isUserMenuOpen, setIsUserMenuOpen] = useState<boolean>(false);
 
   const flagMap: Record<SupportedLocale, string> = {
@@ -75,6 +76,28 @@ export function Navbar({
                 <p className="text-xs text-slate-500 hidden md:block">{t.appSubtitle}</p>
               </div>
             </Link>
+          </div>
+
+          {/* Development Plans: visible to everyone, so it lives in the header row */}
+          <div className="flex-1 flex justify-start ml-3 sm:ml-6">
+            <button
+              type="button"
+              data-testid="nav-plans"
+              onClick={() => onSelectTab("plans")}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg whitespace-nowrap text-sm font-medium transition-colors cursor-pointer ${
+                currentTab === "plans"
+                  ? "bg-indigo-50 text-indigo-700 font-bold"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+              }`}
+            >
+              <Compass className="w-4 h-4" />
+              <span>{t.plansTab}</span>
+              {totalPlansCount > 0 && (
+                <span className="px-1.5 py-0.2 rounded-full text-xs bg-indigo-100 text-indigo-700 font-bold">
+                  {totalPlansCount}
+                </span>
+              )}
+            </button>
           </div>
 
           {/* Right Controls: user menu + CTA */}
@@ -209,28 +232,12 @@ export function Navbar({
           </div>
         </div>
 
-        {/* Navigation Tabs */}
+        {/* Navigation Tabs: only for administrators and HR, the roles that can use these sections */}
+        {isPrivileged && (
         <div className="flex space-x-1 sm:space-x-4 overflow-x-auto border-t border-slate-100 py-2 no-scrollbar text-sm font-medium">
           <button
             type="button"
-            onClick={() => onSelectTab("plans")}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
-              currentTab === "plans"
-                ? "bg-indigo-50 text-indigo-700 font-bold"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
-            }`}
-          >
-            <Compass className="w-4 h-4" />
-            <span>{t.plansTab}</span>
-            {totalPlansCount > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full text-xs bg-indigo-100 text-indigo-700 font-bold">
-                {totalPlansCount}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
+            data-testid="nav-tab-analytics"
             onClick={() => onSelectTab("analytics")}
             className={`flex items-center gap-2 px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
               currentTab === "analytics"
@@ -244,6 +251,7 @@ export function Navbar({
 
           <button
             type="button"
+            data-testid="nav-tab-competencies"
             onClick={() => onSelectTab("competencies")}
             className={`flex items-center gap-2 px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
               currentTab === "competencies"
@@ -257,6 +265,7 @@ export function Navbar({
 
           <button
             type="button"
+            data-testid="nav-tab-catalog"
             onClick={() => onSelectTab("catalog")}
             className={`flex items-center gap-2 px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
               currentTab === "catalog"
@@ -270,6 +279,7 @@ export function Navbar({
 
           <button
             type="button"
+            data-testid="nav-tab-employees"
             onClick={() => onSelectTab("employees")}
             className={`flex items-center gap-2 px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
               currentTab === "employees"
@@ -281,9 +291,10 @@ export function Navbar({
             <span>{t.employeesTab}</span>
           </button>
 
-          {(role === "administrator" || role === "hr_director") && (
+          {isPrivileged && (
             <button
               type="button"
+              data-testid="nav-tab-admin"
               onClick={() => onSelectTab("admin")}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
                 currentTab === "admin"
@@ -299,6 +310,7 @@ export function Navbar({
             </button>
           )}
         </div>
+        )}
       </div>
     </header>
   );

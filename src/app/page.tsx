@@ -92,9 +92,9 @@ export default function HRDevelopmentPlansPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [role]);
 
-  // Protect admin tab: only administrator and hr_director can access admin section
+  // Only administrator and hr_director have the other sections (analytics, matrix, catalog, directory, admin)
   const currentTab =
-    selectedTab === "admin" && role !== "administrator" && role !== "hr_director" ? "plans" : selectedTab;
+    selectedTab !== "plans" && role !== "administrator" && role !== "hr_director" ? "plans" : selectedTab;
 
   const showToast = (msg: string) => {
     setToastMessage(msg);

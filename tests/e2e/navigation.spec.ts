@@ -1,0 +1,49 @@
+import { expect, test } from "@playwright/test";
+import { PASSWORD, USERS } from "../api/helpers";
+
+// The sections under the header (analytics, competency matrix, catalog, directory, administration)
+// are for HR and administrators only. "Development Plans" is for everyone and sits in the header itself.
+
+const SECTIONS = ["analytics", "competencies", "catalog", "employees", "admin"];
+
+async function open(page: import("@playwright/test").Page, email: string) {
+  await page.request.post("/api/auth/login", { data: { email, password: PASSWORD } });
+  await page.goto("/");
+  await expect(page.getByTestId("nav-plans")).toBeVisible();
+}
+
+for (const [label, email] of [
+  ["employee", USERS.alex],
+  ["manager", USERS.sarah],
+] as const) {
+  test(`${label}: only Development Plans, in the header; no section tabs`, async ({ page }) => {
+    await open(page, email);
+    for (const tab of SECTIONS) await expect(page.getByTestId(`nav-tab-${tab}`)).toHaveCount(0);
+    // the button is inside the header's top row, not in a strip below it
+    const box = await page.getByTestId("nav-plans").boundingBox();
+    expect(box!.y).toBeLessThan(64);
+    // and the header is just that one row (no second row of tabs)
+    const header = await page.locator("header").boundingBox();
+    expect(header!.height).toBeLessThan(80);
+  });
+}
+
+for (const [label, email] of [
+  ["HR director", USERS.hr],
+  ["administrator", USERS.admin],
+] as const) {
+  test(`${label}: sees the section tabs below the header, and Development Plans in the header`, async ({ page }) => {
+    await open(page, email);
+    for (const tab of SECTIONS) await expect(page.getByTestId(`nav-tab-${tab}`)).toBeVisible();
+    expect((await page.getByTestId("nav-plans").boundingBox())!.y).toBeLessThan(64);
+    expect((await page.getByTestId("nav-tab-analytics").boundingBox())!.y).toBeGreaterThan(64);
+  });
+
+  test(`${label}: the section tabs switch the view`, async ({ page }) => {
+    await open(page, email);
+    await page.getByTestId("nav-tab-employees").click();
+    await expect(page.getByTestId("nav-tab-employees")).toHaveClass(/bg-indigo-50/);
+    await page.getByTestId("nav-plans").click();
+    await expect(page.getByTestId("nav-plans")).toHaveClass(/bg-indigo-50/);
+  });
+}
