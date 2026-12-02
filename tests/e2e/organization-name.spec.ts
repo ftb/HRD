@@ -19,8 +19,8 @@ test("changing the organization name in Administration updates the portal", asyn
     await input.fill(name);
     await page.locator("form button[type=submit]").click();
 
-    // header updates without a reload
-    await expect(page.getByText(name).first()).toBeVisible();
+    // header updates without a reload (first run after a cold start can be slow)
+    await expect(page.getByText(name).first()).toBeVisible({ timeout: 15_000 });
 
     // a signed-out visitor sees it on the login screen
     const anon = await browser.newContext();

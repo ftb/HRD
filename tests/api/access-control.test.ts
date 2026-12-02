@@ -59,6 +59,46 @@ describe("anonymous requests", () => {
   });
 });
 
+describe("sections reserved to HR and administrators", () => {
+  // analytics, competency matrix, course catalog, staff directory, departments, administration tables
+  const paths = [
+    "/api/analytics",
+    "/api/competencies",
+    "/api/courses",
+    "/api/departments",
+    "/api/employees",
+    "/api/admin/blueprints",
+    "/api/admin/targets",
+  ];
+
+  it.each(["alex", "sarah"] as const)("%s gets 403 on every one of them", async (who) => {
+    const c = await loginAs(USERS[who]);
+    for (const path of paths) {
+      const res = await c.get(path);
+      expect(res.status, `${who} GET ${path}`).toBe(403);
+      expect(JSON.stringify(res.body), `${who} GET ${path}`).not.toMatch(/budget|scrypt|salary/i);
+    }
+  });
+
+  it.each(["hr", "admin"] as const)("%s can read all of them", async (who) => {
+    const c = await loginAs(USERS[who]);
+    for (const path of paths) {
+      expect((await c.get(path)).status, `${who} GET ${path}`).toBe(200);
+    }
+  });
+
+  it("employees and managers still have what they need: their plans, their profile, the public settings", async () => {
+    for (const who of ["alex", "sarah"] as const) {
+      const c = await loginAs(USERS[who]);
+      expect((await c.get("/api/plans")).status).toBe(200);
+      expect((await c.get("/api/auth/me")).status).toBe(200);
+      expect((await c.get("/api/admin/settings")).status).toBe(200);
+      const me = (await c.get("/api/auth/me")).body.user;
+      expect((await c.get(`/api/employees/${me.id}`)).status).toBe(200);
+    }
+  });
+});
+
 describe("seed endpoint", () => {
   it("has no GET handler", async () => {
     expect((await new Client().get("/api/seed")).status).toBe(405);
@@ -114,45 +154,50 @@ describe("HR can manage reference data", () => {
 
 describe("employee data", () => {
   it("never exposes password hashes", async () => {
-    for (const who of ["admin", "hr", "sarah", "alex"] as const) {
-      const c = await loginAs(USERS[who]);
-      const list = await c.get("/api/employees");
+    for (const who of ["admin", "hr"] as const) {
+      const list = await (await loginAs(USERS[who])).get("/api/employees");
       expect(JSON.stringify(list.body), who).not.toMatch(/scrypt\$/);
       expect(list.body.every((e: any) => !("password" in e)), who).toBe(true);
     }
+    for (const who of ["sarah", "alex"] as const) {
+      const c = await loginAs(USERS[who]);
+      const me = (await c.get("/api/auth/me")).body.user;
+      const profile = await c.get(`/api/employees/${me.id}`);
+      expect(JSON.stringify(profile.body), who).not.toMatch(/scrypt\$/);
+      expect("password" in profile.body, who).toBe(false);
+    }
   });
 
-  it("hides phone and location of colleagues but shows them to self, manager, HR", async () => {
-    const alexId = await employeeIdByEmail(await loginAs(USERS.admin), USERS.alex);
-
-    const asAlex = (await (await loginAs(USERS.alex)).get<any[]>("/api/employees")).body;
-    const asPriya = (await (await loginAs(USERS.priya)).get<any[]>("/api/employees")).body;
-    const asSarah = (await (await loginAs(USERS.sarah)).get<any[]>("/api/employees")).body;
-    const asMarcus = (await (await loginAs(USERS.marcus)).get<any[]>("/api/employees")).body;
-    const asHr = (await (await loginAs(USERS.hr)).get<any[]>("/api/employees")).body;
-    const pick = (list: any[]) => list.find((e) => e.id === alexId);
-
-    expect(pick(asAlex).phone).toBeTruthy(); // self
-    expect(pick(asSarah).phone).toBeTruthy(); // their manager
-    expect(pick(asHr).phone).toBeTruthy(); // HR
-    expect(pick(asPriya).phone).toBeNull(); // a colleague
-    expect(pick(asPriya).location).toBeNull();
-    expect(pick(asMarcus).phone).toBeNull(); // another team's manager
-  });
-
-  it("a colleague gets a stripped profile: no contact details, competencies or plans", async () => {
+  it("the staff list shows contact details to HR and administrators", async () => {
     const admin = await loginAs(USERS.admin);
     const alexId = await employeeIdByEmail(admin, USERS.alex);
+    for (const who of ["admin", "hr"] as const) {
+      const list = (await (await loginAs(USERS[who])).get<any[]>("/api/employees")).body;
+      expect(list.find((e) => e.id === alexId).phone).toBeTruthy();
+    }
+  });
 
-    const asPriya = await (await loginAs(USERS.priya)).get(`/api/employees/${alexId}`);
-    expect(asPriya.status).toBe(200);
-    expect(asPriya.body.phone).toBeNull();
-    expect(asPriya.body.location).toBeNull();
-    expect(asPriya.body.competencies).toEqual([]);
-    expect(asPriya.body.developmentPlans).toEqual([]);
+  it("a profile is readable by the employee, their manager, HR and administrators only", async () => {
+    const admin = await loginAs(USERS.admin);
+    const alexId = await employeeIdByEmail(admin, USERS.alex);
+    const allowed = { alex: "self", sarah: "their manager", hr: "HR", admin: "administrator" } as const;
+    for (const [who, why] of Object.entries(allowed)) {
+      const res = await (await loginAs(USERS[who as keyof typeof USERS])).get(`/api/employees/${alexId}`);
+      expect(res.status, why).toBe(200);
+      expect(res.body.phone, why).toBeTruthy();
+    }
+    // a colleague and another team's manager get nothing, so ids cannot be walked to list the staff
+    for (const who of ["priya", "marcus", "david"] as const) {
+      const res = await (await loginAs(USERS[who])).get(`/api/employees/${alexId}`);
+      expect(res.status, who).toBe(403);
+      expect(JSON.stringify(res.body), who).not.toMatch(/alex|phone|email/i);
+    }
+  });
 
+  it("the profile of the employee's own plans and competencies comes with the profile", async () => {
+    const admin = await loginAs(USERS.admin);
+    const alexId = await employeeIdByEmail(admin, USERS.alex);
     const asAlex = await (await loginAs(USERS.alex)).get(`/api/employees/${alexId}`);
-    expect(asAlex.body.phone).toBeTruthy();
     expect(asAlex.body.developmentPlans.length).toBeGreaterThan(0);
   });
 

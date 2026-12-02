@@ -13,7 +13,6 @@ import {
   employeePublicSelect,
   getCallerName,
   canSeeSensitive,
-  stripSensitive,
 } from "@/lib/employee-fields";
 import { hashPassword } from "@/lib/password";
 
@@ -42,14 +41,12 @@ export async function GET(
       return NextResponse.json({ error: "Employee not found" }, { status: 404 });
     }
 
-    // Contact details, competency assessments and plans: self, their manager, admin and HR only.
+    // A profile (contact details, competency assessments, plans) is for the employee, their
+    // manager, administrators and HR only. Everyone else gets 403, so ids cannot be walked to
+    // list the staff.
     const callerName = await getCallerName(session);
     if (!canSeeSensitive(session, callerName, emp)) {
-      return NextResponse.json({
-        ...stripSensitive(emp),
-        competencies: [],
-        developmentPlans: [],
-      });
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     // Get competencies

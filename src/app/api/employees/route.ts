@@ -4,7 +4,7 @@ import { insertReturning } from "@/db/helpers";
 import { employees, departments, developmentPlans } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { randomBytes } from "node:crypto";
-import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
+import { isAuthorizedAdminOrHr, requireSession, requirePrivileged } from "@/lib/auth-check";
 import {
   employeePublicSelect,
   getCallerName,
@@ -15,7 +15,7 @@ import { hashPassword } from "@/lib/password";
 
 export async function GET(req: NextRequest) {
   try {
-    const auth = await requireSession(req);
+    const auth = await requirePrivileged(req);
     if ("response" in auth) return auth.response;
     const { session } = auth;
 
