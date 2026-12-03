@@ -27,6 +27,7 @@ export const employees = mysqlTable("employees", {
   name: text("name").notNull(),
   email: varchar("email", { length: 255 }).notNull().unique(),
   password: varchar("password", { length: 255 }).notNull(), // scrypt hash, never plaintext
+  mustChangePassword: boolean("must_change_password").default(false).notNull(), // true after a temporary password
   role: varchar("role", { length: 255 }).default("employee").notNull(), // administrator, hr_director, manager, employee
   preferredLanguage: varchar("preferred_language", { length: 255 }).default("it").notNull(), // it, en, es, fr, de
   departmentId: int("department_id").references(() => departments.id, { onDelete: "cascade" }),
@@ -213,6 +214,17 @@ export const auditLog = mysqlTable("audit_log", {
   entity: varchar("entity", { length: 255 }), // e.g. plan, goal, employee
   entityId: int("entity_id"),
   details: text("details"), // JSON string
+});
+
+// 14. Password reset tokens: one-hour links sent by email (only the SHA-256 of the token is stored)
+export const passwordResetTokens = mysqlTable("password_reset_tokens", {
+  id: int("id").primaryKey().autoincrement(),
+  employeeId: int("employee_id")
+    .notNull()
+    .references(() => employees.id, { onDelete: "cascade" }),
+  tokenHash: varchar("token_hash", { length: 64 }).notNull().unique(),
+  expiresAt: bigint("expires_at", { mode: "number" }).notNull(), // epoch ms
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 // Relations

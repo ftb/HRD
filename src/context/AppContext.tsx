@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { useRouter, usePathname } from "next/navigation";
 import { Employee, SupportedLocale, RoleType } from "@/types";
 import { translations, TranslationDictionary } from "@/lib/i18n";
 import { DEMO_MODE } from "@/lib/demo";
@@ -188,6 +189,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const res = await login(email, demo.password);
     return res.success;
   };
+
+  // Someone who signed in with a temporary password can do nothing else until they choose their own.
+  const router = useRouter();
+  const pathname = usePathname();
+  useEffect(() => {
+    if (isLoadingAuth) return;
+    if (user?.mustChangePassword && pathname !== "/change-password") router.replace("/change-password");
+    else if (!user?.mustChangePassword && pathname === "/change-password") router.replace(user ? "/" : "/login");
+  }, [isLoadingAuth, user, pathname, router]);
 
   const t = translations[locale] || translations.en;
 

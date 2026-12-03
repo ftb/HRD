@@ -7,8 +7,8 @@ Tre livelli. Il dettaglio dei comandi e della preparazione dell'ambiente è in [
 | Livello | Comando | Cartella | Cosa copre |
 |---|---|---|---|
 | Unitari | `npm test` | `tests/unit` | Matrice dei permessi, regola "manager di", hash e verifica password, cookie di sessione, campi pubblici dei dipendenti, regole del blocco accessi. Non servono né app né database. |
-| API | `npm run test:api` | `tests/api` | Le API via HTTP, ruolo per ruolo: login e sessione, accessi anonimi, controllo accessi sulle sezioni riservate, blocco dopo 3 accessi falliti, seed (anche concorrente), impostazioni e nome azienda, permessi su piani, obiettivi e review, manager per id, valutazioni, reimpostazione password, registro attività. |
-| End-to-end | `npm run test:e2e` | `tests/e2e` | Browser reale (Playwright/Chromium): pulsanti dei piani coerenti con i permessi, navigazione per ruolo, logo e profilo, cursore sui comandi cliccabili, cambio del nome azienda, messaggio di blocco al login, reimpostazione password, scelta del manager, registro attività. |
+| API | `npm run test:api` | `tests/api` | Le API via HTTP, ruolo per ruolo: login e sessione, accessi anonimi, controllo accessi sulle sezioni riservate, blocco dopo 3 accessi falliti, limite per IP, password temporanea da cambiare, recupero via email, seed (anche concorrente), impostazioni e nome azienda, permessi su piani, obiettivi e review, manager per id, valutazioni, reimpostazione password, registro attività. |
+| End-to-end | `npm run test:e2e` | `tests/e2e` | Browser reale (Playwright/Chromium): pulsanti dei piani coerenti con i permessi, navigazione per ruolo, logo e profilo, cursore sui comandi cliccabili, cambio del nome azienda, messaggio di blocco al login, "Password dimenticata?", cambio password obbligato, reimpostazione password, scelta del manager, registro attività. |
 
 Controlli statici: `npm run lint` e `npm run typecheck`.
 
@@ -33,6 +33,20 @@ Controlli statici: `npm run lint` e `npm run typecheck`.
 
 Un account bloccato (3 accessi falliti) si sblocca da solo dopo 1 ora. Per sbloccarlo subito, o se la password è stata dimenticata, HR o un administrator usano **"Reimposta password"** nella Rubrica del Personale: viene mostrata una password temporanea, una sola volta, e il blocco cade. Un HR director non può reimpostare la password di un administrator o di un altro HR: serve un administrator. In emergenza si può cancellare la riga in `login_throttle`.
 
+### Recupero password via email
+
+Il link nell'email porta a `/reset-password?token=...`; vale 1 ora e si usa una volta. Se una persona dice di non riceverla:
+
+1. controllare `SMTP_URL`, `MAIL_FROM` e `APP_BASE_URL` e il log del server (un invio fallito è scritto lì e nel registro come `password.reset_email_failed`);
+2. ricordare i limiti: 3 richieste all'ora per email e 10 per IP, dopo le quali non parte nulla, senza errori visibili;
+3. in alternativa HR o un administrator usano **"Reimposta password"**: la persona riceve una password temporanea che dovrà cambiare al primo accesso.
+
+Per provare l'invio in locale senza un server di posta: avviare l'app con `MAIL_OUTBOX_DIR=/tmp/outbox` (le email diventano file JSON) oppure senza `SMTP_URL` (il messaggio è stampato sulla console).
+
+### Sbloccare un indirizzo IP
+
+Il blocco per IP (20 accessi falliti) dura 1 ora. Per toglierlo subito, cancellare la riga di `login_throttle` corrispondente: la chiave è `SHA2(CONCAT('ip', CHAR(0), '<indirizzo in minuscolo>'), 256)`.
+
 ### Cambiare password demo o chiave di sessione
 
 - `SESSION_SECRET` nuova: tutte le sessioni esistenti diventano non valide e gli utenti devono rifare il login.
@@ -50,10 +64,9 @@ Quello che resta da decidere. Non sono bug nascosti: sono scelte rimandate.
 | Tema | Situazione | Suggerimento |
 |---|---|---|
 | Migrazioni | Nessun file di migrazione, solo `drizzle-kit push` | Passare a `drizzle-kit generate` e `migrate` prima della produzione. |
-| Blocco degli accessi | Per account, non per IP | Aggiungere un limite per IP quando si sa quali intestazioni del proxy fidarsi. |
-| Password temporanea | Dopo un reset non c'è l'obbligo di cambiarla al primo accesso | Aggiungere un campo "deve cambiare la password" se serve. |
-| Registro attività | Cresce senza limite | Definire una durata di conservazione e una pulizia periodica. |
-| Recupero password | Solo tramite HR/administrator, senza email | Aggiungere l'invio email quando c'è un servizio di posta. |
+| Limite per IP | Spento in produzione finché non si imposta `CLIENT_IP_HEADER` | Impostarla in base al proxy usato (vedere sicurezza-permessi.md). |
+| Sessioni dopo un cambio password | Le sessioni aperte restano valide fino a 8 ore | Aggiungere una versione della password nel cookie, se serve revocarle subito. |
+| Registro attività | Nessuna scadenza né pulizia automatica; cresce senza limite | Definire per quanto tempo conservarlo e cancellare il resto. |
 | Modalità demo | Con `NEXT_PUBLIC_DEMO_MODE` attiva chiunque può entrare con i profili demo | Non attivarla su sistemi con dati reali. |
 
 ## Risolto in questa versione
@@ -67,3 +80,4 @@ Punti che erano nell'elenco precedente e ora sono chiusi (ognuno è coperto da t
 - **Password demo nel codice client**: ora la fornisce il server (`GET /api/demo`, solo in modalità demo) e non compare nel bundle di produzione.
 - **`scripts/seed.ts` e `LaravelVersionView.tsx`**: eliminati. Il seed si fa con `POST /api/seed`.
 - **Audit e recupero password**: aggiunti il registro delle attività e la reimpostazione della password da parte di HR/administrator.
+- **Limite per IP, password temporanea, recupero via email**: limite di 20 accessi falliti per IP (attivo in produzione solo con `CLIENT_IP_HEADER`); obbligo di scegliere una nuova password dopo una temporanea, applicato dal server; recupero con link per email di 1 ora, monouso, con limiti sulle richieste.

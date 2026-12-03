@@ -12,7 +12,7 @@ import { recordAudit } from "@/lib/audit";
 /**
  * Password recovery without email: an administrator (for anyone) or an HR director (for people who are
  * not administrators or HR) sets a new temporary password, shown once in the response, and the sign-in
- * lock of that account is lifted. The person should change it from their profile after signing in.
+ * lock of that account is lifted. The person must choose their own password at the next sign-in.
  */
 export async function POST(req: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
@@ -39,7 +39,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ id: st
     const temporaryPassword = randomBytes(12).toString("base64url");
     await db
       .update(employees)
-      .set({ password: await hashPassword(temporaryPassword) })
+      .set({ password: await hashPassword(temporaryPassword), mustChangePassword: true })
       .where(eq(employees.id, employeeId));
     await clearThrottle(target.email);
     await recordAudit(session, "employee.password_reset", "employee", employeeId);

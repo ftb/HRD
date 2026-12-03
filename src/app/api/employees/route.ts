@@ -101,6 +101,8 @@ export async function POST(req: NextRequest) {
         name,
         email,
         password: passwordHash,
+        // Set by HR, so temporary: the new employee chooses their own at the first sign-in.
+        mustChangePassword: true,
         departmentId: departmentId ? parseInt(departmentId, 10) : null,
         title,
         level,

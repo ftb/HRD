@@ -251,6 +251,12 @@ export default function LoginPage() {
               </button>
             </form>
 
+            <div className="text-center -mt-2">
+              <a href="/forgot-password" data-testid="forgot-link" className="text-xs text-indigo-600 font-semibold hover:underline cursor-pointer">
+                {t.forgotPasswordLink}
+              </a>
+            </div>
+
             <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
               <span>Security Level: Enterprise SSO</span>
               <button

@@ -115,7 +115,15 @@ describe("password reset by HR and administrators", () => {
     expect((await hr.patch(`/api/employees/${ids.admin}`, { password: "new-password-123" })).status).toBe(403);
     expect((await new Client().login(USERS.admin)).status).toBe(200);
 
-    expect((await admin.post(`/api/employees/${ids.hr}/reset-password`)).status).toBe(200);
+    const reset = await admin.post(`/api/employees/${ids.hr}/reset-password`);
+    expect(reset.status).toBe(200);
+
+    // The HR session that was open is now held until a new password is chosen; do that so the rest of the file can go on.
+    const blocked = await hr.get("/api/plans");
+    expect(blocked.status).toBe(403);
+    expect(blocked.body.code).toBe("PASSWORD_CHANGE_REQUIRED");
+    expect((await hr.patch(`/api/employees/${ids.hr}`, { password: "hr-own-password-1" })).status).toBe(200);
+    expect((await hr.get("/api/plans")).status).toBe(200);
   });
 
   it("an unknown employee is a 404", async () => {

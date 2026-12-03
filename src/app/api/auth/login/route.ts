@@ -7,12 +7,17 @@ import { hashPassword, verifyPassword, matchesLegacyPlaintext, isHashed } from "
 import { setSessionCookie } from "@/lib/session";
 import {
   clearThrottle,
+  ipPolicy,
   lockRemainingSeconds,
+  lockRemainingSecondsFor,
+  registerEventFor,
   registerFailure,
+  serializeBy,
   serializeByAccount,
   LOCK_MS,
   MAX_LOGIN_ATTEMPTS,
 } from "@/lib/login-throttle";
+import { getClientIp } from "@/lib/client-ip";
 import { recordAudit } from "@/lib/audit";
 
 const INVALID_CREDENTIALS = "Invalid email or password.";
@@ -42,18 +47,28 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Email and password are required" }, { status: 400 });
     }
 
-    // One attempt at a time per account, so parallel guesses cannot beat the limit.
-    return await serializeByAccount(email, async () => {
-      // Locked accounts refuse even the correct password, otherwise guessing would just continue.
-      const remaining = await lockRemainingSeconds(email);
+    // One attempt at a time per IP address and per account, so parallel guesses cannot beat the limits.
+    const ip = getClientIp(req.headers);
+    const inIpQueue = <T,>(task: () => Promise<T>) => (ip ? serializeBy("ip", ip, task) : task());
+
+    return await inIpQueue(() => serializeByAccount(email, async () => {
+      // Locked accounts and blocked addresses refuse even the correct password, otherwise guessing would just continue.
+      const remaining = Math.max(
+        await lockRemainingSeconds(email),
+        ip ? await lockRemainingSecondsFor("ip", ip) : 0
+      );
       if (remaining > 0) return lockedResponse(remaining);
 
       // Only known accounts are logged: unknown emails would let anyone fill the audit log with junk.
       const failed = async (userId?: number) => {
-        const { attempts, lockedNow } = await registerFailure(email);
+        const { attempts, lockedNow: accountLocked } = await registerFailure(email);
+        // The address is counted too: guessing across many accounts from one place ends in a block.
+        const ipResult = ip ? await registerEventFor("ip", ip, ipPolicy()) : null;
+        const lockedNow = accountLocked || !!ipResult?.lockedNow;
+        if (ipResult?.lockedNow) await recordAudit(null, "login.ip_blocked", "ip", null, { ip, failures: ipResult.attempts });
         if (userId) {
           await recordAudit({ id: userId }, "login.failed", "employee", userId, { attempts, maxAttempts: MAX_LOGIN_ATTEMPTS });
-          if (lockedNow) await recordAudit({ id: userId }, "login.locked", "employee", userId);
+          if (accountLocked) await recordAudit({ id: userId }, "login.locked", "employee", userId);
         }
         return lockedNow ? lockedResponse(LOCK_MS / 1000) : NextResponse.json({ error: INVALID_CREDENTIALS }, { status: 401 });
       };
@@ -94,10 +109,10 @@ export async function POST(req: NextRequest) {
         success: true,
         user: userSafe,
         message: `Welcome back, ${user.name}!`,
-    });
-    setSessionCookie(res, user.id, user.role);
-    return res;
-    });
+      });
+      setSessionCookie(res, user.id, user.role);
+      return res;
+    }));
   } catch (error: unknown) {
     console.error("Login failed:", error);
     return NextResponse.json({ error: "Internal error" }, { status: 500 });
