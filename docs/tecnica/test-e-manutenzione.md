@@ -76,7 +76,7 @@ Punti che erano nell'elenco precedente e ora sono chiusi (ognuno è coperto da t
 - **Tentativi di login**: dopo 3 falliti l'account è bloccato 1 ora (anche con la password giusta); reset da HR/administrator lo sblocca.
 - **Collegamento manager**: solo `manager_id`; il nome non dà più alcun potere. Per i database esistenti vedere "Aggiornare un database esistente" in [database.md](database.md).
 - **Competenze**: le valutazioni le scrivono solo il manager del dipendente, HR e administrator; non più il dipendente su sé stesso.
-- **`allow_employee_self_enroll`, `project_specification`, `database_engine`**: impostazioni mai usate dal codice, rimosse dai valori predefiniti e dal seed.
+- **`allow_employee_self_enroll`, `project_specification`, `database_engine`**: impostazioni mai usate dal codice, rimosse dai valori predefiniti e dal seed; le righe rimaste nei database esistenti si cancellano da sole alla prima lettura delle impostazioni.
 - **Password demo nel codice client**: ora la fornisce il server (`GET /api/demo`, solo in modalità demo) e non compare nel bundle di produzione.
 - **`scripts/seed.ts` e `LaravelVersionView.tsx`**: eliminati. Il seed si fa con `POST /api/seed`.
 - **Audit e recupero password**: aggiunti il registro delle attività e la reimpostazione della password da parte di HR/administrator.

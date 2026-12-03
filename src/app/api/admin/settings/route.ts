@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { insertReturning, updateReturning } from "@/db/helpers";
 import { systemSettings } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
 
 
@@ -25,6 +25,9 @@ const DEFAULT_SETTINGS = [
   },
 ];
 
+/** Informational rows that older installations still have: nothing reads them, so they are deleted when found. */
+const OBSOLETE_KEYS = ["project_specification", "database_engine", "allow_employee_self_enroll"];
+
 export async function GET(req: NextRequest) {
   try {
     let settings = await db.select().from(systemSettings);
@@ -32,6 +35,11 @@ export async function GET(req: NextRequest) {
     if (settings.length === 0) {
       await db.insert(systemSettings).values(DEFAULT_SETTINGS);
       settings = await db.select().from(systemSettings);
+    }
+
+    if (settings.some((s) => OBSOLETE_KEYS.includes(s.key))) {
+      await db.delete(systemSettings).where(inArray(systemSettings.key, OBSOLETE_KEYS));
+      settings = settings.filter((s) => !OBSOLETE_KEYS.includes(s.key));
     }
 
     // Before sign-in only the values the login screen needs are exposed.

@@ -95,4 +95,4 @@ WHERE e.manager_id IS NULL AND e.manager_name IS NOT NULL AND e.manager_name <> 
 ```
 
    I casi rimasti fuori si sistemano dalla Rubrica del Personale o con `PATCH /api/employees/{id}` (`managerId`).
-3. **Impostazioni inutilizzate**: le righe `project_specification`, `database_engine` e `allow_employee_self_enroll` di `system_settings` non sono più usate né create; si possono lasciare o cancellare.
+3. **Impostazioni inutilizzate**: le righe `project_specification`, `database_engine` e `allow_employee_self_enroll` di `system_settings` non sono più usate né create; sui database esistenti vengono cancellate automaticamente alla prima lettura delle impostazioni (`GET /api/admin/settings`).
