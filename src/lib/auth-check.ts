@@ -16,9 +16,12 @@ export function isPrivilegedRole(role: string | undefined | null): boolean {
  * The signed cookie only proves who the caller is. The role is read from the database on every
  * request, so a demoted or deleted user loses access immediately instead of when the cookie expires.
  * A role sent by the client (body or header) is never read.
+ * An account with a temporary password gets 403 PASSWORD_CHANGE_REQUIRED here unless the caller
+ * passes allowPasswordChange.
  */
 export async function requireSession(
-  req: NextRequest
+  req: NextRequest,
+  options: { allowPasswordChange?: boolean } = {}
 ): Promise<{ session: SessionData } | { response: NextResponse }> {
   const cookie = readSession(req);
   if (!cookie) {
@@ -26,7 +29,7 @@ export async function requireSession(
   }
 
   const [user] = await db
-    .select({ role: employees.role })
+    .select({ role: employees.role, mustChangePassword: employees.mustChangePassword })
     .from(employees)
     .where(eq(employees.id, cookie.uid));
 
@@ -36,7 +39,18 @@ export async function requireSession(
     return { response };
   }
 
-  return { session: { ...cookie, role: user.role } };
+  // After a temporary password nothing works until the person has chosen their own; only the
+  // endpoints that do that opt in with allowPasswordChange.
+  if (user.mustChangePassword && !options.allowPasswordChange) {
+    return {
+      response: NextResponse.json(
+        { error: "Password change required", code: "PASSWORD_CHANGE_REQUIRED" },
+        { status: 403 }
+      ),
+    };
+  }
+
+  return { session: { ...cookie, role: user.role, mustChangePassword: user.mustChangePassword } };
 }
 
 /** Deny by default: true only for a signed-in user who is currently an administrator or hr_director. */

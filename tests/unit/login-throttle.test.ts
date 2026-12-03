@@ -99,3 +99,40 @@ describe("serializeByAccount", () => {
     await expect(serializeByAccount("c@x.it", async () => "ok")).resolves.toBe("ok");
   });
 });
+
+import { ACCOUNT_POLICY, FORGOT_EMAIL_POLICY, FORGOT_IP_POLICY, ipPolicy, scopedKey } from "@/lib/login-throttle";
+
+describe("policies and keys", () => {
+  it("an address tolerates 20 failures, not 3, and the lock is one hour", () => {
+    expect(ACCOUNT_POLICY).toEqual({ max: 3, lockMs: LOCK_MS });
+    expect(ipPolicy()).toEqual({ max: 20, lockMs: LOCK_MS });
+    let state: ThrottleState | undefined;
+    for (let i = 1; i <= 19; i++) state = stateAfterFailure(state, T0 + i, ipPolicy());
+    expect(state!.lockedUntil).toBeNull();
+    state = stateAfterFailure(state, T0 + 20, ipPolicy());
+    expect(state.lockedUntil).toBe(T0 + 20 + LOCK_MS);
+  });
+
+  it("LOGIN_IP_MAX_ATTEMPTS changes the address limit, but never below 3", () => {
+    const env = process.env as Record<string, string | undefined>;
+    env.LOGIN_IP_MAX_ATTEMPTS = "50";
+    expect(ipPolicy().max).toBe(50);
+    env.LOGIN_IP_MAX_ATTEMPTS = "1";
+    expect(ipPolicy().max).toBe(20);
+    env.LOGIN_IP_MAX_ATTEMPTS = "abc";
+    expect(ipPolicy().max).toBe(20);
+    delete env.LOGIN_IP_MAX_ATTEMPTS;
+  });
+
+  it("recovery emails: 3 per address, 10 per IP", () => {
+    expect(FORGOT_EMAIL_POLICY.max).toBe(3);
+    expect(FORGOT_IP_POLICY.max).toBe(10);
+  });
+
+  it("each scope has its own keys, so a crafted email cannot hit another kind of counter", () => {
+    expect(scopedKey("ip", "1.2.3.4")).not.toBe(scopedKey("account", "1.2.3.4"));
+    expect(scopedKey("account", "ip\u00001.2.3.4")).not.toBe(scopedKey("ip", "1.2.3.4"));
+    expect(scopedKey("forgot-email", "a@x.it")).not.toBe(scopedKey("account", "a@x.it"));
+    expect(scopedKey("ip", "2001:DB8::1")).toBe(scopedKey("ip", "2001:db8::1"));
+  });
+});

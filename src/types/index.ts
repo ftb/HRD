@@ -55,6 +55,7 @@ export interface Employee {
   name: string;
   email: string;
   role?: RoleType;
+  mustChangePassword?: boolean;
   preferredLanguage?: SupportedLocale;
   departmentId: number | null;
   departmentName?: string | null;

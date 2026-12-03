@@ -31,7 +31,22 @@ I pulsanti che non puoi usare non compaiono oppure sono disattivati. Se un'opera
 2. Inserisci **Email Aziendale** e **Password**, poi **"Accedi al Portale"**.
 3. Dopo 8 ore la sessione scade e viene richiesto un nuovo accesso.
 
-**Attenzione ai tentativi.** Dopo **3 tentativi con password sbagliata** l'account viene bloccato per **1 ora**: durante il blocco il portale rifiuta anche la password giusta e mostra un messaggio con il tempo di attesa. Se ti serve entrare subito, chiedi a HR o all'amministratore di reimpostare la password: il blocco cade e ricevi una password temporanea, che conviene cambiare subito dal profilo (scheda **"Security"**).
+**Attenzione ai tentativi.** Dopo **3 tentativi con password sbagliata** l'account viene bloccato per **1 ora**: durante il blocco il portale rifiuta anche la password giusta e mostra un messaggio con il tempo di attesa. Per entrare subito usa **"Password dimenticata?"** (vedi sotto): il blocco cade quando scegli una nuova password. In alternativa chiedi a HR o all'amministratore di reimpostarla.
+
+Lo stesso limite vale per chi sbaglia molte volte da uno stesso computer o rete (20 errori in tutto): in quel caso l'accesso da quella postazione è sospeso per 1 ora, anche con la password giusta.
+
+### Password dimenticata
+
+1. Nella pagina di accesso clicca **"Password dimenticata?"**.
+2. Inserisci la tua email aziendale e conferma. Il portale risponde sempre allo stesso modo, anche se l'indirizzo non ha un account.
+3. Se l'account esiste, ricevi un'email con un link, **valido 1 ora e utilizzabile una sola volta**. Non la trovi? Controlla la posta indesiderata. Puoi chiedere al massimo 3 link all'ora.
+4. Apri il link, scegli la nuova password (almeno 8 caratteri) e ripetila, poi **"Salva password"**. Ora puoi accedere.
+
+Se non hai accesso alla casella email, chiedi a HR o all'amministratore di reimpostare la password.
+
+### Password temporanea: scegli la tua
+
+Se HR o l'amministratore ti hanno creato l'account o reimpostato la password, ricevi una **password temporanea**. Al primo accesso il portale ti mostra la pagina **"Scegli la tua password"** e non va avanti finché non ne scegli una nuova (almeno 8 caratteri, diversa dalla temporanea). Anche aprendo altre pagine vieni riportato lì. Se non vuoi continuare puoi uscire con **"Disconnetti"**.
 
 Per uscire o cambiare utente: clicca sul tuo nome in alto a destra e scegli **"Disconnetti"** o **"Cambia Account"**.
 
@@ -108,7 +123,7 @@ Ricordati di salvare le modifiche. Il ruolo e lo stato di impiego non si cambian
 - **"70-20-10 & Analitica Risorse Umane"**: piani attivi, avanzamento medio, budget formazione usato, competenza più richiesta, distribuzione 70-20-10.
 - **"Matrice delle Competenze"**: livelli per persona e competenza e divari rispetto agli obiettivi; **"Valuta Dipendente"** registra punteggio attuale e obiettivo.
 - **"Catalogo Formazione"**: corsi e certificazioni; **"Aggiungi Corso"** per inserirne di nuovi, **"Assegna al Piano"** per collegarli a un piano.
-- **"Rubrica del Personale"**: anagrafica del personale. **"Aggiungi Membro"** inserisce un dipendente: il **"Manager Diretto"** si sceglie da un elenco di persone già presenti, perché è questo legame a dare al manager l'accesso al piano; scrivere un nome a mano non basterebbe. Su ogni scheda, **"Reimposta password"** genera una password temporanea (mostrata una sola volta) per chi l'ha dimenticata o è bloccato; un Direttore HR può farlo per dipendenti e manager, per Direttori HR e amministratori serve un amministratore.
+- **"Rubrica del Personale"**: anagrafica del personale. **"Aggiungi Membro"** inserisce un dipendente: il **"Manager Diretto"** si sceglie da un elenco di persone già presenti, perché è questo legame a dare al manager l'accesso al piano; scrivere un nome a mano non basterebbe. Su ogni scheda, **"Reimposta password"** genera una password temporanea (mostrata una sola volta) per chi non può usare "Password dimenticata?" o è bloccato: al primo accesso la persona dovrà sceglierne una propria. Lo stesso vale per un nuovo dipendente appena inserito; un Direttore HR può farlo per dipendenti e manager, per Direttori HR e amministratori serve un amministratore.
 
 ### Amministrazione
 

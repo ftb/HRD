@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import mysql from "mysql2/promise";
 import { Client, USERS, loginAs, reseed } from "./helpers";
 
 let original: string;
@@ -41,5 +42,32 @@ describe("organization name", () => {
     const admin = await loginAs(USERS.admin);
     expect((await admin.patch("/api/admin/settings", { value: "x" })).status).toBe(400);
     expect((await admin.patch("/api/admin/settings", { key: "organization_name" })).status).toBe(400);
+  });
+});
+
+// Needs direct DB access, so it runs only when DATABASE_URL is given to the test process.
+describe.skipIf(!process.env.DATABASE_URL)("informational settings that are no longer used", () => {
+  it("are not created, and rows left by older installations are deleted when settings are read", async () => {
+    const admin = await loginAs(USERS.admin);
+    const keys = (body: any) => body.settings.map((s: { key: string }) => s.key);
+    expect(keys((await admin.get("/api/admin/settings")).body)).not.toEqual(
+      expect.arrayContaining(["project_specification"])
+    );
+
+    const conn = await mysql.createConnection(process.env.DATABASE_URL!);
+    try {
+      await conn.query(
+        "INSERT INTO system_settings (`key`, value, description) VALUES ('project_specification', 'x', 'old'), ('database_engine', 'x', 'old')"
+      );
+      const res = await admin.get("/api/admin/settings");
+      expect(keys(res.body)).not.toContain("project_specification");
+      expect(keys(res.body)).not.toContain("database_engine");
+      expect(res.body.settingsMap.organization_name).toBeTruthy(); // the real settings are untouched
+
+      const [rows] = await conn.query("SELECT `key` FROM system_settings WHERE `key` IN ('project_specification','database_engine')");
+      expect(rows as unknown[]).toHaveLength(0);
+    } finally {
+      await conn.end();
+    }
   });
 });

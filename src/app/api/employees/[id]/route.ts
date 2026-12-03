@@ -15,7 +15,7 @@ import {
   canSetPasswordOf,
   resolveManager,
 } from "@/lib/employee-fields";
-import { hashPassword } from "@/lib/password";
+import { hashPassword, isHashed, verifyPassword } from "@/lib/password";
 import { recordAudit } from "@/lib/audit";
 import { clearThrottle } from "@/lib/login-throttle";
 
@@ -92,7 +92,8 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const auth = await requireSession(req);
+    // Open to an account with a temporary password: choosing a new one is the one thing it may do.
+    const auth = await requireSession(req, { allowPasswordChange: true });
     if ("response" in auth) return auth.response;
     const { session } = auth;
 
@@ -109,6 +110,16 @@ export async function PATCH(
     }
 
     const body = await req.json();
+
+    if (session.mustChangePassword) {
+      const onlyPassword = session.uid === employeeId && Object.keys(body).every((k) => k === "password");
+      if (!onlyPassword || body.password === undefined) {
+        return NextResponse.json(
+          { error: "Password change required", code: "PASSWORD_CHANGE_REQUIRED" },
+          { status: 403 }
+        );
+      }
+    }
 
     const allowed = [
       "name",
@@ -134,7 +145,10 @@ export async function PATCH(
     const privilegedOnly = ["status", "managerId"];
     allowed.push("managerId");
 
-    const [target] = await db.select({ id: employees.id, role: employees.role }).from(employees).where(eq(employees.id, employeeId));
+    const [target] = await db
+      .select({ id: employees.id, role: employees.role, password: employees.password })
+      .from(employees)
+      .where(eq(employees.id, employeeId));
     if (!target) {
       return NextResponse.json({ error: "Employee not found" }, { status: 404 });
     }
@@ -156,7 +170,12 @@ export async function PATCH(
         if (typeof body.password !== "string" || body.password.length < 8) {
           return NextResponse.json({ error: "Password must be at least 8 characters" }, { status: 400 });
         }
+        if (isHashed(target.password) && (await verifyPassword(body.password, target.password))) {
+          return NextResponse.json({ error: "Choose a password different from the current one" }, { status: 400 });
+        }
         updateData.password = await hashPassword(body.password);
+        // Chosen by the person: no longer temporary. Set by HR or an administrator for someone else: temporary.
+        updateData.mustChangePassword = session.uid !== employeeId;
       } else if (
         ["workExperience", "education", "certifications", "spokenLanguages", "skills"].includes(key) &&
         typeof body[key] === "object"

@@ -21,7 +21,7 @@ Le tabelle `system_settings`, `training_courses`, `career_blueprints` e `target_
 | Tabella | Scopo | Campi principali |
 |---|---|---|
 | `departments` | Aree aziendali | `name`, `code` (univoco), `budget` (default 25000), `description`, `icon` |
-| `employees` | Persone e account | `name`, `email` (univoca), `password` (hash scrypt), `role`, `preferred_language`, `department_id`, `title`, `level`, `manager_id` (chi ha i poteri di manager), `manager_name` (solo etichetta da mostrare), dati del profilo e del CV, `status` |
+| `employees` | Persone e account | `name`, `email` (univoca), `password` (hash scrypt), `must_change_password` (vero dopo una password temporanea), `role`, `preferred_language`, `department_id`, `title`, `level`, `manager_id` (chi ha i poteri di manager), `manager_name` (solo etichetta da mostrare), dati del profilo e del CV, `status` |
 | `system_settings` | Impostazioni | `key` (univoca), `value`, `description` |
 | `competencies` | Quadro delle competenze | `name`, `category`, `description`, `benchmarks` |
 | `employee_competencies` | Valutazioni | `employee_id`, `competency_id`, `current_score` e `target_score` (1-5), `notes`, `last_assessed_date` |
@@ -31,7 +31,8 @@ Le tabelle `system_settings`, `training_courses`, `career_blueprints` e `target_
 | `training_courses` | Catalogo formativo | `title`, `provider`, `category`, `framework_category`, `duration_hours`, `cost`, `level`, `skills_covered`, `certification_offered`, `url` |
 | `career_blueprints` | Modelli di piano per ruolo | `name`, `target_role`, `department_name`, `period`, testi, `budget_allocated`, `goals_json` |
 | `target_roles` | Ruoli obiettivo e benchmark | `title`, `department`, `level`, `core_competencies`, `benchmark_target_score`, `target_annual_budget`, `experience_years` |
-| `login_throttle` | Blocco degli accessi | `key` (SHA-256 dell'email in minuscolo, chiave primaria), `attempts`, `first_attempt_at` e `locked_until` (millisecondi dal 1970). Non contiene email in chiaro. |
+| `password_reset_tokens` | Link di recupero password | `employee_id` (elimina in cascata), `token_hash` (SHA-256 del token, unico; il token non è salvato), `expires_at` (millisecondi dal 1970), `created_at` |
+| `login_throttle` | Blocchi e limiti (accessi per account e per IP, richieste di recupero) | `key` (SHA-256 di ambito + valore, ad esempio `account` + email o `ip` + indirizzo; chiave primaria), `attempts`, `first_attempt_at` e `locked_until` (millisecondi dal 1970). Non contiene email in chiaro. |
 | `audit_log` | Registro delle attività | `created_at`, `actor_id`, `actor_name`, `action` (es. `plan.update`), `entity`, `entity_id`, `details` (JSON; mai password né testi liberi dei piani) |
 
 ## Valori ammessi
@@ -72,7 +73,7 @@ Non ci sono file di migrazione: lo schema si applica con `drizzle-kit push`. Per
 
 Dopo aver ricevuto questa versione del codice:
 
-1. **Nuove tabelle**: `npx drizzle-kit push` crea `login_throttle` e `audit_log` (senza `--force`; controllare l'elenco delle modifiche proposte prima di confermare).
+1. **Schema**: `npx drizzle-kit push` crea `login_throttle`, `audit_log` e `password_reset_tokens` e aggiunge la colonna `employees.must_change_password` (default `false`: gli utenti esistenti non devono cambiare niente) (senza `--force`; controllare l'elenco delle modifiche proposte prima di confermare).
 2. **Collegamento manager**: il confronto per nome non esiste più, quindi i dipendenti che oggi hanno solo `manager_name` perdono l'accesso del manager finché non hanno `manager_id`. Prima di tutto vedere chi è coinvolto:
 
 ```sql
@@ -94,4 +95,4 @@ WHERE e.manager_id IS NULL AND e.manager_name IS NOT NULL AND e.manager_name <> 
 ```
 
    I casi rimasti fuori si sistemano dalla Rubrica del Personale o con `PATCH /api/employees/{id}` (`managerId`).
-3. **Impostazioni inutilizzate**: le righe `project_specification`, `database_engine` e `allow_employee_self_enroll` di `system_settings` non sono più usate né create; si possono lasciare o cancellare.
+3. **Impostazioni inutilizzate**: le righe `project_specification`, `database_engine` e `allow_employee_self_enroll` di `system_settings` non sono più usate né create; sui database esistenti vengono cancellate automaticamente alla prima lettura delle impostazioni (`GET /api/admin/settings`).

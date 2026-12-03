@@ -10,7 +10,9 @@ Legenda dei ruoli: **A** = administrator, **HR** = hr_director, **M** = manager,
 
 | Metodo e percorso | Chi | Descrizione |
 |---|---|---|
-| `POST /api/auth/login` | pubblico | Corpo `{ email, password }`. Risponde con `user` (senza password) e imposta il cookie (8 ore). 401 con lo stesso messaggio per password errata ed email inesistente. Dopo **3 tentativi falliti** sullo stesso account risponde **429** con `{ error, locked: true, retryAfterSeconds }` e l'intestazione `Retry-After`: il blocco dura 1 ora e rifiuta anche la password giusta. Vale anche per email inesistenti. |
+| `POST /api/auth/login` | pubblico | Corpo `{ email, password }`. Risponde con `user` (senza password) e imposta il cookie (8 ore). 401 con lo stesso messaggio per password errata ed email inesistente. Dopo **3 tentativi falliti** sullo stesso account risponde **429** con `{ error, locked: true, retryAfterSeconds }` e l'intestazione `Retry-After`: il blocco dura 1 ora e rifiuta anche la password giusta. Vale anche per email inesistenti. Anche l'**indirizzo IP** è limitato: dopo 20 tentativi falliti (su account qualsiasi) risponde 429 allo stesso modo. Se l'account ha una password temporanea, `user.mustChangePassword` è `true`. |
+| `POST /api/auth/forgot-password` | pubblico | Corpo `{ email }`. Risponde **sempre** 200 con lo stesso messaggio, che l'account esista o no. Se esiste, invia per email un link valido 1 ora, monouso (`/reset-password?token=...`); una nuova richiesta annulla il link precedente. Limiti: 3 richieste all'ora per email e 10 per IP; oltre non viene inviato nulla (la risposta resta 200). |
+| `POST /api/auth/reset-password` | pubblico (con il token) | Corpo `{ token, password }` (minimo 8 caratteri). Imposta la nuova password, consuma il token, toglie blocco di accesso e obbligo di cambio. 400 se il token è sbagliato, scaduto o già usato. |
 | `POST /api/auth/logout` | chiunque | Elimina il cookie. |
 | `GET /api/auth/me` | autenticato | Utente corrente; 401 se non c'è sessione. |
 | `GET /api/health` | pubblico | `{ ok: true }` se il database risponde, 500 altrimenti. |
@@ -38,7 +40,7 @@ Legenda dei ruoli: **A** = administrator, **HR** = hr_director, **M** = manager,
 | `POST /api/employees` | A, HR | Inserisce un dipendente. Il manager si indica con `managerId` (id di un dipendente esistente); `managerName` è accettato solo come etichetta per un manager esterno al sistema e non dà alcun accesso. Senza `password` ne genera una temporanea, restituita una sola volta (`temporaryPassword`). |
 | `GET /api/employees/{id}` | il dipendente, il suo manager, A, HR | Profilo completo con competenze e piani. Per gli altri: 403. |
 | `PATCH /api/employees/{id}` | il dipendente (solo il proprio), A, HR | Campi del profilo; `password` (minimo 8 caratteri) viene salvata come hash; `status` e `managerId` (anche `null` per toglierlo) solo A e HR (per gli altri sono ignorati). La password di un altro utente la imposta solo un administrator (HR solo per chi non è administrator né HR). Il ruolo non è modificabile da qui. |
-| `POST /api/employees/{id}/reset-password` | A (chiunque), HR (solo chi non è A né HR) | Imposta una password temporanea casuale e la restituisce una sola volta (`temporaryPassword`); toglie anche l'eventuale blocco di accesso. È il recupero password senza email. |
+| `POST /api/employees/{id}/reset-password` | A (chiunque), HR (solo chi non è A né HR) | Imposta una password temporanea casuale e la restituisce una sola volta (`temporaryPassword`); toglie anche l'eventuale blocco di accesso. La persona dovrà scegliere la propria password al primo accesso (`mustChangePassword`). Serve quando non si può usare il recupero per email. |
 | `POST /api/employees/{id}/competencies` | il manager del dipendente, A, HR (non il dipendente stesso) | Crea o aggiorna la valutazione di una competenza (`competencyId`, `currentScore`, `targetScore`, `notes`). |
 | `GET /api/competencies` | A, HR | Quadro delle competenze. |
 | `POST`, `PATCH /{id}`, `DELETE /{id}` su `/api/competencies` | A, HR | Gestione. |
@@ -77,3 +79,12 @@ Ogni voce ha `createdAt`, `actorId`, `actorName`, `action`, `entity`, `entityId`
 | `POST /api/seed` | vedere sotto | Svuota e ricarica i dati demo. Non esiste `GET`. |
 
 Condizioni: in produzione 403 salvo `ALLOW_SEED=true`; con database vuoto aperto a tutti; con dati presenti solo administrator (401 senza sessione, 403 altrimenti); 409 se un altro seed è in corso.
+
+## Password temporanea: cosa risponde l'API
+
+Un account con `mustChangePassword = true` (password impostata da HR/administrator, o dipendente appena creato) riceve **403** con `{ "error": "Password change required", "code": "PASSWORD_CHANGE_REQUIRED" }` su **tutti** gli endpoint, tranne:
+
+- `GET /api/auth/me` e `POST /api/auth/logout`;
+- `PATCH /api/employees/{id}` sul proprio id con **solo** il campo `password` (la nuova deve differire dalla attuale).
+
+Cambiata la password, il flag torna `false` e le API funzionano di nuovo. L'interfaccia porta la persona alla pagina `/change-password`.
