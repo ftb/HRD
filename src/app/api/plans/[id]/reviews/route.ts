@@ -1,10 +1,11 @@
+import { auditFromRequest, recordAudit } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { insertReturning } from "@/db/helpers";
 import { planReviews, developmentPlans } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { requireSession } from "@/lib/auth-check";
-import { getCallerName, getEmployeeRef } from "@/lib/employee-fields";
+import { getEmployeeRef } from "@/lib/employee-fields";
 import { planPermissions } from "@/lib/plan-permissions";
 import { employees } from "@/db/schema";
 
@@ -33,8 +34,7 @@ export async function POST(
 
     // Reviews may be added by the employee's manager, administrators and HR.
     const owner = await getEmployeeRef(plan.employeeId);
-    const callerName = await getCallerName(session);
-    if (!owner || !planPermissions(session, callerName, owner).canAddReview) {
+    if (!owner || !planPermissions(session, owner).canAddReview) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -81,6 +81,7 @@ export async function POST(
       .set({ updatedAt: new Date() })
       .where(eq(developmentPlans.id, planId));
 
+    await recordAudit(session, "review.create", "review", newReview.id, { planId });
     return NextResponse.json(newReview, { status: 201 });
   } catch (error: unknown) {
     console.error("Error creating review:", error);

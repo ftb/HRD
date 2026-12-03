@@ -1,3 +1,4 @@
+import { auditFromRequest } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { updateReturning } from "@/db/helpers";
@@ -50,6 +51,8 @@ export async function PATCH(
       return NextResponse.json({ error: "Target role not found" }, { status: 404 });
     }
 
+    await auditFromRequest(req, "target_role.update", "target_role", targetId, { fields: Object.keys(updateData) });
+
     return NextResponse.json(updated);
   } catch (error: unknown) {
     console.error("Error updating target role:", error);
@@ -74,6 +77,8 @@ export async function DELETE(
     }
 
     await db.delete(targetRoles).where(eq(targetRoles.id, targetId));
+
+    await auditFromRequest(req, "target_role.delete", "target_role", targetId);
 
     return NextResponse.json({ success: true, message: "Target role deleted" });
   } catch (error: unknown) {

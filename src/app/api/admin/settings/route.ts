@@ -1,3 +1,4 @@
+import { auditFromRequest, recordAudit } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { insertReturning, updateReturning } from "@/db/helpers";
@@ -18,24 +19,9 @@ const DEFAULT_SETTINGS = [
     description: "Corporate organization name",
   },
   {
-    key: "project_specification",
-    value: "Opzione B - Piani di Sviluppo Risorse Umane (HRDP & IDP)",
-    description: "Project specification: Opzione B",
-  },
-  {
-    key: "database_engine",
-    value: "MariaDB 10.11+ LTS",
-    description: "Database engine architecture",
-  },
-  {
     key: "default_plan_period",
     value: "Annual 2026",
     description: "Default planning cycle period",
-  },
-  {
-    key: "allow_employee_self_enroll",
-    value: "true",
-    description: "Allow employees to attach learning catalog courses to their own plan",
   },
 ];
 
@@ -101,6 +87,7 @@ export async function PATCH(req: NextRequest) {
         updatedAt: new Date(),
       });
 
+      await auditFromRequest(req, "setting.update", "setting", existing.id, { key, value: String(value) });
       return NextResponse.json(updated);
     } else {
       const created = await insertReturning(systemSettings, {
@@ -109,6 +96,7 @@ export async function PATCH(req: NextRequest) {
           description: body.description || "",
         });
 
+      await auditFromRequest(req, "setting.create", "setting", created.id, { key, value: String(value) });
       return NextResponse.json(created, { status: 201 });
     }
   } catch (error: unknown) {

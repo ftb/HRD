@@ -10,10 +10,6 @@ export interface TranslationDictionary {
   competenciesTab: string;
   catalogTab: string;
   employeesTab: string;
-  laravelTab: string;
-  laravelTitle: string;
-  laravelSubtitle: string;
-  downloadLaravelZip: string;
   newPlanBtn: string;
   demoDataBtn: string;
   loadingDataBtn: string;
@@ -140,6 +136,21 @@ export interface TranslationDictionary {
   experienceLabel: string;
   targetBudgetLabel: string;
   settingsSubTab: string;
+  auditSubTab: string;
+  auditTitle: string;
+  auditDesc: string;
+  auditRefresh: string;
+  auditWhen: string;
+  auditWho: string;
+  auditAction: string;
+  auditDetails: string;
+  auditEmpty: string;
+  auditLoadMore: string;
+  resetPasswordBtn: string;
+  resetPasswordConfirm: string;
+  resetPasswordDone: string;
+  directManagerLabel: string;
+  noManagerOption: string;
   systemDefaultLanguageTitle: string;
   systemDefaultLanguageDesc: string;
   saveSystemSettings: string;
@@ -198,10 +209,6 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     competenciesTab: "Skills & Competency Matrix",
     catalogTab: "Learning Catalog",
     employeesTab: "Talent Directory",
-    laravelTab: "Laravel Architecture",
-    laravelTitle: "Laravel 11 Architecture — Opzione B (HR Development Plans)",
-    laravelSubtitle: "Complete PHP / Laravel 11 implementation on MariaDB 10.11+ LTS with Eloquent ORM, 70-20-10 logic, migrations, seeders, and Blade templates.",
-    downloadLaravelZip: "Download Laravel Project (.ZIP)",
     newPlanBtn: "New Plan",
     demoDataBtn: "Load Demo Data",
     loadingDataBtn: "Loading Data...",
@@ -293,7 +300,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     loggedInAs: "Logged in as",
     loginRequiredNotice: "Please sign in to access your HR development plan roadmap.",
     goToLogin: "Go to Login Page",
-    demoPasswordHint: "All demo accounts use password: password123",
+    demoPasswordHint: "All demo accounts use password:",
     languageSelect: "Language",
     adminTab: "Administration",
     adminTitle: "Administration & Reference Tables",
@@ -317,6 +324,21 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     experienceLabel: "Typical Experience",
     targetBudgetLabel: "Target Annual Budget ($)",
     settingsSubTab: "System Settings",
+    auditSubTab: "Activity Log",
+    auditTitle: "Activity Log",
+    auditDesc: "Who changed what and when. Passwords are never recorded.",
+    auditRefresh: "Refresh",
+    auditWhen: "When",
+    auditWho: "Who",
+    auditAction: "Action",
+    auditDetails: "Details",
+    auditEmpty: "No activity recorded yet.",
+    auditLoadMore: "Load more",
+    resetPasswordBtn: "Reset password",
+    resetPasswordConfirm: "Set a new temporary password for this person? Their current password stops working and any sign-in lock is lifted.",
+    resetPasswordDone: "New temporary password (shown only once). Share it with the person and ask them to change it from their profile:",
+    directManagerLabel: "Direct Manager",
+    noManagerOption: "No manager in the system",
     systemDefaultLanguageTitle: "Organization Default Language",
     systemDefaultLanguageDesc: "Set the default platform language for newly created users and unauthenticated sessions.",
     saveSystemSettings: "Save System Settings",
@@ -371,10 +393,6 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     competenciesTab: "Matriz de Competencias",
     catalogTab: "Catálogo de Aprendizaje",
     employeesTab: "Directorio de Talento",
-    laravelTab: "Arquitectura Laravel",
-    laravelTitle: "Arquitectura Laravel 11 — Opción B (Planes de Desarrollo RRHH)",
-    laravelSubtitle: "Implementación completa en PHP / Laravel 11 sobre MariaDB 10.11+ LTS con Eloquent ORM, lógica 70-20-10, migraciones, seeders y vistas Blade.",
-    downloadLaravelZip: "Descargar Proyecto Laravel (.ZIP)",
     newPlanBtn: "Nuevo Plan",
     demoDataBtn: "Cargar Datos Demo",
     loadingDataBtn: "Cargando Datos...",
@@ -466,7 +484,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     loggedInAs: "Conectado como",
     loginRequiredNotice: "Por favor inicie sesión para ver su plan de desarrollo.",
     goToLogin: "Ir a la Página de Login",
-    demoPasswordHint: "Contraseña demo estándar: password123",
+    demoPasswordHint: "Contraseña demo estándar:",
     languageSelect: "Idioma",
     adminTab: "Administración",
     adminTitle: "Administración y Tablas Maestras",
@@ -490,6 +508,21 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     experienceLabel: "Experiencia Estimada",
     targetBudgetLabel: "Presupuesto Anual Objetivo ($)",
     settingsSubTab: "Configuración del Sistema",
+    auditSubTab: "Registro de Actividad",
+    auditTitle: "Registro de Actividad",
+    auditDesc: "Quién cambió qué y cuándo. Las contraseñas nunca se registran.",
+    auditRefresh: "Actualizar",
+    auditWhen: "Cuándo",
+    auditWho: "Quién",
+    auditAction: "Acción",
+    auditDetails: "Detalles",
+    auditEmpty: "Aún no hay actividad registrada.",
+    auditLoadMore: "Cargar más",
+    resetPasswordBtn: "Restablecer contraseña",
+    resetPasswordConfirm: "¿Establecer una nueva contraseña temporal para esta persona? La actual dejará de funcionar y se levantará cualquier bloqueo de acceso.",
+    resetPasswordDone: "Nueva contraseña temporal (se muestra una sola vez). Compártela con la persona y pídele que la cambie desde su perfil:",
+    directManagerLabel: "Manager Directo",
+    noManagerOption: "Sin manager en el sistema",
     systemDefaultLanguageTitle: "Idioma Predeterminado de la Organización",
     systemDefaultLanguageDesc: "Defina el idioma principal de la plataforma para nuevos usuarios y sesiones públicas.",
     saveSystemSettings: "Guardar Configuración",
@@ -544,10 +577,6 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     competenciesTab: "Matrice des Compétences",
     catalogTab: "Catalogue de Formation",
     employeesTab: "Annuaire des Talents",
-    laravelTab: "Architecture Laravel",
-    laravelTitle: "Architecture Laravel 11 — Option B (Plans de Développement RH)",
-    laravelSubtitle: "Implémentation complète en PHP / Laravel 11 sur MariaDB 10.11+ LTS avec Eloquent ORM, logique 70-20-10, migrations, seeders et vues Blade.",
-    downloadLaravelZip: "Télécharger le Projet Laravel (.ZIP)",
     newPlanBtn: "Nouveau Plan",
     demoDataBtn: "Charger Données Démo",
     loadingDataBtn: "Chargement...",
@@ -639,7 +668,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     loggedInAs: "Connecté en tant que",
     loginRequiredNotice: "Veuillez vous connecter pour accéder à votre feuille de route.",
     goToLogin: "Aller à la Page de Connexion",
-    demoPasswordHint: "Mot de passe standard démo : password123",
+    demoPasswordHint: "Mot de passe standard démo :",
     languageSelect: "Langue",
     adminTab: "Administration",
     adminTitle: "Administration & Tables de Référence",
@@ -663,6 +692,21 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     experienceLabel: "Expérience Requise",
     targetBudgetLabel: "Budget Annuel Cible ($)",
     settingsSubTab: "Paramètres Système",
+    auditSubTab: "Journal d'Activité",
+    auditTitle: "Journal d'Activité",
+    auditDesc: "Qui a modifié quoi et quand. Les mots de passe ne sont jamais enregistrés.",
+    auditRefresh: "Actualiser",
+    auditWhen: "Quand",
+    auditWho: "Qui",
+    auditAction: "Action",
+    auditDetails: "Détails",
+    auditEmpty: "Aucune activité enregistrée.",
+    auditLoadMore: "Charger plus",
+    resetPasswordBtn: "Réinitialiser le mot de passe",
+    resetPasswordConfirm: "Définir un nouveau mot de passe temporaire pour cette personne ? L'actuel cessera de fonctionner et tout blocage de connexion sera levé.",
+    resetPasswordDone: "Nouveau mot de passe temporaire (affiché une seule fois). Transmettez-le à la personne et demandez-lui de le changer depuis son profil :",
+    directManagerLabel: "Manager Direct",
+    noManagerOption: "Aucun manager dans le système",
     systemDefaultLanguageTitle: "Langue par Défaut de l'Organisation",
     systemDefaultLanguageDesc: "Définissez la langue par défaut pour les nouveaux utilisateurs et les sessions non connectées.",
     saveSystemSettings: "Enregistrer les Paramètres",
@@ -717,10 +761,6 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     competenciesTab: "Kompetenzmatrix",
     catalogTab: "Lernkatalog",
     employeesTab: "Mitarbeiterverzeichnis",
-    laravelTab: "Laravel Architektur",
-    laravelTitle: "Laravel 11 Architektur — Option B (Personalentwicklungspläne)",
-    laravelSubtitle: "Vollständige PHP / Laravel 11 Implementierung auf MariaDB 10.11+ LTS mit Eloquent ORM, 70-20-10 Logik, Migrationen, Seedern und Blade-Views.",
-    downloadLaravelZip: "Laravel-Projektpaket herunterladen (.ZIP)",
     newPlanBtn: "Neuer Plan",
     demoDataBtn: "Demodaten Laden",
     loadingDataBtn: "Lade Daten...",
@@ -812,7 +852,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     loggedInAs: "Angemeldet als",
     loginRequiredNotice: "Bitte melden Sie sich an, um Ihren Entwicklungsplan einzusehen.",
     goToLogin: "Zur Anmeldeseite",
-    demoPasswordHint: "Standardpasswort für alle Demokonten: password123",
+    demoPasswordHint: "Standardpasswort für alle Demokonten:",
     languageSelect: "Sprache",
     adminTab: "Administration",
     adminTitle: "Administration & Referenztabellen",
@@ -836,6 +876,21 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     experienceLabel: "Typische Berufserfahrung",
     targetBudgetLabel: "Ziel-Jahresbudget ($)",
     settingsSubTab: "Systemeinstellungen",
+    auditSubTab: "Aktivitätsprotokoll",
+    auditTitle: "Aktivitätsprotokoll",
+    auditDesc: "Wer was wann geändert hat. Passwörter werden nie protokolliert.",
+    auditRefresh: "Aktualisieren",
+    auditWhen: "Wann",
+    auditWho: "Wer",
+    auditAction: "Aktion",
+    auditDetails: "Details",
+    auditEmpty: "Noch keine Aktivität aufgezeichnet.",
+    auditLoadMore: "Mehr laden",
+    resetPasswordBtn: "Passwort zurücksetzen",
+    resetPasswordConfirm: "Ein neues temporäres Passwort für diese Person setzen? Das aktuelle Passwort wird ungültig und eine Anmeldesperre wird aufgehoben.",
+    resetPasswordDone: "Neues temporäres Passwort (wird nur einmal angezeigt). Geben Sie es der Person und bitten Sie sie, es im Profil zu ändern:",
+    directManagerLabel: "Direkter Vorgesetzter",
+    noManagerOption: "Kein Vorgesetzter im System",
     systemDefaultLanguageTitle: "Standard-Unternehmenssprache",
     systemDefaultLanguageDesc: "Legen Sie die Standardsprache der Plattform für neue Benutzer und nicht angemeldete Sitzungen fest.",
     saveSystemSettings: "Einstellungen Speichern",
@@ -890,10 +945,6 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     competenciesTab: "Matrice delle Competenze",
     catalogTab: "Catalogo Formazione",
     employeesTab: "Rubrica del Personale",
-    laravelTab: "Architettura Laravel",
-    laravelTitle: "Architettura Laravel 11 — Opzione B (Piani di Sviluppo Risorse Umane)",
-    laravelSubtitle: "Implementazione completa in PHP / Laravel 11 su MariaDB 10.11+ LTS con Eloquent ORM, modello 70-20-10, migrazioni, seeder, rotte e viste Blade.",
-    downloadLaravelZip: "Scarica Pacchetto Completo Laravel (.ZIP)",
     newPlanBtn: "Nuovo Piano",
     demoDataBtn: "Carica Dati Demo",
     loadingDataBtn: "Caricamento Dati...",
@@ -985,7 +1036,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     loggedInAs: "Autenticato come",
     loginRequiredNotice: "Effettua l'accesso per visualizzare il tuo piano di sviluppo personale.",
     goToLogin: "Vai alla Pagina di Accesso",
-    demoPasswordHint: "Password demo standard: password123",
+    demoPasswordHint: "Password demo standard:",
     languageSelect: "Lingua",
     adminTab: "Amministrazione",
     adminTitle: "Amministrazione & Tabelle di Riferimento",
@@ -1009,6 +1060,21 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     experienceLabel: "Esperienza Tipica",
     targetBudgetLabel: "Budget Annuale Previsto ($)",
     settingsSubTab: "Impostazioni Sistema",
+    auditSubTab: "Registro Attività",
+    auditTitle: "Registro delle Attività",
+    auditDesc: "Chi ha modificato cosa e quando. Le password non vengono mai registrate.",
+    auditRefresh: "Aggiorna",
+    auditWhen: "Quando",
+    auditWho: "Chi",
+    auditAction: "Azione",
+    auditDetails: "Dettagli",
+    auditEmpty: "Nessuna attività registrata.",
+    auditLoadMore: "Carica altri",
+    resetPasswordBtn: "Reimposta password",
+    resetPasswordConfirm: "Impostare una nuova password temporanea per questa persona? La password attuale smette di funzionare e l'eventuale blocco di accesso viene tolto.",
+    resetPasswordDone: "Nuova password temporanea (mostrata una sola volta). Comunicala alla persona e chiedile di cambiarla dal profilo:",
+    directManagerLabel: "Manager Diretto",
+    noManagerOption: "Nessun manager nel sistema",
     systemDefaultLanguageTitle: "Lingua Predefinita Aziendale",
     systemDefaultLanguageDesc: "Imposta la lingua predefinita della piattaforma per i nuovi utenti e le sessioni non autenticate.",
     saveSystemSettings: "Salva Impostazioni",

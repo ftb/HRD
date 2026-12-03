@@ -5,6 +5,7 @@ import {
   varchar,
   timestamp,
   boolean,
+  bigint,
 } from "drizzle-orm/mysql-core";
 import { relations } from "drizzle-orm";
 
@@ -192,6 +193,26 @@ export const targetRoles = mysqlTable("target_roles", {
   description: text("description"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// 12. Login throttle: failed sign-in attempts per account (key is the SHA-256 of the lower-case email)
+export const loginThrottle = mysqlTable("login_throttle", {
+  key: varchar("key", { length: 64 }).primaryKey(),
+  attempts: int("attempts").default(0).notNull(),
+  firstAttemptAt: bigint("first_attempt_at", { mode: "number" }).notNull(), // epoch ms
+  lockedUntil: bigint("locked_until", { mode: "number" }), // epoch ms, null when not locked
+});
+
+// 13. Audit log: who did what and when (never stores passwords or their hashes)
+export const auditLog = mysqlTable("audit_log", {
+  id: int("id").primaryKey().autoincrement(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  actorId: int("actor_id"),
+  actorName: text("actor_name"),
+  action: varchar("action", { length: 255 }).notNull(), // e.g. plan.update, login.locked
+  entity: varchar("entity", { length: 255 }), // e.g. plan, goal, employee
+  entityId: int("entity_id"),
+  details: text("details"), // JSON string
 });
 
 // Relations

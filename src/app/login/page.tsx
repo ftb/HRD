@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { SupportedLocale } from "@/types";
-import { DEMO_MODE, DEMO_PASSWORD } from "@/lib/demo";
+import { DEMO_MODE } from "@/lib/demo";
 import {
   Compass,
   ShieldCheck,
@@ -27,9 +27,24 @@ export default function LoginPage() {
   const { user, login, quickLoginAsPersona, locale, setLocale, t, organizationName } = useApp();
 
   const [email, setEmail] = useState<string>(DEMO_MODE ? "alex.rivera@company.internal" : "");
-  const [password, setPassword] = useState<string>(DEMO_MODE ? DEMO_PASSWORD : "");
+  const [password, setPassword] = useState<string>("");
+  const [demoPassword, setDemoPassword] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+
+  // The demo password comes from the server (it answers only in demo mode), not from the client bundle.
+  useEffect(() => {
+    if (!DEMO_MODE) return;
+    fetch("/api/demo")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.password) {
+          setDemoPassword(d.password);
+          setPassword((current) => current || d.password);
+        }
+      })
+      .catch(() => undefined);
+  }, []);
 
   const demoPersonas = [
     {
@@ -182,7 +197,7 @@ export default function LoginPage() {
             </div>
 
             {error && (
-              <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl font-medium">
+              <div data-testid="login-error" className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl font-medium">
                 {error}
               </div>
             )}
@@ -206,15 +221,16 @@ export default function LoginPage() {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="font-semibold text-slate-700">{t.passwordLabel}</label>
-                  {DEMO_MODE && (
+                  {DEMO_MODE && demoPassword && (
                     <span className="text-[11px] text-indigo-600">
-                      {t.demoPasswordHint}
+                      {t.demoPasswordHint} {demoPassword}
                     </span>
                   )}
                 </div>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                   <input
+                    data-testid="login-password"
                     type="password"
                     required
                     placeholder="••••••••"

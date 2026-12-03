@@ -11,6 +11,7 @@ export const USERS = {
   alex: "alex.rivera@company.internal", // employee, reports to Sarah
   priya: "priya.patel@company.internal", // employee, reports to Marcus
   david: "david.kim@company.internal", // employee with no manager link
+  jordan: "jordan.hayes@company.internal", // employee, reports to Alex (not a manager role)
 } as const;
 
 export interface Res<T = any> {

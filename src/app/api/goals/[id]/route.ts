@@ -1,9 +1,10 @@
+import { auditFromRequest, recordAudit } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { planGoals, developmentPlans } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { requireSession } from "@/lib/auth-check";
-import { getCallerName, getEmployeeRef } from "@/lib/employee-fields";
+import { getEmployeeRef } from "@/lib/employee-fields";
 import { planPermissions } from "@/lib/plan-permissions";
 import type { PlanPermissions } from "@/types";
 import { SessionData } from "@/lib/session";
@@ -25,8 +26,7 @@ async function authorizeGoal(
     .from(developmentPlans)
     .where(eq(developmentPlans.id, existing.planId));
   const owner = plan ? await getEmployeeRef(plan.employeeId) : null;
-  const callerName = await getCallerName(session);
-  const perms = owner ? planPermissions(session, callerName, owner) : null;
+  const perms = owner ? planPermissions(session, owner) : null;
   if (!perms || !perms.canView) {
     return { response: NextResponse.json({ error: "Forbidden" }, { status: 403 }) };
   }
@@ -110,6 +110,7 @@ export async function PATCH(
       })
       .where(eq(developmentPlans.id, planId));
 
+    await recordAudit(auth.session, "goal.update", "goal", goalId, { planId, status: updated?.status });
     return NextResponse.json(updated);
   } catch (error: unknown) {
     console.error("Error updating goal:", error);
@@ -155,6 +156,7 @@ export async function DELETE(
       })
       .where(eq(developmentPlans.id, planId));
 
+    await recordAudit(auth.session, "goal.delete", "goal", goalId, { planId });
     return NextResponse.json({ success: true, message: "Goal deleted" });
   } catch (error: unknown) {
     console.error("Error deleting goal:", error);

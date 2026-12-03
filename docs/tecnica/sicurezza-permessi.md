@@ -20,7 +20,7 @@ HR e administrator sono detti **privilegiati** (`isPrivilegedRole`).
 
 ### Chi è "manager di" un dipendente
 
-Un utente con ruolo `manager` è manager di un dipendente se l'`id` coincide con `employees.manager_id` del dipendente oppure, per le righe senza `manager_id`, se il nome dell'utente compare all'inizio di `employees.manager_name` (confronto senza distinzione tra maiuscole e minuscole). Un utente non è mai manager di sé stesso e un utente che non ha ruolo `manager` non lo è mai, anche se il nome coincide.
+Un utente è manager di un dipendente solo se ha ruolo `manager` **e** il suo `id` coincide con `employees.manager_id` del dipendente. Il testo `manager_name` è solo un'etichetta da mostrare e non dà alcun potere: scrivere il nome di una persona come manager non la rende tale. Nessuno è manager di sé stesso. Il manager si sceglie da un elenco di persone (Rubrica del Personale) o con il campo `managerId` delle API, e solo HR e administrator possono cambiarlo.
 
 ## Matrice dei permessi sui piani
 
@@ -64,13 +64,18 @@ Analisi, matrice delle competenze (`/api/competencies`), catalogo corsi, diparti
 
 ## Altre difese
 
+- **Blocco degli accessi**: 3 tentativi falliti sullo stesso account (email in qualunque scrittura) bloccano il login per **1 ora**, e durante il blocco anche la password giusta è rifiutata (429, `Retry-After`). Il conteggio è nel database (`login_throttle`, con l'email in SHA-256) e quindi vale per più processi e sopravvive ai riavvii. I tentativi sullo stesso account sono messi in coda uno alla volta, così 100 richieste parallele non permettono più di 3 verifiche. Un accesso riuscito azzera il conteggio; dopo un'ora, o dopo una reimpostazione della password da parte di HR/administrator, si riparte da zero. Vale anche per email inesistenti, per non rivelare quali account esistano. Conseguenza voluta: chi conosce un'email può bloccare quell'account per un'ora; HR e administrator possono sbloccarlo subito reimpostando la password.
+- **Password altrui**: un administrator può impostare la password di chiunque; un HR director solo di chi non è administrator né HR, altrimenti potrebbe prendere possesso di un account con più poteri. Vale sia per `reset-password` sia per `PATCH /api/employees/{id}`. La reimpostazione genera una password temporanea mostrata una sola volta.
+- **Registro delle attività** (`audit_log`, visibile a HR e administrator): chi ha fatto cosa e quando su piani, obiettivi, check-in, valutazioni, persone, tabelle di riferimento, impostazioni, accessi riusciti, falliti e bloccati. Non contiene password né testi liberi; per i campi modificati si registrano i nomi, e per i piani il nuovo stato e le firme. Gli accessi falliti sono registrati solo per account esistenti, perché altrimenti chiunque potrebbe riempire il registro con email inventate.
+- **Password demo**: non è nel codice del browser. La pagina di login la richiede a `GET /api/demo`, che risponde solo in modalità demo.
 - **Seed**: nessun `GET`, disabilitato in produzione salvo `ALLOW_SEED=true`, solo administrator se ci sono dati, protetto da lock.
 - **Tipi in ingresso**: la password al login deve essere una stringa; gli stati degli obiettivi sono validati.
 - **Cookie e CSRF**: `SameSite=Lax` limita l'invio del cookie nelle richieste tra siti; non ci sono token CSRF dedicati.
 
 ## Cosa non c'è (da valutare)
 
-- Nessun limite ai tentativi di accesso (blocco o rallentamento dopo password errate).
 - Nessuna revoca immediata di una singola sessione: il cookie vale 8 ore, ma ogni richiesta ricontrolla l'utente nel database.
-- Nessun registro di audit delle modifiche (chi ha cambiato cosa e quando).
-- Nessuna procedura di recupero password.
+- Il blocco degli accessi è per account, non per indirizzo IP: chi prova molte email diverse con poche password (password spraying) non è fermato da questo meccanismo. Un limite per IP richiede di sapere quali intestazioni del proxy fidarsi.
+- Il recupero password passa da HR/administrator: non c'è un invio automatico di email.
+- Il registro non ha una scadenza né una cancellazione automatica: va tenuto d'occhio per dimensione.
+- Nessuna scadenza obbligatoria della password temporanea: chi la riceve dovrebbe cambiarla subito dal profilo.

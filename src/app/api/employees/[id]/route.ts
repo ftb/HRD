@@ -11,10 +11,13 @@ import { eq, desc } from "drizzle-orm";
 import { isPrivilegedRole, requireSession } from "@/lib/auth-check";
 import {
   employeePublicSelect,
-  getCallerName,
   canSeeSensitive,
+  canSetPasswordOf,
+  resolveManager,
 } from "@/lib/employee-fields";
 import { hashPassword } from "@/lib/password";
+import { recordAudit } from "@/lib/audit";
+import { clearThrottle } from "@/lib/login-throttle";
 
 export async function GET(
   req: NextRequest,
@@ -44,8 +47,7 @@ export async function GET(
     // A profile (contact details, competency assessments, plans) is for the employee, their
     // manager, administrators and HR only. Everyone else gets 403, so ids cannot be walked to
     // list the staff.
-    const callerName = await getCallerName(session);
-    if (!canSeeSensitive(session, callerName, emp)) {
+    if (!canSeeSensitive(session, emp)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -128,15 +130,29 @@ export async function PATCH(
       "spokenLanguages",
     ];
 
-    // Employment status is managed by administrators and HR only.
-    const privilegedOnly = ["status"];
+    // Employment status and the reporting line are managed by administrators and HR only.
+    const privilegedOnly = ["status", "managerId"];
+    allowed.push("managerId");
+
+    const [target] = await db.select({ id: employees.id, role: employees.role }).from(employees).where(eq(employees.id, employeeId));
+    if (!target) {
+      return NextResponse.json({ error: "Employee not found" }, { status: 404 });
+    }
 
     const updateData: Record<string, any> = {};
     for (const key of allowed) {
       if (body[key] === undefined) continue;
       if (!privileged && privilegedOnly.includes(key)) continue;
 
-      if (key === "password") {
+      if (key === "managerId") {
+        const manager = await resolveManager(body.managerId, employeeId);
+        if ("error" in manager) return NextResponse.json({ error: manager.error }, { status: 400 });
+        updateData.managerId = manager.managerId;
+        updateData.managerName = manager.managerName ?? "";
+      } else if (key === "password") {
+        if (!canSetPasswordOf(session, target)) {
+          return NextResponse.json({ error: "Forbidden: only an administrator can change this password" }, { status: 403 });
+        }
         if (typeof body.password !== "string" || body.password.length < 8) {
           return NextResponse.json({ error: "Password must be at least 8 characters" }, { status: 400 });
         }
@@ -170,6 +186,9 @@ export async function PATCH(
     }
 
     const { password: _, ...safeEmployee } = updated;
+    await recordAudit(session, "employee.update", "employee", employeeId, { fields: Object.keys(updateData) });
+    // A new password also lifts a sign-in lock on that account.
+    if (updateData.password) await clearThrottle(updated.email);
 
     return NextResponse.json(safeEmployee);
   } catch (error: unknown) {

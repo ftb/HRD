@@ -1,3 +1,4 @@
+import { auditFromRequest } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { insertReturning } from "@/db/helpers";
@@ -57,6 +58,8 @@ export async function POST(req: NextRequest) {
         experienceYears,
         description,
       });
+
+    await auditFromRequest(req, "target_role.create", "target_role", created.id);
 
     return NextResponse.json(created, { status: 201 });
   } catch (error: unknown) {

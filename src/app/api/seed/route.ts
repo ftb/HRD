@@ -1,3 +1,4 @@
+import { auditFromRequest, recordAudit } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { count } from "drizzle-orm";
 import { db } from "@/db";
@@ -26,6 +27,8 @@ export async function POST(req: NextRequest) {
     }
 
     await seedDatabase();
+    // The seed empties the log too, so this is the first entry of the fresh database.
+    await recordAudit(null, "seed.run", "database");
     return NextResponse.json({ success: true, message: "Database seeded successfully" });
   } catch (error: unknown) {
     if (error instanceof SeedInProgressError) {

@@ -23,11 +23,11 @@ Creare un file `.env` nella radice del progetto (non va committato).
 | `DATABASE_URL` | sì (di fatto) | Stringa di connessione, es. `mysql://utente:password@127.0.0.1:3306/app_db`. Se manca, l'app usa `mysql://root:root@127.0.0.1:3306/app_db`. |
 | `SESSION_SECRET` | in produzione | Segreto per firmare il cookie di sessione, almeno 32 caratteri. In produzione, senza, l'app rifiuta di avviare le sessioni. In sviluppo, se manca, viene generato un segreto casuale a ogni avvio (le sessioni si perdono al riavvio). |
 | `ALLOW_SEED` | no | In produzione l'endpoint `POST /api/seed` è disabilitato salvo `ALLOW_SEED=true`. |
-| `SEED_DEMO_PASSWORD` | in produzione, se si esegue il seed | Password (almeno 8 caratteri) assegnata a tutti gli account demo. In sviluppo, se manca, vale `password123`. |
+| `SEED_DEMO_PASSWORD` | in produzione, se si esegue il seed | Password (almeno 8 caratteri) assegnata a tutti gli account demo. In sviluppo, se manca, vale `password123`. È anche la password che la modalità demo mostra nella pagina di login. |
 | `NEXT_PUBLIC_DEMO_MODE` | no | `true` abilita la modalità demo anche in produzione (da impostare **in fase di build**). In sviluppo la modalità demo è sempre attiva. |
 | `NODE_ENV` | impostata da Next.js | `development`, `production` o `test`. Cambia i controlli sopra. |
 
-**Modalità demo.** Quando è attiva, la pagina di login precompila l'account di Alex Rivera con la password demo e mostra i pulsanti di accesso rapido con un clic per profilo. La password demo (`password123`) è nel codice client: **non attivare la modalità demo su un sistema con dati reali**.
+**Modalità demo.** Quando è attiva, la pagina di login precompila l'account di Alex Rivera con la password demo e mostra i pulsanti di accesso rapido con un clic per profilo. La password demo non è scritta nel codice del browser: la pagina la chiede a `GET /api/demo`, che risponde solo con la modalità demo attiva (404 altrimenti) e restituisce la password con cui è stato fatto il seed. Resta comunque vero che con la modalità demo attiva chiunque raggiunga il sito può entrare con qualsiasi profilo demo: **non attivarla su un sistema con dati reali**.
 
 ## 3. Tabelle
 
@@ -64,7 +64,7 @@ Regole:
 
 - Su un database **vuoto** può essere lanciato senza accesso (primo avvio).
 - Se il database contiene già dati, serve una sessione di **administrator**; per tutti gli altri la risposta è 401 o 403.
-- **Cancella e ricarica tutte le tabelle**, comprese le impostazioni di sistema (il nome azienda torna al valore predefinito).
+- **Cancella e ricarica tutte le tabelle**, comprese le impostazioni di sistema (il nome azienda torna al valore predefinito), il registro delle attività e i blocchi di accesso.
 - Se un seed è già in corso, la seconda richiesta riceve **409**. Lanciare una richiesta alla volta.
 - In produzione richiede `ALLOW_SEED=true` e `SEED_DEMO_PASSWORD`.
 - Non c'è `GET /api/seed`.

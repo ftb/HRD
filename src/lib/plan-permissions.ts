@@ -15,12 +15,11 @@ import type { PlanPermissions } from "@/types";
  */
 export function planPermissions(
   session: SessionData,
-  callerName: string | null,
   owner: EmployeeRef
 ): PlanPermissions {
   const privileged = isPrivilegedRole(session.role);
   const isOwner = owner.id === session.uid;
-  const isReportingManager = !isOwner && isManagerOf(session, callerName, owner);
+  const isReportingManager = !isOwner && isManagerOf(session, owner);
   const canView = privileged || isOwner || isReportingManager;
 
   return {
