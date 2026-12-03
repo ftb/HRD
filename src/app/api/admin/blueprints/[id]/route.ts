@@ -1,3 +1,4 @@
+import { auditFromRequest } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { updateReturning } from "@/db/helpers";
@@ -63,6 +64,7 @@ export async function PATCH(
       parsedGoals = [];
     }
 
+    await auditFromRequest(req, "blueprint.update", "blueprint", blueprintId, { fields: Object.keys(updateData) });
     return NextResponse.json({
       ...updated,
       goals: parsedGoals,
@@ -90,6 +92,8 @@ export async function DELETE(
     }
 
     await db.delete(careerBlueprints).where(eq(careerBlueprints.id, blueprintId));
+
+    await auditFromRequest(req, "blueprint.delete", "blueprint", blueprintId);
 
     return NextResponse.json({ success: true, message: "Blueprint deleted" });
   } catch (error: unknown) {

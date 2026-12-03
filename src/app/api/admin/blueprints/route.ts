@@ -1,3 +1,4 @@
+import { auditFromRequest } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { insertReturning } from "@/db/helpers";
@@ -75,6 +76,8 @@ export async function POST(req: NextRequest) {
         budgetAllocated: Number(budgetAllocated) || 2500,
         goalsJson,
       });
+
+    await auditFromRequest(req, "blueprint.create", "blueprint", created.id);
 
     return NextResponse.json(
       {

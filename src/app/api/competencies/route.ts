@@ -1,3 +1,4 @@
+import { auditFromRequest } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { insertReturning } from "@/db/helpers";
@@ -64,6 +65,8 @@ export async function POST(req: NextRequest) {
         description,
         benchmarks: benchmarks || "",
       });
+
+    await auditFromRequest(req, "competency.create", "competency", newComp.id);
 
     return NextResponse.json(newComp, { status: 201 });
   } catch (error: unknown) {

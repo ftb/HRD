@@ -1,10 +1,11 @@
+import { auditFromRequest, recordAudit } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { insertReturning, updateReturning } from "@/db/helpers";
 import { employeeCompetencies } from "@/db/schema";
 import { eq, and } from "drizzle-orm";
 import { requireSession } from "@/lib/auth-check";
-import { getCallerName, getEmployeeRef, canSeeSensitive } from "@/lib/employee-fields";
+import { getEmployeeRef, canManageEmployee } from "@/lib/employee-fields";
 
 export async function POST(
   req: NextRequest,
@@ -21,13 +22,12 @@ export async function POST(
       return NextResponse.json({ error: "Invalid employee id" }, { status: 400 });
     }
 
-    // Assessments may be written by the employee, their manager, administrators and HR only.
+    // Assessments may be written by the employee's manager, administrators and HR only (no self-assessment).
     const target = await getEmployeeRef(employeeId);
     if (!target) {
       return NextResponse.json({ error: "Employee not found" }, { status: 404 });
     }
-    const callerName = await getCallerName(session);
-    if (!canSeeSensitive(session, callerName, target)) {
+    if (!canManageEmployee(session, target)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -63,6 +63,7 @@ export async function POST(
           updatedAt: new Date(),
         });
 
+      await recordAudit(session, "assessment.update", "employee", employeeId, { competencyId: Number(competencyId), currentScore: Number(currentScore) });
       return NextResponse.json(updated);
     } else {
       const inserted = await insertReturning(employeeCompetencies, {
@@ -74,6 +75,7 @@ export async function POST(
           lastAssessedDate: today,
         });
 
+      await recordAudit(session, "assessment.create", "employee", employeeId, { competencyId: Number(competencyId), currentScore: Number(currentScore) });
       return NextResponse.json(inserted, { status: 201 });
     }
   } catch (error: unknown) {

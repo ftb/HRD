@@ -10,6 +10,7 @@ import {
   Mail,
   Briefcase,
   UserCheck,
+  KeyRound,
   Award,
   ArrowRight,
   TrendingUp,
@@ -55,10 +56,26 @@ export function EmployeeDirectoryView({
     departmentId: departments[0]?.id ? String(departments[0].id) : "",
     title: "",
     level: "Mid-Level",
-    managerName: "",
+    managerId: "",
     bio: "",
   });
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [resetResult, setResetResult] = useState<{ name: string; password: string } | null>(null);
+
+  const handleResetPassword = async (emp: Employee) => {
+    if (!window.confirm(`${emp.name}\n\n${t.resetPasswordConfirm}`)) return;
+    try {
+      const res = await fetch(`/api/employees/${emp.id}/reset-password`, { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.temporaryPassword) {
+        setResetResult({ name: emp.name, password: data.temporaryPassword });
+      } else {
+        window.alert(data.error || "Error");
+      }
+    } catch {
+      window.alert("Error");
+    }
+  };
 
   const filteredEmployees = employees.filter((emp) => {
     const matchesDept = selectedDeptId === "all" || String(emp.departmentId) === selectedDeptId;
@@ -90,7 +107,7 @@ export function EmployeeDirectoryView({
           departmentId: departments[0]?.id ? String(departments[0].id) : "",
           title: "",
           level: "Mid-Level",
-          managerName: "",
+          managerId: "",
           bio: "",
         });
         onEmployeeCreated();
@@ -120,6 +137,7 @@ export function EmployeeDirectoryView({
 
         {canManage && (
           <button
+            data-testid="add-employee"
             type="button"
             onClick={() => setIsAddingEmp(true)}
             className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition cursor-pointer"
@@ -256,6 +274,18 @@ export function EmployeeDirectoryView({
 
                 {/* Footer action */}
                 <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                  {canManage && (
+                    <button
+                      type="button"
+                      data-testid={`reset-password-${emp.id}`}
+                      onClick={() => handleResetPassword(emp)}
+                      className="flex items-center gap-1 font-semibold text-slate-500 hover:text-rose-600 transition p-1 cursor-pointer"
+                      title={t.resetPasswordBtn}
+                    >
+                      <KeyRound className="w-3.5 h-3.5" />
+                      <span>{t.resetPasswordBtn}</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => setSelectedCvEmployee(emp)}
@@ -289,6 +319,27 @@ export function EmployeeDirectoryView({
               </div>
             );
           })}
+        </div>
+      )}
+
+      {resetResult && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-900/60 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4">
+            <h3 className="font-bold text-slate-900 text-base">{resetResult.name}</h3>
+            <p className="text-xs text-slate-600">{t.resetPasswordDone}</p>
+            <code data-testid="temporary-password" className="block p-3 rounded-xl bg-slate-100 text-sm font-mono break-all select-all">
+              {resetResult.password}
+            </code>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setResetResult(null)}
+                className="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs cursor-pointer"
+              >
+                OK
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
@@ -379,14 +430,22 @@ export function EmployeeDirectoryView({
                 </div>
 
                 <div>
-                  <label className="block font-medium text-slate-700 mb-1">Direct Manager</label>
-                  <input
-                    type="text"
-                    placeholder="e.g., Sarah Jenkins"
-                    value={empForm.managerName}
-                    onChange={(e) => setEmpForm({ ...empForm, managerName: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300"
-                  />
+                  <label className="block font-medium text-slate-700 mb-1">{t.directManagerLabel}</label>
+                  <select
+                    data-testid="new-employee-manager"
+                    value={empForm.managerId}
+                    onChange={(e) => setEmpForm({ ...empForm, managerId: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"
+                  >
+                    <option value="">{t.noManagerOption}</option>
+                    {[...employees]
+                      .sort((x, y) => x.name.localeCompare(y.name))
+                      .map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {m.name} — {m.title}
+                        </option>
+                      ))}
+                  </select>
                 </div>
               </div>
 

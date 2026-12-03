@@ -14,7 +14,7 @@ import {
 } from "@/db/schema";
 import { sql, eq } from "drizzle-orm";
 import { hashPassword } from "@/lib/password";
-import { DEMO_PASSWORD } from "@/lib/demo";
+import { getSeedPassword } from "@/lib/demo-server";
 
 export class SeedInProgressError extends Error {
   constructor() {
@@ -50,7 +50,7 @@ export async function seedDatabase() {
 async function runSeed() {
   // Demo accounts share one password, stored hashed like any other.
   // In production it must be chosen explicitly; the well-known development default is never used there.
-  const demoPassword = process.env.SEED_DEMO_PASSWORD ?? (process.env.NODE_ENV === "production" ? "" : DEMO_PASSWORD);
+  const demoPassword = getSeedPassword();
   if (demoPassword.length < 8) {
     throw new Error("Set SEED_DEMO_PASSWORD (at least 8 characters) to seed the database in production");
   }
@@ -72,6 +72,8 @@ async function runSeed() {
       "career_blueprints",
       "target_roles",
       "system_settings",
+      "login_throttle",
+      "audit_log",
     ]) {
       await tx.execute(sql.raw(`TRUNCATE TABLE ${table}`));
     }
@@ -1656,16 +1658,6 @@ async function runSeed() {
       key: "organization_name",
       value: "TalentForge Enterprise",
       description: "Corporate organization name",
-    },
-    {
-      key: "project_specification",
-      value: "Opzione B - Piani di Sviluppo Risorse Umane (HRDP & IDP)",
-      description: "Project specification: Opzione B",
-    },
-    {
-      key: "database_engine",
-      value: "MariaDB 10.11+ LTS",
-      description: "Primary database engine",
     },
     {
       key: "default_plan_period",

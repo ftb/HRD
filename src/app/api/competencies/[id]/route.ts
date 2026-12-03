@@ -1,3 +1,4 @@
+import { auditFromRequest } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { updateReturning } from "@/db/helpers";
@@ -36,6 +37,8 @@ export async function PATCH(
       return NextResponse.json({ error: "Competency not found" }, { status: 404 });
     }
 
+    await auditFromRequest(req, "competency.update", "competency", compId, { fields: Object.keys(updateData) });
+
     return NextResponse.json(updated);
   } catch (error: unknown) {
     console.error("Error updating competency:", error);
@@ -60,6 +63,8 @@ export async function DELETE(
     }
 
     await db.delete(competencies).where(eq(competencies.id, compId));
+
+    await auditFromRequest(req, "competency.delete", "competency", compId);
 
     return NextResponse.json({ success: true, message: "Competency deleted" });
   } catch (error: unknown) {

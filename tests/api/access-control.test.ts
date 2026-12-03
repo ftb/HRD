@@ -23,6 +23,7 @@ describe("anonymous requests", () => {
     "/api/analytics",
     "/api/admin/targets",
     "/api/admin/blueprints",
+    "/api/admin/audit",
   ])("GET %s requires a session", async (path) => {
     expect((await anon.get(path)).status).toBe(401);
   });
@@ -54,6 +55,7 @@ describe("anonymous requests", () => {
     ["PATCH", "/api/admin/blueprints/1"],
     ["DELETE", "/api/admin/blueprints/1"],
     ["PATCH", "/api/admin/settings"],
+    ["POST", "/api/employees/1/reset-password"],
   ])("%s %s is denied", async (method, path) => {
     denied(await anon.request(method, path, {}));
   });
@@ -69,6 +71,7 @@ describe("sections reserved to HR and administrators", () => {
     "/api/employees",
     "/api/admin/blueprints",
     "/api/admin/targets",
+    "/api/admin/audit",
   ];
 
   it.each(["alex", "sarah"] as const)("%s gets 403 on every one of them", async (who) => {

@@ -11,6 +11,7 @@ export const USERS = {
   alex: "alex.rivera@company.internal", // employee, reports to Sarah
   priya: "priya.patel@company.internal", // employee, reports to Marcus
   david: "david.kim@company.internal", // employee with no manager link
+  jordan: "jordan.hayes@company.internal", // employee, reports to Alex (not a manager role)
 } as const;
 
 export interface Res<T = any> {
@@ -21,15 +22,25 @@ export interface Res<T = any> {
 /** Minimal HTTP client with its own cookie jar, so each instance is one signed-in (or anonymous) user. */
 export class Client {
   private cookies = new Map<string, string>();
+  // Every client acts as its own IP address. The app reads it from X-Forwarded-For (Next.js fills that
+  // with the socket address when it is missing), so without this every test would share the IP limits.
+  private extraHeaders: Record<string, string> = {
+    "x-forwarded-for": `10.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}.${1 + Math.floor(Math.random() * 254)}`,
+  };
 
   constructor(private base = BASE) {}
+
+  /** A header sent with every request, for example X-Forwarded-For to act as a given IP address. */
+  setHeader(name: string, value: string) {
+    this.extraHeaders[name] = value;
+  }
 
   setCookie(name: string, value: string) {
     this.cookies.set(name, value);
   }
 
   async request<T = any>(method: string, path: string, body?: unknown): Promise<Res<T>> {
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = { ...this.extraHeaders };
     if (body !== undefined) headers["content-type"] = "application/json";
     if (this.cookies.size > 0) {
       headers.cookie = [...this.cookies].map(([k, v]) => `${k}=${v}`).join("; ");
@@ -98,4 +109,50 @@ export async function planIdOfEmployee(client: Client, employeeId: number): Prom
   const found = body.find((p) => p.employeeId === employeeId);
   if (!found) throw new Error(`No plan for employee ${employeeId}`);
   return found.id;
+}
+
+// ---- Emails: the app under test writes them as JSON files when started with MAIL_OUTBOX_DIR ----
+
+/** Directory of sent emails: TEST_MAIL_OUTBOX, which must equal MAIL_OUTBOX_DIR of the app (same machine). */
+export const OUTBOX = process.env.TEST_MAIL_OUTBOX;
+
+export interface SentMail {
+  to: string;
+  subject: string;
+  text: string;
+  file: string;
+}
+
+export async function mailsTo(email: string): Promise<SentMail[]> {
+  const { readdir, readFile } = await import("node:fs/promises");
+  const path = await import("node:path");
+  let files: string[] = [];
+  try {
+    files = (await readdir(OUTBOX!)).filter((f) => f.endsWith(".json")).sort();
+  } catch {
+    return [];
+  }
+  const mails: SentMail[] = [];
+  for (const f of files) {
+    const mail = JSON.parse(await readFile(path.join(OUTBOX!, f), "utf8"));
+    if (mail.to === email) mails.push({ ...mail, file: f });
+  }
+  return mails;
+}
+
+/** Waits for the app to write the email (it sends in the background after answering). */
+export async function waitForMails(email: string, count: number, timeoutMs = 5000): Promise<SentMail[]> {
+  const until = Date.now() + timeoutMs;
+  for (;;) {
+    const mails = await mailsTo(email);
+    if (mails.length >= count || Date.now() > until) return mails;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+}
+
+/** The reset token in the link of a recovery email. */
+export function tokenFromMail(mail: SentMail): string {
+  const m = mail.text.match(/reset-password\?token=([A-Za-z0-9_%.-]+)/);
+  if (!m) throw new Error("No reset link in the email:\n" + mail.text);
+  return decodeURIComponent(m[1]);
 }

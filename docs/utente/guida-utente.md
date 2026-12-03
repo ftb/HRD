@@ -19,7 +19,7 @@ Il piano ha un ruolo obiettivo, un budget di formazione, un mentore, una visione
 | Ruolo | Cosa vede | Cosa può fare |
 |---|---|---|
 | **Dipendente** | Solo il proprio piano | Aggiornare l'avanzamento degli obiettivi e apporre la propria firma |
-| **Manager** | Il proprio piano e quelli dei propri dipendenti | Sul proprio piano come un dipendente; sui piani dei dipendenti: avanzamento, firma manager, stato del piano, check-in |
+| **Manager** | Il proprio piano e quelli dei propri dipendenti (il legame è quello impostato da HR come "Manager Diretto") | Sul proprio piano come un dipendente; sui piani dei dipendenti: avanzamento, firma manager, stato del piano, check-in |
 | **Direttore HR** | Tutti i piani e le sezioni di analisi e amministrazione | Tutto: creare e modificare piani, obiettivi, budget, firme, anagrafiche, cataloghi |
 | **Amministratore** | Come il Direttore HR | Come il Direttore HR; inoltre può ricaricare i dati demo |
 
@@ -30,6 +30,23 @@ I pulsanti che non puoi usare non compaiono oppure sono disattivati. Se un'opera
 1. Apri l'indirizzo del portale. Compare la pagina **"Accedi a TalentForge"**.
 2. Inserisci **Email Aziendale** e **Password**, poi **"Accedi al Portale"**.
 3. Dopo 8 ore la sessione scade e viene richiesto un nuovo accesso.
+
+**Attenzione ai tentativi.** Dopo **3 tentativi con password sbagliata** l'account viene bloccato per **1 ora**: durante il blocco il portale rifiuta anche la password giusta e mostra un messaggio con il tempo di attesa. Per entrare subito usa **"Password dimenticata?"** (vedi sotto): il blocco cade quando scegli una nuova password. In alternativa chiedi a HR o all'amministratore di reimpostarla.
+
+Lo stesso limite vale per chi sbaglia molte volte da uno stesso computer o rete (20 errori in tutto): in quel caso l'accesso da quella postazione è sospeso per 1 ora, anche con la password giusta.
+
+### Password dimenticata
+
+1. Nella pagina di accesso clicca **"Password dimenticata?"**.
+2. Inserisci la tua email aziendale e conferma. Il portale risponde sempre allo stesso modo, anche se l'indirizzo non ha un account.
+3. Se l'account esiste, ricevi un'email con un link, **valido 1 ora e utilizzabile una sola volta**. Non la trovi? Controlla la posta indesiderata. Puoi chiedere al massimo 3 link all'ora.
+4. Apri il link, scegli la nuova password (almeno 8 caratteri) e ripetila, poi **"Salva password"**. Ora puoi accedere.
+
+Se non hai accesso alla casella email, chiedi a HR o all'amministratore di reimpostare la password.
+
+### Password temporanea: scegli la tua
+
+Se HR o l'amministratore ti hanno creato l'account o reimpostato la password, ricevi una **password temporanea**. Al primo accesso il portale ti mostra la pagina **"Scegli la tua password"** e non va avanti finché non ne scegli una nuova (almeno 8 caratteri, diversa dalla temporanea). Anche aprendo altre pagine vieni riportato lì. Se non vuoi continuare puoi uscire con **"Disconnetti"**.
 
 Per uscire o cambiare utente: clicca sul tuo nome in alto a destra e scegli **"Disconnetti"** o **"Cambia Account"**.
 
@@ -106,7 +123,7 @@ Ricordati di salvare le modifiche. Il ruolo e lo stato di impiego non si cambian
 - **"70-20-10 & Analitica Risorse Umane"**: piani attivi, avanzamento medio, budget formazione usato, competenza più richiesta, distribuzione 70-20-10.
 - **"Matrice delle Competenze"**: livelli per persona e competenza e divari rispetto agli obiettivi; **"Valuta Dipendente"** registra punteggio attuale e obiettivo.
 - **"Catalogo Formazione"**: corsi e certificazioni; **"Aggiungi Corso"** per inserirne di nuovi, **"Assegna al Piano"** per collegarli a un piano.
-- **"Rubrica del Personale"**: anagrafica del personale; **"Aggiungi Membro"** per inserire un dipendente.
+- **"Rubrica del Personale"**: anagrafica del personale. **"Aggiungi Membro"** inserisce un dipendente: il **"Manager Diretto"** si sceglie da un elenco di persone già presenti, perché è questo legame a dare al manager l'accesso al piano; scrivere un nome a mano non basterebbe. Su ogni scheda, **"Reimposta password"** genera una password temporanea (mostrata una sola volta) per chi non può usare "Password dimenticata?" o è bloccato: al primo accesso la persona dovrà sceglierne una propria. Lo stesso vale per un nuovo dipendente appena inserito; un Direttore HR può farlo per dipendenti e manager, per Direttori HR e amministratori serve un amministratore.
 
 ### Amministrazione
 
@@ -117,6 +134,7 @@ La scheda **"Amministrazione"** raccoglie le tabelle di riferimento, in sottosch
 - **"Dipartimenti & Budget"**
 - **"Catalogo Formazione"**
 - **"Impostazioni Sistema"**: lingua predefinita aziendale, **nome dell'organizzazione** (mostrato nell'intestazione e nella pagina di accesso) e periodo predefinito dei piani.
+- **"Registro Attività"**: chi ha cambiato cosa e quando (piani, obiettivi, check-in, persone, tabelle, impostazioni, accessi riusciti, falliti e bloccati). Le password non vengono mai registrate. Si possono caricare le voci più vecchie con **"Carica altri"**.
 
 In ogni tabella ci sono i comandi **"Modifica"** ed **"Elimina"**; l'eliminazione chiede conferma e non è annullabile.
 
@@ -128,6 +146,6 @@ In ogni tabella ci sono i comandi **"Modifica"** ed **"Elimina"**; l'eliminazion
 
 **Un'operazione fallisce o la pagina non carica i dati.** Se la sessione è scaduta (8 ore) o il tuo account è stato modificato, esci e accedi di nuovo. Se il messaggio parla di accesso negato ("Forbidden"), l'operazione non è permessa al tuo ruolo.
 
-**Ho dimenticato la password.** Al momento non esiste un recupero automatico: contatta HR o l'amministratore.
+**Ho dimenticato la password, o l'account è bloccato.** Contatta HR o l'amministratore: possono reimpostare la password dalla Rubrica del Personale. Il blocco dopo 3 tentativi sbagliati cade comunque da solo dopo 1 ora.
 
 **Cambio il nome dell'azienda ma non lo vedo.** Il nome si salva da "Amministrazione" › "Impostazioni Sistema" con **"Salva Impostazioni"** e compare nell'intestazione e nella pagina di accesso.

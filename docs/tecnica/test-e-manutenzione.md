@@ -6,9 +6,9 @@ Tre livelli. Il dettaglio dei comandi e della preparazione dell'ambiente è in [
 
 | Livello | Comando | Cartella | Cosa copre |
 |---|---|---|---|
-| Unitari | `npm test` | `tests/unit` | Matrice dei permessi, regola "manager di", hash e verifica password, cookie di sessione, campi pubblici dei dipendenti. Non servono né app né database. |
-| API | `npm run test:api` | `tests/api` | Le API via HTTP, ruolo per ruolo: login e sessione, accessi anonimi, controllo accessi sulle sezioni riservate, seed (anche concorrente), impostazioni e nome azienda, permessi su piani, obiettivi e review. |
-| End-to-end | `npm run test:e2e` | `tests/e2e` | Browser reale (Playwright/Chromium): pulsanti dei piani coerenti con i permessi, navigazione per ruolo, logo e profilo, cursore sui comandi cliccabili, cambio del nome azienda. |
+| Unitari | `npm test` | `tests/unit` | Matrice dei permessi, regola "manager di", hash e verifica password, cookie di sessione, campi pubblici dei dipendenti, regole del blocco accessi. Non servono né app né database. |
+| API | `npm run test:api` | `tests/api` | Le API via HTTP, ruolo per ruolo: login e sessione, accessi anonimi, controllo accessi sulle sezioni riservate, blocco dopo 3 accessi falliti, limite per IP, password temporanea da cambiare, recupero via email, seed (anche concorrente), impostazioni e nome azienda, permessi su piani, obiettivi e review, manager per id, valutazioni, reimpostazione password, registro attività. |
+| End-to-end | `npm run test:e2e` | `tests/e2e` | Browser reale (Playwright/Chromium): pulsanti dei piani coerenti con i permessi, navigazione per ruolo, logo e profilo, cursore sui comandi cliccabili, cambio del nome azienda, messaggio di blocco al login, "Password dimenticata?", cambio password obbligato, reimpostazione password, scelta del manager, registro attività. |
 
 Controlli statici: `npm run lint` e `npm run typecheck`.
 
@@ -29,6 +29,24 @@ Controlli statici: `npm run lint` e `npm run typecheck`.
 2. Applicare con `npx drizzle-kit push` (vedere [installazione-configurazione.md](installazione-configurazione.md); `drizzle.config.json` ha un suo URL). Su un database con dati controllare l'elenco delle modifiche prima di confermare e **non** usare `--force`.
 3. Aggiornare [database.md](database.md) e i dati del seed se serve.
 
+### Sbloccare un account o recuperare una password
+
+Un account bloccato (3 accessi falliti) si sblocca da solo dopo 1 ora. Per sbloccarlo subito, o se la password è stata dimenticata, HR o un administrator usano **"Reimposta password"** nella Rubrica del Personale: viene mostrata una password temporanea, una sola volta, e il blocco cade. Un HR director non può reimpostare la password di un administrator o di un altro HR: serve un administrator. In emergenza si può cancellare la riga in `login_throttle`.
+
+### Recupero password via email
+
+Il link nell'email porta a `/reset-password?token=...`; vale 1 ora e si usa una volta. Se una persona dice di non riceverla:
+
+1. controllare `SMTP_URL`, `MAIL_FROM` e `APP_BASE_URL` e il log del server (un invio fallito è scritto lì e nel registro come `password.reset_email_failed`);
+2. ricordare i limiti: 3 richieste all'ora per email e 10 per IP, dopo le quali non parte nulla, senza errori visibili;
+3. in alternativa HR o un administrator usano **"Reimposta password"**: la persona riceve una password temporanea che dovrà cambiare al primo accesso.
+
+Per provare l'invio in locale senza un server di posta: avviare l'app con `MAIL_OUTBOX_DIR=/tmp/outbox` (le email diventano file JSON) oppure senza `SMTP_URL` (il messaggio è stampato sulla console).
+
+### Sbloccare un indirizzo IP
+
+Il blocco per IP (20 accessi falliti) dura 1 ora. Per toglierlo subito, cancellare la riga di `login_throttle` corrispondente: la chiave è `SHA2(CONCAT('ip', CHAR(0), '<indirizzo in minuscolo>'), 256)`.
+
 ### Cambiare password demo o chiave di sessione
 
 - `SESSION_SECRET` nuova: tutte le sessioni esistenti diventano non valide e gli utenti devono rifare il login.
@@ -41,17 +59,25 @@ Controlli statici: `npm run lint` e `npm run typecheck`.
 
 ## Limiti noti e punti aperti
 
-Elenco onesto di ciò che oggi non è coperto o va deciso. Non sono bug nascosti: sono scelte rimandate.
+Quello che resta da decidere. Non sono bug nascosti: sono scelte rimandate.
 
 | Tema | Situazione | Suggerimento |
 |---|---|---|
-| Tentativi di login | Nessun limite o rallentamento | Aggiungere rate limiting per IP ed email. |
-| Collegamento manager | I dipendenti senza `manager_id` sono collegati per nome (`manager_name`) | Compilare `manager_id` per tutti e rimuovere il confronto per nome. |
 | Migrazioni | Nessun file di migrazione, solo `drizzle-kit push` | Passare a `drizzle-kit generate` e `migrate` prima della produzione. |
-| Competenze | `POST /api/employees/{id}/competencies` permette al dipendente di scrivere le proprie valutazioni | Decidere se l'autovalutazione è voluta o va riservata a manager e HR. |
-| Impostazione `allow_employee_self_enroll` | Esiste tra le impostazioni predefinite; l'uso nel codice non è stato verificato | Verificare e collegarla al comportamento oppure rimuoverla. |
-| Password demo | `password123` è nel codice client, attiva fuori produzione o con `NEXT_PUBLIC_DEMO_MODE` | Non attivare la demo in produzione. |
-| Script `scripts/seed.ts` | Non collegato a uno script npm | Collegarlo o rimuoverlo; oggi il seed si fa con `POST /api/seed`. |
-| `LaravelVersionView.tsx` | Componente non più raggiungibile dall'interfaccia | Rimuovere. |
-| Audit e recupero password | Assenti | Valutare in base ai requisiti. |
-| Impostazioni informative | `project_specification` e `database_engine` sono testi, non configurazione effettiva | Ignorarle o rimuoverle. |
+| Limite per IP | Spento in produzione finché non si imposta `CLIENT_IP_HEADER` | Impostarla in base al proxy usato (vedere sicurezza-permessi.md). |
+| Sessioni dopo un cambio password | Le sessioni aperte restano valide fino a 8 ore | Aggiungere una versione della password nel cookie, se serve revocarle subito. |
+| Registro attività | Nessuna scadenza né pulizia automatica; cresce senza limite | Definire per quanto tempo conservarlo e cancellare il resto. |
+| Modalità demo | Con `NEXT_PUBLIC_DEMO_MODE` attiva chiunque può entrare con i profili demo | Non attivarla su sistemi con dati reali. |
+
+## Risolto in questa versione
+
+Punti che erano nell'elenco precedente e ora sono chiusi (ognuno è coperto da test):
+
+- **Tentativi di login**: dopo 3 falliti l'account è bloccato 1 ora (anche con la password giusta); reset da HR/administrator lo sblocca.
+- **Collegamento manager**: solo `manager_id`; il nome non dà più alcun potere. Per i database esistenti vedere "Aggiornare un database esistente" in [database.md](database.md).
+- **Competenze**: le valutazioni le scrivono solo il manager del dipendente, HR e administrator; non più il dipendente su sé stesso.
+- **`allow_employee_self_enroll`, `project_specification`, `database_engine`**: impostazioni mai usate dal codice, rimosse dai valori predefiniti e dal seed; le righe rimaste nei database esistenti si cancellano da sole alla prima lettura delle impostazioni.
+- **Password demo nel codice client**: ora la fornisce il server (`GET /api/demo`, solo in modalità demo) e non compare nel bundle di produzione.
+- **`scripts/seed.ts` e `LaravelVersionView.tsx`**: eliminati. Il seed si fa con `POST /api/seed`.
+- **Audit e recupero password**: aggiunti il registro delle attività e la reimpostazione della password da parte di HR/administrator.
+- **Limite per IP, password temporanea, recupero via email**: limite di 20 accessi falliti per IP (attivo in produzione solo con `CLIENT_IP_HEADER`); obbligo di scegliere una nuova password dopo una temporanea, applicato dal server; recupero con link per email di 1 ora, monouso, con limiti sulle richieste.

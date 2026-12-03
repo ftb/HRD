@@ -41,13 +41,15 @@ src/
     session.ts            Cookie firmato: creazione, lettura, scadenza
     password.ts           Hash scrypt, verifica, migrazione password in chiaro
     plan-permissions.ts   Matrice dei permessi sui piani (fonte unica)
-    employee-fields.ts    Relazione manager/dipendente, campi sensibili
+    employee-fields.ts    Relazione manager/dipendente (solo manager_id), campi sensibili, regole sulle password altrui
+    login-throttle.ts     Blocco dopo 3 accessi falliti (1 ora)
+    audit.ts              Registro delle attività
     seed-data.ts          Dati demo e lock contro seed concorrenti
     i18n.ts               Traduzioni it, en, es, fr, de
-    demo.ts               Modalità demo e password demo
+    demo.ts               Interruttore della modalità demo (visibile al browser)
+    demo-server.ts        Password demo, solo lato server (servita da /api/demo)
     plan-templates.ts     Modelli di piano
   types/index.ts          Tipi condivisi (RoleType, DevelopmentPlan, PlanPermissions, ...)
-scripts/seed.ts           Script di seed da riga di comando (non collegato a un comando npm)
 tests/                    unit/, api/, e2e/
 ```
 
@@ -68,7 +70,3 @@ tests/                    unit/, api/, e2e/
 - **Orari in UTC.** Il pool imposta `time_zone = '+00:00'` su ogni connessione e `timezone: "Z"` nel driver, così i `TIMESTAMP` sono identici su qualsiasi server.
 - **Seed protetto da lock.** `GET_LOCK('hrd_seed')` impedisce due seed contemporanei (il secondo riceve 409).
 - **Dati strutturati come JSON in colonne `text`.** Esperienze, istruzione, certificazioni, competenze e lingue parlate di un dipendente e gli obiettivi dei modelli di carriera sono stringhe JSON.
-
-## Parti non più raggiungibili
-
-`src/components/LaravelVersionView.tsx` (una vista dimostrativa con codice Laravel) è ancora nel repository ma nessuna schermata la usa più. Può essere eliminato.

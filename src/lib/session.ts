@@ -8,6 +8,8 @@ export interface SessionData {
   uid: number;
   role: string;
   exp: number; // unix seconds
+  /** Filled in from the database by requireSession, never read from the cookie. */
+  mustChangePassword?: boolean;
 }
 
 const globalForSecret = globalThis as typeof globalThis & { __hrdDevSessionSecret?: string };

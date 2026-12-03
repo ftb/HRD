@@ -1,3 +1,4 @@
+import { auditFromRequest, recordAudit } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { insertReturning } from "@/db/helpers";
@@ -68,6 +69,7 @@ export async function POST(
       })
       .where(eq(developmentPlans.id, planId));
 
+    await auditFromRequest(req, "goal.create", "goal", newGoal.id, { planId });
     return NextResponse.json(newGoal, { status: 201 });
   } catch (error: unknown) {
     console.error("Error adding goal:", error);

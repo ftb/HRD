@@ -21,7 +21,7 @@ Le tabelle `system_settings`, `training_courses`, `career_blueprints` e `target_
 | Tabella | Scopo | Campi principali |
 |---|---|---|
 | `departments` | Aree aziendali | `name`, `code` (univoco), `budget` (default 25000), `description`, `icon` |
-| `employees` | Persone e account | `name`, `email` (univoca), `password` (hash scrypt), `role`, `preferred_language`, `department_id`, `title`, `level`, `manager_id`, `manager_name`, dati del profilo e del CV, `status` |
+| `employees` | Persone e account | `name`, `email` (univoca), `password` (hash scrypt), `must_change_password` (vero dopo una password temporanea), `role`, `preferred_language`, `department_id`, `title`, `level`, `manager_id` (chi ha i poteri di manager), `manager_name` (solo etichetta da mostrare), dati del profilo e del CV, `status` |
 | `system_settings` | Impostazioni | `key` (univoca), `value`, `description` |
 | `competencies` | Quadro delle competenze | `name`, `category`, `description`, `benchmarks` |
 | `employee_competencies` | Valutazioni | `employee_id`, `competency_id`, `current_score` e `target_score` (1-5), `notes`, `last_assessed_date` |
@@ -31,6 +31,9 @@ Le tabelle `system_settings`, `training_courses`, `career_blueprints` e `target_
 | `training_courses` | Catalogo formativo | `title`, `provider`, `category`, `framework_category`, `duration_hours`, `cost`, `level`, `skills_covered`, `certification_offered`, `url` |
 | `career_blueprints` | Modelli di piano per ruolo | `name`, `target_role`, `department_name`, `period`, testi, `budget_allocated`, `goals_json` |
 | `target_roles` | Ruoli obiettivo e benchmark | `title`, `department`, `level`, `core_competencies`, `benchmark_target_score`, `target_annual_budget`, `experience_years` |
+| `password_reset_tokens` | Link di recupero password | `employee_id` (elimina in cascata), `token_hash` (SHA-256 del token, unico; il token non è salvato), `expires_at` (millisecondi dal 1970), `created_at` |
+| `login_throttle` | Blocchi e limiti (accessi per account e per IP, richieste di recupero) | `key` (SHA-256 di ambito + valore, ad esempio `account` + email o `ip` + indirizzo; chiave primaria), `attempts`, `first_attempt_at` e `locked_until` (millisecondi dal 1970). Non contiene email in chiaro. |
+| `audit_log` | Registro delle attività | `created_at`, `actor_id`, `actor_name`, `action` (es. `plan.update`), `entity`, `entity_id`, `details` (JSON; mai password né testi liberi dei piani) |
 
 ## Valori ammessi
 
@@ -50,7 +53,8 @@ Sono stringhe libere nel database; il codice usa questi valori.
 ## Relazioni e cancellazioni
 
 - `employees.department_id`, `development_plans.employee_id`, `plan_goals.plan_id`, `plan_reviews.plan_id` e le chiavi di `employee_competencies` sono chiavi esterne con `ON DELETE CASCADE`: cancellare un dipartimento cancella i suoi dipendenti, e cancellare un dipendente cancella piani, obiettivi, review e valutazioni.
-- `employees.manager_id` **non** è una chiave esterna. Il legame con il manager è espresso in due modi: `manager_id` (preferito) e `manager_name`, una stringa del tipo `"Sarah Jenkins (VP Engineering)"`. Per le righe prive di `manager_id`, il manager viene riconosciuto confrontando il nome all'inizio di `manager_name`. È un punto fragile: vedere [test-e-manutenzione.md](test-e-manutenzione.md).
+- `employees.manager_id` **non** è una chiave esterna ed è **l'unico** legame che dà i poteri di manager (vedere [sicurezza-permessi.md](sicurezza-permessi.md)). `manager_name` è un'etichetta del tipo `"Sarah Jenkins (VP Engineering)"`: l'applicazione la scrive da sola quando si sceglie il manager e serve per mostrarlo nelle liste; con un manager esterno al sistema (per esempio il consiglio di amministrazione) resta un testo libero e non dà alcun accesso.
+- Le tabelle `login_throttle` e `audit_log` non hanno relazioni. Il seed le svuota insieme alle altre.
 
 ## Convenzioni
 
@@ -64,3 +68,31 @@ Sono stringhe libere nel database; il codice usa questi valori.
 ## Migrazioni
 
 Non ci sono file di migrazione: lo schema si applica con `drizzle-kit push`. Per un sistema con dati reali conviene adottare `drizzle-kit generate` e `migrate` per avere modifiche tracciate e ripetibili.
+
+## Aggiornare un database esistente
+
+Dopo aver ricevuto questa versione del codice:
+
+1. **Schema**: `npx drizzle-kit push` crea `login_throttle`, `audit_log` e `password_reset_tokens` e aggiunge la colonna `employees.must_change_password` (default `false`: gli utenti esistenti non devono cambiare niente) (senza `--force`; controllare l'elenco delle modifiche proposte prima di confermare).
+2. **Collegamento manager**: il confronto per nome non esiste più, quindi i dipendenti che oggi hanno solo `manager_name` perdono l'accesso del manager finché non hanno `manager_id`. Prima di tutto vedere chi è coinvolto:
+
+```sql
+SELECT e.id, e.name, e.manager_name, m.id AS manager_id_trovato, m.name AS manager_trovato
+FROM employees e
+LEFT JOIN employees m
+  ON m.role = 'manager' AND LOWER(e.manager_name) LIKE CONCAT(LOWER(m.name), '%')
+WHERE e.manager_id IS NULL AND e.manager_name IS NOT NULL AND e.manager_name <> '';
+```
+
+   Controllare che ogni riga abbia un solo manager trovato (nessun omonimo), poi applicare:
+
+```sql
+UPDATE employees e
+JOIN employees m
+  ON m.role = 'manager' AND LOWER(e.manager_name) LIKE CONCAT(LOWER(m.name), '%')
+SET e.manager_id = m.id
+WHERE e.manager_id IS NULL AND e.manager_name IS NOT NULL AND e.manager_name <> '';
+```
+
+   I casi rimasti fuori si sistemano dalla Rubrica del Personale o con `PATCH /api/employees/{id}` (`managerId`).
+3. **Impostazioni inutilizzate**: le righe `project_specification`, `database_engine` e `allow_employee_self_enroll` di `system_settings` non sono più usate né create; sui database esistenti vengono cancellate automaticamente alla prima lettura delle impostazioni (`GET /api/admin/settings`).

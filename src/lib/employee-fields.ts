@@ -16,37 +16,64 @@ export const employeePublicSelect = {
 /** Fields shown only to the employee themselves, their manager, administrators and HR directors. */
 export const SENSITIVE_EMPLOYEE_FIELDS = ["phone", "location"] as const;
 
-export type EmployeeRef = { id: number; managerId: number | null; managerName: string | null };
+export type EmployeeRef = { id: number; managerId: number | null };
 
-/** Looks up the caller's name; needed only to match managers, which are stored by name in the seed data. */
-export async function getCallerName(session: SessionData): Promise<string | null> {
-  if (session.role !== "manager") return null;
-  const [row] = await db.select({ name: employees.name }).from(employees).where(eq(employees.id, session.uid));
-  return row?.name ?? null;
-}
-
-/** True when the caller is a manager and the employee reports to them (by id, or by name in legacy seed rows). */
-export function isManagerOf(session: SessionData, callerName: string | null, emp: EmployeeRef): boolean {
-  if (session.role !== "manager") return false;
-  if (emp.managerId === session.uid) return true;
-  return !!(callerName && emp.managerName && emp.managerName.toLowerCase().startsWith(callerName.toLowerCase()));
+/**
+ * True when the caller has the manager role and is the employee's manager, which is recorded by
+ * employees.manager_id only. The free-text manager_name is a display label and grants nothing.
+ */
+export function isManagerOf(session: SessionData, emp: EmployeeRef): boolean {
+  return session.role === "manager" && emp.managerId !== null && emp.managerId === session.uid && emp.id !== session.uid;
 }
 
 /** Self, their manager, administrators and HR directors. */
-export function canSeeSensitive(session: SessionData, callerName: string | null, emp: EmployeeRef): boolean {
+export function canSeeSensitive(session: SessionData, emp: EmployeeRef): boolean {
   if (isPrivilegedRole(session.role)) return true;
   if (emp.id === session.uid) return true;
-  return isManagerOf(session, callerName, emp);
+  return isManagerOf(session, emp);
 }
 
 /** Administrators, HR directors and the employee's manager (not the employee). */
-export function canManageEmployee(session: SessionData, callerName: string | null, emp: EmployeeRef): boolean {
-  return isPrivilegedRole(session.role) || isManagerOf(session, callerName, emp);
+export function canManageEmployee(session: SessionData, emp: EmployeeRef): boolean {
+  return isPrivilegedRole(session.role) || isManagerOf(session, emp);
+}
+
+/**
+ * Who may set another person's password: administrators for anyone, HR directors only for people who
+ * are not administrators or HR (otherwise an HR director could take over an administrator account).
+ * Anyone may change their own password from the profile.
+ */
+export function canSetPasswordOf(session: SessionData, target: { id: number; role: string }): boolean {
+  if (target.id === session.uid) return true;
+  if (session.role === "administrator") return true;
+  return session.role === "hr_director" && !isPrivilegedRole(target.role);
+}
+
+/** Display label for a manager, stored next to manager_id so lists do not need a join. */
+export function managerLabel(m: { name: string; title: string }): string {
+  return m.title ? `${m.name} (${m.title})` : m.name;
+}
+
+/**
+ * Resolves the manager chosen in a form: null/empty clears it, a number must be an existing employee
+ * other than the person themselves. Returns the id and the display label, or an error message.
+ */
+export async function resolveManager(
+  input: unknown,
+  employeeId?: number
+): Promise<{ managerId: number | null; managerName: string | null } | { error: string }> {
+  if (input === null || input === "" || input === undefined) return { managerId: null, managerName: null };
+  const id = typeof input === "number" ? input : parseInt(String(input), 10);
+  if (!Number.isInteger(id) || id <= 0) return { error: "Invalid managerId" };
+  if (employeeId !== undefined && id === employeeId) return { error: "An employee cannot be their own manager" };
+  const [m] = await db.select({ name: employees.name, title: employees.title }).from(employees).where(eq(employees.id, id));
+  if (!m) return { error: "Manager not found" };
+  return { managerId: id, managerName: managerLabel(m) };
 }
 
 export async function getEmployeeRef(id: number): Promise<EmployeeRef | null> {
   const [row] = await db
-    .select({ id: employees.id, managerId: employees.managerId, managerName: employees.managerName })
+    .select({ id: employees.id, managerId: employees.managerId })
     .from(employees)
     .where(eq(employees.id, id));
   return row ?? null;
