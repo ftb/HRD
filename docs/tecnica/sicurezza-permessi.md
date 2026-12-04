@@ -4,8 +4,10 @@
 
 - **Login** (`POST /api/auth/login`): cerca l'utente per email (minuscola, senza spazi) e verifica la password. Se l'email non esiste esegue comunque un calcolo di hash fittizio, così il tempo di risposta non rivela se l'account esiste. La risposta di errore è la stessa in entrambi i casi.
 - **Password**: salvate con **scrypt** e sale casuale (formato `scrypt$...`), confronto a tempo costante. Una riga con password ancora in chiaro (dati precedenti alla cifratura) viene accettata una volta e poi convertita in hash. Lunghezza minima per le nuove password: 8 caratteri.
-- **Sessione**: cookie `hrd_session` con contenuto `{ uid, role, exp }` firmato HMAC-SHA256 con `SESSION_SECRET`. Durata 8 ore, `HttpOnly`, `SameSite=Lax`, `Secure` in produzione. Un cookie con firma errata, scaduto o malformato è trattato come assente.
+- **Sessione**: cookie `hrd_session` con contenuto `{ uid, role, sid, exp }` firmato HMAC-SHA256 con `SESSION_SECRET`. Durata 8 ore, `HttpOnly`, `SameSite=Lax`, `Secure` in produzione. Un cookie con firma errata, scaduto, senza `sid` o malformato è trattato come assente.
+- **Revoca immediata**: ogni accesso crea una riga nella tabella `sessions` (di `sid` si salva solo l'hash SHA-256). Un cookie vale solo finché la sua riga esiste e non è scaduta, quindi cancellare la riga chiude quella sessione **alla richiesta successiva**, anche se chi la usa ha ancora il cookie. Si può terminare una sessione singola o tutte le altre (dal profilo), e HR/administrator possono terminare una sessione o tutte quelle di una persona (con la stessa regola del reset password: HR solo per chi non è HR né administrator). Il logout cancella la riga, non solo il cookie.
 - **Il ruolo non si fida del cookie.** A ogni richiesta `requireSession` rilegge ruolo ed esistenza dell'utente dal database. Declassare un utente ha effetto alla richiesta successiva; un utente cancellato riceve 401.
+- **Cambio password e sessioni**: cambiare la propria password chiude tutte le altre sessioni (quella in uso resta); un reset da HR/administrator, una password impostata da altri e il recupero via email chiudono tutte le sessioni della persona. Anche il ricaricamento dei dati demo (seed) le cancella.
 
 ## Ruoli
 
@@ -79,8 +81,7 @@ Analisi, matrice delle competenze (`/api/competencies`), catalogo corsi, diparti
 
 ## Cosa non c'è (da valutare)
 
-- Nessuna revoca immediata di una singola sessione: il cookie vale 8 ore, ma ogni richiesta ricontrolla l'utente nel database.
-- Le sessioni già aperte restano valide fino a 8 ore anche dopo un cambio o un recupero password (il cookie non porta una versione della password). Se si sospetta una compromissione, cambiare `SESSION_SECRET` le chiude tutte.
+- Le righe di `sessions` scadute vengono cancellate al successivo accesso della stessa persona; non c'è una pulizia periodica globale (le righe scadute non danno comunque accesso).
 - Il blocco per account permette a chi conosce un'email di bloccarla per un'ora; il recupero via email lo sblocca, ma solo chi legge la casella.
 - Il registro non ha una scadenza né una cancellazione automatica: va tenuto d'occhio per dimensione.
 - La password temporanea non ha una scadenza nel tempo: resta valida finché la persona non accede e la cambia.

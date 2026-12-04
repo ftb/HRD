@@ -17,6 +17,7 @@ import {
 } from "@/lib/employee-fields";
 import { hashPassword, isHashed, verifyPassword } from "@/lib/password";
 import { recordAudit } from "@/lib/audit";
+import { revokeAllSessions } from "@/lib/sessions";
 import { clearThrottle } from "@/lib/login-throttle";
 
 export async function GET(
@@ -207,7 +208,12 @@ export async function PATCH(
     const { password: _, ...safeEmployee } = updated;
     await recordAudit(session, "employee.update", "employee", employeeId, { fields: Object.keys(updateData) });
     // A new password also lifts a sign-in lock on that account.
-    if (updateData.password) await clearThrottle(updated.email);
+    if (updateData.password) {
+      await clearThrottle(updated.email);
+      // A new password ends the old sign-ins: all of them, except the one that just made the change.
+      const ended = await revokeAllSessions(employeeId, session.uid === employeeId ? session.sessionId : undefined);
+      if (ended > 0) await recordAudit(session, "session.revoked_all", "employee", employeeId, { reason: "password_change", count: ended });
+    }
 
     return NextResponse.json(safeEmployee);
   } catch (error: unknown) {

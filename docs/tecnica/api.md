@@ -13,8 +13,25 @@ Legenda dei ruoli: **A** = administrator, **HR** = hr_director, **M** = manager,
 | `POST /api/auth/login` | pubblico | Corpo `{ email, password }`. Risponde con `user` (senza password) e imposta il cookie (8 ore). 401 con lo stesso messaggio per password errata ed email inesistente. Dopo **3 tentativi falliti** sullo stesso account risponde **429** con `{ error, locked: true, retryAfterSeconds }` e l'intestazione `Retry-After`: il blocco dura 1 ora e rifiuta anche la password giusta. Vale anche per email inesistenti. Anche l'**indirizzo IP** è limitato: dopo 20 tentativi falliti (su account qualsiasi) risponde 429 allo stesso modo. Se l'account ha una password temporanea, `user.mustChangePassword` è `true`. |
 | `POST /api/auth/forgot-password` | pubblico | Corpo `{ email }`. Risponde **sempre** 200 con lo stesso messaggio, che l'account esista o no. Se esiste, invia per email un link valido 1 ora, monouso (`/reset-password?token=...`); una nuova richiesta annulla il link precedente. Limiti: 3 richieste all'ora per email e 10 per IP; oltre non viene inviato nulla (la risposta resta 200). |
 | `POST /api/auth/reset-password` | pubblico (con il token) | Corpo `{ token, password }` (minimo 8 caratteri). Imposta la nuova password, consuma il token, toglie blocco di accesso e obbligo di cambio. 400 se il token è sbagliato, scaduto o già usato. |
-| `POST /api/auth/logout` | chiunque | Elimina il cookie. |
-| `GET /api/auth/me` | autenticato | Utente corrente; 401 se non c'è sessione. |
+| `POST /api/auth/logout` | chiunque | Cancella la sessione sul server e il cookie: una copia del cookie smette di funzionare. |
+| `GET /api/auth/me` | autenticato | Utente corrente; 401 se non c'è sessione o è stata revocata. |
+| `GET /api/auth/sessions` | autenticato | Le proprie sessioni: `{ sessions: [{ id, current, createdAt, lastSeenAt, expiresAt, userAgent, ip }] }`. Non contiene l'id del cookie. |
+| `DELETE /api/auth/sessions` | autenticato | Chiude tutte le **altre** sessioni proprie (resta questa). Risponde `{ revoked: n }`. |
+| `DELETE /api/auth/sessions/{id}` | autenticato | Chiude una propria sessione subito (404 se non è propria). Se è quella in uso risponde `current: true` ed elimina il cookie (è un logout). |
+
+### Sessioni e revoca
+
+Il cookie vale solo finché la sua sessione esiste sul server. Una sessione revocata, scaduta o cancellata riceve **401** alla richiesta successiva e il cookie viene eliminato. I cookie emessi prima dell'introduzione delle sessioni sul server (senza `sid`) non sono accettati.
+
+Per HR e administrator:
+
+| Metodo e percorso | Chi | Descrizione |
+|---|---|---|
+| `GET /api/employees/{id}/sessions` | A (chiunque), HR (solo chi non è A né HR) | Sessioni di una persona. |
+| `DELETE /api/employees/{id}/sessions` | idem | Disconnette la persona ovunque. |
+| `DELETE /api/employees/{id}/sessions/{sessionId}` | idem | Chiude una sessione di quella persona (404 se non è sua). |
+
+Anche il cambio password (proprio: restano solo le sessioni in uso; altrui o reset: tutte), il reset da HR e il recupero via email chiudono le sessioni. Ogni revoca è nel registro attività (`session.revoked`, `session.revoked_all`).
 | `GET /api/health` | pubblico | `{ ok: true }` se il database risponde, 500 altrimenti. |
 | `GET /api/demo` | pubblico, solo in modalità demo | `{ password }` della demo, usata dalla pagina di login. 404 quando la modalità demo è spenta. |
 

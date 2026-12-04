@@ -106,7 +106,15 @@ Dal menu del nome scegli **"Il Mio Profilo"**. Il logo riporta all'elenco dei pi
 | **"Curriculum Vitae (CV)"** | Esperienza lavorativa, istruzione, certificazioni, competenze, lingue, contatti. C'è un'anteprima e la stampa/salvataggio del CV. |
 | **"Informazioni Profilo"** | Nome, ruolo, biografia, telefono, sede. |
 | **"Lingua & Regione"** | Lingua personale dell'interfaccia (italiano, inglese, spagnolo, francese, tedesco). Ha la precedenza sulla lingua predefinita aziendale. |
-| **"Security"** | Cambio della password (almeno 8 caratteri). |
+| **"Security"** | Cambio della password (almeno 8 caratteri) e **"Dove hai effettuato l'accesso"**: l'elenco dei browser e dispositivi in cui sei connesso. |
+
+### Dove hai effettuato l'accesso
+
+Nella scheda **"Security"** vedi ogni browser o dispositivo in cui sei connesso, con programma e sistema, indirizzo, ultima attività e ora di accesso; quello che stai usando ha l'etichetta **"Questa sessione"**.
+
+- **"Termina sessione"** disconnette subito quel dispositivo: alla sua prossima richiesta (o entro pochi secondi, se la pagina è aperta) torna alla pagina di accesso.
+- **"Disconnetti da tutti gli altri"** chiude tutte le sessioni tranne questa. Usalo se hai lasciato l'accesso aperto su un computer non tuo o se sospetti che qualcuno abbia la tua password: poi cambiala.
+- Cambiando la password, le altre sessioni si chiudono da sole.
 
 Ricordati di salvare le modifiche. Il ruolo e lo stato di impiego non si cambiano da qui.
 
@@ -123,7 +131,7 @@ Ricordati di salvare le modifiche. Il ruolo e lo stato di impiego non si cambian
 - **"70-20-10 & Analitica Risorse Umane"**: piani attivi, avanzamento medio, budget formazione usato, competenza più richiesta, distribuzione 70-20-10.
 - **"Matrice delle Competenze"**: livelli per persona e competenza e divari rispetto agli obiettivi; **"Valuta Dipendente"** registra punteggio attuale e obiettivo.
 - **"Catalogo Formazione"**: corsi e certificazioni; **"Aggiungi Corso"** per inserirne di nuovi, **"Assegna al Piano"** per collegarli a un piano.
-- **"Rubrica del Personale"**: anagrafica del personale. **"Aggiungi Membro"** inserisce un dipendente: il **"Manager Diretto"** si sceglie da un elenco di persone già presenti, perché è questo legame a dare al manager l'accesso al piano; scrivere un nome a mano non basterebbe. Su ogni scheda, **"Reimposta password"** genera una password temporanea (mostrata una sola volta) per chi non può usare "Password dimenticata?" o è bloccato: al primo accesso la persona dovrà sceglierne una propria. Lo stesso vale per un nuovo dipendente appena inserito; un Direttore HR può farlo per dipendenti e manager, per Direttori HR e amministratori serve un amministratore.
+- **"Rubrica del Personale"**: anagrafica del personale. **"Aggiungi Membro"** inserisce un dipendente: il **"Manager Diretto"** si sceglie da un elenco di persone già presenti, perché è questo legame a dare al manager l'accesso al piano; scrivere un nome a mano non basterebbe. Su ogni scheda, **"Reimposta password"** genera una password temporanea (mostrata una sola volta) per chi non può usare "Password dimenticata?" o è bloccato: al primo accesso la persona dovrà sceglierne una propria. Lo stesso vale per un nuovo dipendente appena inserito; un Direttore HR può farlo per dipendenti e manager, per Direttori HR e amministratori serve un amministratore. Il pulsante **"Sessioni"** mostra dove la persona è connessa: si può terminare una sessione o usare **"Disconnetti ovunque"** (stessa regola del reset password); la persona viene disconnessa subito.
 
 ### Amministrazione
 

@@ -5,7 +5,7 @@ vi.mock("@/db", () => ({ db: {}, pool: {} }));
 import { planPermissions } from "@/lib/plan-permissions";
 import type { SessionData } from "@/lib/session";
 
-const session = (uid: number, role: string): SessionData => ({ uid, role, exp: 9_999_999_999 });
+const session = (uid: number, role: string): SessionData => ({ uid, role, exp: 9_999_999_999, sid: "test-session-id-0000" });
 
 // Employee 10 reports to manager 20 (by id). Employee 11 reports to someone else.
 const employee10 = { id: 10, managerId: 20 };

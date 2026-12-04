@@ -30,6 +30,11 @@ export class Client {
 
   constructor(private base = BASE) {}
 
+  /** The current value of a cookie held by this client (for example to replay it from another client). */
+  cookie(name: string): string | undefined {
+    return this.cookies.get(name);
+  }
+
   /** A header sent with every request, for example X-Forwarded-For to act as a given IP address. */
   setHeader(name: string, value: string) {
     this.extraHeaders[name] = value;
@@ -80,8 +85,13 @@ export class Client {
 }
 
 export async function loginAs(email: string): Promise<Client> {
+  return loginWith(email, PASSWORD);
+}
+
+/** Like loginAs with a given password. (A separate function: loginAs is passed to .map(), which would hand it the index.) */
+export async function loginWith(email: string, password: string): Promise<Client> {
   const client = new Client();
-  const res = await client.login(email);
+  const res = await client.login(email, password);
   if (res.status !== 200) throw new Error(`Login as ${email} failed (${res.status}): ${JSON.stringify(res.body)}`);
   return client;
 }

@@ -5,7 +5,7 @@ vi.mock("@/db", () => ({ db: {}, pool: {} }));
 import { canManageEmployee, canSeeSensitive, isManagerOf, stripSensitive } from "@/lib/employee-fields";
 import { isPrivilegedRole } from "@/lib/auth-check";
 
-const s = (uid: number, role: string) => ({ uid, role, exp: 9_999_999_999 });
+const s = (uid: number, role: string) => ({ uid, role, exp: 9_999_999_999, sid: "test-session-id-0000" });
 const emp = { id: 1, managerId: 2 };
 
 describe("isPrivilegedRole", () => {

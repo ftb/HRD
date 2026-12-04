@@ -33,6 +33,7 @@ Le tabelle `system_settings`, `training_courses`, `career_blueprints` e `target_
 | `target_roles` | Ruoli obiettivo e benchmark | `title`, `department`, `level`, `core_competencies`, `benchmark_target_score`, `target_annual_budget`, `experience_years` |
 | `password_reset_tokens` | Link di recupero password | `employee_id` (elimina in cascata), `token_hash` (SHA-256 del token, unico; il token non è salvato), `expires_at` (millisecondi dal 1970), `created_at` |
 | `login_throttle` | Blocchi e limiti (accessi per account e per IP, richieste di recupero) | `key` (SHA-256 di ambito + valore, ad esempio `account` + email o `ip` + indirizzo; chiave primaria), `attempts`, `first_attempt_at` e `locked_until` (millisecondi dal 1970). Non contiene email in chiaro. |
+| `sessions` | Sessioni aperte (una riga per accesso) | `employee_id` (elimina in cascata), `token_hash` (SHA-256 dell'id nel cookie, unico; l'id non è salvato), `created_at`, `last_seen_at` (aggiornato al massimo una volta al minuto), `expires_at` (millisecondi dal 1970), `user_agent`, `ip`. Cancellare una riga chiude la sessione subito. |
 | `audit_log` | Registro delle attività | `created_at`, `actor_id`, `actor_name`, `action` (es. `plan.update`), `entity`, `entity_id`, `details` (JSON; mai password né testi liberi dei piani) |
 
 ## Valori ammessi
@@ -54,7 +55,7 @@ Sono stringhe libere nel database; il codice usa questi valori.
 
 - `employees.department_id`, `development_plans.employee_id`, `plan_goals.plan_id`, `plan_reviews.plan_id` e le chiavi di `employee_competencies` sono chiavi esterne con `ON DELETE CASCADE`: cancellare un dipartimento cancella i suoi dipendenti, e cancellare un dipendente cancella piani, obiettivi, review e valutazioni.
 - `employees.manager_id` **non** è una chiave esterna ed è **l'unico** legame che dà i poteri di manager (vedere [sicurezza-permessi.md](sicurezza-permessi.md)). `manager_name` è un'etichetta del tipo `"Sarah Jenkins (VP Engineering)"`: l'applicazione la scrive da sola quando si sceglie il manager e serve per mostrarlo nelle liste; con un manager esterno al sistema (per esempio il consiglio di amministrazione) resta un testo libero e non dà alcun accesso.
-- Le tabelle `login_throttle` e `audit_log` non hanno relazioni. Il seed le svuota insieme alle altre.
+- Le tabelle `login_throttle` e `audit_log` non hanno relazioni. Il seed le svuota insieme alle altre, e svuota anche `sessions` e `password_reset_tokens` (gli id dei dipendenti possono ripetersi dopo il ricaricamento: nulla di emesso per le vecchie righe deve restare valido).
 
 ## Convenzioni
 
@@ -73,7 +74,7 @@ Non ci sono file di migrazione: lo schema si applica con `drizzle-kit push`. Per
 
 Dopo aver ricevuto questa versione del codice:
 
-1. **Schema**: `npx drizzle-kit push` crea `login_throttle`, `audit_log` e `password_reset_tokens` e aggiunge la colonna `employees.must_change_password` (default `false`: gli utenti esistenti non devono cambiare niente) (senza `--force`; controllare l'elenco delle modifiche proposte prima di confermare).
+1. **Schema**: `npx drizzle-kit push` crea `login_throttle`, `audit_log`, `password_reset_tokens` e `sessions` e aggiunge la colonna `employees.must_change_password` (default `false`: gli utenti esistenti non devono cambiare niente) (senza `--force`; controllare l'elenco delle modifiche proposte prima di confermare).
 2. **Collegamento manager**: il confronto per nome non esiste più, quindi i dipendenti che oggi hanno solo `manager_name` perdono l'accesso del manager finché non hanno `manager_id`. Prima di tutto vedere chi è coinvolto:
 
 ```sql

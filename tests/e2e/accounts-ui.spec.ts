@@ -176,3 +176,100 @@ async function idOf(page: Page, email: string): Promise<number> {
   const found = (await list.json()).find((e: { email: string }) => e.email === email);
   return found.id;
 }
+
+test.describe("sessions", () => {
+  /** A signed-in page of its own browser context, like a second device. */
+  async function secondDevice(browser: import("@playwright/test").Browser, email: string, password = PASSWORD) {
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    const login = await page.request.post("/api/auth/login", { data: { email, password } });
+    expect(login.status()).toBe(200);
+    await page.goto("/");
+    await expect(page.getByTestId("nav-plans")).toBeVisible();
+    return { ctx, page };
+  }
+
+  /** Makes the open page check its session now, as it does every 20 seconds and when the tab comes back. */
+  const nudge = (page: Page) => page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+
+  test("the profile lists where you are signed in, and ending another session signs that device out at once", async ({ page, browser }) => {
+    await open(page, USERS.alex);
+    const other = await secondDevice(browser, USERS.alex);
+
+    await page.goto("/profile");
+    await page.getByTestId("profile-tab-security").click();
+    const panel = page.getByTestId("sessions-panel");
+    await expect(panel).toBeVisible();
+    await expect(panel.getByTestId("session-current")).toHaveCount(1);
+    const revokeButtons = panel.locator('[data-testid^="session-revoke-"]');
+    await expect(revokeButtons).toHaveCount(2);
+
+    // end the session that is not this one
+    const rows = panel.locator('[data-testid^="session-"]:not([data-testid^="session-revoke-"]):not([data-testid="session-current"])');
+    const otherRow = rows.filter({ hasNot: page.getByTestId("session-current") });
+    page.once("dialog", (d) => d.accept());
+    await otherRow.locator('[data-testid^="session-revoke-"]').click();
+    await expect(revokeButtons).toHaveCount(1);
+
+    // the other device has not done anything yet, and is already out: its page notices and goes to the sign-in
+    await nudge(other.page);
+    await expect(other.page).toHaveURL(/\/login/);
+    expect((await other.page.request.get("/api/plans")).status()).toBe(401);
+
+    // this device carries on
+    expect((await page.request.get("/api/plans")).status()).toBe(200);
+    await other.ctx.close();
+  });
+
+  test("'sign out everywhere else' keeps only this session", async ({ page, browser }) => {
+    await open(page, USERS.alex);
+    const a = await secondDevice(browser, USERS.alex);
+    const b = await secondDevice(browser, USERS.alex);
+
+    await page.goto("/profile");
+    await page.getByTestId("profile-tab-security").click();
+    page.once("dialog", (d) => d.accept());
+    await page.getByTestId("sessions-revoke-others").click();
+    await expect(page.locator('[data-testid^="session-revoke-"]')).toHaveCount(1);
+    await expect(page.getByTestId("sessions-revoke-others")).toBeDisabled();
+
+    for (const d of [a, b]) {
+      await nudge(d.page);
+      await expect(d.page).toHaveURL(/\/login/);
+      await d.ctx.close();
+    }
+    expect((await page.request.get("/api/plans")).status()).toBe(200);
+  });
+
+  test("HR signs a person out everywhere from the directory", async ({ page, browser }) => {
+    const email = `sessions.${Math.random().toString(36).slice(2)}@company.internal`;
+    await page.request.post("/api/auth/login", { data: { email: USERS.hr, password: PASSWORD } });
+    const created = await page.request.post("/api/employees", { data: { name: "Session Person", email, title: "Analyst", password: "initial-pass-123" } });
+    const id = (await created.json()).id;
+    // the person is created with a temporary password; choose their own first so the page is the usual one
+    const person = await browser.newContext();
+    const pp = await person.newPage();
+    await pp.request.post("/api/auth/login", { data: { email, password: "initial-pass-123" } });
+    await pp.request.patch(`/api/employees/${id}`, { data: { password: "person-own-pass-1" } });
+    await pp.goto("/");
+    await expect(pp.getByTestId("nav-plans")).toBeVisible();
+
+    await page.goto("/");
+    await page.getByTestId("nav-tab-employees").click();
+    await page.getByTestId(`sessions-${id}`).click();
+    const panel = page.getByTestId("sessions-panel");
+    await expect(panel.locator('[data-testid^="session-revoke-"]')).toHaveCount(1);
+    page.once("dialog", (d) => d.accept());
+    await page.getByTestId("sessions-sign-out-all").click();
+    await expect(panel.locator('[data-testid^="session-revoke-"]')).toHaveCount(0);
+
+    await nudge(pp);
+    await expect(pp).toHaveURL(/\/login/);
+    await person.close();
+  });
+
+  test("employees and managers have no sessions button in the directory", async ({ page }) => {
+    await open(page, USERS.sarah);
+    await expect(page.locator('[data-testid^="sessions-"]')).toHaveCount(0);
+  });
+});

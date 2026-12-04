@@ -202,6 +202,15 @@ describe.skipIf(!OUTBOX)("password recovery by email", () => {
     }
   });
 
+  it("ends the sessions open with the old password", async () => {
+    const who = USERS.marcus;
+    const open = await loginAs(who);
+    expect((await open.get("/api/auth/me")).status).toBe(200);
+    const token = await requestToken(who);
+    expect((await new Client().post("/api/auth/reset-password", { token, password: "marcus-recovered-1" })).status).toBe(200);
+    expect((await open.get("/api/auth/me")).status).toBe(401);
+  });
+
   it("a newer request replaces the link of the previous one", async () => {
     const who = USERS.jordan;
     const first = await requestToken(who);

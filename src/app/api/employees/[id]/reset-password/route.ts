@@ -8,6 +8,7 @@ import { canSetPasswordOf } from "@/lib/employee-fields";
 import { hashPassword } from "@/lib/password";
 import { clearThrottle } from "@/lib/login-throttle";
 import { recordAudit } from "@/lib/audit";
+import { revokeAllSessions } from "@/lib/sessions";
 
 /**
  * Password recovery without email: an administrator (for anyone) or an HR director (for people who are
@@ -43,6 +44,8 @@ export async function POST(req: NextRequest, context: { params: Promise<{ id: st
       .where(eq(employees.id, employeeId));
     await clearThrottle(target.email);
     await recordAudit(session, "employee.password_reset", "employee", employeeId);
+    // Whoever was signed in with the old password is signed out at once.
+    await revokeAllSessions(employeeId);
 
     return NextResponse.json({ temporaryPassword });
   } catch (error: unknown) {

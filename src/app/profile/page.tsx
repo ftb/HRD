@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
+import { SessionsPanel } from "@/components/SessionsPanel";
 import {
   SupportedLocale,
   WorkExperienceItem,
@@ -836,6 +837,7 @@ export default function UserProfilePage() {
 
               <button
                 type="button"
+                data-testid="profile-tab-security"
                 onClick={() => setActiveTab("security")}
                 className={`py-2 px-3.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   activeTab === "security"
@@ -1505,6 +1507,14 @@ export default function UserProfilePage() {
                     </button>
                   </div>
                 </form>
+
+                <div className="pt-6 border-t border-slate-100 space-y-3">
+                  <div>
+                    <h2 className="text-lg font-bold text-slate-900">{t.sessionsTitle}</h2>
+                    <p className="text-xs text-slate-500">{t.sessionsIntro}</p>
+                  </div>
+                  <SessionsPanel />
+                </div>
               </div>
             )}
           </>

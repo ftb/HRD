@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { employees } from "@/db/schema";
 import { clearSessionCookie, readSession, SessionData } from "@/lib/session";
+import { findActiveSession } from "@/lib/sessions";
 
 const PRIVILEGED_ROLES = ["administrator", "hr_director"];
 
@@ -16,6 +17,7 @@ export function isPrivilegedRole(role: string | undefined | null): boolean {
  * The signed cookie only proves who the caller is. The role is read from the database on every
  * request, so a demoted or deleted user loses access immediately instead of when the cookie expires.
  * A role sent by the client (body or header) is never read.
+ * The session must also still exist on the server (see sessions.ts), so a revoked one gets 401 at once.
  * An account with a temporary password gets 403 PASSWORD_CHANGE_REQUIRED here unless the caller
  * passes allowPasswordChange.
  */
@@ -26,6 +28,14 @@ export async function requireSession(
   const cookie = readSession(req);
   if (!cookie) {
     return { response: NextResponse.json({ error: "Authentication required" }, { status: 401 }) };
+  }
+
+  // The cookie only counts while its session is still on the server: revoking it ends it at once.
+  const sessionId = await findActiveSession(cookie.sid, cookie.uid);
+  if (sessionId === null) {
+    const response = NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    clearSessionCookie(response);
+    return { response };
   }
 
   const [user] = await db
@@ -50,7 +60,7 @@ export async function requireSession(
     };
   }
 
-  return { session: { ...cookie, role: user.role, mustChangePassword: user.mustChangePassword } };
+  return { session: { ...cookie, sessionId, role: user.role, mustChangePassword: user.mustChangePassword } };
 }
 
 /** Deny by default: true only for a signed-in user who is currently an administrator or hr_director. */

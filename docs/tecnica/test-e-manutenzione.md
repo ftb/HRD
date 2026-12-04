@@ -7,7 +7,7 @@ Tre livelli. Il dettaglio dei comandi e della preparazione dell'ambiente è in [
 | Livello | Comando | Cartella | Cosa copre |
 |---|---|---|---|
 | Unitari | `npm test` | `tests/unit` | Matrice dei permessi, regola "manager di", hash e verifica password, cookie di sessione, campi pubblici dei dipendenti, regole del blocco accessi. Non servono né app né database. |
-| API | `npm run test:api` | `tests/api` | Le API via HTTP, ruolo per ruolo: login e sessione, accessi anonimi, controllo accessi sulle sezioni riservate, blocco dopo 3 accessi falliti, limite per IP, password temporanea da cambiare, recupero via email, seed (anche concorrente), impostazioni e nome azienda, permessi su piani, obiettivi e review, manager per id, valutazioni, reimpostazione password, registro attività. |
+| API | `npm run test:api` | `tests/api` | Le API via HTTP, ruolo per ruolo: login e sessione, accessi anonimi, controllo accessi sulle sezioni riservate, blocco dopo 3 accessi falliti, sessioni e revoca immediata, limite per IP, password temporanea da cambiare, recupero via email, seed (anche concorrente), impostazioni e nome azienda, permessi su piani, obiettivi e review, manager per id, valutazioni, reimpostazione password, registro attività. |
 | End-to-end | `npm run test:e2e` | `tests/e2e` | Browser reale (Playwright/Chromium): pulsanti dei piani coerenti con i permessi, navigazione per ruolo, logo e profilo, cursore sui comandi cliccabili, cambio del nome azienda, messaggio di blocco al login, "Password dimenticata?", cambio password obbligato, reimpostazione password, scelta del manager, registro attività. |
 
 Controlli statici: `npm run lint` e `npm run typecheck`.
@@ -50,6 +50,8 @@ Il blocco per IP (20 accessi falliti) dura 1 ora. Per toglierlo subito, cancella
 ### Cambiare password demo o chiave di sessione
 
 - `SESSION_SECRET` nuova: tutte le sessioni esistenti diventano non valide e gli utenti devono rifare il login.
+- **Primo deploy con le sessioni sul server**: i cookie emessi prima non hanno `sid` e non sono più accettati, quindi **tutti dovranno rifare il login una volta**. È normale e non va fatto nulla.
+- Per disconnettere subito una persona o tutti: dalla Rubrica (**"Sessioni"**) o con `DELETE /api/employees/{id}/sessions`. In emergenza, svuotare la tabella `sessions` (`DELETE FROM sessions;`) disconnette tutti.
 - Password degli account demo: variabile `SEED_DEMO_PASSWORD` al momento del seed. Le password già salvate non cambiano finché non si rilancia il seed (che cancella tutto) o non le si modifica dal profilo.
 
 ### Problemi in sviluppo
@@ -65,7 +67,6 @@ Quello che resta da decidere. Non sono bug nascosti: sono scelte rimandate.
 |---|---|---|
 | Migrazioni | Nessun file di migrazione, solo `drizzle-kit push` | Passare a `drizzle-kit generate` e `migrate` prima della produzione. |
 | Limite per IP | Spento in produzione finché non si imposta `CLIENT_IP_HEADER` | Impostarla in base al proxy usato (vedere sicurezza-permessi.md). |
-| Sessioni dopo un cambio password | Le sessioni aperte restano valide fino a 8 ore | Aggiungere una versione della password nel cookie, se serve revocarle subito. |
 | Registro attività | Nessuna scadenza né pulizia automatica; cresce senza limite | Definire per quanto tempo conservarlo e cancellare il resto. |
 | Modalità demo | Con `NEXT_PUBLIC_DEMO_MODE` attiva chiunque può entrare con i profili demo | Non attivarla su sistemi con dati reali. |
 

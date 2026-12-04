@@ -227,6 +227,20 @@ export const passwordResetTokens = mysqlTable("password_reset_tokens", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// 15. Sessions: one row per sign-in, so a single session can be revoked at once (only the SHA-256 of its id is stored)
+export const sessions = mysqlTable("sessions", {
+  id: int("id").primaryKey().autoincrement(),
+  tokenHash: varchar("token_hash", { length: 64 }).notNull().unique(),
+  employeeId: int("employee_id")
+    .notNull()
+    .references(() => employees.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  lastSeenAt: bigint("last_seen_at", { mode: "number" }).notNull(), // epoch ms
+  expiresAt: bigint("expires_at", { mode: "number" }).notNull(), // epoch ms
+  userAgent: varchar("user_agent", { length: 255 }),
+  ip: varchar("ip", { length: 45 }),
+});
+
 // Relations
 export const departmentsRelations = relations(departments, ({ many }) => ({
   employees: many(employees),

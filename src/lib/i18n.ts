@@ -106,6 +106,21 @@ export interface TranslationDictionary {
   quickLoginDesc: string;
   orUseDemoAccount: string;
   signOut: string;
+  sessionsTitle: string;
+  sessionsIntro: string;
+  sessionThisOne: string;
+  sessionLastActive: string;
+  sessionSignedInAt: string;
+  sessionRevokeBtn: string;
+  sessionsRevokeOthersBtn: string;
+  sessionsSignOutAllBtn: string;
+  sessionsNoOthers: string;
+  sessionRevokeConfirm: string;
+  sessionsRevokeOthersConfirm: string;
+  sessionsSignOutAllConfirm: string;
+  sessionsBtn: string;
+  sessionsClose: string;
+  sessionsLoadError: string;
   forgotPasswordLink: string;
   forgotTitle: string;
   forgotIntro: string;
@@ -311,6 +326,21 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     quickLoginDesc: "Select an enterprise profile below for immediate fullstack access:",
     orUseDemoAccount: "One-Click Quick Persona Access",
     signOut: "Sign Out",
+    sessionsTitle: "Where you are signed in",
+    sessionsIntro: "Each browser or device you signed in from. Ending a session signs it out at once.",
+    sessionThisOne: "This session",
+    sessionLastActive: "Last active",
+    sessionSignedInAt: "Signed in",
+    sessionRevokeBtn: "End session",
+    sessionsRevokeOthersBtn: "Sign out everywhere else",
+    sessionsSignOutAllBtn: "Sign out everywhere",
+    sessionsNoOthers: "No other sessions.",
+    sessionRevokeConfirm: "End this session? That browser or device will be signed out at once.",
+    sessionsRevokeOthersConfirm: "Sign out every other browser and device?",
+    sessionsSignOutAllConfirm: "Sign this person out everywhere? Every session of theirs ends at once.",
+    sessionsBtn: "Sessions",
+    sessionsClose: "Close",
+    sessionsLoadError: "Could not load the sessions.",
     forgotPasswordLink: "Forgot your password?",
     forgotTitle: "Password recovery",
     forgotIntro: "Enter your work email. If an account exists, we send a link to choose a new password (valid for 1 hour).",
@@ -511,6 +541,21 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     quickLoginDesc: "Seleccione un perfil corporativo para acceder de inmediato:",
     orUseDemoAccount: "Acceso Rápido con 1 Clic",
     signOut: "Cerrar Sesión",
+    sessionsTitle: "Dónde has iniciado sesión",
+    sessionsIntro: "Cada navegador o dispositivo desde el que has iniciado sesión. Terminar una sesión la cierra al instante.",
+    sessionThisOne: "Esta sesión",
+    sessionLastActive: "Última actividad",
+    sessionSignedInAt: "Inicio de sesión",
+    sessionRevokeBtn: "Terminar sesión",
+    sessionsRevokeOthersBtn: "Cerrar sesión en todos los demás",
+    sessionsSignOutAllBtn: "Cerrar sesión en todas partes",
+    sessionsNoOthers: "No hay otras sesiones.",
+    sessionRevokeConfirm: "¿Terminar esta sesión? Ese navegador o dispositivo se desconectará al instante.",
+    sessionsRevokeOthersConfirm: "¿Cerrar la sesión de todos los demás navegadores y dispositivos?",
+    sessionsSignOutAllConfirm: "¿Cerrar la sesión de esta persona en todas partes? Todas sus sesiones terminan al instante.",
+    sessionsBtn: "Sesiones",
+    sessionsClose: "Cerrar",
+    sessionsLoadError: "No se pudieron cargar las sesiones.",
     forgotPasswordLink: "¿Olvidaste tu contraseña?",
     forgotTitle: "Recuperación de contraseña",
     forgotIntro: "Introduce tu correo de trabajo. Si existe una cuenta, te enviamos un enlace para elegir una nueva contraseña (válido 1 hora).",
@@ -711,6 +756,21 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     quickLoginDesc: "Sélectionnez un profil ci-dessous pour accéder immédiatement :",
     orUseDemoAccount: "Accès Rapide par Persona",
     signOut: "Déconnexion",
+    sessionsTitle: "Où vous êtes connecté",
+    sessionsIntro: "Chaque navigateur ou appareil depuis lequel vous vous êtes connecté. Terminer une session la déconnecte immédiatement.",
+    sessionThisOne: "Cette session",
+    sessionLastActive: "Dernière activité",
+    sessionSignedInAt: "Connexion",
+    sessionRevokeBtn: "Terminer la session",
+    sessionsRevokeOthersBtn: "Déconnecter partout ailleurs",
+    sessionsSignOutAllBtn: "Déconnecter partout",
+    sessionsNoOthers: "Aucune autre session.",
+    sessionRevokeConfirm: "Terminer cette session ? Ce navigateur ou appareil sera déconnecté immédiatement.",
+    sessionsRevokeOthersConfirm: "Déconnecter tous les autres navigateurs et appareils ?",
+    sessionsSignOutAllConfirm: "Déconnecter cette personne partout ? Toutes ses sessions se terminent immédiatement.",
+    sessionsBtn: "Sessions",
+    sessionsClose: "Fermer",
+    sessionsLoadError: "Impossible de charger les sessions.",
     forgotPasswordLink: "Mot de passe oublié ?",
     forgotTitle: "Récupération du mot de passe",
     forgotIntro: "Saisissez votre e-mail professionnel. Si un compte existe, nous envoyons un lien pour choisir un nouveau mot de passe (valable 1 heure).",
@@ -911,6 +971,21 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     quickLoginDesc: "Wählen Sie ein Profil für sofortigen Vollzugriff:",
     orUseDemoAccount: "1-Klick Schnellzugang",
     signOut: "Abmelden",
+    sessionsTitle: "Wo Sie angemeldet sind",
+    sessionsIntro: "Jeder Browser und jedes Gerät, von dem Sie sich angemeldet haben. Eine Sitzung zu beenden meldet sie sofort ab.",
+    sessionThisOne: "Diese Sitzung",
+    sessionLastActive: "Zuletzt aktiv",
+    sessionSignedInAt: "Angemeldet",
+    sessionRevokeBtn: "Sitzung beenden",
+    sessionsRevokeOthersBtn: "Überall sonst abmelden",
+    sessionsSignOutAllBtn: "Überall abmelden",
+    sessionsNoOthers: "Keine weiteren Sitzungen.",
+    sessionRevokeConfirm: "Diese Sitzung beenden? Dieser Browser bzw. dieses Gerät wird sofort abgemeldet.",
+    sessionsRevokeOthersConfirm: "Alle anderen Browser und Geräte abmelden?",
+    sessionsSignOutAllConfirm: "Diese Person überall abmelden? Alle ihre Sitzungen enden sofort.",
+    sessionsBtn: "Sitzungen",
+    sessionsClose: "Schließen",
+    sessionsLoadError: "Die Sitzungen konnten nicht geladen werden.",
     forgotPasswordLink: "Passwort vergessen?",
     forgotTitle: "Passwort wiederherstellen",
     forgotIntro: "Geben Sie Ihre Firmen-E-Mail ein. Existiert ein Konto, senden wir einen Link zum Wählen eines neuen Passworts (1 Stunde gültig).",
@@ -1111,6 +1186,21 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     quickLoginDesc: "Seleziona uno dei ruoli aziendali per accedere subito al sistema:",
     orUseDemoAccount: "Accesso Rapido con 1 Clic",
     signOut: "Disconnetti",
+    sessionsTitle: "Dove hai effettuato l'accesso",
+    sessionsIntro: "Ogni browser o dispositivo da cui hai effettuato l'accesso. Terminare una sessione la disconnette subito.",
+    sessionThisOne: "Questa sessione",
+    sessionLastActive: "Ultima attività",
+    sessionSignedInAt: "Accesso",
+    sessionRevokeBtn: "Termina sessione",
+    sessionsRevokeOthersBtn: "Disconnetti da tutti gli altri",
+    sessionsSignOutAllBtn: "Disconnetti ovunque",
+    sessionsNoOthers: "Nessun'altra sessione.",
+    sessionRevokeConfirm: "Terminare questa sessione? Quel browser o dispositivo verrà disconnesso subito.",
+    sessionsRevokeOthersConfirm: "Disconnettere tutti gli altri browser e dispositivi?",
+    sessionsSignOutAllConfirm: "Disconnettere questa persona ovunque? Tutte le sue sessioni terminano subito.",
+    sessionsBtn: "Sessioni",
+    sessionsClose: "Chiudi",
+    sessionsLoadError: "Impossibile caricare le sessioni.",
     forgotPasswordLink: "Password dimenticata?",
     forgotTitle: "Recupero password",
     forgotIntro: "Inserisci la tua email aziendale. Se esiste un account, ti inviamo un link per scegliere una nuova password (valido 1 ora).",

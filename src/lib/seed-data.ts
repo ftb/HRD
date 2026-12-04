@@ -74,6 +74,9 @@ async function runSeed() {
       "system_settings",
       "login_throttle",
       "audit_log",
+      // Reloading the data gives employees new rows (and ids can repeat): nothing issued for the old ones may survive.
+      "sessions",
+      "password_reset_tokens",
     ]) {
       await tx.execute(sql.raw(`TRUNCATE TABLE ${table}`));
     }

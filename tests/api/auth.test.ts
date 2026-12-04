@@ -1,6 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import mysql from "mysql2/promise";
 import { Client, PASSWORD, USERS, loginAs, reseed } from "./helpers";
+
+// Every file starts from the demo data, whatever the previous file changed (passwords, roles).
+beforeAll(reseed);
 
 /** No password or hash anywhere in the answer (the mustChangePassword flag is a boolean, not a secret). */
 function expectNoPassword(body: unknown) {

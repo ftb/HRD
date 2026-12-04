@@ -39,6 +39,7 @@ src/
   lib/
     auth-check.ts         requireSession, requirePrivileged, isAuthorizedAdminOrHr
     session.ts            Cookie firmato: creazione, lettura, scadenza
+    sessions.ts           Sessioni sul server: creare, elencare, revocare
     password.ts           Hash scrypt, verifica, migrazione password in chiaro
     plan-permissions.ts   Matrice dei permessi sui piani (fonte unica)
     employee-fields.ts    Relazione manager/dipendente (solo manager_id), campi sensibili, regole sulle password altrui
@@ -56,7 +57,7 @@ tests/                    unit/, api/, e2e/
 ## Flusso di una richiesta
 
 1. Il browser invia la richiesta con il cookie `hrd_session`.
-2. L'endpoint chiama `requireSession` (o `requirePrivileged`). La funzione verifica firma e scadenza del cookie e poi **rilegge l'utente e il ruolo dal database**. Un utente cancellato riceve 401 e il cookie viene eliminato; un ruolo modificato ha effetto subito.
+2. L'endpoint chiama `requireSession` (o `requirePrivileged`). La funzione verifica firma e scadenza del cookie, controlla che la **sessione esista ancora** nella tabella `sessions` (se è stata revocata: 401 e cookie eliminato) e poi **rilegge l'utente e il ruolo dal database**. Un utente cancellato riceve 401; un ruolo modificato ha effetto subito.
 3. Per i piani, `planPermissions` calcola cosa l'utente può fare su quel piano (vedere [sicurezza-permessi.md](sicurezza-permessi.md)).
 4. L'endpoint applica le regole campo per campo e risponde 403 se qualcosa non è consentito.
 5. Le risposte sui piani includono l'oggetto `permissions`, che la UI usa per mostrare o disabilitare i pulsanti.
@@ -65,7 +66,7 @@ tests/                    unit/, api/, e2e/
 
 - **Il server decide, la UI si adegua.** Nessuna regola di accesso dipende dal browser. Il ruolo mostrato nella UI viene dalla sessione, non da un selettore.
 - **Una sola fonte per i permessi sui piani**: `src/lib/plan-permissions.ts`. API e UI la usano entrambe, quindi non possono divergere.
-- **Il cookie prova solo l'identità.** Contiene `uid`, `role` e `exp` firmati, ma il ruolo effettivo è sempre quello nel database.
+- **Il cookie prova solo l'identità, e vale finché la sessione esiste sul server.** Contiene `uid`, `role`, `sid` e `exp` firmati, ma il ruolo effettivo è sempre quello nel database e la sessione si può revocare in qualunque momento.
 - **Niente `RETURNING`.** MariaDB non lo supporta in Drizzle: gli helper in `src/db/helpers.ts` scrivono e poi rileggono la riga per id.
 - **Orari in UTC.** Il pool imposta `time_zone = '+00:00'` su ogni connessione e `timezone: "Z"` nel driver, così i `TIMESTAMP` sono identici su qualsiasi server.
 - **Seed protetto da lock.** `GET_LOCK('hrd_seed')` impedisce due seed contemporanei (il secondo riceve 409).

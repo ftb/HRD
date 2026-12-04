@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { Client, PASSWORD, USERS, employeeIdByEmail, loginAs, planIdOfEmployee, reseed } from "./helpers";
+import { Client, PASSWORD, USERS, employeeIdByEmail, loginAs, loginWith, planIdOfEmployee, reseed } from "./helpers";
 
 // Reporting line (manager_id only), password reset by HR/administrators, assessments, audit log, demo help.
 
@@ -118,7 +118,10 @@ describe("password reset by HR and administrators", () => {
     const reset = await admin.post(`/api/employees/${ids.hr}/reset-password`);
     expect(reset.status).toBe(200);
 
-    // The HR session that was open is now held until a new password is chosen; do that so the rest of the file can go on.
+    // The HR session that was open ended with the reset; signing in with the temporary password leads to
+    // the forced change, which is done here so the rest of the file can go on with a working HR client.
+    expect((await hr.get("/api/plans")).status).toBe(401);
+    hr = await loginWith(USERS.hr, reset.body.temporaryPassword);
     const blocked = await hr.get("/api/plans");
     expect(blocked.status).toBe(403);
     expect(blocked.body.code).toBe("PASSWORD_CHANGE_REQUIRED");

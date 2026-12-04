@@ -18,6 +18,7 @@ import {
   MAX_LOGIN_ATTEMPTS,
 } from "@/lib/login-throttle";
 import { getClientIp } from "@/lib/client-ip";
+import { createSession } from "@/lib/sessions";
 import { recordAudit } from "@/lib/audit";
 
 const INVALID_CREDENTIALS = "Invalid email or password.";
@@ -110,7 +111,7 @@ export async function POST(req: NextRequest) {
         user: userSafe,
         message: `Welcome back, ${user.name}!`,
       });
-      setSessionCookie(res, user.id, user.role);
+      setSessionCookie(res, user.id, user.role, await createSession(user.id, req.headers));
       return res;
     }));
   } catch (error: unknown) {

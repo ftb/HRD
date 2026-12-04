@@ -5,6 +5,7 @@ import { employees, passwordResetTokens } from "@/db/schema";
 import { hashPassword } from "@/lib/password";
 import { clearThrottle } from "@/lib/login-throttle";
 import { recordAudit } from "@/lib/audit";
+import { revokeAllSessions } from "@/lib/sessions";
 import { hashResetToken } from "@/lib/password-reset";
 
 const INVALID = "This reset link is invalid or has expired. Ask for a new one.";
@@ -52,6 +53,8 @@ export async function POST(req: NextRequest) {
     if (!result) return NextResponse.json({ error: INVALID }, { status: 400 });
 
     await clearThrottle(result.email);
+    // If someone else had the old password and was signed in, that sign-in ends now.
+    await revokeAllSessions(result.id);
     await recordAudit({ id: result.id, name: result.name }, "password.reset_by_email", "employee", result.id);
     return NextResponse.json({ success: true });
   } catch (error: unknown) {

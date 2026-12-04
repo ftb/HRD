@@ -11,6 +11,7 @@ import {
   Briefcase,
   UserCheck,
   KeyRound,
+  Monitor,
   Award,
   ArrowRight,
   TrendingUp,
@@ -34,6 +35,7 @@ interface EmployeeDirectoryViewProps {
 }
 
 import { useApp } from "@/context/AppContext";
+import { SessionsPanel } from "@/components/SessionsPanel";
 
 export function EmployeeDirectoryView({
   employees,
@@ -60,6 +62,7 @@ export function EmployeeDirectoryView({
     bio: "",
   });
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [sessionsOf, setSessionsOf] = useState<Employee | null>(null);
   const [resetResult, setResetResult] = useState<{ name: string; password: string } | null>(null);
 
   const handleResetPassword = async (emp: Employee) => {
@@ -286,6 +289,18 @@ export function EmployeeDirectoryView({
                       <span>{t.resetPasswordBtn}</span>
                     </button>
                   )}
+                  {canManage && (
+                    <button
+                      type="button"
+                      data-testid={`sessions-${emp.id}`}
+                      onClick={() => setSessionsOf(emp)}
+                      className="flex items-center gap-1 font-semibold text-slate-500 hover:text-indigo-600 transition p-1 cursor-pointer"
+                      title={t.sessionsBtn}
+                    >
+                      <Monitor className="w-3.5 h-3.5" />
+                      <span>{t.sessionsBtn}</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => setSelectedCvEmployee(emp)}
@@ -319,6 +334,17 @@ export function EmployeeDirectoryView({
               </div>
             );
           })}
+        </div>
+      )}
+
+      {sessionsOf && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-900/60 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl p-6 space-y-4">
+            <h3 className="font-bold text-slate-900 text-base">
+              {sessionsOf.name} · {t.sessionsBtn}
+            </h3>
+            <SessionsPanel employeeId={sessionsOf.id} onClose={() => setSessionsOf(null)} />
+          </div>
         </div>
       )}
 
