@@ -42,6 +42,10 @@ Ogni giorno (la prima volta 2 minuti dopo l'avvio dell'app) il server prende le 
 - **Traccia**: ogni archiviazione aggiunge una voce `audit.archive` (quante, fino a quando, quali file) nel registro.
 - Il registro a schermo mostra solo ciò che è ancora nella tabella; per le voci più vecchie bisogna aprire i file.
 
+### Pulizia periodica delle righe scadute
+
+Ogni ora il server toglie le righe che non servono più: sessioni scadute (`sessions`), link di reimpostazione scaduti (`password_reset_tokens`) e contatori di login il cui blocco o la cui finestra di un'ora è finita (`login_throttle`; stessa regola per cui il contatore si azzera, quindi non cambia nessun comportamento). Lavora a blocchi di 5000 righe, con un blocco su MariaDB (`GET_LOCK('hrd_maintenance')`) perché con più istanze ne lavori una sola. Se fallisce, scrive l'errore nel log e riprova all'ora dopo; le righe scadute non danno comunque accesso. Per eseguirla subito basta riavviare l'app (parte dopo 3-8 minuti) o cancellare a mano con le stesse condizioni.
+
 ### Sbloccare un account o recuperare una password
 
 Un account bloccato (3 accessi falliti) si sblocca da solo dopo 1 ora. Per sbloccarlo subito, o se la password è stata dimenticata, HR o un administrator usano **"Reimposta password"** nella Rubrica del Personale: viene mostrata una password temporanea, una sola volta, e il blocco cade. Un HR director non può reimpostare la password di un administrator o di un altro HR: serve un administrator. In emergenza si può cancellare la riga in `login_throttle`.
@@ -62,7 +66,8 @@ Il blocco per IP (20 accessi falliti) dura 1 ora. Per toglierlo subito, cancella
 
 ### Cambiare password demo o chiave di sessione
 
-- `SESSION_SECRET` nuova: tutte le sessioni esistenti diventano non valide e gli utenti devono rifare il login.
+- `SESSION_SECRET` nuova **senza** `SESSION_SECRET_PREVIOUS`: tutte le sessioni esistenti diventano non valide e gli utenti devono rifare il login.
+- **Rotazione senza disconnettere nessuno**: (1) generare un segreto nuovo (`openssl rand -base64 48`); (2) impostare `SESSION_SECRET` = nuovo e `SESSION_SECRET_PREVIOUS` = vecchio su **tutte** le istanze e riavviarle; i cookie vecchi restano validi, quelli nuovi sono firmati col nuovo; (3) dopo almeno 8 ore (durata della sessione) togliere `SESSION_SECRET_PREVIOUS`. Se il segreto vecchio è stato **rubato**, non aspettare: non mettere `SESSION_SECRET_PREVIOUS` e accettare che tutti rifacciano il login. Durante un rilascio a più istanze alcune hanno il segreto nuovo e altre il vecchio: per questo il vecchio va messo in `PREVIOUS` prima, non dopo.
 - **Primo deploy con le sessioni sul server**: i cookie emessi prima non hanno `sid` e non sono più accettati, quindi **tutti dovranno rifare il login una volta**. È normale e non va fatto nulla.
 - Per disconnettere subito una persona o tutti: dalla Rubrica (**"Sessioni"**) o con `DELETE /api/employees/{id}/sessions`. In emergenza, svuotare la tabella `sessions` (`DELETE FROM sessions;`) disconnette tutti.
 - Password degli account demo: variabile `SEED_DEMO_PASSWORD` al momento del seed. Le password già salvate non cambiano finché non si rilancia il seed (che cancella tutto) o non le si modifica dal profilo.
@@ -95,5 +100,6 @@ Punti che erano nell'elenco precedente e ora sono chiusi (ognuno è coperto da t
 - **`scripts/seed.ts` e `LaravelVersionView.tsx`**: eliminati. Il seed si fa con `POST /api/seed`.
 - **Audit e recupero password**: aggiunti il registro delle attività e la reimpostazione della password da parte di HR/administrator.
 - **Migrazioni**: `drizzle-kit generate` e `migrate` al posto di `push`; migrazione iniziale con lo schema completo, procedura `db:baseline` per i database già esistenti, test che segnala schema e migrazioni non allineati.
+- **Sicurezza di rete e sessioni**: intestazioni di sicurezza con CSP a nonce, rifiuto delle scritture da altri siti, segreto delle sessioni ruotabile, TLS e dimensione del pool verso il database, pulizia oraria delle righe scadute, controllo di sessione ogni 60 secondi solo a scheda visibile, `/api/health` senza dettagli.
 - **Registro attività**: le voci oltre 3 mesi vanno in file compressi e vengono tolte dalla tabella (archiviazione giornaliera automatica).
 - **Limite per IP, password temporanea, recupero via email**: limite di 20 accessi falliti per IP (attivo in produzione solo con `CLIENT_IP_HEADER`); obbligo di scegliere una nuova password dopo una temporanea, applicato dal server; recupero con link per email di 1 ora, monouso, con limiti sulle richieste.

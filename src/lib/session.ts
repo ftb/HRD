@@ -31,8 +31,35 @@ function getSecret(): string {
   return globalForSecret.__hrdDevSessionSecret;
 }
 
+/**
+ * Secrets that are still accepted for checking (never for signing): SESSION_SECRET_PREVIOUS, comma-separated.
+ * Rotation: put the new secret in SESSION_SECRET and the old one here; after the session lifetime (8 hours)
+ * every cookie signed with the old one has expired, and it can be removed. Nobody is signed out meanwhile.
+ */
+function getPreviousSecrets(): string[] {
+  return (process.env.SESSION_SECRET_PREVIOUS ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s) => s.length >= 32);
+}
+
+function signWith(secret: string, payload: string): string {
+  return createHmac("sha256", secret).update(payload).digest("base64url");
+}
+
 function sign(payload: string): string {
-  return createHmac("sha256", getSecret()).update(payload).digest("base64url");
+  return signWith(getSecret(), payload);
+}
+
+function signatureMatches(payload: string, signature: string): boolean {
+  const received = Buffer.from(signature);
+  // Every candidate is compared (no early exit on the first match) so timing does not tell which secret signed.
+  let ok = false;
+  for (const secret of [getSecret(), ...getPreviousSecrets()]) {
+    const expected = Buffer.from(signWith(secret, payload));
+    if (expected.length === received.length && timingSafeEqual(expected, received)) ok = true;
+  }
+  return ok;
 }
 
 function encodeSession(data: SessionData): string {
@@ -46,11 +73,7 @@ function decodeSession(token: string | undefined): SessionData | null {
   const [payload, signature, ...rest] = token.split(".");
   if (!payload || !signature || rest.length > 0) return null;
 
-  const expected = Buffer.from(sign(payload));
-  const received = Buffer.from(signature);
-  if (expected.length !== received.length || !timingSafeEqual(expected, received)) {
-    return null;
-  }
+  if (!signatureMatches(payload, signature)) return null;
 
   try {
     const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as SessionData;
