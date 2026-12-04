@@ -505,8 +505,6 @@ export default function HRDevelopmentPlansPage() {
           />
         )}
 
-        {/* TAB: LARAVEL VERSION (OPZIONE B) */}
-
         {/* TAB 6: ADMINISTRATION SECTION - Restricted exclusively to administrator and hr_director roles */}
         {currentTab === "admin" && (
           (role === "administrator" || role === "hr_director") ? (

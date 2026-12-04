@@ -8,7 +8,7 @@ Next.js app backed by MariaDB (10.11+) through Drizzle ORM.
 CREATE DATABASE app_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-Set the connection string in `.env` (used by the app and the seed script):
+Set the connection string in `.env` (used by the app):
 
 ```
 DATABASE_URL=mysql://user:password@127.0.0.1:3306/app_db

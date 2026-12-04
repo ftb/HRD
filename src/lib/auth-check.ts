@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { employees } from "@/db/schema";
 import { clearSessionCookie, readSession, SessionData } from "@/lib/session";
+import { findActiveSession } from "@/lib/sessions";
 
 const PRIVILEGED_ROLES = ["administrator", "hr_director"];
 
@@ -16,17 +17,29 @@ export function isPrivilegedRole(role: string | undefined | null): boolean {
  * The signed cookie only proves who the caller is. The role is read from the database on every
  * request, so a demoted or deleted user loses access immediately instead of when the cookie expires.
  * A role sent by the client (body or header) is never read.
+ * The session must also still exist on the server (see sessions.ts), so a revoked one gets 401 at once.
+ * An account with a temporary password gets 403 PASSWORD_CHANGE_REQUIRED here unless the caller
+ * passes allowPasswordChange.
  */
 export async function requireSession(
-  req: NextRequest
+  req: NextRequest,
+  options: { allowPasswordChange?: boolean } = {}
 ): Promise<{ session: SessionData } | { response: NextResponse }> {
   const cookie = readSession(req);
   if (!cookie) {
     return { response: NextResponse.json({ error: "Authentication required" }, { status: 401 }) };
   }
 
+  // The cookie only counts while its session is still on the server: revoking it ends it at once.
+  const sessionId = await findActiveSession(cookie.sid, cookie.uid);
+  if (sessionId === null) {
+    const response = NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    clearSessionCookie(response);
+    return { response };
+  }
+
   const [user] = await db
-    .select({ role: employees.role })
+    .select({ role: employees.role, mustChangePassword: employees.mustChangePassword })
     .from(employees)
     .where(eq(employees.id, cookie.uid));
 
@@ -36,7 +49,18 @@ export async function requireSession(
     return { response };
   }
 
-  return { session: { ...cookie, role: user.role } };
+  // After a temporary password nothing works until the person has chosen their own; only the
+  // endpoints that do that opt in with allowPasswordChange.
+  if (user.mustChangePassword && !options.allowPasswordChange) {
+    return {
+      response: NextResponse.json(
+        { error: "Password change required", code: "PASSWORD_CHANGE_REQUIRED" },
+        { status: 403 }
+      ),
+    };
+  }
+
+  return { session: { ...cookie, sessionId, role: user.role, mustChangePassword: user.mustChangePassword } };
 }
 
 /** Deny by default: true only for a signed-in user who is currently an administrator or hr_director. */

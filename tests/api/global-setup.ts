@@ -15,6 +15,13 @@ export default async function setup() {
     throw new Error(`${BASE}/api/health answered ${health.status}: the database is not reachable or not migrated.`);
   }
 
+  // Emails of earlier runs would be counted by the recovery tests.
+  if (process.env.TEST_MAIL_OUTBOX) {
+    const { rm, mkdir } = await import("node:fs/promises");
+    await rm(process.env.TEST_MAIL_OUTBOX, { recursive: true, force: true });
+    await mkdir(process.env.TEST_MAIL_OUTBOX, { recursive: true });
+  }
+
   const anon = new Client();
   const first = await anon.post("/api/seed");
   if (first.status === 200) return;

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
+import { AuditLogView } from "@/components/AuditLogView";
 import {
   CareerBlueprint,
   TargetRole,
@@ -31,6 +32,7 @@ import {
   Save,
   RefreshCw,
   Globe,
+  ScrollText,
 } from "lucide-react";
 
 interface AdministrationViewProps {
@@ -42,7 +44,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
   const { t, role, refreshSystemSettings } = useApp();
   const canManage = role === "administrator" || role === "hr_director";
 
-  const [activeSubTab, setActiveSubTab] = useState<"blueprints" | "targets" | "competencies" | "departments" | "courses" | "settings">("blueprints");
+  const [activeSubTab, setActiveSubTab] = useState<"blueprints" | "targets" | "competencies" | "departments" | "courses" | "settings" | "audit">("blueprints");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [notification, setNotification] = useState<{ message: string; type: "success" | "error" } | null>(null);
 
@@ -792,6 +794,21 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
             <Globe className="w-3.5 h-3.5" />
             <span>{t.settingsSubTab}</span>
           </button>
+
+          <button
+            type="button"
+            data-testid="admin-subtab-audit"
+            onClick={() => {
+              setActiveSubTab("audit");
+              setSearchQuery("");
+            }}
+            className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 ${
+              activeSubTab === "audit" ? "bg-white text-indigo-700 shadow-xs font-bold" : "text-slate-600"
+            }`}
+          >
+            <ScrollText className="w-3.5 h-3.5" />
+            <span>{t.auditSubTab}</span>
+          </button>
         </div>
 
         <div className="relative w-full sm:w-64 text-xs">
@@ -1133,6 +1150,8 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
       )}
 
       {/* --- SECTION 6: SYSTEM SETTINGS & DEFAULT LANGUAGE --- */}
+      {activeSubTab === "audit" && <AuditLogView />}
+
       {activeSubTab === "settings" && (
         <div className="bg-white rounded-3xl border border-slate-200 shadow-xs p-6 sm:p-8 space-y-6 animate-in fade-in duration-200">
           <div>

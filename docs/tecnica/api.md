@@ -2,7 +2,7 @@
 
 Tutti gli endpoint sono sotto `/api`, rispondono in JSON e usano il cookie di sessione `hrd_session` (impostato dal login). Gli errori hanno la forma `{ "error": "messaggio" }`.
 
-Codici usati: `200` ok, `201` creato, `400` richiesta non valida, `401` non autenticato, `403` non autorizzato, `404` non trovato, `409` seed già in corso, `500` errore interno.
+Codici usati: `200` ok, `201` creato, `400` richiesta non valida, `401` non autenticato, `403` non autorizzato, `404` non trovato, `409` seed già in corso, `429` troppi accessi falliti, `500` errore interno.
 
 Legenda dei ruoli: **A** = administrator, **HR** = hr_director, **M** = manager, **E** = employee. "Privilegiati" = A e HR.
 
@@ -10,10 +10,30 @@ Legenda dei ruoli: **A** = administrator, **HR** = hr_director, **M** = manager,
 
 | Metodo e percorso | Chi | Descrizione |
 |---|---|---|
-| `POST /api/auth/login` | pubblico | Corpo `{ email, password }`. Risponde con `user` (senza password) e imposta il cookie (8 ore). 401 con lo stesso messaggio per password errata ed email inesistente. |
-| `POST /api/auth/logout` | chiunque | Elimina il cookie. |
-| `GET /api/auth/me` | autenticato | Utente corrente; 401 se non c'è sessione. |
+| `POST /api/auth/login` | pubblico | Corpo `{ email, password }`. Risponde con `user` (senza password) e imposta il cookie (8 ore). 401 con lo stesso messaggio per password errata ed email inesistente. Dopo **3 tentativi falliti** sullo stesso account risponde **429** con `{ error, locked: true, retryAfterSeconds }` e l'intestazione `Retry-After`: il blocco dura 1 ora e rifiuta anche la password giusta. Vale anche per email inesistenti. Anche l'**indirizzo IP** è limitato: dopo 20 tentativi falliti (su account qualsiasi) risponde 429 allo stesso modo. Se l'account ha una password temporanea, `user.mustChangePassword` è `true`. |
+| `POST /api/auth/forgot-password` | pubblico | Corpo `{ email }`. Risponde **sempre** 200 con lo stesso messaggio, che l'account esista o no. Se esiste, invia per email un link valido 1 ora, monouso (`/reset-password?token=...`); una nuova richiesta annulla il link precedente. Limiti: 3 richieste all'ora per email e 10 per IP; oltre non viene inviato nulla (la risposta resta 200). |
+| `POST /api/auth/reset-password` | pubblico (con il token) | Corpo `{ token, password }` (minimo 8 caratteri). Imposta la nuova password, consuma il token, toglie blocco di accesso e obbligo di cambio. 400 se il token è sbagliato, scaduto o già usato. |
+| `POST /api/auth/logout` | chiunque | Cancella la sessione sul server e il cookie: una copia del cookie smette di funzionare. |
+| `GET /api/auth/me` | autenticato | Utente corrente; 401 se non c'è sessione o è stata revocata. |
+| `GET /api/auth/sessions` | autenticato | Le proprie sessioni: `{ sessions: [{ id, current, createdAt, lastSeenAt, expiresAt, userAgent, ip }] }`. Non contiene l'id del cookie. |
+| `DELETE /api/auth/sessions` | autenticato | Chiude tutte le **altre** sessioni proprie (resta questa). Risponde `{ revoked: n }`. |
+| `DELETE /api/auth/sessions/{id}` | autenticato | Chiude una propria sessione subito (404 se non è propria). Se è quella in uso risponde `current: true` ed elimina il cookie (è un logout). |
+
+### Sessioni e revoca
+
+Il cookie vale solo finché la sua sessione esiste sul server. Una sessione revocata, scaduta o cancellata riceve **401** alla richiesta successiva e il cookie viene eliminato. I cookie emessi prima dell'introduzione delle sessioni sul server (senza `sid`) non sono accettati.
+
+Per HR e administrator:
+
+| Metodo e percorso | Chi | Descrizione |
+|---|---|---|
+| `GET /api/employees/{id}/sessions` | A (chiunque), HR (solo chi non è A né HR) | Sessioni di una persona. |
+| `DELETE /api/employees/{id}/sessions` | idem | Disconnette la persona ovunque. |
+| `DELETE /api/employees/{id}/sessions/{sessionId}` | idem | Chiude una sessione di quella persona (404 se non è sua). |
+
+Anche il cambio password (proprio: restano solo le sessioni in uso; altrui o reset: tutte), il reset da HR e il recupero via email chiudono le sessioni. Ogni revoca è nel registro attività (`session.revoked`, `session.revoked_all`).
 | `GET /api/health` | pubblico | `{ ok: true }` se il database risponde, 500 altrimenti. |
+| `GET /api/demo` | pubblico, solo in modalità demo | `{ password }` della demo, usata dalla pagina di login. 404 quando la modalità demo è spenta. |
 
 ## Piani di sviluppo
 
@@ -34,10 +54,11 @@ Legenda dei ruoli: **A** = administrator, **HR** = hr_director, **M** = manager,
 | Metodo e percorso | Chi | Descrizione |
 |---|---|---|
 | `GET /api/employees` | A, HR | Rubrica completa. |
-| `POST /api/employees` | A, HR | Inserisce un dipendente. |
+| `POST /api/employees` | A, HR | Inserisce un dipendente. Il manager si indica con `managerId` (id di un dipendente esistente); `managerName` è accettato solo come etichetta per un manager esterno al sistema e non dà alcun accesso. Senza `password` ne genera una temporanea, restituita una sola volta (`temporaryPassword`). |
 | `GET /api/employees/{id}` | il dipendente, il suo manager, A, HR | Profilo completo con competenze e piani. Per gli altri: 403. |
-| `PATCH /api/employees/{id}` | il dipendente (solo il proprio), A, HR | Campi del profilo; `password` (minimo 8 caratteri) viene salvata come hash; `status` solo A e HR (per gli altri è ignorato). Il ruolo non è modificabile da qui. |
-| `POST /api/employees/{id}/competencies` | il dipendente, il suo manager, A, HR | Crea o aggiorna la valutazione di una competenza (`competencyId`, `currentScore`, `targetScore`, `notes`). |
+| `PATCH /api/employees/{id}` | il dipendente (solo il proprio), A, HR | Campi del profilo; `password` (minimo 8 caratteri) viene salvata come hash; `status` e `managerId` (anche `null` per toglierlo) solo A e HR (per gli altri sono ignorati). La password di un altro utente la imposta solo un administrator (HR solo per chi non è administrator né HR). Il ruolo non è modificabile da qui. |
+| `POST /api/employees/{id}/reset-password` | A (chiunque), HR (solo chi non è A né HR) | Imposta una password temporanea casuale e la restituisce una sola volta (`temporaryPassword`); toglie anche l'eventuale blocco di accesso. La persona dovrà scegliere la propria password al primo accesso (`mustChangePassword`). Serve quando non si può usare il recupero per email. |
+| `POST /api/employees/{id}/competencies` | il manager del dipendente, A, HR (non il dipendente stesso) | Crea o aggiorna la valutazione di una competenza (`competencyId`, `currentScore`, `targetScore`, `notes`). |
 | `GET /api/competencies` | A, HR | Quadro delle competenze. |
 | `POST`, `PATCH /{id}`, `DELETE /{id}` su `/api/competencies` | A, HR | Gestione. |
 
@@ -60,6 +81,14 @@ Per ciascuno: `GET` elenco, `POST` crea, `PATCH /{id}` modifica, `DELETE /{id}` 
 | `GET /api/admin/settings` | pubblico (parziale) | Restituisce `settingsMap`. Senza sessione solo `default_language` e `organization_name` (servono alla pagina di login); con sessione tutte le impostazioni. Se la tabella è vuota inserisce i valori predefiniti. |
 | `PATCH /api/admin/settings` | A, HR | Corpo `{ key, value }`; entrambi obbligatori. Chiavi usate dall'interfaccia: `default_language`, `organization_name`, `default_plan_period`. |
 
+## Registro delle attività
+
+| Metodo e percorso | Chi | Descrizione |
+|---|---|---|
+| `GET /api/admin/audit` | A, HR | Voci dalla più recente. Parametri: `limit` (1-200, predefinito 50), `before` (id di una voce, per le pagine successive), `action`, `entity`. Risponde con `entries`, `nextBefore` (`null` se non ce ne sono altre) e `retentionMonths` (mesi che le voci restano in tabella; `0` = mai archiviate). Le voci già archiviate su file non compaiono. |
+
+Ogni voce ha `createdAt`, `actorId`, `actorName`, `action`, `entity`, `entityId` e `details`. Azioni registrate: `login.success`, `login.failed`, `login.locked`, `plan.create|update|delete`, `goal.create|update|delete`, `review.create`, `assessment.create|update`, `employee.create|update|password_reset`, `setting.create|update`, `seed.run` e `create|update|delete` di `blueprint`, `target_role`, `competency`, `course`, `department`. Nei dettagli ci sono i nomi dei campi cambiati e, per i piani, il nuovo stato e le firme; mai password o testi liberi.
+
 ## Seed
 
 | Metodo e percorso | Chi | Descrizione |
@@ -67,3 +96,12 @@ Per ciascuno: `GET` elenco, `POST` crea, `PATCH /{id}` modifica, `DELETE /{id}` 
 | `POST /api/seed` | vedere sotto | Svuota e ricarica i dati demo. Non esiste `GET`. |
 
 Condizioni: in produzione 403 salvo `ALLOW_SEED=true`; con database vuoto aperto a tutti; con dati presenti solo administrator (401 senza sessione, 403 altrimenti); 409 se un altro seed è in corso.
+
+## Password temporanea: cosa risponde l'API
+
+Un account con `mustChangePassword = true` (password impostata da HR/administrator, o dipendente appena creato) riceve **403** con `{ "error": "Password change required", "code": "PASSWORD_CHANGE_REQUIRED" }` su **tutti** gli endpoint, tranne:
+
+- `GET /api/auth/me` e `POST /api/auth/logout`;
+- `PATCH /api/employees/{id}` sul proprio id con **solo** il campo `password` (la nuova deve differire dalla attuale).
+
+Cambiata la password, il flag torna `false` e le API funzionano di nuovo. L'interfaccia porta la persona alla pagina `/change-password`.

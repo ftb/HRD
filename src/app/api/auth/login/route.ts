@@ -5,8 +5,35 @@ import { eq } from "drizzle-orm";
 import { employeePublicSelect } from "@/lib/employee-fields";
 import { hashPassword, verifyPassword, matchesLegacyPlaintext, isHashed } from "@/lib/password";
 import { setSessionCookie } from "@/lib/session";
+import {
+  clearThrottle,
+  ipPolicy,
+  lockRemainingSeconds,
+  lockRemainingSecondsFor,
+  registerEventFor,
+  registerFailure,
+  serializeBy,
+  serializeByAccount,
+  LOCK_MS,
+  MAX_LOGIN_ATTEMPTS,
+} from "@/lib/login-throttle";
+import { getClientIp } from "@/lib/client-ip";
+import { createSession } from "@/lib/sessions";
+import { recordAudit } from "@/lib/audit";
 
 const INVALID_CREDENTIALS = "Invalid email or password.";
+
+function lockedResponse(retryAfterSeconds: number) {
+  const minutes = Math.max(1, Math.ceil(retryAfterSeconds / 60));
+  return NextResponse.json(
+    {
+      error: `Too many failed attempts. Sign-in is locked, try again in about ${minutes} minute${minutes === 1 ? "" : "s"}.`,
+      locked: true,
+      retryAfterSeconds,
+    },
+    { status: 429, headers: { "Retry-After": String(retryAfterSeconds) } }
+  );
+}
 
 // Used to spend the same hashing time when the email does not exist.
 let dummyHash: Promise<string> | null = null;
@@ -21,44 +48,72 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Email and password are required" }, { status: 400 });
     }
 
-    const [user] = await db
-      .select({ ...employeePublicSelect, password: employees.password })
-      .from(employees)
-      .leftJoin(departments, eq(employees.departmentId, departments.id))
-      .where(eq(employees.email, email));
+    // One attempt at a time per IP address and per account, so parallel guesses cannot beat the limits.
+    const ip = getClientIp(req.headers);
+    const inIpQueue = <T,>(task: () => Promise<T>) => (ip ? serializeBy("ip", ip, task) : task());
 
-    if (!user) {
-      dummyHash ??= hashPassword("not-a-real-password");
-      await verifyPassword(password, await dummyHash);
-      return NextResponse.json({ error: INVALID_CREDENTIALS }, { status: 401 });
-    }
+    return await inIpQueue(() => serializeByAccount(email, async () => {
+      // Locked accounts and blocked addresses refuse even the correct password, otherwise guessing would just continue.
+      const remaining = Math.max(
+        await lockRemainingSeconds(email),
+        ip ? await lockRemainingSecondsFor("ip", ip) : 0
+      );
+      if (remaining > 0) return lockedResponse(remaining);
 
-    let valid = false;
-    if (isHashed(user.password)) {
-      valid = await verifyPassword(password, user.password);
-    } else if (matchesLegacyPlaintext(password, user.password)) {
-      // Row from before password hashing: accept once, then store a hash.
-      valid = true;
-      await db
-        .update(employees)
-        .set({ password: await hashPassword(password) })
-        .where(eq(employees.id, user.id));
-    }
+      // Only known accounts are logged: unknown emails would let anyone fill the audit log with junk.
+      const failed = async (userId?: number) => {
+        const { attempts, lockedNow: accountLocked } = await registerFailure(email);
+        // The address is counted too: guessing across many accounts from one place ends in a block.
+        const ipResult = ip ? await registerEventFor("ip", ip, ipPolicy()) : null;
+        const lockedNow = accountLocked || !!ipResult?.lockedNow;
+        if (ipResult?.lockedNow) await recordAudit(null, "login.ip_blocked", "ip", null, { ip, failures: ipResult.attempts });
+        if (userId) {
+          await recordAudit({ id: userId }, "login.failed", "employee", userId, { attempts, maxAttempts: MAX_LOGIN_ATTEMPTS });
+          if (accountLocked) await recordAudit({ id: userId }, "login.locked", "employee", userId);
+        }
+        return lockedNow ? lockedResponse(LOCK_MS / 1000) : NextResponse.json({ error: INVALID_CREDENTIALS }, { status: 401 });
+      };
 
-    if (!valid) {
-      return NextResponse.json({ error: INVALID_CREDENTIALS }, { status: 401 });
-    }
+      const [user] = await db
+        .select({ ...employeePublicSelect, password: employees.password })
+        .from(employees)
+        .leftJoin(departments, eq(employees.departmentId, departments.id))
+        .where(eq(employees.email, email));
 
-    // Never return the password (hash) to the client
-    const { password: _password, ...userSafe } = user;
+      if (!user) {
+        dummyHash ??= hashPassword("not-a-real-password");
+        await verifyPassword(password, await dummyHash);
+        return failed();
+      }
 
-    const res = NextResponse.json({
-      success: true,
-      user: userSafe,
-      message: `Welcome back, ${user.name}!`,
-    });
-    setSessionCookie(res, user.id, user.role);
-    return res;
+      let valid = false;
+      if (isHashed(user.password)) {
+        valid = await verifyPassword(password, user.password);
+      } else if (matchesLegacyPlaintext(password, user.password)) {
+        // Row from before password hashing: accept once, then store a hash.
+        valid = true;
+        await db
+          .update(employees)
+          .set({ password: await hashPassword(password) })
+          .where(eq(employees.id, user.id));
+      }
+
+      if (!valid) return failed(user.id);
+
+      await clearThrottle(email);
+      await recordAudit({ id: user.id, name: user.name }, "login.success", "employee", user.id);
+
+      // Never return the password (hash) to the client
+      const { password: _password, ...userSafe } = user;
+
+      const res = NextResponse.json({
+        success: true,
+        user: userSafe,
+        message: `Welcome back, ${user.name}!`,
+      });
+      setSessionCookie(res, user.id, user.role, await createSession(user.id, req.headers));
+      return res;
+    }));
   } catch (error: unknown) {
     console.error("Login failed:", error);
     return NextResponse.json({ error: "Internal error" }, { status: 500 });

@@ -1,6 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import mysql from "mysql2/promise";
 import { Client, PASSWORD, USERS, loginAs, reseed } from "./helpers";
+
+// Every file starts from the demo data, whatever the previous file changed (passwords, roles).
+beforeAll(reseed);
+
+/** No password or hash anywhere in the answer (the mustChangePassword flag is a boolean, not a secret). */
+function expectNoPassword(body: unknown) {
+  const text = JSON.stringify(body);
+  expect(text).not.toMatch(/"password"/i);
+  expect(text).not.toContain("scrypt$");
+}
 
 describe("login", () => {
   it("signs in with valid credentials and never returns the password", async () => {
@@ -9,7 +19,7 @@ describe("login", () => {
     expect(res.status).toBe(200);
     expect(res.body.user.email).toBe(USERS.alex);
     expect(res.body.user.role).toBe("employee");
-    expect(JSON.stringify(res.body)).not.toMatch(/password/i);
+    expectNoPassword(res.body);
   });
 
   it("is case-insensitive on the email", async () => {
@@ -58,7 +68,7 @@ describe("session", () => {
     expect(res.status).toBe(200);
     expect(res.body.user.email).toBe(USERS.sarah);
     expect(res.body.user.role).toBe("manager");
-    expect(JSON.stringify(res.body)).not.toMatch(/password/i);
+    expectNoPassword(res.body);
   });
 
   it("/me is 401 without a session", async () => {

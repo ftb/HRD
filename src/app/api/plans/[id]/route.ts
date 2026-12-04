@@ -1,3 +1,4 @@
+import { auditFromRequest, recordAudit } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { updateReturning } from "@/db/helpers";
@@ -12,7 +13,7 @@ import {
 } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
-import { getCallerName, getEmployeeRef } from "@/lib/employee-fields";
+import { getEmployeeRef } from "@/lib/employee-fields";
 import { planPermissions } from "@/lib/plan-permissions";
 
 const ALLOWED_PLAN_FIELDS = [
@@ -80,7 +81,6 @@ export async function GET(
         employeeLevel: employees.level,
         employeeAvatar: employees.avatarUrl,
         employeeManagerId: employees.managerId,
-        employeeManagerName: employees.managerName,
         departmentId: employees.departmentId,
         departmentName: departments.name,
         departmentCode: departments.code,
@@ -95,13 +95,12 @@ export async function GET(
     }
 
     // Visible to the plan's employee, their manager, administrators and HR only.
-    const callerName = await getCallerName(session);
-    const owner = { id: plan.employeeId, managerId: plan.employeeManagerId, managerName: plan.employeeManagerName };
-    const permissions = planPermissions(session, callerName, owner);
+    const owner = { id: plan.employeeId, managerId: plan.employeeManagerId };
+    const permissions = planPermissions(session, owner);
     if (!permissions.canView) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
-    const { employeeManagerId: _mid, employeeManagerName: _mname, ...planPublic } = plan;
+    const { employeeManagerId: _mid, ...planPublic } = plan;
 
     // Fetch goals
     const goals = await db
@@ -180,8 +179,7 @@ export async function PATCH(
     }
 
     const owner = await getEmployeeRef(planRow.employeeId);
-    const callerName = await getCallerName(session);
-    const perms = owner ? planPermissions(session, callerName, owner) : null;
+    const perms = owner ? planPermissions(session, owner) : null;
     if (!perms || !perms.canView) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
@@ -216,6 +214,13 @@ export async function PATCH(
 
     const updated = await updateReturning(developmentPlans, planId, updateData);
 
+    const { updatedAt: _u, ...changes } = updateData;
+    await recordAudit(session, "plan.update", "plan", planId, {
+      // Values are kept for the short workflow fields; free text and numbers are logged by name only.
+      fields: Object.keys(changes),
+      ...Object.fromEntries(["status", "managerSignoff", "employeeSignoff"].filter((k) => k in changes).map((k) => [k, changes[k]])),
+    });
+
     return NextResponse.json(updated);
   } catch (error: unknown) {
     console.error("Error updating plan:", error);
@@ -240,6 +245,7 @@ export async function DELETE(
     }
 
     await db.delete(developmentPlans).where(eq(developmentPlans.id, planId));
+    await auditFromRequest(req, "plan.delete", "plan", planId);
 
     return NextResponse.json({ success: true, message: "Plan deleted" });
   } catch (error: unknown) {

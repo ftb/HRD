@@ -2,12 +2,18 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 
 export const SESSION_COOKIE = "hrd_session";
-const SESSION_TTL_SECONDS = 60 * 60 * 8; // 8 hours
+export const SESSION_TTL_SECONDS = 60 * 60 * 8; // 8 hours
 
 export interface SessionData {
   uid: number;
   role: string;
   exp: number; // unix seconds
+  /** Random id of this sign-in; its hash is a row of the sessions table, which is what makes revocation immediate. */
+  sid: string;
+  /** Row id in the sessions table. Filled in from the database by requireSession, never read from the cookie. */
+  sessionId?: number;
+  /** Filled in from the database by requireSession, never read from the cookie. */
+  mustChangePassword?: boolean;
 }
 
 const globalForSecret = globalThis as typeof globalThis & { __hrdDevSessionSecret?: string };
@@ -52,6 +58,8 @@ function decodeSession(token: string | undefined): SessionData | null {
       typeof data.uid !== "number" ||
       typeof data.role !== "string" ||
       typeof data.exp !== "number" ||
+      typeof data.sid !== "string" ||
+      data.sid.length < 16 ||
       data.exp < Math.floor(Date.now() / 1000)
     ) {
       return null;
@@ -67,10 +75,11 @@ export function readSession(req: NextRequest): SessionData | null {
   return decodeSession(req.cookies.get(SESSION_COOKIE)?.value);
 }
 
-export function setSessionCookie(res: NextResponse, uid: number, role: string): void {
+export function setSessionCookie(res: NextResponse, uid: number, role: string, sid: string): void {
   const token = encodeSession({
     uid,
     role,
+    sid,
     exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
   });
 

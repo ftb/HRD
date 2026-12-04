@@ -1,10 +1,10 @@
+import { auditFromRequest, recordAudit } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { insertReturning } from "@/db/helpers";
 import { developmentPlans, employees, departments, planGoals } from "@/db/schema";
 import { eq, desc, and } from "drizzle-orm";
 import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
-import { getCallerName } from "@/lib/employee-fields";
 import { planPermissions } from "@/lib/plan-permissions";
 
 export async function GET(req: NextRequest) {
@@ -70,7 +70,6 @@ export async function GET(req: NextRequest) {
         employeeLevel: employees.level,
         employeeAvatar: employees.avatarUrl,
         employeeManagerId: employees.managerId,
-        employeeManagerName: employees.managerName,
         departmentId: employees.departmentId,
         departmentName: departments.name,
         departmentCode: departments.code,
@@ -83,15 +82,13 @@ export async function GET(req: NextRequest) {
     const rows = await (conditions.length > 0 ? query.where(and(...conditions)) : query);
 
     // Plans are visible to their employee, the employee's manager, administrators and HR only.
-    const callerName = await getCallerName(session);
     const visible = rows.flatMap((r) => {
-      const permissions = planPermissions(session, callerName, {
+      const permissions = planPermissions(session, {
         id: r.employeeId,
         managerId: r.employeeManagerId,
-        managerName: r.employeeManagerName,
       });
       if (!permissions.canView) return [];
-      const { employeeManagerId: _mid, employeeManagerName: _mname, ...plan } = r;
+      const { employeeManagerId: _mid, ...plan } = r;
       return [{ ...plan, permissions }];
     });
     let results = visible;
@@ -203,6 +200,7 @@ export async function POST(req: NextRequest) {
       await db.insert(planGoals).values(goalsToInsert);
     }
 
+    await auditFromRequest(req, "plan.create", "plan", newPlan.id, { employeeId: newPlan.employeeId, title: newPlan.title });
     return NextResponse.json(newPlan, { status: 201 });
   } catch (error: unknown) {
     console.error("Error creating plan:", error);

@@ -4,14 +4,15 @@ import { insertReturning } from "@/db/helpers";
 import { employees, departments, developmentPlans } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { randomBytes } from "node:crypto";
-import { isAuthorizedAdminOrHr, requireSession, requirePrivileged } from "@/lib/auth-check";
+import { requirePrivileged } from "@/lib/auth-check";
 import {
   employeePublicSelect,
-  getCallerName,
   canSeeSensitive,
   stripSensitive,
+  resolveManager,
 } from "@/lib/employee-fields";
 import { hashPassword } from "@/lib/password";
+import { recordAudit } from "@/lib/audit";
 
 export async function GET(req: NextRequest) {
   try {
@@ -38,11 +39,10 @@ export async function GET(req: NextRequest) {
       : await query;
 
     const allPlans = await db.select().from(developmentPlans);
-    const callerName = await getCallerName(session);
 
     // Everyone signed in sees the directory; contact details and plans only where allowed.
     const result = empList.map((emp) => {
-      const visible = canSeeSensitive(session, callerName, emp);
+      const visible = canSeeSensitive(session, emp);
       const userPlans = allPlans.filter((p) => p.employeeId === emp.id);
       const base = visible ? emp : stripSensitive(emp);
       return {
@@ -65,9 +65,10 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { name, email: rawEmail, departmentId, title, level = "Mid-Level", managerName = "", bio = "", password } = body;
+    const { name, email: rawEmail, departmentId, title, level = "Mid-Level", managerId, managerName = "", bio = "", password } = body;
 
-    if (!(await isAuthorizedAdminOrHr(req))) {
+    const auth = await requirePrivileged(req);
+    if ("response" in auth) {
       return NextResponse.json(
         { error: "Forbidden: Only Administrator and HR Director can onboard team members." },
         { status: 403 }
@@ -85,6 +86,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Password must be at least 8 characters" }, { status: 400 });
     }
 
+    // The manager is chosen by id. A plain name is accepted only as a label for a manager outside the
+    // system (for example the board) and gives that person no access.
+    const manager = await resolveManager(managerId);
+    if ("error" in manager) return NextResponse.json({ error: manager.error }, { status: 400 });
+
     // Login looks emails up in lower case, so store them that way.
     const email = String(rawEmail).trim().toLowerCase();
     // No default password: use the one supplied, or generate a temporary one shown once.
@@ -95,16 +101,20 @@ export async function POST(req: NextRequest) {
         name,
         email,
         password: passwordHash,
+        // Set by HR, so temporary: the new employee chooses their own at the first sign-in.
+        mustChangePassword: true,
         departmentId: departmentId ? parseInt(departmentId, 10) : null,
         title,
         level,
-        managerName,
+        managerId: manager.managerId,
+        managerName: manager.managerName ?? (typeof managerName === "string" ? managerName : ""),
         bio,
         avatarUrl: `https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=256&h=256&q=80`,
         status: "active",
       });
 
     const { password: _password, ...newEmp } = created;
+    await recordAudit(auth.session, "employee.create", "employee", created.id, { email, managerId: manager.managerId });
 
     return NextResponse.json(temporaryPassword ? { ...newEmp, temporaryPassword } : newEmp, { status: 201 });
   } catch (error: unknown) {
