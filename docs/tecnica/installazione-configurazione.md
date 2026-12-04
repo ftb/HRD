@@ -46,7 +46,7 @@ Creare un file `.env` nella radice del progetto (non va committato).
 npm run db:migrate
 ```
 
-Il comando applica le migrazioni di `drizzle/` al database: su un database vuoto crea tutte le tabelle, su uno esistente applica solo quelle mancanti. Si esegue a ogni aggiornamento del codice, prima di avviare la nuova versione. Per un database creato in passato con `drizzle-kit push` vedere "Database già creato con `push`" in [database.md](database.md).
+Il comando (`scripts/db-migrate.mjs`, stesso motore di `drizzle-kit migrate` ma con errori leggibili e senza bisogno di `drizzle-kit`) applica le migrazioni di `drizzle/` al database: su un database vuoto crea tutte le tabelle, su uno esistente applica solo quelle mancanti. Si esegue a ogni aggiornamento del codice, prima di avviare la nuova versione. Per un database creato in passato con `drizzle-kit push` vedere "Database già creato con `push`" in [database.md](database.md).
 
 ## 4. Avvio
 

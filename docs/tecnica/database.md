@@ -73,7 +73,7 @@ Lo schema si gestisce con migrazioni versionate (`drizzle-kit generate` e `migra
 | Comando | Cosa fa |
 |---|---|
 | `npm run db:generate` | Confronta `src/db/schema.ts` con le migrazioni esistenti e scrive il nuovo file SQL in `drizzle/` (non tocca il database). Il file va controllato e committato insieme alla modifica dello schema. |
-| `npm run db:migrate` | Applica al database di `DATABASE_URL` le migrazioni non ancora applicate, nell'ordine. Ripetibile: quelle già applicate (registro `__drizzle_migrations`) non si rieseguono. Su un database vuoto crea tutte le tabelle. |
+| `npm run db:migrate` | Applica al database di `DATABASE_URL` le migrazioni non ancora applicate, nell'ordine (`scripts/db-migrate.mjs`, stesso motore e stesso registro `__drizzle_migrations` di `drizzle-kit migrate`). Ripetibile: quelle già applicate non si rieseguono. Su un database vuoto crea tutte le tabelle. Se una istruzione fallisce stampa l'errore di MariaDB e l'istruzione, ed esce con codice 1 (`drizzle-kit migrate` mostra solo uno spinner, senza il motivo). |
 | `npm run db:baseline` | Una sola volta, per un database creato **prima** con `drizzle-kit push`: segna `0000_baseline` come già applicata, senza toccare i dati. |
 
 - `drizzle/0000_baseline.sql` contiene lo schema completo di questa versione (15 tabelle). È stato verificato che su un database vuoto produce lo stesso schema che dava `push`.
@@ -81,7 +81,17 @@ Lo schema si gestisce con migrazioni versionate (`drizzle-kit generate` e `migra
 - **Non modificare né cancellare file già applicati** in `drizzle/` (compreso `meta/`): si aggiunge sempre una migrazione nuova.
 - MariaDB non annulla le modifiche allo schema se una migrazione si interrompe a metà: fare il backup prima di migrare un database con dati e, se fallisce, riportarlo allo stato precedente prima di ripetere.
 - Le migrazioni che toccano dati (non solo struttura) si scrivono a mano con `npx drizzle-kit generate --custom --name=<nome>`.
-- `drizzle-kit` è una dipendenza di sviluppo: va eseguito da un ambiente con `npm ci` completo (sviluppo, CI o fase di rilascio), non da un'installazione con `--omit=dev`.
+- `db:migrate` usa solo dipendenze di produzione (`drizzle-orm`, `mysql2`): funziona anche su un'installazione con `--omit=dev`. `db:generate` richiede `drizzle-kit`, che è una dipendenza di sviluppo.
+
+### Eliminare tabelle e chiavi esterne
+
+Quando una migrazione elimina tabelle, **le tabelle che puntano a un'altra con una chiave esterna vanno eliminate prima di quella a cui puntano** (figlie prima dei padri). `drizzle-kit generate` scrive i `DROP TABLE` in ordine alfabetico, quindi può mettere il padre per primo: MariaDB lo rifiuta (errore 1451, "Cannot delete or update a parent row") e la migrazione si ferma. Provato: eliminando `development_plans`, `plan_goals` e `plan_reviews`, `generate` produce `DROP TABLE development_plans` per primo e `migrate` fallisce; riordinando le tre istruzioni (figlie, poi padre) la migrazione passa.
+
+- Dopo `db:generate`, aprire il file SQL e riordinare a mano i `DROP TABLE`.
+- Il test `tests/unit/migrations.test.ts` simula le istruzioni di ogni migrazione e **fallisce** se una tabella viene eliminata mentre un'altra ha ancora una chiave esterna verso di lei, o se una chiave punta a una tabella non ancora creata. Quindi l'errore emerge nei test, non durante il rilascio.
+- Il controllo non disattiva le chiavi esterne (`FOREIGN_KEY_CHECKS`) durante le migrazioni: sarebbe un modo per aggirare l'errore, ma permetterebbe di aggiungere una chiave su dati incoerenti senza accorgersene.
+- Aggiungere una chiave esterna o renderla più stretta su una tabella con dati può fallire (errore 1452) se ci sono righe che non la rispettano: sistemarle prima, in una migrazione di dati.
+- Il **seed** (che svuota le tabelle con `TRUNCATE`) disattiva le chiavi esterne solo per la propria connessione e le riattiva sempre, anche se qualcosa fallisce. L'elenco delle tabelle da svuotare (`SEED_WIPE_TABLES`) è confrontato con lo schema da `tests/unit/seed-wipe.test.ts`: una tabella nuova non può restare fuori.
 
 ### Database già creato con `push`
 

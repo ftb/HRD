@@ -78,7 +78,7 @@ Quello che resta da decidere. Non sono bug nascosti: sono scelte rimandate.
 
 | Tema | Situazione | Suggerimento |
 |---|---|---|
-| Migrazioni | Una sola migrazione (`0000_baseline`); MariaDB non annulla una migrazione interrotta a metà; nessun comando per tornare indietro | Backup prima di migrare; per annullare una modifica scrivere una nuova migrazione. |
+| Migrazioni | Una sola migrazione (`0000_baseline`); MariaDB non annulla una migrazione interrotta a metà; nessun comando per tornare indietro; l'ordine dei `DROP TABLE` scritto da `generate` va corretto a mano (il test lo segnala) | Backup prima di migrare; per annullare una modifica scrivere una nuova migrazione. |
 | Limite per IP | Spento in produzione finché non si imposta `CLIENT_IP_HEADER` | Impostarla in base al proxy usato (vedere sicurezza-permessi.md). |
 | Archivio del registro | Le voci oltre i 3 mesi finiscono in file `.jsonl.gz` nella cartella dell'archivio, che l'app non cancella mai | Decidere per quanto tenere i file (contengono nomi e azioni), includerli nel backup, spostarli fuori dal server e cancellare i più vecchi. |
 | Modalità demo | Con `NEXT_PUBLIC_DEMO_MODE` attiva chiunque può entrare con i profili demo | Non attivarla su sistemi con dati reali. |
