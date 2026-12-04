@@ -163,6 +163,8 @@ test.describe("HR tools", () => {
     const log = page.getByTestId("audit-log");
     await expect(log).toBeVisible();
     await expect(log.getByText("login.success").first()).toBeVisible();
+    // entries older than the retention period are archived to a file: the screen says so
+    await expect(log.getByTestId("audit-retention")).toContainText("3");
   });
 
   test("employees and managers have no reset buttons", async ({ page }) => {

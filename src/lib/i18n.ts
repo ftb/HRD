@@ -170,6 +170,7 @@ export interface TranslationDictionary {
   auditSubTab: string;
   auditTitle: string;
   auditDesc: string;
+  auditRetention: string;
   auditRefresh: string;
   auditWhen: string;
   auditWho: string;
@@ -389,6 +390,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     auditSubTab: "Activity Log",
     auditTitle: "Activity Log",
     auditDesc: "Who changed what and when. Passwords are never recorded.",
+    auditRetention: "Entries older than {months} months are saved to a file on the server and removed from this list.",
     auditRefresh: "Refresh",
     auditWhen: "When",
     auditWho: "Who",
@@ -604,6 +606,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     auditSubTab: "Registro de Actividad",
     auditTitle: "Registro de Actividad",
     auditDesc: "Quién cambió qué y cuándo. Las contraseñas nunca se registran.",
+    auditRetention: "Los registros de más de {months} meses se guardan en un archivo del servidor y se quitan de esta lista.",
     auditRefresh: "Actualizar",
     auditWhen: "Cuándo",
     auditWho: "Quién",
@@ -819,6 +822,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     auditSubTab: "Journal d'Activité",
     auditTitle: "Journal d'Activité",
     auditDesc: "Qui a modifié quoi et quand. Les mots de passe ne sont jamais enregistrés.",
+    auditRetention: "Les entrées de plus de {months} mois sont enregistrées dans un fichier sur le serveur et retirées de cette liste.",
     auditRefresh: "Actualiser",
     auditWhen: "Quand",
     auditWho: "Qui",
@@ -1034,6 +1038,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     auditSubTab: "Aktivitätsprotokoll",
     auditTitle: "Aktivitätsprotokoll",
     auditDesc: "Wer was wann geändert hat. Passwörter werden nie protokolliert.",
+    auditRetention: "Einträge, die älter als {months} Monate sind, werden in einer Datei auf dem Server gesichert und aus dieser Liste entfernt.",
     auditRefresh: "Aktualisieren",
     auditWhen: "Wann",
     auditWho: "Wer",
@@ -1249,6 +1254,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     auditSubTab: "Registro Attività",
     auditTitle: "Registro delle Attività",
     auditDesc: "Chi ha modificato cosa e quando. Le password non vengono mai registrate.",
+    auditRetention: "Le attività più vecchie di {months} mesi vengono salvate in un file sul server e tolte da questo elenco.",
     auditRefresh: "Aggiorna",
     auditWhen: "Quando",
     auditWho: "Chi",

@@ -45,6 +45,7 @@ src/
     employee-fields.ts    Relazione manager/dipendente (solo manager_id), campi sensibili, regole sulle password altrui
     login-throttle.ts     Blocco dopo 3 accessi falliti (1 ora)
     audit.ts              Registro delle attività
+    audit-retention.ts    Archiviazione su file delle voci oltre 3 mesi e pianificazione giornaliera
     seed-data.ts          Dati demo e lock contro seed concorrenti
     i18n.ts               Traduzioni it, en, es, fr, de
     demo.ts               Interruttore della modalità demo (visibile al browser)

@@ -11,3 +11,6 @@ next-env.d.ts
 # test output
 test-results
 playwright-report
+
+# archived audit log (personal data)
+audit-archive
