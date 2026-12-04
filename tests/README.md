@@ -4,7 +4,7 @@ Tre livelli, dal più veloce al più completo.
 
 | Comando | Cosa verifica | Richiede |
 |---|---|---|
-| `npm test` | Logica pura: matrice dei permessi sui piani, regole manager/dipendente, hash delle password, cookie di sessione (firma, scadenza, manomissioni), calcolo della data limite dell archivio | niente |
+| `npm test` | Logica pura: matrice dei permessi sui piani, regole manager/dipendente, hash delle password, cookie di sessione (firma, scadenza, manomissioni), calcolo della data limite dell'archivio, migrazioni allineate allo schema e con i `DROP TABLE` in ordine rispetto alle chiavi esterne, elenco delle tabelle svuotate dal seed | niente |
 | `npm run test:api` | Le API via HTTP, ruolo per ruolo: login, sessione, blocco dopo 3 accessi falliti, accessi anonimi negati, seed (anche concorrente), nome azienda, privacy dei dati dei dipendenti, permessi su piani, obiettivi e review, manager per id, valutazioni, reimpostazione password, registro attività, archiviazione delle voci oltre 3 mesi | app avviata + MariaDB di test |
 | `npm run test:e2e` | I pulsanti delle schermate dei piani coerenti con i permessi (employee, manager, HR, administrator), navigazione, cursore, blocco al login, limite per IP, cambio password obbligato, recupero via email, reimpostazione password, registro attività | app avviata + MariaDB di test + Chromium |
 
@@ -15,8 +15,7 @@ Usa **un database di test vuoto**: i test ricaricano i dati demo (il seed cancel
 ```bash
 # 1. database e tabelle (una volta)
 mysql -uroot -p -e "CREATE DATABASE hrd_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-DATABASE_URL=mysql://root:root@127.0.0.1:3306/hrd_test npx drizzle-kit push --config drizzle.config.json
-# (drizzle.config.json ha l'URL scritto dentro: puntalo al database di test)
+DATABASE_URL=mysql://root:root@127.0.0.1:3306/hrd_test npm run db:migrate
 
 # 2. app avviata sul database di test
 DATABASE_URL=mysql://root:root@127.0.0.1:3306/hrd_test npm run dev -- -p 3100

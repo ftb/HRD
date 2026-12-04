@@ -9,7 +9,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:api": "vitest run --config vitest.api.config.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node scripts/db-migrate.mjs",
+    "db:baseline": "node scripts/db-baseline.mjs"
   },
   "dependencies": {
     "dotenv": "17.3.1",

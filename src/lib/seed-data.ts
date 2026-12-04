@@ -47,6 +47,26 @@ export async function seedDatabase() {
   }
 }
 
+/** Every table the seed empties. A test checks it against the schema, so a new table cannot be forgotten. */
+export const SEED_WIPE_TABLES = [
+  "plan_reviews",
+  "plan_goals",
+  "development_plans",
+  "employee_competencies",
+  "competencies",
+  "employees",
+  "departments",
+  "training_courses",
+  "career_blueprints",
+  "target_roles",
+  "system_settings",
+  "login_throttle",
+  "audit_log",
+  // Reloading the data gives employees new rows (and ids can repeat): nothing issued for the old ones may survive.
+  "sessions",
+  "password_reset_tokens",
+] as const;
+
 async function runSeed() {
   // Demo accounts share one password, stored hashed like any other.
   // In production it must be chosen explicitly; the well-known development default is never used there.
@@ -60,27 +80,15 @@ async function runSeed() {
   // setting, so everything runs inside one transaction (a single pooled connection).
   await db.transaction(async (tx) => {
     await tx.execute(sql`SET FOREIGN_KEY_CHECKS = 0`);
-    for (const table of [
-      "plan_reviews",
-      "plan_goals",
-      "development_plans",
-      "employee_competencies",
-      "competencies",
-      "employees",
-      "departments",
-      "training_courses",
-      "career_blueprints",
-      "target_roles",
-      "system_settings",
-      "login_throttle",
-      "audit_log",
-      // Reloading the data gives employees new rows (and ids can repeat): nothing issued for the old ones may survive.
-      "sessions",
-      "password_reset_tokens",
-    ]) {
-      await tx.execute(sql.raw(`TRUNCATE TABLE ${table}`));
+    try {
+      for (const table of SEED_WIPE_TABLES) {
+        await tx.execute(sql.raw(`TRUNCATE TABLE ${table}`));
+      }
+    } finally {
+      // Always switch the checks back on: the connection returns to the pool, and a failed TRUNCATE
+      // must not leave later requests running with foreign keys unenforced.
+      await tx.execute(sql`SET FOREIGN_KEY_CHECKS = 1`);
     }
-    await tx.execute(sql`SET FOREIGN_KEY_CHECKS = 1`);
   });
 
   // 1. Departments
