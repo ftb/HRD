@@ -3,6 +3,7 @@ import { desc, eq, and, lt } from "drizzle-orm";
 import { db } from "@/db";
 import { auditLog } from "@/db/schema";
 import { requirePrivileged } from "@/lib/auth-check";
+import { retentionMonths } from "@/lib/audit-retention";
 
 /**
  * Audit log, newest first. Administrators and HR only.
@@ -34,6 +35,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       entries: rows.map((r) => ({ ...r, details: r.details ? safeParse(r.details) : null })),
       nextBefore: rows.length === limit ? rows[rows.length - 1].id : null,
+      retentionMonths: retentionMonths(), // 0 = never archived
     });
   } catch (error: unknown) {
     console.error("Error reading audit log:", error);

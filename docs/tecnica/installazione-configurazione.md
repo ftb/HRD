@@ -31,6 +31,8 @@ Creare un file `.env` nella radice del progetto (non va committato).
 | `MAIL_OUTBOX_DIR` | no (solo test) | Fuori produzione: scrive ogni email come file JSON in questa cartella invece di inviarla. Lo usano i test. |
 | `CLIENT_IP_HEADER` | in produzione, per il limite per IP | Intestazione con cui il proxy comunica l'IP del client (`x-forwarded-for`, `x-real-ip`, `cf-connecting-ip`...). **In produzione, senza, il limite per IP è spento.** Impostarla solo se l'app sta dietro a un proxy che la scrive e che il client non può aggirare. Fuori produzione vale `x-forwarded-for`. |
 | `TRUSTED_PROXY_HOPS` | no | Quanti proxy vostri stanno davanti all'app (default 1). Per `x-forwarded-for` l'IP si legge da destra a questa posizione. |
+| `AUDIT_RETENTION_MONTHS` | no | Mesi in cui le voci del registro attività restano nella tabella; poi vengono archiviate su file e tolte (default 3; `0` = non archiviare mai). |
+| `AUDIT_ARCHIVE_DIR` | in produzione, consigliata | Cartella dei file d'archivio del registro (default `./audit-archive`). Percorso assoluto, fuori dall'app, con backup; l'utente dell'app deve poterci scrivere. |
 | `LOGIN_IP_MAX_ATTEMPTS` | no | Accessi falliti ammessi per IP prima del blocco di 1 ora (default 20, minimo 3). |
 | `NODE_ENV` | impostata da Next.js | `development`, `production` o `test`. Cambia i controlli sopra. |
 
@@ -99,4 +101,5 @@ Password: `password123` (o il valore di `SEED_DEMO_PASSWORD`).
 - `ALLOW_SEED` assente, salvo il primo caricamento controllato; se si fa il seed, `SEED_DEMO_PASSWORD` scelta e poi password personali per gli utenti reali.
 - Il sito servito solo in HTTPS: in produzione il cookie di sessione ha l'attributo `Secure`.
 - Database con utente dedicato e permessi limitati a `app_db`.
+- `AUDIT_ARCHIVE_DIR` su un percorso assoluto scrivibile dall'app, incluso nel backup, con una regola su quanto tenere i file più vecchi.
 - Backup del database (l'applicazione non ne fa).

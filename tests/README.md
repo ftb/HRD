@@ -4,8 +4,8 @@ Tre livelli, dal più veloce al più completo.
 
 | Comando | Cosa verifica | Richiede |
 |---|---|---|
-| `npm test` | Logica pura: matrice dei permessi sui piani, regole manager/dipendente, hash delle password, cookie di sessione (firma, scadenza, manomissioni) | niente |
-| `npm run test:api` | Le API via HTTP, ruolo per ruolo: login, sessione, blocco dopo 3 accessi falliti, accessi anonimi negati, seed (anche concorrente), nome azienda, privacy dei dati dei dipendenti, permessi su piani, obiettivi e review, manager per id, valutazioni, reimpostazione password, registro attività | app avviata + MariaDB di test |
+| `npm test` | Logica pura: matrice dei permessi sui piani, regole manager/dipendente, hash delle password, cookie di sessione (firma, scadenza, manomissioni), calcolo della data limite dell archivio | niente |
+| `npm run test:api` | Le API via HTTP, ruolo per ruolo: login, sessione, blocco dopo 3 accessi falliti, accessi anonimi negati, seed (anche concorrente), nome azienda, privacy dei dati dei dipendenti, permessi su piani, obiettivi e review, manager per id, valutazioni, reimpostazione password, registro attività, archiviazione delle voci oltre 3 mesi | app avviata + MariaDB di test |
 | `npm run test:e2e` | I pulsanti delle schermate dei piani coerenti con i permessi (employee, manager, HR, administrator), navigazione, cursore, blocco al login, limite per IP, cambio password obbligato, recupero via email, reimpostazione password, registro attività | app avviata + MariaDB di test + Chromium |
 
 ## Preparare l'ambiente per `test:api` e `test:e2e`

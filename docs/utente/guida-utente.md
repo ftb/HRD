@@ -142,7 +142,7 @@ La scheda **"Amministrazione"** raccoglie le tabelle di riferimento, in sottosch
 - **"Dipartimenti & Budget"**
 - **"Catalogo Formazione"**
 - **"Impostazioni Sistema"**: lingua predefinita aziendale, **nome dell'organizzazione** (mostrato nell'intestazione e nella pagina di accesso) e periodo predefinito dei piani.
-- **"Registro Attività"**: chi ha cambiato cosa e quando (piani, obiettivi, check-in, persone, tabelle, impostazioni, accessi riusciti, falliti e bloccati). Le password non vengono mai registrate. Si possono caricare le voci più vecchie con **"Carica altri"**.
+- **"Registro Attività"**: chi ha cambiato cosa e quando (piani, obiettivi, check-in, persone, tabelle, impostazioni, accessi riusciti, falliti e bloccati). Le password non vengono mai registrate. Si possono caricare le voci più vecchie con **"Carica altri"**. Le voci con più di 3 mesi vengono salvate in un file sul server e tolte dall'elenco: per consultarle chiedere a chi gestisce il server.
 
 In ogni tabella ci sono i comandi **"Modifica"** ed **"Elimina"**; l'eliminazione chiede conferma e non è annullabile.
 

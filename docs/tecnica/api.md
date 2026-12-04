@@ -85,7 +85,7 @@ Per ciascuno: `GET` elenco, `POST` crea, `PATCH /{id}` modifica, `DELETE /{id}` 
 
 | Metodo e percorso | Chi | Descrizione |
 |---|---|---|
-| `GET /api/admin/audit` | A, HR | Voci dalla più recente. Parametri: `limit` (1-200, predefinito 50), `before` (id di una voce, per le pagine successive), `action`, `entity`. Risponde con `entries` e `nextBefore` (`null` se non ce ne sono altre). |
+| `GET /api/admin/audit` | A, HR | Voci dalla più recente. Parametri: `limit` (1-200, predefinito 50), `before` (id di una voce, per le pagine successive), `action`, `entity`. Risponde con `entries`, `nextBefore` (`null` se non ce ne sono altre) e `retentionMonths` (mesi che le voci restano in tabella; `0` = mai archiviate). Le voci già archiviate su file non compaiono. |
 
 Ogni voce ha `createdAt`, `actorId`, `actorName`, `action`, `entity`, `entityId` e `details`. Azioni registrate: `login.success`, `login.failed`, `login.locked`, `plan.create|update|delete`, `goal.create|update|delete`, `review.create`, `assessment.create|update`, `employee.create|update|password_reset`, `setting.create|update`, `seed.run` e `create|update|delete` di `blueprint`, `target_role`, `competency`, `course`, `department`. Nei dettagli ci sono i nomi dei campi cambiati e, per i piani, il nuovo stato e le firme; mai password o testi liberi.
 

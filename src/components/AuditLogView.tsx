@@ -29,11 +29,12 @@ export function AuditLogView() {
   const [next, setNext] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [retention, setRetention] = useState(0);
 
   const fetchPage = useCallback(async (before?: number) => {
     const res = await fetch(`/api/admin/audit?limit=50${before ? `&before=${before}` : ""}`);
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Error");
-    return res.json() as Promise<{ entries: AuditEntry[]; nextBefore: number | null }>;
+    return res.json() as Promise<{ entries: AuditEntry[]; nextBefore: number | null; retentionMonths: number }>;
   }, []);
 
   // Button handlers: refresh from the top, or add the next page.
@@ -42,6 +43,7 @@ export function AuditLogView() {
     setError(null);
     try {
       const data = await fetchPage(before);
+      setRetention(data.retentionMonths);
       setEntries((prev) => (before ? [...prev, ...data.entries] : data.entries));
       setNext(data.nextBefore);
     } catch (e) {
@@ -58,6 +60,7 @@ export function AuditLogView() {
         if (cancelled) return;
         setEntries(data.entries);
         setNext(data.nextBefore);
+        setRetention(data.retentionMonths);
       })
       .catch((e) => !cancelled && setError(e instanceof Error ? e.message : "Error"))
       .finally(() => !cancelled && setLoading(false));
@@ -76,6 +79,11 @@ export function AuditLogView() {
           <div>
             <h3 className="text-lg font-bold text-slate-900">{t.auditTitle}</h3>
             <p className="text-xs text-slate-500 mt-0.5">{t.auditDesc}</p>
+            {retention > 0 && (
+              <p className="text-xs text-slate-500" data-testid="audit-retention">
+                {t.auditRetention.replace("{months}", String(retention))}
+              </p>
+            )}
           </div>
         </div>
         <button

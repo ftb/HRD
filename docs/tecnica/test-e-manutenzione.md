@@ -29,6 +29,18 @@ Controlli statici: `npm run lint` e `npm run typecheck`.
 2. Applicare con `npx drizzle-kit push` (vedere [installazione-configurazione.md](installazione-configurazione.md); `drizzle.config.json` ha un suo URL). Su un database con dati controllare l'elenco delle modifiche prima di confermare e **non** usare `--force`.
 3. Aggiornare [database.md](database.md) e i dati del seed se serve.
 
+### Archivio del registro attività
+
+Ogni giorno (la prima volta 2 minuti dopo l'avvio dell'app) il server prende le voci di `audit_log` più vecchie di 3 mesi, le scrive in file compressi e solo dopo le toglie dalla tabella. Nessun cron esterno: parte da `src/instrumentation.ts`.
+
+- **Dove**: `AUDIT_ARCHIVE_DIR` (default `./audit-archive` nella cartella da cui parte l'app). In produzione indicare un percorso assoluto fuori dall'app e coperto dal backup. La cartella è leggibile solo dall'utente dell'app (0700, file 0600) perché contiene nomi e azioni.
+- **Quanto**: `AUDIT_RETENTION_MONTHS` (default 3, mesi di calendario); `0` spegne l'archiviazione.
+- **Formato**: un file ogni 2000 voci, `audit_<primo-giorno>_<ultimo-giorno>_id<primo>-<ultimo>.jsonl.gz`; una riga JSON per voce (`id`, `createdAt`, `actorId`, `actorName`, `action`, `entity`, `entityId`, `details`). Si legge con `zcat file.jsonl.gz | jq .`.
+- **Sicurezza dei dati**: le righe vengono cancellate dopo che il file è scritto, scaricato su disco e riletto con il numero giusto di voci. Se la scrittura fallisce (disco pieno, permessi) le voci restano nella tabella e l'errore va nel log del server; il giorno dopo riprova. Un'interruzione tra file e cancellazione non crea doppioni: il file ha lo stesso nome e viene riscritto.
+- **Più istanze**: un blocco su MariaDB (`GET_LOCK`) fa girare un solo archivio alla volta.
+- **Traccia**: ogni archiviazione aggiunge una voce `audit.archive` (quante, fino a quando, quali file) nel registro.
+- Il registro a schermo mostra solo ciò che è ancora nella tabella; per le voci più vecchie bisogna aprire i file.
+
 ### Sbloccare un account o recuperare una password
 
 Un account bloccato (3 accessi falliti) si sblocca da solo dopo 1 ora. Per sbloccarlo subito, o se la password è stata dimenticata, HR o un administrator usano **"Reimposta password"** nella Rubrica del Personale: viene mostrata una password temporanea, una sola volta, e il blocco cade. Un HR director non può reimpostare la password di un administrator o di un altro HR: serve un administrator. In emergenza si può cancellare la riga in `login_throttle`.
@@ -67,7 +79,7 @@ Quello che resta da decidere. Non sono bug nascosti: sono scelte rimandate.
 |---|---|---|
 | Migrazioni | Nessun file di migrazione, solo `drizzle-kit push` | Passare a `drizzle-kit generate` e `migrate` prima della produzione. |
 | Limite per IP | Spento in produzione finché non si imposta `CLIENT_IP_HEADER` | Impostarla in base al proxy usato (vedere sicurezza-permessi.md). |
-| Registro attività | Nessuna scadenza né pulizia automatica; cresce senza limite | Definire per quanto tempo conservarlo e cancellare il resto. |
+| Archivio del registro | Le voci oltre i 3 mesi finiscono in file `.jsonl.gz` nella cartella dell'archivio, che l'app non cancella mai | Decidere per quanto tenere i file (contengono nomi e azioni), includerli nel backup, spostarli fuori dal server e cancellare i più vecchi. |
 | Modalità demo | Con `NEXT_PUBLIC_DEMO_MODE` attiva chiunque può entrare con i profili demo | Non attivarla su sistemi con dati reali. |
 
 ## Risolto in questa versione
@@ -81,4 +93,5 @@ Punti che erano nell'elenco precedente e ora sono chiusi (ognuno è coperto da t
 - **Password demo nel codice client**: ora la fornisce il server (`GET /api/demo`, solo in modalità demo) e non compare nel bundle di produzione.
 - **`scripts/seed.ts` e `LaravelVersionView.tsx`**: eliminati. Il seed si fa con `POST /api/seed`.
 - **Audit e recupero password**: aggiunti il registro delle attività e la reimpostazione della password da parte di HR/administrator.
+- **Registro attività**: le voci oltre 3 mesi vanno in file compressi e vengono tolte dalla tabella (archiviazione giornaliera automatica).
 - **Limite per IP, password temporanea, recupero via email**: limite di 20 accessi falliti per IP (attivo in produzione solo con `CLIENT_IP_HEADER`); obbligo di scegliere una nuova password dopo una temporanea, applicato dal server; recupero con link per email di 1 ora, monouso, con limiti sulle richieste.
