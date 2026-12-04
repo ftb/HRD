@@ -1,6 +1,6 @@
 # Database
 
-MariaDB 10.11+, schema definito in `src/db/schema.ts` (Drizzle, `mysql-core`). Le tabelle si creano con `npx drizzle-kit push`.
+MariaDB 10.11+, schema definito in `src/db/schema.ts` (Drizzle, `mysql-core`). Le tabelle si creano con `npm run db:migrate` (migrazioni in `drizzle/`).
 
 ## Diagramma
 
@@ -68,13 +68,34 @@ Sono stringhe libere nel database; il codice usa questi valori.
 
 ## Migrazioni
 
-Non ci sono file di migrazione: lo schema si applica con `drizzle-kit push`. Per un sistema con dati reali conviene adottare `drizzle-kit generate` e `migrate` per avere modifiche tracciate e ripetibili.
+Lo schema si gestisce con migrazioni versionate (`drizzle-kit generate` e `migrate`), non più con `push`.
+
+| Comando | Cosa fa |
+|---|---|
+| `npm run db:generate` | Confronta `src/db/schema.ts` con le migrazioni esistenti e scrive il nuovo file SQL in `drizzle/` (non tocca il database). Il file va controllato e committato insieme alla modifica dello schema. |
+| `npm run db:migrate` | Applica al database di `DATABASE_URL` le migrazioni non ancora applicate, nell'ordine. Ripetibile: quelle già applicate (registro `__drizzle_migrations`) non si rieseguono. Su un database vuoto crea tutte le tabelle. |
+| `npm run db:baseline` | Una sola volta, per un database creato **prima** con `drizzle-kit push`: segna `0000_baseline` come già applicata, senza toccare i dati. |
+
+- `drizzle/0000_baseline.sql` contiene lo schema completo di questa versione (15 tabelle). È stato verificato che su un database vuoto produce lo stesso schema che dava `push`.
+- Un test (`tests/unit/migrations.test.ts`) fallisce se `src/db/schema.ts` e le migrazioni non coincidono: chi modifica lo schema deve eseguire `db:generate` e committare il file.
+- **Non modificare né cancellare file già applicati** in `drizzle/` (compreso `meta/`): si aggiunge sempre una migrazione nuova.
+- MariaDB non annulla le modifiche allo schema se una migrazione si interrompe a metà: fare il backup prima di migrare un database con dati e, se fallisce, riportarlo allo stato precedente prima di ripetere.
+- Le migrazioni che toccano dati (non solo struttura) si scrivono a mano con `npx drizzle-kit generate --custom --name=<nome>`.
+- `drizzle-kit` è una dipendenza di sviluppo: va eseguito da un ambiente con `npm ci` completo (sviluppo, CI o fase di rilascio), non da un'installazione con `--omit=dev`.
+
+### Database già creato con `push`
+
+1. Fare un backup, poi `npm run db:baseline`. Lo script controlla che tutte le tabelle e colonne di `0000_baseline` esistano e, se manca qualcosa, elenca cosa e si ferma senza scrivere niente. Si ferma anche se il database è già gestito da `migrate`.
+2. Se elenca tabelle o colonne mancanti (database creato con una versione precedente): eseguire a mano le istruzioni corrispondenti di `drizzle/0000_baseline.sql` (i `CREATE TABLE` delle tabelle mancanti, con le loro chiavi esterne (`ALTER TABLE ... ADD CONSTRAINT`) in fondo al file; per una colonna mancante un `ALTER TABLE ... ADD` con la definizione che trova nel `CREATE TABLE` della tabella, ad esempio `ALTER TABLE employees ADD must_change_password boolean NOT NULL DEFAULT false;`), poi ripetere il punto 1.
+3. Da qui in poi solo `db:migrate`. Provato: dopo il baseline `db:migrate` non fa nulla e una migrazione successiva si applica regolarmente.
+
+**Non usare `drizzle-kit push` per controllare o aggiornare** un database MariaDB: confrontando lo schema propone sempre una lunga serie di `MODIFY COLUMN` su colonne che sono già giuste (anche su un database appena creato) e a volte fallisce (`Multiple primary key defined`). Lo script di baseline controlla l'esistenza di tabelle e colonne, non i loro tipi: per un database con dati veri confrontare `SHOW CREATE TABLE` con `0000_baseline.sql`.
 
 ## Aggiornare un database esistente
 
 Dopo aver ricevuto questa versione del codice:
 
-1. **Schema**: `npx drizzle-kit push` crea `login_throttle`, `audit_log`, `password_reset_tokens` e `sessions` e aggiunge la colonna `employees.must_change_password` (default `false`: gli utenti esistenti non devono cambiare niente) (senza `--force`; controllare l'elenco delle modifiche proposte prima di confermare).
+1. **Schema**: un database creato con la versione precedente non ha `login_throttle`, `audit_log`, `password_reset_tokens`, `sessions` e la colonna `employees.must_change_password` (default `false`: gli utenti esistenti non devono cambiare niente). Si aggiungono con le istruzioni di `0000_baseline.sql` e poi si esegue `npm run db:baseline` (vedere "Database già creato con `push`" sopra). Un database nuovo usa solo `npm run db:migrate`.
 2. **Collegamento manager**: il confronto per nome non esiste più, quindi i dipendenti che oggi hanno solo `manager_name` perdono l'accesso del manager finché non hanno `manager_id`. Prima di tutto vedere chi è coinvolto:
 
 ```sql

@@ -26,8 +26,9 @@ Controlli statici: `npm run lint` e `npm run typecheck`.
 ### Aggiornare lo schema del database
 
 1. Modificare `src/db/schema.ts`.
-2. Applicare con `npx drizzle-kit push` (vedere [installazione-configurazione.md](installazione-configurazione.md); `drizzle.config.json` ha un suo URL). Su un database con dati controllare l'elenco delle modifiche prima di confermare e **non** usare `--force`.
-3. Aggiornare [database.md](database.md) e i dati del seed se serve.
+2. `npm run db:generate`: scrive la migrazione in `drizzle/`. Leggere il file SQL (soprattutto se elimina o cambia il tipo di una colonna: su un database con dati può perdere informazioni) e committarlo con la modifica dello schema.
+3. `npm run db:migrate` per applicarla (sul database di `DATABASE_URL`; vedere [installazione-configurazione.md](installazione-configurazione.md)). Su un database con dati, prima un backup.
+4. Aggiornare [database.md](database.md) e i dati del seed se serve.
 
 ### Archivio del registro attività
 
@@ -77,7 +78,7 @@ Quello che resta da decidere. Non sono bug nascosti: sono scelte rimandate.
 
 | Tema | Situazione | Suggerimento |
 |---|---|---|
-| Migrazioni | Nessun file di migrazione, solo `drizzle-kit push` | Passare a `drizzle-kit generate` e `migrate` prima della produzione. |
+| Migrazioni | Una sola migrazione (`0000_baseline`); MariaDB non annulla una migrazione interrotta a metà; nessun comando per tornare indietro | Backup prima di migrare; per annullare una modifica scrivere una nuova migrazione. |
 | Limite per IP | Spento in produzione finché non si imposta `CLIENT_IP_HEADER` | Impostarla in base al proxy usato (vedere sicurezza-permessi.md). |
 | Archivio del registro | Le voci oltre i 3 mesi finiscono in file `.jsonl.gz` nella cartella dell'archivio, che l'app non cancella mai | Decidere per quanto tenere i file (contengono nomi e azioni), includerli nel backup, spostarli fuori dal server e cancellare i più vecchi. |
 | Modalità demo | Con `NEXT_PUBLIC_DEMO_MODE` attiva chiunque può entrare con i profili demo | Non attivarla su sistemi con dati reali. |
@@ -93,5 +94,6 @@ Punti che erano nell'elenco precedente e ora sono chiusi (ognuno è coperto da t
 - **Password demo nel codice client**: ora la fornisce il server (`GET /api/demo`, solo in modalità demo) e non compare nel bundle di produzione.
 - **`scripts/seed.ts` e `LaravelVersionView.tsx`**: eliminati. Il seed si fa con `POST /api/seed`.
 - **Audit e recupero password**: aggiunti il registro delle attività e la reimpostazione della password da parte di HR/administrator.
+- **Migrazioni**: `drizzle-kit generate` e `migrate` al posto di `push`; migrazione iniziale con lo schema completo, procedura `db:baseline` per i database già esistenti, test che segnala schema e migrazioni non allineati.
 - **Registro attività**: le voci oltre 3 mesi vanno in file compressi e vengono tolte dalla tabella (archiviazione giornaliera automatica).
 - **Limite per IP, password temporanea, recupero via email**: limite di 20 accessi falliti per IP (attivo in produzione solo con `CLIENT_IP_HEADER`); obbligo di scegliere una nuova password dopo una temporanea, applicato dal server; recupero con link per email di 1 ora, monouso, con limiti sulle richieste.

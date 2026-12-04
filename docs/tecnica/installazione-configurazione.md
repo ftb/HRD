@@ -12,7 +12,7 @@
 CREATE DATABASE app_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-Usare un database dedicato: `drizzle-kit push` e il seed lavorano sulle tabelle dell'applicazione e il seed **svuota tutte le tabelle** (vedere sotto).
+Usare un database dedicato: le migrazioni e il seed lavorano sulle tabelle dell'applicazione e il seed **svuota tutte le tabelle** (vedere sotto).
 
 ## 2. Variabili d'ambiente
 
@@ -40,13 +40,13 @@ Creare un file `.env` nella radice del progetto (non va committato).
 
 ## 3. Tabelle
 
-`drizzle.config.json` contiene una **copia propria** dell'URL del database (drizzle-kit non legge `.env`). Tenerla allineata a `DATABASE_URL`, poi:
+`drizzle.config.ts` legge lo stesso `DATABASE_URL` dell'app (dall'ambiente o da `.env`), quindi non c'è più un URL da tenere allineato. Poi:
 
 ```bash
-npx drizzle-kit push
+npm run db:migrate
 ```
 
-Il comando crea o aggiorna le tabelle partendo da `src/db/schema.ts`. Non usare `--force` su un database che contiene tabelle non dell'applicazione: potrebbe eliminarle.
+Il comando applica le migrazioni di `drizzle/` al database: su un database vuoto crea tutte le tabelle, su uno esistente applica solo quelle mancanti. Si esegue a ogni aggiornamento del codice, prima di avviare la nuova versione. Per un database creato in passato con `drizzle-kit push` vedere "Database già creato con `push`" in [database.md](database.md).
 
 ## 4. Avvio
 
@@ -102,4 +102,5 @@ Password: `password123` (o il valore di `SEED_DEMO_PASSWORD`).
 - Il sito servito solo in HTTPS: in produzione il cookie di sessione ha l'attributo `Secure`.
 - Database con utente dedicato e permessi limitati a `app_db`.
 - `AUDIT_ARCHIVE_DIR` su un percorso assoluto scrivibile dall'app, incluso nel backup, con una regola su quanto tenere i file più vecchi.
+- `npm run db:migrate` eseguito sul database prima di avviare la nuova versione (dopo un backup).
 - Backup del database (l'applicazione non ne fa).

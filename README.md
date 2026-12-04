@@ -14,12 +14,14 @@ Set the connection string in `.env` (used by the app):
 DATABASE_URL=mysql://user:password@127.0.0.1:3306/app_db
 ```
 
-`drizzle.config.json` holds its own copy of the URL for drizzle-kit; keep it in sync, then create the tables and, for development, seed demo data:
+drizzle-kit reads the same `DATABASE_URL` (from the environment or `.env`). Create the tables with the migrations in `drizzle/` and, for development, seed demo data:
 
 ```bash
-npx drizzle-kit push
+npm run db:migrate
 npm run dev          # then: curl -X POST http://localhost:3000/api/seed
 ```
+
+After editing `src/db/schema.ts`, run `npm run db:generate` and commit the new file in `drizzle/` (a unit test fails if you forget). A database created earlier with `drizzle-kit push` needs `npm run db:baseline` once: see docs/tecnica/database.md.
 
 Seeding in production requires `ALLOW_SEED=true` and `SEED_DEMO_PASSWORD`; set `SESSION_SECRET` (32+ characters) for sessions.
 
