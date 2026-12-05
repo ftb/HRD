@@ -1,0 +1,73 @@
+# Example deployment: database, migration job, N instances of the app, reverse proxy.
+#   cp .env.example .env     (and fill it in)
+#   docker compose up -d --build
+# The site answers on http://localhost:8080. Instances: APP_REPLICAS (default 3).
+name: hrd
+
+services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--max-connections=${DB_MAX_CONNECTIONS:-200}"]
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-hrd}
+      MARIADB_USER: ${DB_USER:-hrd}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Runs once per deployment and exits. The instances start only after it succeeded.
+  migrate:
+    build: .
+    image: hrd:local
+    command: ["node", "scripts/db-migrate.mjs"]
+    environment:
+      DATABASE_URL: mysql://${DB_USER:-hrd}:${DB_PASSWORD}@db:3306/${DB_NAME:-hrd}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    image: hrd:local
+    env_file: .env
+    environment:
+      DATABASE_URL: mysql://${DB_USER:-hrd}:${DB_PASSWORD}@db:3306/${DB_NAME:-hrd}
+      CLIENT_IP_HEADER: x-forwarded-for
+      TRUSTED_PROXY_HOPS: "1"
+      LOG_FORMAT: json
+    volumes:
+      - audit-archive:/data/audit-archive
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    deploy:
+      replicas: ${APP_REPLICAS:-3}
+    init: true
+    stop_grace_period: 30s
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  proxy:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./docker/hrd-proxy.conf:/etc/nginx/hrd-proxy.conf:ro
+    depends_on:
+      - app
+
+volumes:
+  db-data:
+  audit-archive:
