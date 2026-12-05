@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { NextRequest, NextResponse } from "next/server";
 import { requireSession } from "@/lib/auth-check";
 import { listSessions, revokeAllSessions } from "@/lib/sessions";
@@ -11,7 +12,7 @@ export async function GET(req: NextRequest) {
     const { session } = auth;
     return NextResponse.json({ sessions: await listSessions(session.uid, session.sessionId) });
   } catch (error: unknown) {
-    console.error("Error listing sessions:", error);
+    logger.error("Error listing sessions", error);
     return NextResponse.json({ error: "Internal error" }, { status: 500 });
   }
 }
@@ -26,7 +27,7 @@ export async function DELETE(req: NextRequest) {
     if (revoked > 0) await recordAudit(session, "session.revoked_all", "employee", session.uid, { reason: "self", count: revoked });
     return NextResponse.json({ revoked });
   } catch (error: unknown) {
-    console.error("Error revoking sessions:", error);
+    logger.error("Error revoking sessions", error);
     return NextResponse.json({ error: "Internal error" }, { status: 500 });
   }
 }

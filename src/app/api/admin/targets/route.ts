@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { auditFromRequest } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
@@ -14,7 +15,7 @@ export async function GET(req: NextRequest) {
     const list = await db.select().from(targetRoles).orderBy(desc(targetRoles.id));
     return NextResponse.json(list);
   } catch (error: unknown) {
-    console.error("Error fetching target roles:", error);
+    logger.error("Error fetching target roles", error);
     const message = error instanceof Error ? error.message : "Internal error";
     return NextResponse.json({ error: message }, { status: 500 });
   }
@@ -63,7 +64,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(created, { status: 201 });
   } catch (error: unknown) {
-    console.error("Error creating target role:", error);
+    logger.error("Error creating target role", error);
     const message = error instanceof Error ? error.message : "Internal error";
     return NextResponse.json({ error: message }, { status: 500 });
   }

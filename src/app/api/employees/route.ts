@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { insertReturning } from "@/db/helpers";
@@ -57,7 +58,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json(result);
   } catch (error: unknown) {
-    console.error("Error fetching employees:", error);
+    logger.error("Error fetching employees", error);
     const message = error instanceof Error ? error.message : "Internal error";
     return NextResponse.json({ error: message }, { status: 500 });
   }
@@ -124,7 +125,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(temporaryPassword ? { ...newEmp, temporaryPassword } : newEmp, { status: 201 });
   } catch (error: unknown) {
-    console.error("Error creating employee:", error);
+    logger.error("Error creating employee", error);
     const message = error instanceof Error ? error.message : "Internal error";
     return NextResponse.json({ error: message }, { status: 500 });
   }

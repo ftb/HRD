@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { auditFromRequest } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
@@ -60,7 +61,7 @@ export async function PATCH(
 
     return NextResponse.json(updated);
   } catch (error: unknown) {
-    console.error("Error updating course:", error);
+    logger.error("Error updating course", error);
     const message = error instanceof Error ? error.message : "Internal error";
     return NextResponse.json({ error: message }, { status: 500 });
   }
@@ -87,7 +88,7 @@ export async function DELETE(
 
     return NextResponse.json({ success: true, message: "Course deleted" });
   } catch (error: unknown) {
-    console.error("Error deleting course:", error);
+    logger.error("Error deleting course", error);
     const message = error instanceof Error ? error.message : "Internal error";
     return NextResponse.json({ error: message }, { status: 500 });
   }

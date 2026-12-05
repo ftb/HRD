@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { NextRequest, NextResponse } from "next/server";
 import { requireSession } from "@/lib/auth-check";
 import { revokeSession } from "@/lib/sessions";
@@ -24,7 +25,7 @@ export async function DELETE(req: NextRequest, context: { params: Promise<{ sess
     if (sessionId === session.sessionId) clearSessionCookie(res);
     return res;
   } catch (error: unknown) {
-    console.error("Error revoking session:", error);
+    logger.error("Error revoking session", error);
     return NextResponse.json({ error: "Internal error" }, { status: 500 });
   }
 }

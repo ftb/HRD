@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { pool } from "@/db";
 import { LOCK_MS } from "@/lib/login-throttle";
 
@@ -69,9 +70,9 @@ export function startCleanup(): void {
     try {
       const r = await cleanupExpired();
       const removed = r.sessions + r.resetTokens + r.throttle;
-      if (removed > 0) console.log(`Cleanup: ${r.sessions} sessions, ${r.resetTokens} reset links, ${r.throttle} login counters removed`);
+      if (removed > 0) logger.info("Cleanup of expired rows", { sessions: r.sessions, resetLinks: r.resetTokens, loginCounters: r.throttle });
     } catch (err) {
-      console.error("Cleanup of expired rows failed (they stay until the next run):", err);
+      logger.error("Cleanup of expired rows failed (they stay until the next run)", err);
     }
   };
   const firstIn = 3 * 60 * 1000 + Math.floor(Math.random() * 5 * 60 * 1000);

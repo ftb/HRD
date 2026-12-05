@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { NextRequest } from "next/server";
 import { asc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
@@ -55,7 +56,7 @@ export async function GET(req: NextRequest) {
       Resources: rows.map(toResource),
     });
   } catch (err) {
-    console.error("SCIM list failed:", err);
+    logger.error("SCIM list failed", err);
     return scimError(500, "Internal error");
   }
 }
@@ -71,7 +72,7 @@ export async function POST(req: NextRequest) {
     if (!result.ok) return result.response;
     return scimJson(toResource(result.user), 201);
   } catch (err) {
-    console.error("SCIM create failed:", err);
+    logger.error("SCIM create failed", err);
     return scimError(500, "Internal error");
   }
 }

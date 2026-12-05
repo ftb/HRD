@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { auditFromRequest, recordAudit } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
@@ -149,7 +150,7 @@ export async function GET(
       competencies: userCompetencies,
     });
   } catch (error: unknown) {
-    console.error("Error fetching plan detail:", error);
+    logger.error("Error fetching plan detail", error);
     const message = error instanceof Error ? error.message : "Internal error";
     return NextResponse.json({ error: message }, { status: 500 });
   }
@@ -223,7 +224,7 @@ export async function PATCH(
 
     return NextResponse.json(updated);
   } catch (error: unknown) {
-    console.error("Error updating plan:", error);
+    logger.error("Error updating plan", error);
     const message = error instanceof Error ? error.message : "Internal error";
     return NextResponse.json({ error: message }, { status: 500 });
   }
@@ -249,7 +250,7 @@ export async function DELETE(
 
     return NextResponse.json({ success: true, message: "Plan deleted" });
   } catch (error: unknown) {
-    console.error("Error deleting plan:", error);
+    logger.error("Error deleting plan", error);
     const message = error instanceof Error ? error.message : "Internal error";
     return NextResponse.json({ error: message }, { status: 500 });
   }

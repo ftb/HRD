@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { auditFromRequest, recordAudit } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
@@ -84,7 +85,7 @@ export async function POST(
     await recordAudit(session, "review.create", "review", newReview.id, { planId });
     return NextResponse.json(newReview, { status: 201 });
   } catch (error: unknown) {
-    console.error("Error creating review:", error);
+    logger.error("Error creating review", error);
     const message = error instanceof Error ? error.message : "Internal error";
     return NextResponse.json({ error: message }, { status: 500 });
   }

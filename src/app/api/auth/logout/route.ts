@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -17,14 +18,14 @@ export async function POST(req: NextRequest) {
   const session = readSession(req);
   let redirect: string | null = null;
   if (session) {
-    await endSessionBySid(session.sid).catch((err) => console.error("Logout failed:", err));
+    await endSessionBySid(session.sid).catch((err) => logger.error("Logout failed", err));
     const cfg = ssoConfig();
     if (cfg?.logoutAtIdp) {
       try {
         const [identity] = await db.select({ id: ssoIdentities.id }).from(ssoIdentities).where(eq(ssoIdentities.employeeId, session.uid)).limit(1);
         if (identity) redirect = logoutUrl(cfg, await discover(cfg), `${appBaseUrl()}/login`);
       } catch (err) {
-        console.error("Could not build the identity provider logout address:", err);
+        logger.error("Could not build the identity provider logout address", err);
       }
     }
   }

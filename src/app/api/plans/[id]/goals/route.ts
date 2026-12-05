@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { auditFromRequest, recordAudit } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
@@ -72,7 +73,7 @@ export async function POST(
     await auditFromRequest(req, "goal.create", "goal", newGoal.id, { planId });
     return NextResponse.json(newGoal, { status: 201 });
   } catch (error: unknown) {
-    console.error("Error adding goal:", error);
+    logger.error("Error adding goal", error);
     const message = error instanceof Error ? error.message : "Internal error";
     return NextResponse.json({ error: message }, { status: 500 });
   }

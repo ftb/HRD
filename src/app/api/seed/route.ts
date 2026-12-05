@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { auditFromRequest, recordAudit } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { count } from "drizzle-orm";
@@ -37,7 +38,7 @@ export async function POST(req: NextRequest) {
         { status: 409 }
       );
     }
-    console.error("Seeding failed:", error);
+    logger.error("Seeding failed", error);
     return NextResponse.json({ success: false, error: "Seeding failed" }, { status: 500 });
   }
 }
