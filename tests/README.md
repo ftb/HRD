@@ -39,7 +39,8 @@ TEST_SSO=1 TEST_BASE_URL=http://localhost:3100 npm run test:e2e
 
 # modalità "sso" (solo Microsoft; password solo per l'amministratore locale), con uscita anche da Entra
 env $COMMON AUTH_MODE=sso OIDC_LOGOUT_AT_IDP=true npm run dev -- -p 3100
-TEST_SSO=1 TEST_AUTH_MODE=sso TEST_LOGOUT_AT_IDP=1 TEST_BASE_URL=http://localhost:3100 npm run test:api
+# solo i file di SSO e SCIM: le altre suite accedono con la password, che in questa modalità è rifiutata (è voluto)
+TEST_SSO=1 TEST_AUTH_MODE=sso TEST_LOGOUT_AT_IDP=1 TEST_BASE_URL=http://localhost:3100 npx vitest run --config vitest.api.config.ts tests/api/sso.test.ts tests/api/scim.test.ts
 ```
 
 Senza `TEST_SSO=1` quei test sono saltati e, con l'app avviata normalmente (senza `AUTH_MODE` né `SCIM_TOKEN`), girano i controlli che SSO e SCIM non siano raggiungibili.
