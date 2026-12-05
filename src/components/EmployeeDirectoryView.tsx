@@ -232,6 +232,11 @@ export function EmployeeDirectoryView({
                         <span className="text-[10px] text-slate-400 font-medium">
                           {emp.level}
                         </span>
+                        {emp.deactivatedAt != null && (
+                          <span data-testid="deactivated-badge" className="text-[10px] font-semibold px-2 py-0.5 rounded bg-rose-50 text-rose-700">
+                            {t.accountDeactivatedBadge}
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>

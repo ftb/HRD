@@ -10,6 +10,7 @@ Prima stesura. Descrive l'applicazione così com'è nel codice; dove una cosa è
 | [Installazione e configurazione](tecnica/installazione-configurazione.md) | Requisiti, database, variabili d'ambiente, avvio, seed, produzione |
 | [Database](tecnica/database.md) | Tabelle, relazioni, convenzioni e note su MariaDB |
 | [API](tecnica/api.md) | Tutti gli endpoint con chi può usarli |
+| [Accesso con Microsoft e SCIM](tecnica/sso-scim.md) | Come funzionano SSO (Entra ID, OpenID Connect) e provisioning SCIM, modalità `AUTH_MODE`, configurazione passo per passo in Entra, operazioni e limiti |
 | [Sicurezza e permessi](tecnica/sicurezza-permessi.md) | Autenticazione, sessione, ruoli, matrice dei permessi sui piani |
 | [Test, qualità e limiti noti](tecnica/test-e-manutenzione.md) | Come eseguire i test, cosa coprono, limiti e punti aperti |
 

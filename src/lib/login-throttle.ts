@@ -30,8 +30,11 @@ export function ipPolicy(): Policy {
 export const FORGOT_EMAIL_POLICY: Policy = { max: 3, lockMs: LOCK_MS };
 export const FORGOT_IP_POLICY: Policy = { max: 10, lockMs: LOCK_MS };
 
+/** SCIM requests with a wrong token, per IP address: 10 per hour. */
+export const SCIM_IP_POLICY: Policy = { max: 10, lockMs: LOCK_MS };
+
 /** Counters live in one table; the scope keeps an email typed by an attacker from colliding with another kind of key. */
-export type Scope = "account" | "ip" | "forgot-email" | "forgot-ip";
+export type Scope = "account" | "ip" | "forgot-email" | "forgot-ip" | "scim-ip";
 
 export function scopedKey(scope: Scope, value: string): string {
   return createHash("sha256").update(`${scope}\0${value.trim().toLowerCase()}`).digest("hex");

@@ -62,6 +62,19 @@ function signatureMatches(payload: string, signature: string): boolean {
   return ok;
 }
 
+/**
+ * Signs a short-lived value that is not a session (for example the single-sign-on state cookie) with the same
+ * secrets. The purpose is mixed into what is signed, so such a value can never be passed off as a session cookie
+ * or as a value of another kind.
+ */
+export function signForPurpose(purpose: string, value: string): string {
+  return signWith(getSecret(), `${purpose}\0${value}`);
+}
+
+export function verifyForPurpose(purpose: string, value: string, signature: string): boolean {
+  return signatureMatches(`${purpose}\0${value}`, signature);
+}
+
 function encodeSession(data: SessionData): string {
   const payload = Buffer.from(JSON.stringify(data)).toString("base64url");
   return `${payload}.${sign(payload)}`;

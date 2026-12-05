@@ -4,9 +4,10 @@ import { employees, departments } from "@/db/schema";
 import { SessionData } from "@/lib/session";
 import { isPrivilegedRole } from "@/lib/auth-check";
 
-const { password: _password, ...employeeColumns } = getTableColumns(employees);
+// The identity provider's id for the person (scimExternalId) is as little the client's business as the password.
+const { password: _password, scimExternalId: _scimExternalId, ...employeeColumns } = getTableColumns(employees);
 
-/** Every employee column except the password hash, plus the department name and code. */
+/** Every employee column except the password hash and the identity provider's id, plus the department name and code. */
 export const employeePublicSelect = {
   ...employeeColumns,
   departmentName: departments.name,

@@ -9,6 +9,7 @@ import { hashPassword } from "@/lib/password";
 import { clearThrottle } from "@/lib/login-throttle";
 import { recordAudit } from "@/lib/audit";
 import { revokeAllSessions } from "@/lib/sessions";
+import { passwordAllowedFor } from "@/lib/auth-mode";
 
 /**
  * Password recovery without email: an administrator (for anyone) or an HR director (for people who are
@@ -35,6 +36,10 @@ export async function POST(req: NextRequest, context: { params: Promise<{ id: st
 
     if (!canSetPasswordOf(session, target)) {
       return NextResponse.json({ error: "Forbidden: only an administrator can reset this password" }, { status: 403 });
+    }
+
+    if (!passwordAllowedFor(target.email)) {
+      return NextResponse.json({ error: "Passwords are managed by single sign-on for this account.", code: "SSO_ONLY" }, { status: 409 });
     }
 
     const temporaryPassword = randomBytes(12).toString("base64url");

@@ -9,6 +9,8 @@
 - **Il ruolo non si fida del cookie.** A ogni richiesta `requireSession` rilegge ruolo ed esistenza dell'utente dal database. Declassare un utente ha effetto alla richiesta successiva; un utente cancellato riceve 401.
 - **Cambio password e sessioni**: cambiare la propria password chiude tutte le altre sessioni (quella in uso resta); un reset da HR/administrator, una password impostata da altri e il recupero via email chiudono tutte le sessioni della persona. Anche il ricaricamento dei dati demo (seed) le cancella.
 
+- **Accesso aziendale (SSO)**: con `AUTH_MODE=both|sso` l'accesso può avvenire con Microsoft Entra ID (OpenID Connect, codice + PKCE, token verificato per firma, emittente, destinatario, scadenza, nonce e tenant). L'identità è l'object id di Entra; l'email non basta a riconoscere una persona già collegata. Una persona disattivata dal provider (SCIM) ha le sessioni chiuse e non può rientrare, né con SSO né con la password. In modalità `sso` le password sono rifiutate (e il recupero e il reset non fanno nulla) salvo per `SSO_LOCAL_ADMIN_EMAILS`. SCIM non può assegnare ruoli e non cancella. Dettagli in [sso-scim.md](sso-scim.md).
+
 ## Ruoli
 
 | Ruolo | Significato |

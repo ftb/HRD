@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import { Client } from "./helpers";
+import { SSO_ENABLED } from "./mock-idp";
+
+// Without AUTH_MODE / SCIM_TOKEN in the environment (the default) nothing of single sign-on or SCIM is reachable.
+const suite = SSO_ENABLED ? describe.skip : describe;
+
+suite("single sign-on and SCIM turned off (default)", () => {
+  it("the sign-in page is told not to offer single sign-on", async () => {
+    const { body } = await new Client().get("/api/auth/config");
+    expect(body).toMatchObject({ ssoEnabled: false, passwordPrimary: true, mode: "password" });
+  });
+
+  it("starting a single sign-on sends the browser back to the sign-in page with a reason", async () => {
+    const res = await new Client().get("/api/auth/sso/login");
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toMatch(/\/login\?sso_error=not_configured$/);
+    const cb = await new Client().get("/api/auth/sso/callback?code=x&state=y");
+    expect(cb.headers.get("location")).toMatch(/sso_error=not_configured$/);
+  });
+
+  it("SCIM does not exist: 404 even with a bearer token", async () => {
+    const c = new Client();
+    c.setHeader("authorization", "Bearer " + "z".repeat(40));
+    expect((await c.get("/api/scim/v2/Users")).status).toBe(404);
+    expect((await c.post("/api/scim/v2/Users", { userName: "a@b.it", displayName: "A" })).status).toBe(404);
+  });
+});

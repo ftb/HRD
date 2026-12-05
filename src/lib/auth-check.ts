@@ -39,11 +39,12 @@ export async function requireSession(
   }
 
   const [user] = await db
-    .select({ role: employees.role, mustChangePassword: employees.mustChangePassword })
+    .select({ role: employees.role, mustChangePassword: employees.mustChangePassword, deactivatedAt: employees.deactivatedAt })
     .from(employees)
     .where(eq(employees.id, cookie.uid));
 
-  if (!user) {
+  // Switched off by the identity provider: out at once, even if a session row survived.
+  if (!user || user.deactivatedAt !== null) {
     const response = NextResponse.json({ error: "Authentication required" }, { status: 401 });
     clearSessionCookie(response);
     return { response };

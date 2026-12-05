@@ -31,6 +31,30 @@ export default function LoginPage() {
   const [demoPassword, setDemoPassword] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  // Single sign-on: whether to offer it, and whether the password form is the main way in or only for local administrators.
+  const [sso, setSso] = useState<{ ssoEnabled: boolean; passwordPrimary: boolean } | null>(null);
+  const [showPasswordForm, setShowPasswordForm] = useState<boolean>(false);
+
+  useEffect(() => {
+    fetch("/api/auth/config")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((c) => setSso(c ? { ssoEnabled: !!c.ssoEnabled, passwordPrimary: !!c.passwordPrimary } : { ssoEnabled: false, passwordPrimary: true }))
+      .catch(() => setSso({ ssoEnabled: false, passwordPrimary: true }))
+      .finally(() => {
+        // The identity provider sends the browser back here with the reason when a sign-in did not go through.
+        const code = new URLSearchParams(window.location.search).get("sso_error");
+        if (!code) return;
+        setError(
+          code === "deactivated"
+            ? t.ssoErrDeactivated
+            : ["no_account", "email_missing", "domain_not_allowed", "identity_conflict"].includes(code)
+              ? t.ssoErrNoAccount
+              : t.ssoErrGeneric
+        );
+      });
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // The demo password comes from the server (it answers only in demo mode), not from the client bundle.
   useEffect(() => {
@@ -202,6 +226,37 @@ export default function LoginPage() {
               </div>
             )}
 
+            {sso?.ssoEnabled && (
+              <a
+                href="/api/auth/sso/login"
+                data-testid="sso-login"
+                className="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <svg viewBox="0 0 21 21" className="w-4 h-4" aria-hidden="true">
+                  <rect x="1" y="1" width="9" height="9" fill="#f25022" />
+                  <rect x="11" y="1" width="9" height="9" fill="#7fba00" />
+                  <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />
+                  <rect x="11" y="11" width="9" height="9" fill="#ffb900" />
+                </svg>
+                <span>{t.ssoSignInBtn}</span>
+              </a>
+            )}
+
+            {sso?.ssoEnabled && !sso.passwordPrimary && !showPasswordForm && (
+              <div className="text-center">
+                <button
+                  type="button"
+                  data-testid="sso-local-admin"
+                  onClick={() => setShowPasswordForm(true)}
+                  className="text-xs text-indigo-600 font-semibold hover:underline cursor-pointer"
+                >
+                  {t.ssoLocalAdminToggle}
+                </button>
+              </div>
+            )}
+
+            {sso && (!sso.ssoEnabled || sso.passwordPrimary || showPasswordForm) && (
+            <>
             <form onSubmit={handleManualLogin} className="space-y-4 text-xs">
               <div>
                 <label className="block font-semibold text-slate-700 mb-1.5">{t.corporateEmail}</label>
@@ -256,6 +311,8 @@ export default function LoginPage() {
                 {t.forgotPasswordLink}
               </a>
             </div>
+            </>
+            )}
 
             <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
               <span>Security Level: Enterprise SSO</span>

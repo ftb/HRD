@@ -21,7 +21,7 @@ Le tabelle `system_settings`, `training_courses`, `career_blueprints` e `target_
 | Tabella | Scopo | Campi principali |
 |---|---|---|
 | `departments` | Aree aziendali | `name`, `code` (univoco), `budget` (default 25000), `description`, `icon` |
-| `employees` | Persone e account | `name`, `email` (univoca), `password` (hash scrypt), `must_change_password` (vero dopo una password temporanea), `role`, `preferred_language`, `department_id`, `title`, `level`, `manager_id` (chi ha i poteri di manager), `manager_name` (solo etichetta da mostrare), dati del profilo e del CV, `status` |
+| `employees` | Persone e account | `name`, `email` (univoca), `password` (hash scrypt), `must_change_password` (vero dopo una password temporanea), `deactivated_at` (millisecondi dal 1970; valorizzato = disattivato dal provider, niente accesso, dati conservati), `scim_external_id` (id della persona nel provider, univoco; con Entra l'object id), `role`, `preferred_language`, `department_id`, `title`, `level`, `manager_id` (chi ha i poteri di manager), `manager_name` (solo etichetta da mostrare), dati del profilo e del CV, `status` |
 | `system_settings` | Impostazioni | `key` (univoca), `value`, `description` |
 | `competencies` | Quadro delle competenze | `name`, `category`, `description`, `benchmarks` |
 | `employee_competencies` | Valutazioni | `employee_id`, `competency_id`, `current_score` e `target_score` (1-5), `notes`, `last_assessed_date` |
@@ -34,6 +34,7 @@ Le tabelle `system_settings`, `training_courses`, `career_blueprints` e `target_
 | `password_reset_tokens` | Link di recupero password | `employee_id` (elimina in cascata), `token_hash` (SHA-256 del token, unico; il token non è salvato), `expires_at` (millisecondi dal 1970), `created_at` |
 | `login_throttle` | Blocchi e limiti (accessi per account e per IP, richieste di recupero) | `key` (SHA-256 di ambito + valore, ad esempio `account` + email o `ip` + indirizzo; chiave primaria), `attempts`, `first_attempt_at` e `locked_until` (millisecondi dal 1970). Non contiene email in chiaro. |
 | `sessions` | Sessioni aperte (una riga per accesso) | `employee_id` (elimina in cascata), `token_hash` (SHA-256 dell'id nel cookie, unico; l'id non è salvato), `created_at`, `last_seen_at` (aggiornato al massimo una volta al minuto), `expires_at` (millisecondi dal 1970), `user_agent`, `ip`. Cancellare una riga chiude la sessione subito. |
+| `sso_identities` | Collegamento tra un account e la persona nel provider di accesso | `employee_id` (elimina in cascata), `issuer`, `subject` (id della persona presso quel provider; univoci insieme; una sola identità per dipendente e provider), `created_at`, `last_login_at` (millisecondi dal 1970) |
 | `audit_log` | Registro delle attività | `created_at`, `actor_id`, `actor_name`, `action` (es. `plan.update`), `entity`, `entity_id`, `details` (JSON; mai password né testi liberi dei piani) |
 
 ## Valori ammessi
@@ -55,7 +56,7 @@ Sono stringhe libere nel database; il codice usa questi valori.
 
 - `employees.department_id`, `development_plans.employee_id`, `plan_goals.plan_id`, `plan_reviews.plan_id` e le chiavi di `employee_competencies` sono chiavi esterne con `ON DELETE CASCADE`: cancellare un dipartimento cancella i suoi dipendenti, e cancellare un dipendente cancella piani, obiettivi, review e valutazioni.
 - `employees.manager_id` **non** è una chiave esterna ed è **l'unico** legame che dà i poteri di manager (vedere [sicurezza-permessi.md](sicurezza-permessi.md)). `manager_name` è un'etichetta del tipo `"Sarah Jenkins (VP Engineering)"`: l'applicazione la scrive da sola quando si sceglie il manager e serve per mostrarlo nelle liste; con un manager esterno al sistema (per esempio il consiglio di amministrazione) resta un testo libero e non dà alcun accesso.
-- Le tabelle `login_throttle` e `audit_log` non hanno relazioni. Il seed le svuota insieme alle altre, e svuota anche `sessions` e `password_reset_tokens` (gli id dei dipendenti possono ripetersi dopo il ricaricamento: nulla di emesso per le vecchie righe deve restare valido).
+- Le tabelle `login_throttle` e `audit_log` non hanno relazioni. Il seed le svuota insieme alle altre, e svuota anche `sessions`, `password_reset_tokens` e `sso_identities` (gli id dei dipendenti possono ripetersi dopo il ricaricamento: nulla di emesso per le vecchie righe deve restare valido).
 
 ## Convenzioni
 

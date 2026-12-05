@@ -7,7 +7,7 @@ Tre livelli. Il dettaglio dei comandi e della preparazione dell'ambiente è in [
 | Livello | Comando | Cartella | Cosa copre |
 |---|---|---|---|
 | Unitari | `npm test` | `tests/unit` | Matrice dei permessi, regola "manager di", hash e verifica password, cookie di sessione, campi pubblici dei dipendenti, regole del blocco accessi. Non servono né app né database. |
-| API | `npm run test:api` | `tests/api` | Le API via HTTP, ruolo per ruolo: login e sessione, accessi anonimi, controllo accessi sulle sezioni riservate, blocco dopo 3 accessi falliti, sessioni e revoca immediata, limite per IP, password temporanea da cambiare, recupero via email, seed (anche concorrente), impostazioni e nome azienda, permessi su piani, obiettivi e review, manager per id, valutazioni, reimpostazione password, registro attività. |
+| API | `npm run test:api` | `tests/api` | Le API via HTTP, ruolo per ruolo: login e sessione, accessi anonimi, controllo accessi sulle sezioni riservate, blocco dopo 3 accessi falliti, sessioni e revoca immediata, limite per IP, password temporanea da cambiare, recupero via email, seed (anche concorrente), impostazioni e nome azienda, permessi su piani, obiettivi e review, manager per id, valutazioni, reimpostazione password, registro attività; con `TEST_SSO=1` anche accesso con Microsoft e SCIM contro un provider finto (vedere sotto). |
 | End-to-end | `npm run test:e2e` | `tests/e2e` | Browser reale (Playwright/Chromium): pulsanti dei piani coerenti con i permessi, navigazione per ruolo, logo e profilo, cursore sui comandi cliccabili, cambio del nome azienda, messaggio di blocco al login, "Password dimenticata?", cambio password obbligato, reimpostazione password, scelta del manager, registro attività. |
 
 Controlli statici: `npm run lint` e `npm run typecheck`.
@@ -29,6 +29,12 @@ Controlli statici: `npm run lint` e `npm run typecheck`.
 2. `npm run db:generate`: scrive la migrazione in `drizzle/`. Leggere il file SQL (soprattutto se elimina o cambia il tipo di una colonna: su un database con dati può perdere informazioni) e committarlo con la modifica dello schema.
 3. `npm run db:migrate` per applicarla (sul database di `DATABASE_URL`; vedere [installazione-configurazione.md](installazione-configurazione.md)). Su un database con dati, prima un backup.
 4. Aggiornare [database.md](database.md) e i dati del seed se serve.
+
+### Provare accesso con Microsoft e SCIM nei test
+
+I test dell'accesso con Microsoft (`tests/api/sso.test.ts`, `scim.test.ts`, `tests/e2e/sso-login.spec.ts`) usano un **provider finto** (`tests/api/mock-idp.ts`: scoperta, chiavi, endpoint dei token con controllo di PKCE e segreto, token firmati anche in modo sbagliato apposta). Partono solo con `TEST_SSO=1` e l'app avviata contro di lui; senza, vengono saltati e girano invece i controlli "tutto spento di default" (`sso-off.test.ts`). Preparazione e comandi in [tests/README.md](../../tests/README.md). Riavviare l'app tra una serie di test e l'altra: tiene in memoria le chiavi del provider (e il documento di scoperta per un'ora).
+
+Il provider finto non sostituisce una prova su un tenant Entra vero: vedere "Limiti noti" in [sso-scim.md](sso-scim.md).
 
 ### Archivio del registro attività
 

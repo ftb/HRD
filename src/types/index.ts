@@ -56,6 +56,8 @@ export interface Employee {
   email: string;
   role?: RoleType;
   mustChangePassword?: boolean;
+  /** Epoch ms when the identity provider switched the account off; null/absent = active. */
+  deactivatedAt?: number | null;
   preferredLanguage?: SupportedLocale;
   departmentId: number | null;
   departmentName?: string | null;

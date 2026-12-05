@@ -39,6 +39,17 @@ Creare un file `.env` nella radice del progetto (non va committato).
 | `AUDIT_RETENTION_MONTHS` | no | Mesi in cui le voci del registro attività restano nella tabella; poi vengono archiviate su file e tolte (default 3; `0` = non archiviare mai). |
 | `AUDIT_ARCHIVE_DIR` | in produzione, consigliata | Cartella dei file d'archivio del registro (default `./audit-archive`). Percorso assoluto, fuori dall'app, con backup; l'utente dell'app deve poterci scrivere. |
 | `LOGIN_IP_MAX_ATTEMPTS` | no | Accessi falliti ammessi per IP prima del blocco di 1 ora (default 20, minimo 3). |
+| `AUTH_MODE` | no | `password` (default), `both` o `sso`: come si accede. Con `sso` le password funzionano solo per `SSO_LOCAL_ADMIN_EMAILS`. Un valore diverso blocca l'avvio. Vedere [sso-scim.md](sso-scim.md). |
+| `OIDC_TENANT_ID` | con `AUTH_MODE` ≠ `password` | ID directory (tenant) di Microsoft Entra: da qui l'emittente `https://login.microsoftonline.com/<tenant>/v2.0`; il token deve essere di quel tenant. |
+| `OIDC_ISSUER` | alternativa a `OIDC_TENANT_ID` | Emittente di un altro provider OIDC (https; `http://localhost` solo fuori produzione). |
+| `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | con `AUTH_MODE` ≠ `password` | Dati della registrazione app. L'indirizzo di ritorno da registrare è `APP_BASE_URL` + `/api/auth/sso/callback`. |
+| `SSO_LOCAL_ADMIN_EMAILS` | consigliata con `sso` | Email (separate da virgola) che possono ancora usare la password in modalità `sso`: gli amministratori d'emergenza. |
+| `SSO_LINK_BY_EMAIL` | no | Default `true`: al primo accesso la persona è abbinata all'account con la stessa email. `false`: solo identità già collegate o create da SCIM. |
+| `SSO_AUTO_PROVISION` | no | Default `false`. `true` crea un account `employee` al primo accesso di chi non ne ha. |
+| `SSO_ALLOWED_DOMAINS` | no | Domini email ammessi per abbinare o creare (es. `azienda.it,corp.azienda.it`). Vuoto = tutti. |
+| `OIDC_LOGOUT_AT_IDP` | no | `true`: il logout porta anche all'uscita da Entra. |
+| `SCIM_TOKEN` | per il provisioning | Token (32+ caratteri casuali) che Entra invia a `/api/scim/v2`. Senza, SCIM risponde 404. |
+| `SCIM_TOKEN_PREVIOUS` | solo durante una rotazione | Token precedenti ancora accettati. |
 | `NODE_ENV` | impostata da Next.js | `development`, `production` o `test`. Cambia i controlli sopra. |
 
 **Modalità demo.** Quando è attiva, la pagina di login precompila l'account di Alex Rivera con la password demo e mostra i pulsanti di accesso rapido con un clic per profilo. La password demo non è scritta nel codice del browser: la pagina la chiede a `GET /api/demo`, che risponde solo con la modalità demo attiva (404 altrimenti) e restituisce la password con cui è stato fatto il seed. Resta comunque vero che con la modalità demo attiva chiunque raggiunga il sito può entrare con qualsiasi profilo demo: **non attivarla su un sistema con dati reali**.
@@ -121,6 +132,7 @@ Pensato per circa 10.000 utenti e 6 o più istanze dell'app dietro un bilanciato
 - `DATABASE_SSL=on` (con `DATABASE_SSL_CA_FILE` se la CA è privata) quando il database non è sulla stessa macchina: in produzione, senza, l'app scrive un avviso all'avvio.
 - `DB_POOL_SIZE` scelto in modo che istanze × pool stia sotto `max_connections` del database.
 - `AUDIT_ARCHIVE_DIR` su un volume condiviso da tutte le istanze.
+- Accesso aziendale: `AUTH_MODE=sso`, `OIDC_*`, `SSO_LOCAL_ADMIN_EMAILS` (uno o due account d'emergenza con password lunga), `SCIM_TOKEN` per il provisioning; l'avviso "Sign-in configuration" nel log all'avvio deve mancare (vedere [sso-scim.md](sso-scim.md)).
 - `LOGIN_IP_MAX_ATTEMPTS` adeguato alle persone che escono dallo stesso indirizzo.
 - Il bilanciatore inoltra `Host` e l'IP del client; se cambia `Host`, impostare `APP_BASE_URL` (o `ALLOWED_ORIGINS`) con l'indirizzo pubblico, altrimenti le scritture dal browser sono rifiutate.
 - `AUDIT_ARCHIVE_DIR` su un percorso assoluto scrivibile dall'app, incluso nel backup, con una regola su quanto tenere i file più vecchi.

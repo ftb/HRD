@@ -177,7 +177,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const logout = () => {
     setUser(null);
-    fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    fetch("/api/auth/logout", { method: "POST" })
+      .then((r) => (r.ok ? r.json() : null))
+      // Single sign-on with sign-out at the identity provider: the server gives the address to go to.
+      .then((d) => {
+        if (d?.redirect && typeof d.redirect === "string") window.location.assign(d.redirect);
+      })
+      .catch(() => {});
   };
 
   const quickLoginAsPersona = async (email: string) => {

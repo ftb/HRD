@@ -12,6 +12,7 @@ import {
   resolveManager,
 } from "@/lib/employee-fields";
 import { hashPassword } from "@/lib/password";
+import { passwordAllowedFor } from "@/lib/auth-mode";
 import { recordAudit } from "@/lib/audit";
 
 export async function GET(req: NextRequest) {
@@ -93,16 +94,21 @@ export async function POST(req: NextRequest) {
 
     // Login looks emails up in lower case, so store them that way.
     const email = String(rawEmail).trim().toLowerCase();
-    // No default password: use the one supplied, or generate a temporary one shown once.
-    const temporaryPassword = password ? undefined : randomBytes(12).toString("base64url");
-    const passwordHash = await hashPassword(password ?? temporaryPassword!);
+    // With single sign-on only, the person signs in at the identity provider: the account gets a password nobody
+    // knows and nothing is handed out. Otherwise: the one supplied, or a temporary one shown once.
+    const ssoOnly = !passwordAllowedFor(email);
+    if (ssoOnly && password !== undefined) {
+      return NextResponse.json({ error: "Passwords are managed by single sign-on.", code: "SSO_ONLY" }, { status: 409 });
+    }
+    const temporaryPassword = ssoOnly || password ? undefined : randomBytes(12).toString("base64url");
+    const passwordHash = await hashPassword(ssoOnly ? randomBytes(32).toString("base64url") : (password ?? temporaryPassword!));
 
     const created = await insertReturning(employees, {
         name,
         email,
         password: passwordHash,
         // Set by HR, so temporary: the new employee chooses their own at the first sign-in.
-        mustChangePassword: true,
+        mustChangePassword: !ssoOnly,
         departmentId: departmentId ? parseInt(departmentId, 10) : null,
         title,
         level,

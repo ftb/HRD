@@ -1,7 +1,22 @@
 import { BASE, PASSWORD, USERS, Client } from "./helpers";
+import { SSO_ENABLED, startIdp, stopIdp } from "./mock-idp";
 
 /** Fails early with a readable message, then loads the demo data once so every run starts from the same state. */
 export default async function setup() {
+  // The stand-in identity provider lives for the whole run (TEST_SSO=1).
+  if (SSO_ENABLED) await startIdp();
+  try {
+    await prepare();
+  } catch (err) {
+    if (SSO_ENABLED) await stopIdp();
+    throw err;
+  }
+  return async () => {
+    if (SSO_ENABLED) await stopIdp();
+  };
+}
+
+async function prepare() {
   let health: Response;
   try {
     health = await fetch(`${BASE}/api/health`);

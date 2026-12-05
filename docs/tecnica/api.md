@@ -10,10 +10,13 @@ Legenda dei ruoli: **A** = administrator, **HR** = hr_director, **M** = manager,
 
 | Metodo e percorso | Chi | Descrizione |
 |---|---|---|
-| `POST /api/auth/login` | pubblico | Corpo `{ email, password }`. Risponde con `user` (senza password) e imposta il cookie (8 ore). 401 con lo stesso messaggio per password errata ed email inesistente. Dopo **3 tentativi falliti** sullo stesso account risponde **429** con `{ error, locked: true, retryAfterSeconds }` e l'intestazione `Retry-After`: il blocco dura 1 ora e rifiuta anche la password giusta. Vale anche per email inesistenti. Anche l'**indirizzo IP** è limitato: dopo 20 tentativi falliti (su account qualsiasi) risponde 429 allo stesso modo. Se l'account ha una password temporanea, `user.mustChangePassword` è `true`. |
+| `POST /api/auth/login` | pubblico | Corpo `{ email, password }`. Risponde con `user` (senza password) e imposta il cookie (8 ore). 401 con lo stesso messaggio per password errata ed email inesistente. Con `AUTH_MODE=sso` risponde **403** `{ code: "SSO_REQUIRED" }` per ogni indirizzo che non sia in `SSO_LOCAL_ADMIN_EMAILS`. Un account disattivato dal provider non entra (401 come per una password sbagliata). Dopo **3 tentativi falliti** sullo stesso account risponde **429** con `{ error, locked: true, retryAfterSeconds }` e l'intestazione `Retry-After`: il blocco dura 1 ora e rifiuta anche la password giusta. Vale anche per email inesistenti. Anche l'**indirizzo IP** è limitato: dopo 20 tentativi falliti (su account qualsiasi) risponde 429 allo stesso modo. Se l'account ha una password temporanea, `user.mustChangePassword` è `true`. |
 | `POST /api/auth/forgot-password` | pubblico | Corpo `{ email }`. Risponde **sempre** 200 con lo stesso messaggio, che l'account esista o no. Se esiste, invia per email un link valido 1 ora, monouso (`/reset-password?token=...`); una nuova richiesta annulla il link precedente. Limiti: 3 richieste all'ora per email e 10 per IP; oltre non viene inviato nulla (la risposta resta 200). |
 | `POST /api/auth/reset-password` | pubblico (con il token) | Corpo `{ token, password }` (minimo 8 caratteri). Imposta la nuova password, consuma il token, toglie blocco di accesso e obbligo di cambio. 400 se il token è sbagliato, scaduto o già usato. |
-| `POST /api/auth/logout` | chiunque | Cancella la sessione sul server e il cookie: una copia del cookie smette di funzionare. |
+| `POST /api/auth/logout` | chiunque | Cancella la sessione sul server e il cookie: una copia del cookie smette di funzionare. Con `OIDC_LOGOUT_AT_IDP=true`, per chi è entrato con SSO risponde anche `redirect` (l'indirizzo per uscire da Entra). |
+| `GET /api/auth/config` | pubblico | `{ ssoEnabled, passwordPrimary, mode }`: serve alla pagina di login per mostrare il pulsante Microsoft e, in modalità `sso`, nascondere il form della password. |
+| `GET /api/auth/sso/login` | pubblico | Avvia l'accesso con Microsoft: risponde 303 verso Entra e imposta il cookie `hrd_sso` (stato, nonce, PKCE; 10 minuti). Parametro facoltativo `login_hint`. Se SSO non è attivo torna a `/login?sso_error=not_configured`. |
+| `GET /api/auth/sso/callback` | pubblico (da Entra) | Indirizzo di ritorno. Verifica stato e token, trova l'account, apre la sessione e risponde 303 a `/`; in caso di errore 303 a `/login?sso_error=<motivo>` (`invalid_state`, `idp_denied`, `no_account`, `email_missing`, `domain_not_allowed`, `identity_conflict`, `deactivated`, `sso_failed`, `idp_unreachable`, `not_configured`). |
 | `GET /api/auth/me` | autenticato | Utente corrente; 401 se non c'è sessione o è stata revocata. |
 | `GET /api/auth/sessions` | autenticato | Le proprie sessioni: `{ sessions: [{ id, current, createdAt, lastSeenAt, expiresAt, userAgent, ip }] }`. Non contiene l'id del cookie. |
 | `DELETE /api/auth/sessions` | autenticato | Chiude tutte le **altre** sessioni proprie (resta questa). Risponde `{ revoked: n }`. |
@@ -87,7 +90,23 @@ Per ciascuno: `GET` elenco, `POST` crea, `PATCH /{id}` modifica, `DELETE /{id}` 
 |---|---|---|
 | `GET /api/admin/audit` | A, HR | Voci dalla più recente. Parametri: `limit` (1-200, predefinito 50), `before` (id di una voce, per le pagine successive), `action`, `entity`. Risponde con `entries`, `nextBefore` (`null` se non ce ne sono altre) e `retentionMonths` (mesi che le voci restano in tabella; `0` = mai archiviate). Le voci già archiviate su file non compaiono. |
 
-Ogni voce ha `createdAt`, `actorId`, `actorName`, `action`, `entity`, `entityId` e `details`. Azioni registrate: `login.success`, `login.failed`, `login.locked`, `plan.create|update|delete`, `goal.create|update|delete`, `review.create`, `assessment.create|update`, `employee.create|update|password_reset`, `setting.create|update`, `seed.run` e `create|update|delete` di `blueprint`, `target_role`, `competency`, `course`, `department`. Nei dettagli ci sono i nomi dei campi cambiati e, per i piani, il nuovo stato e le firme; mai password o testi liberi.
+Ogni voce ha `createdAt`, `actorId`, `actorName`, `action`, `entity`, `entityId` e `details`. Azioni registrate: `login.success`, `login.failed`, `login.locked`, `plan.create|update|delete`, `goal.create|update|delete`, `review.create`, `assessment.create|update`, `employee.create|update|password_reset`, `login.sso_denied`, `scim.user.create|update|deactivate|reactivate`, `scim.ip_blocked`, `setting.create|update`, `seed.run` e `create|update|delete` di `blueprint`, `target_role`, `competency`, `course`, `department`. Nei dettagli ci sono i nomi dei campi cambiati e, per i piani, il nuovo stato e le firme; mai password o testi liberi.
+
+## SCIM 2.0 (provisioning da Entra)
+
+Sotto `/api/scim/v2`, **senza** cookie: `Authorization: Bearer <SCIM_TOKEN>` (401 se manca o è sbagliato, 429 dopo 10 tentativi con token sbagliato dallo stesso IP, 404 se `SCIM_TOKEN` non è impostato). Risposte `application/scim+json`, errori nel formato SCIM (`schemas`, `status`, `scimType`, `detail`). Il CSRF del browser non si applica: non c'è cookie.
+
+| Metodo e percorso | Descrizione |
+|---|---|
+| `GET /ServiceProviderConfig`, `/ResourceTypes`, `/Schemas` | Descrizione del servizio (PATCH sì, filtri sì, bulk/ordinamento/cambio password no). |
+| `GET /Users` | Elenco con `startIndex`, `count` (max 200) e filtro `userName eq "..."`, `externalId eq "..."` o `id eq "..."`; altri filtri 400 `invalidFilter`. |
+| `POST /Users` | Crea un account con ruolo `employee`. Serve `userName` (email) e un nome (`displayName` o `name`). 409 `uniqueness` se email o `externalId` esistono già. |
+| `GET /Users/{id}` | `id` = id del dipendente. |
+| `PUT /Users/{id}` | Aggiorna gli attributi presenti; quelli assenti restano com'erano. |
+| `PATCH /Users/{id}` | `Operations` `add`/`replace`/`remove` (anche con la lettera maiuscola, con o senza `path`, booleani come stringa `"False"`, come li scrive Entra). |
+| `DELETE /Users/{id}` | **Disattiva** l'account (204), non lo cancella. |
+
+Attributi usati: `userName`, `externalId`, `displayName`, `name.*`, `title`, `phoneNumbers`, `preferredLanguage`, `active`, e dell'estensione enterprise `department` (nome o codice di un reparto esistente) e `manager.value` (id di un dipendente). Il ruolo non si imposta da qui. Gli altri attributi sono accettati e ignorati. Dettagli in [sso-scim.md](sso-scim.md).
 
 ## Seed
 

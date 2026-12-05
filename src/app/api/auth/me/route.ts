@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
       .leftJoin(departments, eq(employees.departmentId, departments.id))
       .where(eq(employees.id, session.uid));
 
-    if (!user) {
+    if (!user || user.deactivatedAt !== null) {
       const res = NextResponse.json({ error: "Not authenticated" }, { status: 401 });
       clearSessionCookie(res);
       return res;
