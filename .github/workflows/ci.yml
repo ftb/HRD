@@ -1,0 +1,161 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "22"
+  DATABASE_URL: mysql://root:root@127.0.0.1:3306/hrd_test
+
+jobs:
+  checks:
+    name: Typecheck, lint, unit tests, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      # Production dependencies only: that is what runs for the users.
+      - run: npm audit --omit=dev --audit-level=high
+
+  api:
+    name: API tests (${{ matrix.mode }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # plain: AUTH_MODE unset (the default); both: password and Microsoft; sso: Microsoft only.
+        mode: [plain, both, sso]
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: hrd_test
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run db:migrate
+      - run: scripts/ci-start-app.sh ${{ matrix.mode }}
+      - name: Tests
+        env:
+          TEST_BASE_URL: http://localhost:3100
+          TEST_METRICS_TOKEN: ci-metrics-token-ci-metrics-token-0123456789
+        run: |
+          case "${{ matrix.mode }}" in
+            plain) npm run test:api ;;
+            both) TEST_SSO=1 npm run test:api ;;
+            # Only the SSO and SCIM files: the other suites sign in with a password, which this mode refuses on purpose.
+            sso) TEST_SSO=1 TEST_AUTH_MODE=sso TEST_LOGOUT_AT_IDP=1 npx vitest run --config vitest.api.config.ts tests/api/sso.test.ts tests/api/scim.test.ts ;;
+          esac
+      - name: App log
+        if: failure()
+        run: tail -100 /tmp/app.log
+
+  e2e:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: hrd_test
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run db:migrate
+      - run: scripts/ci-start-app.sh both
+      - run: npm run test:e2e
+        env:
+          TEST_BASE_URL: http://localhost:3100
+          TEST_SSO: "1"
+      - name: App log
+        if: failure()
+        run: tail -100 /tmp/app.log
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: test-results
+          retention-days: 7
+
+  docker:
+    name: Docker image and compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Settings for the example deployment
+        run: |
+          cat > .env <<ENV
+          DB_PASSWORD=ci-db-password
+          DB_ROOT_PASSWORD=ci-db-root-password
+          SESSION_SECRET=$(openssl rand -hex 32)
+          APP_BASE_URL=http://localhost:8080
+          METRICS_TOKEN=$(openssl rand -hex 32)
+          ENV
+      - name: Build and start (database, migration, 3 instances, proxy)
+        run: docker compose up -d --build --wait --wait-timeout 240
+      - name: The site answers through the proxy, from more than one instance
+        run: |
+          curl -sf http://localhost:8080/api/health/live
+          curl -sf http://localhost:8080/api/health
+          curl -sfI http://localhost:8080/login | grep -i "content-security-policy"
+          # The metrics are not on the public address.
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/metrics)" = 404
+          test "$(docker compose ps --status running --format '{{.Name}}' app | wc -l)" -ge 3
+          for _ in $(seq 1 30); do curl -s -o /dev/null http://localhost:8080/api/health/live; done
+          # Every instance answered something, and each log line is one JSON object.
+          docker compose logs --no-log-prefix app | grep -c '^{' || true
+      - name: Metrics of one instance, on the internal network
+        run: |
+          docker compose exec -T app node -e "fetch('http://127.0.0.1:3000/api/metrics',{headers:{authorization:'Bearer '+process.env.METRICS_TOKEN}}).then(r=>r.text()).then(t=>{console.log(t.split('\n').filter(l=>/^hrd_(up|db_up)/.test(l)).join('\n'));process.exit(/hrd_db_up 1/.test(t)?0:1)})"
+      - name: Logs
+        if: failure()
+        run: docker compose logs --tail 80
+      - name: Stop
+        if: always()
+        run: docker compose down -v
