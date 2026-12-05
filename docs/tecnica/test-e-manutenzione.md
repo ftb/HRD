@@ -12,6 +12,8 @@ Tre livelli. Il dettaglio dei comandi e della preparazione dell'ambiente è in [
 
 Controlli statici: `npm run lint` e `npm run typecheck`.
 
+**CI**: tutto questo gira anche su GitHub Actions a ogni pull request (`.github/workflows/ci.yml`: controlli statici, unit, build, audit delle dipendenze, API in tre modalità di accesso, browser, immagine Docker); vedere [docker-ci-osservabilita.md](docker-ci-osservabilita.md).
+
 **Attenzione:** i test API ed e2e **ricaricano i dati demo e svuotano il database**. Usare sempre un database di test dedicato (esempio in `tests/README.md`), mai quello con dati reali.
 
 ### Quando aggiungere o aggiornare test

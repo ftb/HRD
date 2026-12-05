@@ -25,6 +25,12 @@ TEST_BASE_URL=http://localhost:3100 DATABASE_URL=mysql://root:root@127.0.0.1:330
 TEST_BASE_URL=http://localhost:3100 npm run test:e2e
 ```
 
+### Controlli di salute, request id e metriche
+
+`tests/api/observability.test.ts` verifica `/api/health/live` e `/api/health`, l'`X-Request-Id` su ogni risposta (uno valido del bilanciatore resta, uno che potrebbe falsificare una riga di log è sostituito) e `/api/metrics`: 404 senza `METRICS_TOKEN`, 401 senza il token giusto (anche per un administrator con la sessione), formato Prometheus con il token. Per provare anche le metriche avvia l'app con `METRICS_TOKEN=<32+ caratteri>` e lancia i test con `TEST_METRICS_TOKEN` uguale; senza, controlla che l'endpoint non esista.
+
+`scripts/ci-start-app.sh plain|both|sso` avvia l'app nelle tre modalità come fa la CI (variabili comprese) e aspetta che risponda.
+
 ### Accesso con Microsoft e SCIM
 
 I test di SSO e SCIM girano contro un provider finto che parte da solo (porta `TEST_IDP_PORT`, default 4010) e richiedono che l'app sia avviata puntando a lui. Due avvii, uno per modalità (riavviare l'app tra l'uno e l'altro: tiene le chiavi del provider in memoria):

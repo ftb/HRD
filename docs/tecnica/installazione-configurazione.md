@@ -50,6 +50,8 @@ Creare un file `.env` nella radice del progetto (non va committato).
 | `OIDC_LOGOUT_AT_IDP` | no | `true`: il logout porta anche all'uscita da Entra. |
 | `SCIM_TOKEN` | per il provisioning | Token (32+ caratteri casuali) che Entra invia a `/api/scim/v2`. Senza, SCIM risponde 404. |
 | `SCIM_TOKEN_PREVIOUS` | solo durante una rotazione | Token precedenti ancora accettati. |
+| `LOG_LEVEL`, `LOG_FORMAT` | no | Livello (`debug`, `info`, `warn`, `error`; default `info`) e formato (`json` in produzione, `text` altrove) del log su stdout. Vedere [docker-ci-osservabilita.md](docker-ci-osservabilita.md). |
+| `METRICS_TOKEN` | per le metriche | Token (32+ caratteri) per `GET /api/metrics` (formato Prometheus). Senza, l'endpoint risponde 404. |
 | `NODE_ENV` | impostata da Next.js | `development`, `production` o `test`. Cambia i controlli sopra. |
 
 **Modalità demo.** Quando è attiva, la pagina di login precompila l'account di Alex Rivera con la password demo e mostra i pulsanti di accesso rapido con un clic per profilo. La password demo non è scritta nel codice del browser: la pagina la chiede a `GET /api/demo`, che risponde solo con la modalità demo attiva (404 altrimenti) e restituisce la password con cui è stato fatto il seed. Resta comunque vero che con la modalità demo attiva chiunque raggiunga il sito può entrare con qualsiasi profilo demo: **non attivarla su un sistema con dati reali**.
@@ -65,6 +67,8 @@ npm run db:migrate
 Il comando (`scripts/db-migrate.mjs`, stesso motore di `drizzle-kit migrate` ma con errori leggibili e senza bisogno di `drizzle-kit`) applica le migrazioni di `drizzle/` al database: su un database vuoto crea tutte le tabelle, su uno esistente applica solo quelle mancanti. Si esegue a ogni aggiornamento del codice, prima di avviare la nuova versione. Per un database creato in passato con `drizzle-kit push` vedere "Database già creato con `push`" in [database.md](database.md).
 
 ## 4. Avvio
+
+Con Docker: `docker compose up -d --build` avvia database, migrazione, più istanze e nginx; vedere [docker-ci-osservabilita.md](docker-ci-osservabilita.md). `.env.example` elenca le variabili.
 
 ```bash
 npm install
@@ -117,7 +121,7 @@ Pensato per circa 10.000 utenti e 6 o più istanze dell'app dietro un bilanciato
 - **Lavori periodici** (`src/instrumentation.ts`): ogni istanza li avvia, ma un blocco su MariaDB (`GET_LOCK`) fa lavorare una sola alla volta. Pulizia ogni ora (con un primo avvio sfalsato a caso, così un rilascio di 6 istanze non colpisce il database nello stesso secondo) e archiviazione del registro ogni giorno.
 - **Cartella d'archivio del registro** (`AUDIT_ARCHIVE_DIR`): è una cartella locale. Con più istanze deve essere un **volume condiviso** (o la stessa cartella montata ovunque), altrimenti ogni istanza scrive file diversi sul proprio disco. I nomi dei file dipendono dagli id delle voci, quindi due istanze non si sovrappongono.
 - **Indirizzo IP e uffici grandi**: il limite per IP (20 accessi falliti all'ora) conta i fallimenti di **tutti** quelli che escono dallo stesso indirizzo. Con migliaia di persone dietro un unico indirizzo aziendale (NAT) è facile superarlo con i normali errori di digitazione e bloccare l'ufficio per un'ora. Alzare `LOGIN_IP_MAX_ATTEMPTS` (ad esempio 200-500) in proporzione alle persone che condividono l'uscita; il blocco per account (3 tentativi) resta quello che protegge le persone.
-- **Bilanciatore**: terminare il TLS lì, inoltrare `Host` e l'IP del client (`CLIENT_IP_HEADER`, `TRUSTED_PROXY_HOPS`), e usare `/api/health` come controllo (risponde 200 solo se il database risponde, 503 altrimenti, senza dettagli).
+- **Bilanciatore**: terminare il TLS lì, inoltrare `Host` e l'IP del client (`CLIENT_IP_HEADER`, `TRUSTED_PROXY_HOPS`), e usare `/api/health` come controllo di prontezza (risponde 200 solo se il database risponde, 503 altrimenti, senza dettagli) e `/api/health/live` per i riavvii. Un esempio completo (compose + nginx) è in [docker-ci-osservabilita.md](docker-ci-osservabilita.md).
 - **Variabili `NEXT_PUBLIC_*`**: vanno impostate **alla build**, non solo all'avvio. Le pagine ora sono generate a ogni richiesta (per il nonce della policy di sicurezza): un valore presente solo a runtime fa vedere al server una cosa e al browser un'altra, e React segnala un errore di idratazione.
 
 ## Produzione: lista di controllo
@@ -137,4 +141,5 @@ Pensato per circa 10.000 utenti e 6 o più istanze dell'app dietro un bilanciato
 - Il bilanciatore inoltra `Host` e l'IP del client; se cambia `Host`, impostare `APP_BASE_URL` (o `ALLOWED_ORIGINS`) con l'indirizzo pubblico, altrimenti le scritture dal browser sono rifiutate.
 - `AUDIT_ARCHIVE_DIR` su un percorso assoluto scrivibile dall'app, incluso nel backup, con una regola su quanto tenere i file più vecchi.
 - `npm run db:migrate` eseguito sul database prima di avviare la nuova versione (dopo un backup).
+- Log: `LOG_FORMAT=json` (default in produzione) raccolto da stdout; il `METRICS_TOKEN` impostato e `/api/metrics` **non** pubblicato all'esterno; probe di liveness su `/api/health/live` e di readiness su `/api/health` (vedere [docker-ci-osservabilita.md](docker-ci-osservabilita.md)).
 - Backup del database (l'applicazione non ne fa).
