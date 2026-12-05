@@ -6,6 +6,7 @@ import { hashPassword } from "@/lib/password";
 import { clearThrottle } from "@/lib/login-throttle";
 import { recordAudit } from "@/lib/audit";
 import { revokeAllSessions } from "@/lib/sessions";
+import { passwordAllowedFor } from "@/lib/auth-mode";
 import { hashResetToken } from "@/lib/password-reset";
 
 const INVALID = "This reset link is invalid or has expired. Ask for a new one.";
@@ -36,6 +37,13 @@ export async function POST(req: NextRequest) {
         .where(eq(passwordResetTokens.tokenHash, tokenHash))
         .for("update");
       if (!row || row.expiresAt < Date.now()) return null;
+
+      // A link issued before single sign-on was turned on, or for an account that has since been switched off, is worthless.
+      const [owner] = await tx
+        .select({ email: employees.email, deactivatedAt: employees.deactivatedAt })
+        .from(employees)
+        .where(eq(employees.id, row.employeeId));
+      if (!owner || owner.deactivatedAt !== null || !passwordAllowedFor(owner.email)) return null;
 
       // Deleting every token of the employee consumes this one and any other still open.
       await tx.delete(passwordResetTokens).where(eq(passwordResetTokens.employeeId, row.employeeId));

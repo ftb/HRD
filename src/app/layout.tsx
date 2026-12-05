@@ -3,6 +3,9 @@ import type { ReactNode } from "react";
 import "./globals.css";
 import { AppProvider } from "@/context/AppContext";
 
+// The Content-Security-Policy carries a nonce that changes on every request, so pages are rendered per request.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "TalentForge | Opzione B — Piani di Sviluppo Risorse Umane & IDP (MariaDB)",
   description:

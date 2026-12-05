@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { defineConfig } from "drizzle-kit";
+import { databaseUrl } from "./src/db/connection-options.mjs";
 
 // Same connection string as the app (src/db/index.ts), read from DATABASE_URL or .env.
 export default defineConfig({
@@ -7,6 +8,6 @@ export default defineConfig({
   schema: "./src/db/schema.ts",
   out: "./drizzle",
   dbCredentials: {
-    url: process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/app_db",
+    url: databaseUrl(),
   },
 });

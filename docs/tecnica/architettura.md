@@ -25,9 +25,11 @@ src/
     page.tsx              Pagina principale (elenco piani e sezioni HR)
     login/page.tsx        Accesso
     profile/page.tsx      Profilo personale (CV, dati, lingua, password)
-    layout.tsx            Layout radice
+    layout.tsx            Layout radice (pagine generate a ogni richiesta, per il nonce della CSP)
     globals.css           Stili globali e regola del cursore
     api/                  Endpoint REST (vedi api.md)
+  proxy.ts                Prima di ogni richiesta: CSP con nonce (pagine), rifiuto scritture da altri siti e no-store (API)
+  instrumentation.ts      All'avvio del server: avvia archiviazione del registro e pulizia oraria
   components/             Navbar, PlanCard, PlanDetailModal, CreatePlanModal,
                           AnalyticsView, CompetencyMatrixView, CourseCatalogView,
                           EmployeeDirectoryView, AdministrationView
@@ -35,10 +37,11 @@ src/
   db/
     schema.ts             Definizione delle tabelle (Drizzle, mysql-core)
     index.ts              Pool mysql2 e istanza `db`
+    connection-options.mjs  URL, TLS e dimensione del pool (condivisi con gli script in scripts/)
     helpers.ts            insertReturning / updateReturning
   lib/
     auth-check.ts         requireSession, requirePrivileged, isAuthorizedAdminOrHr
-    session.ts            Cookie firmato: creazione, lettura, scadenza
+    session.ts            Cookie firmato: creazione, lettura, scadenza, rotazione del segreto
     sessions.ts           Sessioni sul server: creare, elencare, revocare
     password.ts           Hash scrypt, verifica, migrazione password in chiaro
     plan-permissions.ts   Matrice dei permessi sui piani (fonte unica)
@@ -46,6 +49,8 @@ src/
     login-throttle.ts     Blocco dopo 3 accessi falliti (1 ora)
     audit.ts              Registro delle attività
     audit-retention.ts    Archiviazione su file delle voci oltre 3 mesi e pianificazione giornaliera
+    maintenance.ts        Pulizia oraria di sessioni, link di reimpostazione e contatori di login scaduti
+    csrf.ts               Rifiuto delle scritture API che vengono da un altro sito
     seed-data.ts          Dati demo e lock contro seed concorrenti
     i18n.ts               Traduzioni it, en, es, fr, de
     demo.ts               Interruttore della modalità demo (visibile al browser)

@@ -52,6 +52,14 @@ Per uscire o cambiare utente: clicca sul tuo nome in alto a destra e scegli **"D
 
 In un ambiente dimostrativo la pagina di accesso mostra anche i profili di prova ("Accesso Rapido con 1 Clic") e la password di prova.
 
+## Accesso con l'account aziendale Microsoft
+
+Se la tua azienda ha attivato l'accesso con Microsoft, la pagina di accesso mostra il pulsante **"Accedi con Microsoft"**: usa lo stesso account con cui entri nella posta e negli altri strumenti aziendali. Non c'è una password da ricordare in questo portale, e "Password dimenticata?" non serve.
+
+- Il tuo account nel portale viene creato e aggiornato dall'azienda (nome, ruolo professionale, reparto, manager). Se accedi e compare "Nessun account di questo portale corrisponde al tuo accesso Microsoft", chiedi alle Risorse Umane di abilitarti.
+- Se l'azienda ti disattiva (per esempio a fine rapporto) vieni disconnesso subito e il messaggio diventa "Il tuo account è stato disattivato". I tuoi piani e le tue review restano nel sistema.
+- Se l'accesso con Microsoft non è raggiungibile, solo gli amministratori locali possono entrare con email e password dal link **"Accesso amministratore locale"**.
+
 ## Muoversi nel portale
 
 - Il **logo e il nome** in alto a sinistra riportano sempre all'elenco dei piani.

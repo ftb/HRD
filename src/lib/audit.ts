@@ -5,7 +5,8 @@ import { employees } from "@/db/schema";
 import { readSession, type SessionData } from "@/lib/session";
 import type { NextRequest } from "next/server";
 
-type Actor = { id: number; name?: string | null } | null;
+/** `id: null` with a name is a system actor that is not a person, such as the identity provider's provisioning service. */
+type Actor = { id: number | null; name?: string | null } | null;
 
 /** Keys whose values must never reach the log, at any depth. */
 const SECRET_KEYS = /pass(word)?|hash|secret|token/i;

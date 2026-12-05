@@ -11,10 +11,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import mysql from "mysql2/promise";
+import { databaseUrl, sslOptions } from "../src/db/connection-options.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const folder = path.join(root, "drizzle");
-const url = process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/app_db";
+const url = databaseUrl();
 
 const journal = JSON.parse(fs.readFileSync(path.join(folder, "meta", "_journal.json"), "utf8"));
 const first = journal.entries[0];
@@ -23,7 +24,7 @@ const sqlText = fs.readFileSync(path.join(folder, `${first.tag}.sql`), "utf8");
 const hash = crypto.createHash("sha256").update(sqlText).digest("hex"); // same as drizzle's migrator
 const snapshot = JSON.parse(fs.readFileSync(path.join(folder, "meta", `${first.tag.split("_")[0]}_snapshot.json`), "utf8"));
 
-const conn = await mysql.createConnection(url);
+const conn = await mysql.createConnection({ uri: url, ssl: sslOptions() });
 try {
   const [[{ db }]] = await conn.query("SELECT DATABASE() AS db");
   if (!db) throw new Error("DATABASE_URL does not name a database");

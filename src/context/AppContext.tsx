@@ -177,7 +177,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const logout = () => {
     setUser(null);
-    fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    fetch("/api/auth/logout", { method: "POST" })
+      .then((r) => (r.ok ? r.json() : null))
+      // Single sign-on with sign-out at the identity provider: the server gives the address to go to.
+      .then((d) => {
+        if (d?.redirect && typeof d.redirect === "string") window.location.assign(d.redirect);
+      })
+      .catch(() => {});
   };
 
   const quickLoginAsPersona = async (email: string) => {
@@ -200,7 +206,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [isLoadingAuth, user, pathname, router]);
 
   // A session ended from elsewhere (revoked, password changed) is refused by the server at once. This check
-  // makes the open page notice it too: every 20 seconds and when the tab comes back into view.
+  // makes the open page notice it too: once a minute while the tab is visible, and when it comes back into view.
+  // (With thousands of people signed in, a shorter period is real load on the database; the server itself refuses
+  // a revoked session on every request, so this only decides how soon an idle page redirects.)
   const signedIn = !!user;
   useEffect(() => {
     if (!signedIn) return;
@@ -215,7 +223,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         /* offline: try again later */
       }
     };
-    const timer = window.setInterval(check, 20_000);
+    const timer = window.setInterval(() => document.visibilityState === "visible" && check(), 60_000);
     const onVisible = () => document.visibilityState === "visible" && check();
     document.addEventListener("visibilitychange", onVisible);
     return () => {

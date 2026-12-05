@@ -16,6 +16,7 @@ import {
   resolveManager,
 } from "@/lib/employee-fields";
 import { hashPassword, isHashed, verifyPassword } from "@/lib/password";
+import { passwordAllowedFor } from "@/lib/auth-mode";
 import { recordAudit } from "@/lib/audit";
 import { revokeAllSessions } from "@/lib/sessions";
 import { clearThrottle } from "@/lib/login-throttle";
@@ -147,7 +148,7 @@ export async function PATCH(
     allowed.push("managerId");
 
     const [target] = await db
-      .select({ id: employees.id, role: employees.role, password: employees.password })
+      .select({ id: employees.id, role: employees.role, email: employees.email, password: employees.password })
       .from(employees)
       .where(eq(employees.id, employeeId));
     if (!target) {
@@ -167,6 +168,9 @@ export async function PATCH(
       } else if (key === "password") {
         if (!canSetPasswordOf(session, target)) {
           return NextResponse.json({ error: "Forbidden: only an administrator can change this password" }, { status: 403 });
+        }
+        if (!passwordAllowedFor(target.email)) {
+          return NextResponse.json({ error: "Passwords are managed by single sign-on for this account.", code: "SSO_ONLY" }, { status: 409 });
         }
         if (typeof body.password !== "string" || body.password.length < 8) {
           return NextResponse.json({ error: "Password must be at least 8 characters" }, { status: 400 });

@@ -13,6 +13,7 @@ import {
 } from "@/lib/login-throttle";
 import { passwordResetMail, sendMail } from "@/lib/mail";
 import { recordAudit } from "@/lib/audit";
+import { passwordAllowedFor } from "@/lib/auth-mode";
 import { hashResetToken, RESET_TOKEN_TTL_MS } from "@/lib/password-reset";
 
 /**
@@ -31,6 +32,8 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => ({}));
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     if (!email || email.length > 255) return generic;
+    // Single sign-on only: no passwords to recover (except for the local administrators).
+    if (!passwordAllowedFor(email)) return generic;
 
     const ip = getClientIp(req.headers);
 
@@ -43,10 +46,10 @@ export async function POST(req: NextRequest) {
       if (emailBlocked || ipBlocked) return;
 
       const [user] = await db
-        .select({ id: employees.id, name: employees.name, email: employees.email, preferredLanguage: employees.preferredLanguage })
+        .select({ id: employees.id, name: employees.name, email: employees.email, preferredLanguage: employees.preferredLanguage, deactivatedAt: employees.deactivatedAt })
         .from(employees)
         .where(eq(employees.email, email));
-      if (!user) return;
+      if (!user || user.deactivatedAt !== null) return;
 
       const token = randomBytes(32).toString("base64url");
       // A new request replaces any link still open.

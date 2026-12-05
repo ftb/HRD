@@ -4,9 +4,9 @@ Tre livelli, dal più veloce al più completo.
 
 | Comando | Cosa verifica | Richiede |
 |---|---|---|
-| `npm test` | Logica pura: matrice dei permessi sui piani, regole manager/dipendente, hash delle password, cookie di sessione (firma, scadenza, manomissioni), calcolo della data limite dell'archivio, migrazioni allineate allo schema e con i `DROP TABLE` in ordine rispetto alle chiavi esterne, elenco delle tabelle svuotate dal seed | niente |
-| `npm run test:api` | Le API via HTTP, ruolo per ruolo: login, sessione, blocco dopo 3 accessi falliti, accessi anonimi negati, seed (anche concorrente), nome azienda, privacy dei dati dei dipendenti, permessi su piani, obiettivi e review, manager per id, valutazioni, reimpostazione password, registro attività, archiviazione delle voci oltre 3 mesi | app avviata + MariaDB di test |
-| `npm run test:e2e` | I pulsanti delle schermate dei piani coerenti con i permessi (employee, manager, HR, administrator), navigazione, cursore, blocco al login, limite per IP, cambio password obbligato, recupero via email, reimpostazione password, registro attività | app avviata + MariaDB di test + Chromium |
+| `npm test` | Logica pura (anche modalità di accesso, token SCIM, interpretazione dei PATCH di Entra, cookie di stato SSO): matrice dei permessi sui piani, regole manager/dipendente, hash delle password, cookie di sessione (firma, scadenza, manomissioni), calcolo della data limite dell'archivio, controllo CSRF, rotazione del segreto di sessione, opzioni TLS e pool del database, migrazioni allineate allo schema e con i `DROP TABLE` in ordine rispetto alle chiavi esterne, elenco delle tabelle svuotate dal seed | niente |
+| `npm run test:api` | Le API via HTTP, ruolo per ruolo: login, sessione, blocco dopo 3 accessi falliti, accessi anonimi negati, seed (anche concorrente), nome azienda, privacy dei dati dei dipendenti, permessi su piani, obiettivi e review, manager per id, valutazioni, reimpostazione password, registro attività, archiviazione delle voci oltre 3 mesi, intestazioni di sicurezza e CSP, scritture da altri siti rifiutate, pulizia delle righe scadute | app avviata + MariaDB di test |
+| `npm run test:e2e` | I pulsanti delle schermate dei piani coerenti con i permessi (employee, manager, HR, administrator), navigazione, cursore, blocco al login, limite per IP, cambio password obbligato, recupero via email, reimpostazione password, registro attività , politica di sicurezza dei contenuti (nessuna violazione, script iniettati bloccati) | app avviata + MariaDB di test + Chromium |
 
 ## Preparare l'ambiente per `test:api` e `test:e2e`
 
@@ -25,7 +25,29 @@ TEST_BASE_URL=http://localhost:3100 DATABASE_URL=mysql://root:root@127.0.0.1:330
 TEST_BASE_URL=http://localhost:3100 npm run test:e2e
 ```
 
+### Accesso con Microsoft e SCIM
+
+I test di SSO e SCIM girano contro un provider finto che parte da solo (porta `TEST_IDP_PORT`, default 4010) e richiedono che l'app sia avviata puntando a lui. Due avvii, uno per modalità (riavviare l'app tra l'uno e l'altro: tiene le chiavi del provider in memoria):
+
+```bash
+COMMON="DATABASE_URL=mysql://root:root@127.0.0.1:3306/hrd_test OIDC_ISSUER=http://127.0.0.1:4010 OIDC_CLIENT_ID=test-client OIDC_CLIENT_SECRET=test-secret APP_BASE_URL=http://localhost:3100 SCIM_TOKEN=scim-test-token-scim-test-token-0123456789 SSO_LOCAL_ADMIN_EMAILS=admin@company.internal"
+
+# modalità "both" (password e Microsoft)
+env $COMMON AUTH_MODE=both npm run dev -- -p 3100
+TEST_SSO=1 TEST_BASE_URL=http://localhost:3100 npm run test:api
+TEST_SSO=1 TEST_BASE_URL=http://localhost:3100 npm run test:e2e
+
+# modalità "sso" (solo Microsoft; password solo per l'amministratore locale), con uscita anche da Entra
+env $COMMON AUTH_MODE=sso OIDC_LOGOUT_AT_IDP=true npm run dev -- -p 3100
+# solo i file di SSO e SCIM: le altre suite accedono con la password, che in questa modalità è rifiutata (è voluto)
+TEST_SSO=1 TEST_AUTH_MODE=sso TEST_LOGOUT_AT_IDP=1 TEST_BASE_URL=http://localhost:3100 npx vitest run --config vitest.api.config.ts tests/api/sso.test.ts tests/api/scim.test.ts
+```
+
+Senza `TEST_SSO=1` quei test sono saltati e, con l'app avviata normalmente (senza `AUTH_MODE` né `SCIM_TOKEN`), girano i controlli che SSO e SCIM non siano raggiungibili.
+
 Variabili:
+
+- `TEST_SSO=1`: abilita i test di SSO e SCIM. `TEST_AUTH_MODE=sso`: l'app è in modalità `sso`. `TEST_LOGOUT_AT_IDP=1`: l'app ha `OIDC_LOGOUT_AT_IDP=true`. `TEST_IDP_PORT`, `TEST_OIDC_CLIENT_ID`, `TEST_OIDC_CLIENT_SECRET`, `TEST_SCIM_TOKEN`: devono coincidere con quelli dell'app (default nell'esempio sopra).
 
 - `TEST_BASE_URL`: indirizzo dell'app (default `http://localhost:3000`).
 - `TEST_PASSWORD`: password degli account demo. Default `password123`, cioè quella dello sviluppo; se avvii l'app con `SEED_DEMO_PASSWORD`, usa lo stesso valore.

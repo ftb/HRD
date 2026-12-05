@@ -6,6 +6,7 @@ import {
   timestamp,
   boolean,
   bigint,
+  uniqueIndex,
 } from "drizzle-orm/mysql-core";
 import { relations } from "drizzle-orm";
 
@@ -28,6 +29,10 @@ export const employees = mysqlTable("employees", {
   email: varchar("email", { length: 255 }).notNull().unique(),
   password: varchar("password", { length: 255 }).notNull(), // scrypt hash, never plaintext
   mustChangePassword: boolean("must_change_password").default(false).notNull(), // true after a temporary password
+  // Set when the identity provider (SCIM) switches the person off: no sign-in, no sessions, data kept. null = active.
+  deactivatedAt: bigint("deactivated_at", { mode: "number" }), // epoch ms
+  // The identifier the identity provider uses for this person (SCIM externalId); with Entra ID it is the object id.
+  scimExternalId: varchar("scim_external_id", { length: 255 }).unique(),
   role: varchar("role", { length: 255 }).default("employee").notNull(), // administrator, hr_director, manager, employee
   preferredLanguage: varchar("preferred_language", { length: 255 }).default("it").notNull(), // it, en, es, fr, de
   departmentId: int("department_id").references(() => departments.id, { onDelete: "cascade" }),
@@ -242,6 +247,23 @@ export const sessions = mysqlTable("sessions", {
 });
 
 // Relations
+// 16. Single sign-on identities: which person a sign-in from the identity provider belongs to.
+// `subject` is the provider's stable id for the person (Entra ID: the object id, `oid`), never the email.
+export const ssoIdentities = mysqlTable(
+  "sso_identities",
+  {
+    id: int("id").primaryKey().autoincrement(),
+    employeeId: int("employee_id")
+      .notNull()
+      .references(() => employees.id, { onDelete: "cascade" }),
+    issuer: varchar("issuer", { length: 255 }).notNull(),
+    subject: varchar("subject", { length: 255 }).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    lastLoginAt: bigint("last_login_at", { mode: "number" }), // epoch ms
+  },
+  (t) => [uniqueIndex("sso_identity_unique").on(t.issuer, t.subject), uniqueIndex("sso_identity_employee").on(t.employeeId, t.issuer)]
+);
+
 export const departmentsRelations = relations(departments, ({ many }) => ({
   employees: many(employees),
 }));

@@ -65,6 +65,7 @@ export const SEED_WIPE_TABLES = [
   // Reloading the data gives employees new rows (and ids can repeat): nothing issued for the old ones may survive.
   "sessions",
   "password_reset_tokens",
+  "sso_identities",
 ] as const;
 
 async function runSeed() {

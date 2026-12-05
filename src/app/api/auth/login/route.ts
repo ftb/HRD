@@ -20,6 +20,7 @@ import {
 import { getClientIp } from "@/lib/client-ip";
 import { createSession } from "@/lib/sessions";
 import { recordAudit } from "@/lib/audit";
+import { passwordAllowedFor } from "@/lib/auth-mode";
 
 const INVALID_CREDENTIALS = "Invalid email or password.";
 
@@ -46,6 +47,12 @@ export async function POST(req: NextRequest) {
 
     if (!email || !password) {
       return NextResponse.json({ error: "Email and password are required" }, { status: 400 });
+    }
+
+    // With single sign-on only, passwords work for the local administrators alone. The answer is the same for every
+    // other address, existing or not, so it tells nothing about who has an account.
+    if (!passwordAllowedFor(email)) {
+      return NextResponse.json({ error: "Password sign-in is turned off. Use single sign-on.", code: "SSO_REQUIRED" }, { status: 403 });
     }
 
     // One attempt at a time per IP address and per account, so parallel guesses cannot beat the limits.
@@ -98,7 +105,8 @@ export async function POST(req: NextRequest) {
           .where(eq(employees.id, user.id));
       }
 
-      if (!valid) return failed(user.id);
+      // A person switched off by the identity provider cannot sign in, with the right password either.
+      if (!valid || user.deactivatedAt !== null) return failed(user.id);
 
       await clearThrottle(email);
       await recordAudit({ id: user.id, name: user.name }, "login.success", "employee", user.id);

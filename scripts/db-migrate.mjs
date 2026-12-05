@@ -9,13 +9,14 @@ import "dotenv/config";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import mysql from "mysql2/promise";
+import { databaseUrl, sslOptions } from "../src/db/connection-options.mjs";
 import { drizzle } from "drizzle-orm/mysql2";
 import { migrate } from "drizzle-orm/mysql2/migrator";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const url = process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/app_db";
+const url = databaseUrl();
 
-const conn = await mysql.createConnection(url);
+const conn = await mysql.createConnection({ uri: url, ssl: sslOptions() });
 let code = 0;
 try {
   await migrate(drizzle(conn), { migrationsFolder: path.join(root, "drizzle") });

@@ -9,6 +9,8 @@
 - **Il ruolo non si fida del cookie.** A ogni richiesta `requireSession` rilegge ruolo ed esistenza dell'utente dal database. Declassare un utente ha effetto alla richiesta successiva; un utente cancellato riceve 401.
 - **Cambio password e sessioni**: cambiare la propria password chiude tutte le altre sessioni (quella in uso resta); un reset da HR/administrator, una password impostata da altri e il recupero via email chiudono tutte le sessioni della persona. Anche il ricaricamento dei dati demo (seed) le cancella.
 
+- **Accesso aziendale (SSO)**: con `AUTH_MODE=both|sso` l'accesso può avvenire con Microsoft Entra ID (OpenID Connect, codice + PKCE, token verificato per firma, emittente, destinatario, scadenza, nonce e tenant). L'identità è l'object id di Entra; l'email non basta a riconoscere una persona già collegata. Una persona disattivata dal provider (SCIM) ha le sessioni chiuse e non può rientrare, né con SSO né con la password. In modalità `sso` le password sono rifiutate (e il recupero e il reset non fanno nulla) salvo per `SSO_LOCAL_ADMIN_EMAILS`. SCIM non può assegnare ruoli e non cancella. Dettagli in [sso-scim.md](sso-scim.md).
+
 ## Ruoli
 
 | Ruolo | Significato |
@@ -77,11 +79,16 @@ Analisi, matrice delle competenze (`/api/competencies`), catalogo corsi, diparti
 - **Password demo**: non è nel codice del browser. La pagina di login la richiede a `GET /api/demo`, che risponde solo in modalità demo.
 - **Seed**: nessun `GET`, disabilitato in produzione salvo `ALLOW_SEED=true`, solo administrator se ci sono dati, protetto da lock.
 - **Tipi in ingresso**: la password al login deve essere una stringa; gli stati degli obiettivi sono validati.
-- **Cookie e CSRF**: `SameSite=Lax` limita l'invio del cookie nelle richieste tra siti; non ci sono token CSRF dedicati.
+- **Richieste tra siti (CSRF)**: oltre a `SameSite=Lax`, `src/proxy.ts` rifiuta con 403 ogni richiesta API che **modifica dati** (POST, PUT, PATCH, DELETE) e viene da una pagina di un altro sito. Il browser dichiara sempre l'origine (`Origin`, e `Sec-Fetch-Site`): è ammessa quella dello stesso sito (stesso `Host` della richiesta), `APP_BASE_URL` e `ALLOWED_ORIGINS`. Origine `null` o malformata è rifiutata; senza `Origin` conta `Sec-Fetch-Site` (`same-origin` e `none` passano, il resto no). Chi non è un browser (script, test, `curl`) non invia nessuna delle due intestazioni e passa: non può essere pilotato dal browser di una vittima. Le letture non sono toccate. Comprende anche il login, contro il "login CSRF".
+- **Intestazioni di sicurezza** (`next.config.ts` e `src/proxy.ts`): `Content-Security-Policy` con **nonce diverso a ogni richiesta** e `strict-dynamic` (un `<script>` o un gestore `onclick` iniettato nella pagina non gira; verificato nel browser), `frame-ancestors 'none'` e `X-Frame-Options: DENY` (niente clickjacking), `object-src 'none'`, `base-uri` e `form-action` limitati al sito, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy` (niente fotocamera, microfono, posizione), `Cross-Origin-Opener-Policy`, e in produzione `Strict-Transport-Security` (1 anno) e `upgrade-insecure-requests`. `X-Powered-By` è tolto. Le risposte `/api/*` hanno `Cache-Control: no-store`. Compromessi: gli stili in linea sono ammessi (gli attributi `style` non possono avere il nonce) e le foto profilo possono venire da qualunque indirizzo `https`. In sviluppo la policy ammette anche `unsafe-eval`, che serve a React solo lì.
+- **Segreto delle sessioni ruotabile**: `SESSION_SECRET_PREVIOUS` permette di cambiare il segreto senza disconnettere nessuno (vedere test-e-manutenzione.md). I segreti vecchi servono solo a verificare, mai a firmare, e si confrontano tutti senza uscire al primo che coincide.
+- **Controllo di salute**: `GET /api/health` è pubblico e risponde solo `{"ok":true}` oppure 503 `{"ok":false}`; il motivo dell'errore va nel log del server, non a chi chiede.
+- **Database**: la connessione può essere cifrata (`DATABASE_SSL`, vedere installazione-configurazione.md); un valore sbagliato blocca l'avvio, non ripiega su "senza cifratura".
 
 ## Cosa non c'è (da valutare)
 
-- Le righe di `sessions` scadute vengono cancellate al successivo accesso della stessa persona; non c'è una pulizia periodica globale (le righe scadute non danno comunque accesso).
+- Il controllo di sessione della pagina aperta è ogni 60 secondi: una sessione revocata è rifiutata dal server alla richiesta successiva, ma una pagina ferma può restare ferma fino a un minuto prima di tornare al login.
+- Gli stili in linea sono permessi dalla policy di sicurezza (un nonce sugli stili richiederebbe di togliere tutti gli attributi `style`).
 - Il blocco per account permette a chi conosce un'email di bloccarla per un'ora; il recupero via email lo sblocca, ma solo chi legge la casella.
 - Il registro non ha una scadenza né una cancellazione automatica: va tenuto d'occhio per dimensione.
 - La password temporanea non ha una scadenza nel tempo: resta valida finché la persona non accede e la cambia.

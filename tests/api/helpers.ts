@@ -17,6 +17,7 @@ export const USERS = {
 export interface Res<T = any> {
   status: number;
   body: T;
+  headers: Headers;
 }
 
 /** Minimal HTTP client with its own cookie jar, so each instance is one signed-in (or anonymous) user. */
@@ -71,7 +72,7 @@ export class Client {
     } catch {
       /* not JSON */
     }
-    return { status: res.status, body: parsed };
+    return { status: res.status, body: parsed, headers: res.headers };
   }
 
   get = <T = any>(path: string) => this.request<T>("GET", path);

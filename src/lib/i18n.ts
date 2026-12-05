@@ -122,6 +122,12 @@ export interface TranslationDictionary {
   sessionsClose: string;
   sessionsLoadError: string;
   forgotPasswordLink: string;
+  ssoSignInBtn: string;
+  accountDeactivatedBadge: string;
+  ssoLocalAdminToggle: string;
+  ssoErrNoAccount: string;
+  ssoErrDeactivated: string;
+  ssoErrGeneric: string;
   forgotTitle: string;
   forgotIntro: string;
   forgotSendBtn: string;
@@ -343,6 +349,12 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     sessionsClose: "Close",
     sessionsLoadError: "Could not load the sessions.",
     forgotPasswordLink: "Forgot your password?",
+    ssoSignInBtn: "Sign in with Microsoft",
+    accountDeactivatedBadge: "Deactivated",
+    ssoLocalAdminToggle: "Local administrator sign-in",
+    ssoErrNoAccount: "No account in this portal matches your Microsoft sign-in. Ask HR to enable your access.",
+    ssoErrDeactivated: "Your account has been deactivated. Contact HR.",
+    ssoErrGeneric: "Single sign-on failed. Try again, or contact your administrator.",
     forgotTitle: "Password recovery",
     forgotIntro: "Enter your work email. If an account exists, we send a link to choose a new password (valid for 1 hour).",
     forgotSendBtn: "Send the link",
@@ -559,6 +571,12 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     sessionsClose: "Cerrar",
     sessionsLoadError: "No se pudieron cargar las sesiones.",
     forgotPasswordLink: "¿Olvidaste tu contraseña?",
+    ssoSignInBtn: "Iniciar sesión con Microsoft",
+    accountDeactivatedBadge: "Desactivado",
+    ssoLocalAdminToggle: "Acceso de administrador local",
+    ssoErrNoAccount: "Ninguna cuenta de este portal corresponde a tu acceso de Microsoft. Pide a RR. HH. que habilite tu acceso.",
+    ssoErrDeactivated: "Tu cuenta ha sido desactivada. Contacta con RR. HH.",
+    ssoErrGeneric: "El inicio de sesión único ha fallado. Inténtalo de nuevo o contacta con tu administrador.",
     forgotTitle: "Recuperación de contraseña",
     forgotIntro: "Introduce tu correo de trabajo. Si existe una cuenta, te enviamos un enlace para elegir una nueva contraseña (válido 1 hora).",
     forgotSendBtn: "Enviar el enlace",
@@ -775,6 +793,12 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     sessionsClose: "Fermer",
     sessionsLoadError: "Impossible de charger les sessions.",
     forgotPasswordLink: "Mot de passe oublié ?",
+    ssoSignInBtn: "Se connecter avec Microsoft",
+    accountDeactivatedBadge: "Désactivé",
+    ssoLocalAdminToggle: "Connexion administrateur local",
+    ssoErrNoAccount: "Aucun compte de ce portail ne correspond à votre connexion Microsoft. Demandez aux RH d'activer votre accès.",
+    ssoErrDeactivated: "Votre compte a été désactivé. Contactez les RH.",
+    ssoErrGeneric: "La connexion unique a échoué. Réessayez ou contactez votre administrateur.",
     forgotTitle: "Récupération du mot de passe",
     forgotIntro: "Saisissez votre e-mail professionnel. Si un compte existe, nous envoyons un lien pour choisir un nouveau mot de passe (valable 1 heure).",
     forgotSendBtn: "Envoyer le lien",
@@ -991,6 +1015,12 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     sessionsClose: "Schließen",
     sessionsLoadError: "Die Sitzungen konnten nicht geladen werden.",
     forgotPasswordLink: "Passwort vergessen?",
+    ssoSignInBtn: "Mit Microsoft anmelden",
+    accountDeactivatedBadge: "Deaktiviert",
+    ssoLocalAdminToggle: "Anmeldung lokaler Administrator",
+    ssoErrNoAccount: "Zu Ihrer Microsoft-Anmeldung gibt es kein Konto in diesem Portal. Bitten Sie HR, Ihren Zugang freizuschalten.",
+    ssoErrDeactivated: "Ihr Konto wurde deaktiviert. Wenden Sie sich an HR.",
+    ssoErrGeneric: "Die Single-Sign-on-Anmeldung ist fehlgeschlagen. Versuchen Sie es erneut oder wenden Sie sich an Ihren Administrator.",
     forgotTitle: "Passwort wiederherstellen",
     forgotIntro: "Geben Sie Ihre Firmen-E-Mail ein. Existiert ein Konto, senden wir einen Link zum Wählen eines neuen Passworts (1 Stunde gültig).",
     forgotSendBtn: "Link senden",
@@ -1207,6 +1237,12 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     sessionsClose: "Chiudi",
     sessionsLoadError: "Impossibile caricare le sessioni.",
     forgotPasswordLink: "Password dimenticata?",
+    ssoSignInBtn: "Accedi con Microsoft",
+    accountDeactivatedBadge: "Disattivato",
+    ssoLocalAdminToggle: "Accesso amministratore locale",
+    ssoErrNoAccount: "Nessun account di questo portale corrisponde al tuo accesso Microsoft. Chiedi alle Risorse Umane di abilitare il tuo accesso.",
+    ssoErrDeactivated: "Il tuo account è stato disattivato. Contatta le Risorse Umane.",
+    ssoErrGeneric: "Accesso con single sign-on non riuscito. Riprova o contatta l'amministratore.",
     forgotTitle: "Recupero password",
     forgotIntro: "Inserisci la tua email aziendale. Se esiste un account, ti inviamo un link per scegliere una nuova password (valido 1 ora).",
     forgotSendBtn: "Invia il link",

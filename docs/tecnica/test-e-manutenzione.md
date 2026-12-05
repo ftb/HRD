@@ -7,7 +7,7 @@ Tre livelli. Il dettaglio dei comandi e della preparazione dell'ambiente è in [
 | Livello | Comando | Cartella | Cosa copre |
 |---|---|---|---|
 | Unitari | `npm test` | `tests/unit` | Matrice dei permessi, regola "manager di", hash e verifica password, cookie di sessione, campi pubblici dei dipendenti, regole del blocco accessi. Non servono né app né database. |
-| API | `npm run test:api` | `tests/api` | Le API via HTTP, ruolo per ruolo: login e sessione, accessi anonimi, controllo accessi sulle sezioni riservate, blocco dopo 3 accessi falliti, sessioni e revoca immediata, limite per IP, password temporanea da cambiare, recupero via email, seed (anche concorrente), impostazioni e nome azienda, permessi su piani, obiettivi e review, manager per id, valutazioni, reimpostazione password, registro attività. |
+| API | `npm run test:api` | `tests/api` | Le API via HTTP, ruolo per ruolo: login e sessione, accessi anonimi, controllo accessi sulle sezioni riservate, blocco dopo 3 accessi falliti, sessioni e revoca immediata, limite per IP, password temporanea da cambiare, recupero via email, seed (anche concorrente), impostazioni e nome azienda, permessi su piani, obiettivi e review, manager per id, valutazioni, reimpostazione password, registro attività; con `TEST_SSO=1` anche accesso con Microsoft e SCIM contro un provider finto (vedere sotto). |
 | End-to-end | `npm run test:e2e` | `tests/e2e` | Browser reale (Playwright/Chromium): pulsanti dei piani coerenti con i permessi, navigazione per ruolo, logo e profilo, cursore sui comandi cliccabili, cambio del nome azienda, messaggio di blocco al login, "Password dimenticata?", cambio password obbligato, reimpostazione password, scelta del manager, registro attività. |
 
 Controlli statici: `npm run lint` e `npm run typecheck`.
@@ -30,6 +30,12 @@ Controlli statici: `npm run lint` e `npm run typecheck`.
 3. `npm run db:migrate` per applicarla (sul database di `DATABASE_URL`; vedere [installazione-configurazione.md](installazione-configurazione.md)). Su un database con dati, prima un backup.
 4. Aggiornare [database.md](database.md) e i dati del seed se serve.
 
+### Provare accesso con Microsoft e SCIM nei test
+
+I test dell'accesso con Microsoft (`tests/api/sso.test.ts`, `scim.test.ts`, `tests/e2e/sso-login.spec.ts`) usano un **provider finto** (`tests/api/mock-idp.ts`: scoperta, chiavi, endpoint dei token con controllo di PKCE e segreto, token firmati anche in modo sbagliato apposta). Partono solo con `TEST_SSO=1` e l'app avviata contro di lui; senza, vengono saltati e girano invece i controlli "tutto spento di default" (`sso-off.test.ts`). Preparazione e comandi in [tests/README.md](../../tests/README.md). Riavviare l'app tra una serie di test e l'altra: tiene in memoria le chiavi del provider (e il documento di scoperta per un'ora).
+
+Il provider finto non sostituisce una prova su un tenant Entra vero: vedere "Limiti noti" in [sso-scim.md](sso-scim.md).
+
 ### Archivio del registro attività
 
 Ogni giorno (la prima volta 2 minuti dopo l'avvio dell'app) il server prende le voci di `audit_log` più vecchie di 3 mesi, le scrive in file compressi e solo dopo le toglie dalla tabella. Nessun cron esterno: parte da `src/instrumentation.ts`.
@@ -41,6 +47,10 @@ Ogni giorno (la prima volta 2 minuti dopo l'avvio dell'app) il server prende le 
 - **Più istanze**: un blocco su MariaDB (`GET_LOCK`) fa girare un solo archivio alla volta.
 - **Traccia**: ogni archiviazione aggiunge una voce `audit.archive` (quante, fino a quando, quali file) nel registro.
 - Il registro a schermo mostra solo ciò che è ancora nella tabella; per le voci più vecchie bisogna aprire i file.
+
+### Pulizia periodica delle righe scadute
+
+Ogni ora il server toglie le righe che non servono più: sessioni scadute (`sessions`), link di reimpostazione scaduti (`password_reset_tokens`) e contatori di login il cui blocco o la cui finestra di un'ora è finita (`login_throttle`; stessa regola per cui il contatore si azzera, quindi non cambia nessun comportamento). Lavora a blocchi di 5000 righe, con un blocco su MariaDB (`GET_LOCK('hrd_maintenance')`) perché con più istanze ne lavori una sola. Se fallisce, scrive l'errore nel log e riprova all'ora dopo; le righe scadute non danno comunque accesso. Per eseguirla subito basta riavviare l'app (parte dopo 3-8 minuti) o cancellare a mano con le stesse condizioni.
 
 ### Sbloccare un account o recuperare una password
 
@@ -62,7 +72,8 @@ Il blocco per IP (20 accessi falliti) dura 1 ora. Per toglierlo subito, cancella
 
 ### Cambiare password demo o chiave di sessione
 
-- `SESSION_SECRET` nuova: tutte le sessioni esistenti diventano non valide e gli utenti devono rifare il login.
+- `SESSION_SECRET` nuova **senza** `SESSION_SECRET_PREVIOUS`: tutte le sessioni esistenti diventano non valide e gli utenti devono rifare il login.
+- **Rotazione senza disconnettere nessuno**: (1) generare un segreto nuovo (`openssl rand -base64 48`); (2) impostare `SESSION_SECRET` = nuovo e `SESSION_SECRET_PREVIOUS` = vecchio su **tutte** le istanze e riavviarle; i cookie vecchi restano validi, quelli nuovi sono firmati col nuovo; (3) dopo almeno 8 ore (durata della sessione) togliere `SESSION_SECRET_PREVIOUS`. Se il segreto vecchio è stato **rubato**, non aspettare: non mettere `SESSION_SECRET_PREVIOUS` e accettare che tutti rifacciano il login. Durante un rilascio a più istanze alcune hanno il segreto nuovo e altre il vecchio: per questo il vecchio va messo in `PREVIOUS` prima, non dopo.
 - **Primo deploy con le sessioni sul server**: i cookie emessi prima non hanno `sid` e non sono più accettati, quindi **tutti dovranno rifare il login una volta**. È normale e non va fatto nulla.
 - Per disconnettere subito una persona o tutti: dalla Rubrica (**"Sessioni"**) o con `DELETE /api/employees/{id}/sessions`. In emergenza, svuotare la tabella `sessions` (`DELETE FROM sessions;`) disconnette tutti.
 - Password degli account demo: variabile `SEED_DEMO_PASSWORD` al momento del seed. Le password già salvate non cambiano finché non si rilancia il seed (che cancella tutto) o non le si modifica dal profilo.
@@ -95,5 +106,6 @@ Punti che erano nell'elenco precedente e ora sono chiusi (ognuno è coperto da t
 - **`scripts/seed.ts` e `LaravelVersionView.tsx`**: eliminati. Il seed si fa con `POST /api/seed`.
 - **Audit e recupero password**: aggiunti il registro delle attività e la reimpostazione della password da parte di HR/administrator.
 - **Migrazioni**: `drizzle-kit generate` e `migrate` al posto di `push`; migrazione iniziale con lo schema completo, procedura `db:baseline` per i database già esistenti, test che segnala schema e migrazioni non allineati.
+- **Sicurezza di rete e sessioni**: intestazioni di sicurezza con CSP a nonce, rifiuto delle scritture da altri siti, segreto delle sessioni ruotabile, TLS e dimensione del pool verso il database, pulizia oraria delle righe scadute, controllo di sessione ogni 60 secondi solo a scheda visibile, `/api/health` senza dettagli.
 - **Registro attività**: le voci oltre 3 mesi vanno in file compressi e vengono tolte dalla tabella (archiviazione giornaliera automatica).
 - **Limite per IP, password temporanea, recupero via email**: limite di 20 accessi falliti per IP (attivo in produzione solo con `CLIENT_IP_HEADER`); obbligo di scegliere una nuova password dopo una temporanea, applicato dal server; recupero con link per email di 1 ora, monouso, con limiti sulle richieste.
