@@ -1,5 +1,7 @@
 name: CI
 
+# The runner image is pinned (ubuntu-24.04): "ubuntu-latest" is now 26.04, which this version of Playwright does not support.
+
 on:
   push:
     branches: [main]
@@ -19,7 +21,7 @@ env:
 jobs:
   checks:
     name: Typecheck, lint, unit tests, build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,7 +36,7 @@ jobs:
 
   audit:
     name: Dependency audit
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -46,7 +48,7 @@ jobs:
 
   api:
     name: API tests (${{ matrix.mode }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -88,7 +90,7 @@ jobs:
 
   e2e:
     name: Browser tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       mariadb:
         image: mariadb:10.11
@@ -125,7 +127,7 @@ jobs:
 
   docker:
     name: Docker image and compose
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Settings for the example deployment
