@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { NextRequest } from "next/server";
 import {
   changesFromPatch,
@@ -27,7 +28,7 @@ export async function GET(req: NextRequest, ctx: Ctx) {
     const user = id === null ? null : await loadUser(id);
     return user ? scimJson(toResource(user)) : scimError(404, "User not found");
   } catch (err) {
-    console.error("SCIM get failed:", err);
+    logger.error("SCIM get failed", err);
     return scimError(500, "Internal error");
   }
 }
@@ -44,7 +45,7 @@ export async function PUT(req: NextRequest, ctx: Ctx) {
     const result = await updateUser(id, changesFromResource(body as Record<string, unknown>));
     return result.ok ? scimJson(toResource(result.user)) : result.response;
   } catch (err) {
-    console.error("SCIM replace failed:", err);
+    logger.error("SCIM replace failed", err);
     return scimError(500, "Internal error");
   }
 }
@@ -63,7 +64,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
     const result = await updateUser(id, changes);
     return result.ok ? scimJson(toResource(result.user)) : result.response;
   } catch (err) {
-    console.error("SCIM patch failed:", err);
+    logger.error("SCIM patch failed", err);
     return scimError(500, "Internal error");
   }
 }
@@ -78,7 +79,7 @@ export async function DELETE(req: NextRequest, ctx: Ctx) {
     const result = await deactivateUser(id);
     return result.ok ? scimJson(null, 204) : result.response;
   } catch (err) {
-    console.error("SCIM delete failed:", err);
+    logger.error("SCIM delete failed", err);
     return scimError(500, "Internal error");
   }
 }

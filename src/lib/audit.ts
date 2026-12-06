@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { db } from "@/db";
 import { auditLog } from "@/db/schema";
 import { eq } from "drizzle-orm";
@@ -52,8 +53,10 @@ export async function recordAudit(
       entityId: entityId ?? null,
       details: details ? JSON.stringify(scrub(details)) : null,
     });
+    // The same event on stdout, for whoever collects logs (a SIEM, for example). Without the details: they stay in the table.
+    logger.info("audit", { action, actorId, actorName, entity: entity ?? null, entityId: entityId ?? null });
   } catch (err) {
-    console.error("Audit log write failed:", err);
+    logger.error("Audit log write failed", err);
   }
 }
 

@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { db } from "@/db";
 import { sql } from "drizzle-orm";
 
@@ -9,7 +10,7 @@ export async function GET() {
     return Response.json({ ok: true });
   } catch (err: unknown) {
     // The reason goes to the server log, not to whoever asks (the route is public).
-    console.error("Health check failed:", err);
+    logger.error("Health check failed", err);
     return Response.json({ ok: false }, { status: 503 });
   }
 }

@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { NextRequest, NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";
 import { eq } from "drizzle-orm";
@@ -54,7 +55,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ id: st
 
     return NextResponse.json({ temporaryPassword });
   } catch (error: unknown) {
-    console.error("Error resetting password:", error);
+    logger.error("Error resetting password", error);
     return NextResponse.json({ error: "Internal error" }, { status: 500 });
   }
 }

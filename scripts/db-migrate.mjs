@@ -19,6 +19,10 @@ const url = databaseUrl();
 const conn = await mysql.createConnection({ uri: url, ssl: sslOptions() });
 let code = 0;
 try {
+  // Several copies started at once (a deployment of six instances) must not apply the same migration twice:
+  // the first one gets the lock, the others wait for it and then find nothing left to do.
+  const [lock] = await conn.query("SELECT GET_LOCK('hrd_migrate', 300) AS got");
+  if (Number(lock[0].got) !== 1) throw new Error("Another migration has been running for more than 5 minutes: not started");
   await migrate(drizzle(conn), { migrationsFolder: path.join(root, "drizzle") });
   console.log("Migrations applied.");
 } catch (err) {
@@ -34,6 +38,7 @@ try {
     );
   }
 } finally {
+  await conn.query("SELECT RELEASE_LOCK('hrd_migrate')").catch(() => undefined);
   await conn.end();
 }
 process.exit(code);

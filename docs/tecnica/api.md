@@ -35,7 +35,9 @@ Per HR e administrator:
 | `DELETE /api/employees/{id}/sessions/{sessionId}` | idem | Chiude una sessione di quella persona (404 se non è sua). |
 
 Anche il cambio password (proprio: restano solo le sessioni in uso; altrui o reset: tutte), il reset da HR e il recupero via email chiudono le sessioni. Ogni revoca è nel registro attività (`session.revoked`, `session.revoked_all`).
-| `GET /api/health` | pubblico | `{ ok: true }` se il database risponde, 500 altrimenti. |
+| `GET /api/health` | pubblico | Prontezza: `{ ok: true }` se il database risponde, 503 `{ ok: false }` altrimenti (il motivo va nel log). |
+| `GET /api/health/live` | pubblico | Liveness: `{ ok: true }` se il processo risponde, senza toccare il database. |
+| `GET /api/metrics` | token `METRICS_TOKEN` (404 se non impostato) | Metriche in formato Prometheus (vedere [docker-ci-osservabilita.md](docker-ci-osservabilita.md)). |
 | `GET /api/demo` | pubblico, solo in modalità demo | `{ password }` della demo, usata dalla pagina di login. 404 quando la modalità demo è spenta. |
 
 ## Piani di sviluppo

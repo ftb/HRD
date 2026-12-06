@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { employees, departments } from "@/db/schema";
@@ -33,7 +34,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ user });
   } catch (error: unknown) {
-    console.error("Session lookup failed:", error);
+    logger.error("Session lookup failed", error);
     return NextResponse.json({ error: "Internal error" }, { status: 500 });
   }
 }

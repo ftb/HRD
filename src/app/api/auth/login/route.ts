@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { employees, departments } from "@/db/schema";
@@ -123,7 +124,7 @@ export async function POST(req: NextRequest) {
       return res;
     }));
   } catch (error: unknown) {
-    console.error("Login failed:", error);
+    logger.error("Login failed", error);
     return NextResponse.json({ error: "Internal error" }, { status: 500 });
   }
 }

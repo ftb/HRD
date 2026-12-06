@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { NextRequest, NextResponse } from "next/server";
 import { ssoConfig } from "@/lib/auth-mode";
 import { discover, exchangeCode, verifyIdToken } from "@/lib/oidc";
@@ -49,7 +50,7 @@ export async function GET(req: NextRequest) {
     setSessionCookie(res, employee.id, employee.role, await createSession(employee.id, req.headers));
     return res;
   } catch (err) {
-    console.error("SSO callback failed:", err);
+    logger.error("SSO callback failed", err);
     return fail("sso_failed");
   }
 }

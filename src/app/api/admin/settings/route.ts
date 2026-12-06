@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { auditFromRequest, recordAudit } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
@@ -59,7 +60,7 @@ export async function GET(req: NextRequest) {
       defaultLanguage: settingsMap["default_language"] || "it",
     });
   } catch (error: unknown) {
-    console.error("Error fetching system settings:", error);
+    logger.error("Error fetching system settings", error);
     const message = error instanceof Error ? error.message : "Internal error";
     return NextResponse.json({ error: message }, { status: 500 });
   }
@@ -108,7 +109,7 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json(created, { status: 201 });
     }
   } catch (error: unknown) {
-    console.error("Error updating system setting:", error);
+    logger.error("Error updating system setting", error);
     const message = error instanceof Error ? error.message : "Internal error";
     return NextResponse.json({ error: message }, { status: 500 });
   }

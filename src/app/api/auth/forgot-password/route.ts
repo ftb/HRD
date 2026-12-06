@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { NextRequest, NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";
 import { eq } from "drizzle-orm";
@@ -64,12 +65,12 @@ export async function POST(req: NextRequest) {
       void sendMail(passwordResetMail(user.email, user.name, user.preferredLanguage, token))
         .then(() => recordAudit({ id: user.id, name: user.name }, "password.reset_requested", "employee", user.id))
         .catch(async (err) => {
-          console.error("Password reset email failed:", err);
+          logger.error("Password reset email failed", err);
           await recordAudit({ id: user.id, name: user.name }, "password.reset_email_failed", "employee", user.id);
         });
     });
   } catch (error: unknown) {
-    console.error("Forgot password failed:", error);
+    logger.error("Forgot password failed", error);
   }
   return generic;
 }
