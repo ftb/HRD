@@ -25,6 +25,10 @@ TEST_BASE_URL=http://localhost:3100 DATABASE_URL=mysql://root:root@127.0.0.1:330
 TEST_BASE_URL=http://localhost:3100 npm run test:e2e
 ```
 
+### Provare a mano (senza test)
+
+`npm run dev:idp` avvia un provider OpenID di prova con una pagina per scegliere chi accede, e `npm run dev:scim -- <comando>` simula il provisioning di Entra; la procedura completa è in [docs/tecnica/test-e-manutenzione.md](../docs/tecnica/test-e-manutenzione.md) ("Provare a mano senza un ambiente enterprise").
+
 ### Controlli di salute, request id e metriche
 
 `tests/api/observability.test.ts` verifica `/api/health/live` e `/api/health`, l'`X-Request-Id` su ogni risposta (uno valido del bilanciatore resta, uno che potrebbe falsificare una riga di log è sostituito) e `/api/metrics`: 404 senza `METRICS_TOKEN`, 401 senza il token giusto (anche per un administrator con la sessione), formato Prometheus con il token. Per provare anche le metriche avvia l'app con `METRICS_TOKEN=<32+ caratteri>` e lancia i test con `TEST_METRICS_TOKEN` uguale; senza, controlla che l'endpoint non esista.

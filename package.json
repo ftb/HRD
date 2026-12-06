@@ -12,7 +12,9 @@
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/db-migrate.mjs",
-    "db:baseline": "node scripts/db-baseline.mjs"
+    "db:baseline": "node scripts/db-baseline.mjs",
+    "dev:idp": "node scripts/dev-idp.mjs",
+    "dev:scim": "node scripts/dev-scim.mjs"
   },
   "dependencies": {
     "dotenv": "17.3.1",

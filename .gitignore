@@ -14,3 +14,4 @@ playwright-report
 
 # archived audit log (personal data)
 audit-archive
+.dev-idp-key.json
