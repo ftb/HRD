@@ -40,17 +40,17 @@ function ResetForm() {
   return (
     <AuthShell title={t.resetTitle}>
       {done ? (
-        <p data-testid="reset-done" className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl font-medium">
+        <p data-testid="reset-done" className="p-3 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-400/30 text-emerald-800 dark:text-emerald-300 text-xs rounded-xl font-medium">
           {t.resetDone}
         </p>
       ) : !token ? (
-        <p data-testid="reset-error" className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl font-medium">
+        <p data-testid="reset-error" className="p-3 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-400/30 text-rose-700 dark:text-rose-300 text-xs rounded-xl font-medium">
           {t.missingTokenNotice}
         </p>
       ) : (
         <form onSubmit={submit} className="space-y-4 text-xs">
           {error && (
-            <p data-testid="reset-error" className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl font-medium">
+            <p data-testid="reset-error" className="p-3 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-400/30 text-rose-700 dark:text-rose-300 rounded-xl font-medium">
               {error}
             </p>
           )}
@@ -67,7 +67,7 @@ function ResetForm() {
           </button>
         </form>
       )}
-      <Link href="/login" className="block text-center text-xs text-indigo-600 font-semibold hover:underline cursor-pointer">
+      <Link href="/login" className="block text-center text-xs text-indigo-600 dark:text-indigo-400 font-semibold hover:underline cursor-pointer">
         {t.backToLogin}
       </Link>
     </AuthShell>

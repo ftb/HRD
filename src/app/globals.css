@@ -1,5 +1,131 @@
 @import "tailwindcss";
 
+/*
+ * Theme of the app: the palette of the application shell (cool grays with an indigo accent) and the dark theme.
+ *
+ * Light: the neutral scale (slate-*, which the screens already use) is the shell's gray scale, so every screen takes
+ * the new palette without touching its classes. `shell`, `canvas`, `panel` and `accent` are the named colors of the
+ * layout used by employee and manager (src/components/AppShell.tsx).
+ *
+ * Dark: only inside an element with data-theme="dark" (or data-theme="system" while the device prefers dark), by
+ * redefining the same variables for everything below it. Screens that do not carry that attribute, or carry "light"
+ * (HR and administrator views), are never dark. Dark is for screens only: printing always gets the light colors.
+ * See src/lib/theme.ts and src/components/ThemeScope.tsx.
+ */
+@theme {
+  --color-slate-50: #f9fafb;
+  --color-slate-100: #f3f4f6;
+  --color-slate-200: #e5e7eb;
+  --color-slate-300: #d1d5db;
+  --color-slate-400: #9ca3af;
+  --color-slate-500: #6b7280;
+  --color-slate-600: #4b5563;
+  --color-slate-700: #374151;
+  --color-slate-800: #1f2937;
+  --color-slate-900: #111827;
+  --color-slate-950: #030712;
+
+  /* Application shell */
+  --color-shell: #1f2937; /* navigation bar (gray-800) */
+  --color-shell-active: #111827; /* current item (gray-900) */
+  --color-shell-ink: #d1d5db; /* item text (gray-300) */
+  --color-canvas: #f3f4f6; /* page background (gray-100) */
+  --color-panel: #ffffff; /* cards, header bar, modals */
+  --color-accent: #6366f1; /* focus rings, links on the dark bar (indigo-500) */
+}
+
+/*
+ * dark: variant - applies below data-theme="dark", or below data-theme="system" while the device prefers dark, except
+ * inside a data-theme="light" island (the CV preview is a sheet of paper: it stays light, and so does what is printed).
+ */
+@custom-variant dark {
+  @media screen {
+    &:where([data-theme="dark"], [data-theme="dark"] *):not(:where([data-theme="light"], [data-theme="light"] *)) {
+      @slot;
+    }
+  }
+  @media screen and (prefers-color-scheme: dark) {
+    &:where([data-theme="system"], [data-theme="system"] *):not(:where([data-theme="light"], [data-theme="light"] *)) {
+      @slot;
+    }
+  }
+}
+
+/* A light island inside a dark screen takes the light values back (custom properties are inherited). */
+[data-theme="light"] {
+  color-scheme: light;
+  --color-slate-50: #f9fafb;
+  --color-slate-100: #f3f4f6;
+  --color-slate-200: #e5e7eb;
+  --color-slate-300: #d1d5db;
+  --color-slate-400: #9ca3af;
+  --color-slate-500: #6b7280;
+  --color-slate-600: #4b5563;
+  --color-slate-700: #374151;
+  --color-slate-800: #1f2937;
+  --color-slate-900: #111827;
+  --color-canvas: #f3f4f6;
+  --color-panel: #ffffff;
+}
+
+/* DARK VARIABLES - the two blocks below must stay identical (tests/unit/theme-css.test.ts checks it). */
+@media screen {
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --color-slate-50: #111827;
+    --color-slate-100: rgb(255 255 255 / 0.08);
+    --color-slate-200: rgb(255 255 255 / 0.12);
+    --color-slate-300: rgb(255 255 255 / 0.2);
+    --color-slate-400: #8a919e;
+    --color-slate-500: #9ca3af;
+    --color-slate-600: #d1d5db;
+    --color-slate-700: #e5e7eb;
+    --color-slate-800: #f3f4f6;
+    --color-slate-900: #ffffff;
+    --color-canvas: #111827;
+    --color-panel: #1f2937;
+    --color-shell: #030712;
+    --color-shell-active: #1f2937;
+    --scroll-track: #111827;
+    --scroll-thumb: #4b5563;
+    --scroll-thumb-hover: #6b7280;
+  }
+}
+@media screen and (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    color-scheme: dark;
+    --color-slate-50: #111827;
+    --color-slate-100: rgb(255 255 255 / 0.08);
+    --color-slate-200: rgb(255 255 255 / 0.12);
+    --color-slate-300: rgb(255 255 255 / 0.2);
+    --color-slate-400: #8a919e;
+    --color-slate-500: #9ca3af;
+    --color-slate-600: #d1d5db;
+    --color-slate-700: #e5e7eb;
+    --color-slate-800: #f3f4f6;
+    --color-slate-900: #ffffff;
+    --color-canvas: #111827;
+    --color-panel: #1f2937;
+    --color-shell: #030712;
+    --color-shell-active: #1f2937;
+    --scroll-track: #111827;
+    --scroll-thumb: #4b5563;
+    --scroll-thumb-hover: #6b7280;
+  }
+}
+
+/* The page behind a dark screen is dark too (overscroll, short pages). */
+@media screen {
+  body:has([data-theme="dark"]) {
+    background-color: #111827;
+  }
+}
+@media screen and (prefers-color-scheme: dark) {
+  body:has([data-theme="system"]) {
+    background-color: #111827;
+  }
+}
+
 @layer base {
   :root {
     --background: 240 10% 3.9%;
@@ -39,12 +165,12 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: var(--scroll-track, #f3f4f6);
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--scroll-thumb, #d1d5db);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: var(--scroll-thumb-hover, #9ca3af);
 }

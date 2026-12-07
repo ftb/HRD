@@ -106,6 +106,14 @@ export interface TranslationDictionary {
   quickLoginDesc: string;
   orUseDemoAccount: string;
   signOut: string;
+  themeLabel: string;
+  themeSystem: string;
+  themeLight: string;
+  themeDark: string;
+  openUserMenu: string;
+  openMainMenu: string;
+  closeMainMenu: string;
+  mainNavigation: string;
   sessionsTitle: string;
   sessionsIntro: string;
   sessionThisOne: string;
@@ -333,6 +341,14 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     quickLoginDesc: "Select an enterprise profile below for immediate fullstack access:",
     orUseDemoAccount: "One-Click Quick Persona Access",
     signOut: "Sign Out",
+    themeLabel: "Appearance",
+    themeSystem: "System",
+    themeLight: "Light",
+    themeDark: "Dark",
+    openUserMenu: "Open user menu",
+    openMainMenu: "Open main menu",
+    closeMainMenu: "Close main menu",
+    mainNavigation: "Main navigation",
     sessionsTitle: "Where you are signed in",
     sessionsIntro: "Each browser or device you signed in from. Ending a session signs it out at once.",
     sessionThisOne: "This session",
@@ -555,6 +571,14 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     quickLoginDesc: "Seleccione un perfil corporativo para acceder de inmediato:",
     orUseDemoAccount: "Acceso Rápido con 1 Clic",
     signOut: "Cerrar Sesión",
+    themeLabel: "Apariencia",
+    themeSystem: "Sistema",
+    themeLight: "Claro",
+    themeDark: "Oscuro",
+    openUserMenu: "Abrir menú de usuario",
+    openMainMenu: "Abrir menú principal",
+    closeMainMenu: "Cerrar menú principal",
+    mainNavigation: "Navegación principal",
     sessionsTitle: "Dónde has iniciado sesión",
     sessionsIntro: "Cada navegador o dispositivo desde el que has iniciado sesión. Terminar una sesión la cierra al instante.",
     sessionThisOne: "Esta sesión",
@@ -777,6 +801,14 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     quickLoginDesc: "Sélectionnez un profil ci-dessous pour accéder immédiatement :",
     orUseDemoAccount: "Accès Rapide par Persona",
     signOut: "Déconnexion",
+    themeLabel: "Apparence",
+    themeSystem: "Système",
+    themeLight: "Clair",
+    themeDark: "Sombre",
+    openUserMenu: "Ouvrir le menu utilisateur",
+    openMainMenu: "Ouvrir le menu principal",
+    closeMainMenu: "Fermer le menu principal",
+    mainNavigation: "Navigation principale",
     sessionsTitle: "Où vous êtes connecté",
     sessionsIntro: "Chaque navigateur ou appareil depuis lequel vous vous êtes connecté. Terminer une session la déconnecte immédiatement.",
     sessionThisOne: "Cette session",
@@ -999,6 +1031,14 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     quickLoginDesc: "Wählen Sie ein Profil für sofortigen Vollzugriff:",
     orUseDemoAccount: "1-Klick Schnellzugang",
     signOut: "Abmelden",
+    themeLabel: "Darstellung",
+    themeSystem: "System",
+    themeLight: "Hell",
+    themeDark: "Dunkel",
+    openUserMenu: "Benutzermenü öffnen",
+    openMainMenu: "Hauptmenü öffnen",
+    closeMainMenu: "Hauptmenü schließen",
+    mainNavigation: "Hauptnavigation",
     sessionsTitle: "Wo Sie angemeldet sind",
     sessionsIntro: "Jeder Browser und jedes Gerät, von dem Sie sich angemeldet haben. Eine Sitzung zu beenden meldet sie sofort ab.",
     sessionThisOne: "Diese Sitzung",
@@ -1221,6 +1261,14 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     quickLoginDesc: "Seleziona uno dei ruoli aziendali per accedere subito al sistema:",
     orUseDemoAccount: "Accesso Rapido con 1 Clic",
     signOut: "Disconnetti",
+    themeLabel: "Aspetto",
+    themeSystem: "Sistema",
+    themeLight: "Chiaro",
+    themeDark: "Scuro",
+    openUserMenu: "Apri il menu utente",
+    openMainMenu: "Apri il menu principale",
+    closeMainMenu: "Chiudi il menu principale",
+    mainNavigation: "Navigazione principale",
     sessionsTitle: "Dove hai effettuato l'accesso",
     sessionsIntro: "Ogni browser o dispositivo da cui hai effettuato l'accesso. Terminare una sessione la disconnette subito.",
     sessionThisOne: "Questa sessione",

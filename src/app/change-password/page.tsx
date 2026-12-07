@@ -42,7 +42,7 @@ export default function ChangePasswordPage() {
     <AuthShell title={t.mustChangeTitle} intro={t.mustChangeIntro}>
       <form onSubmit={submit} className="space-y-4 text-xs">
         {error && (
-          <p data-testid="change-error" className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl font-medium">
+          <p data-testid="change-error" className="p-3 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-400/30 text-rose-700 dark:text-rose-300 rounded-xl font-medium">
             {error}
           </p>
         )}
@@ -64,7 +64,7 @@ export default function ChangePasswordPage() {
           logout();
           router.replace("/login");
         }}
-        className="block w-full text-center text-xs text-indigo-600 font-semibold hover:underline cursor-pointer"
+        className="block w-full text-center text-xs text-indigo-600 dark:text-indigo-400 font-semibold hover:underline cursor-pointer"
       >
         {t.signOut}
       </button>

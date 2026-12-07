@@ -4,6 +4,9 @@ import React, { useState, useEffect, useMemo } from "react";
 import { DevelopmentPlan, Department, Employee } from "@/types";
 import { useApp } from "@/context/AppContext";
 import { Navbar } from "@/components/Navbar";
+import PageHeader from "@/components/PageHeader";
+import ThemeScope from "@/components/ThemeScope";
+import { usesThemedShell } from "@/lib/theme";
 import { PlanCard } from "@/components/PlanCard";
 import { PlanDetailModal } from "@/components/PlanDetailModal";
 import { CreatePlanModal } from "@/components/CreatePlanModal";
@@ -147,11 +150,42 @@ export default function HRDevelopmentPlansPage() {
     return plans.find((p) => p.employeeId === user.id) || null;
   }, [plans, user]);
 
+  const themedShell = usesThemedShell(role);
+  const plansTitle =
+    role === "administrator"
+      ? `${t.administratorRole} — Enterprise System Oversight`
+      : role === "employee"
+      ? `${t.employeeRole} — ${user?.name || "Alex Rivera"}`
+      : role === "manager"
+      ? `${t.managerRole} — Team Plans`
+      : t.plansTab;
+  const plansSubtitle = (
+    <>
+      {t.appSubtitle} &bull; {t.frameworkDescription}
+    </>
+  );
+  const statBadges = (
+      <div className="flex items-center gap-3 text-xs flex-wrap">
+        <div className="bg-white dark:bg-gray-800 px-3.5 py-2 rounded-xl border border-slate-200 shadow-xs flex items-center gap-2">
+          <span className="text-slate-500 font-medium">{t.activeGrowthPlans}:</span>
+          <span className="font-bold text-indigo-700 dark:text-indigo-300">{activeCount}</span>
+        </div>
+        <div className="bg-white dark:bg-gray-800 px-3.5 py-2 rounded-xl border border-slate-200 shadow-xs flex items-center gap-2">
+          <span className="text-slate-500 font-medium">{t.avgCompletion}:</span>
+          <span className="font-bold text-emerald-700 dark:text-emerald-300">{avgCompletionRate}%</span>
+        </div>
+        <div className="bg-white dark:bg-gray-800 px-3.5 py-2 rounded-xl border border-slate-200 shadow-xs flex items-center gap-2">
+          <span className="text-slate-500 font-medium">{t.budgetUtilized}:</span>
+          <span className="font-bold text-slate-900">${totalBudgetSpent.toLocaleString()}</span>
+        </div>
+      </div>
+  );
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans">
+    <ThemeScope className="min-h-screen bg-canvas text-slate-900 flex flex-col font-sans">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 text-xs animate-in slide-in-from-bottom-5">
+        <div className="fixed bottom-5 right-5 z-50 bg-gray-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-gray-700 flex items-center gap-3 text-xs animate-in slide-in-from-bottom-5">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
           <button
@@ -170,6 +204,12 @@ export default function HRDevelopmentPlansPage() {
         onOpenCreatePlan={() => setIsCreatePlanOpen(true)}
         totalPlansCount={plans.length}
       />
+
+      {themedShell && currentTab === "plans" && (
+        <PageHeader title={plansTitle} subtitle={plansSubtitle}>
+          {statBadges}
+        </PageHeader>
+      )}
 
       {/* Main Container */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grow w-full">
@@ -224,42 +264,19 @@ export default function HRDevelopmentPlansPage() {
         {/* TAB 1: DEVELOPMENT PLANS DIRECTORY */}
         {currentTab === "plans" && (
           <div className="space-y-6">
-            {/* Page Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-                  {role === "administrator"
-                    ? `${t.administratorRole} — Enterprise System Oversight`
-                    : role === "employee"
-                    ? `${t.employeeRole} — ${user?.name || "Alex Rivera"}`
-                    : role === "manager"
-                    ? `${t.managerRole} — Team Plans`
-                    : t.plansTab}
-                </h1>
-                <p className="text-xs text-slate-500 mt-1">
-                  {t.appSubtitle} &bull; {t.frameworkDescription}
-                </p>
+            {/* Page title: employees and managers get it in the header bar under the navigation bar (PageHeader) */}
+            {!themedShell && (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h1 className="text-2xl font-black text-slate-900 tracking-tight">{plansTitle}</h1>
+                  <p className="text-xs text-slate-500 mt-1">{plansSubtitle}</p>
+                </div>
+                {statBadges}
               </div>
-
-              {/* Quick Stat Badges */}
-              <div className="flex items-center gap-3 text-xs flex-wrap">
-                <div className="bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-xs flex items-center gap-2">
-                  <span className="text-slate-500 font-medium">{t.activeGrowthPlans}:</span>
-                  <span className="font-bold text-indigo-700">{activeCount}</span>
-                </div>
-                <div className="bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-xs flex items-center gap-2">
-                  <span className="text-slate-500 font-medium">{t.avgCompletion}:</span>
-                  <span className="font-bold text-emerald-700">{avgCompletionRate}%</span>
-                </div>
-                <div className="bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-xs flex items-center gap-2">
-                  <span className="text-slate-500 font-medium">{t.budgetUtilized}:</span>
-                  <span className="font-bold text-slate-900">${totalBudgetSpent.toLocaleString()}</span>
-                </div>
-              </div>
-            </div>
+            )}
 
             {/* Filter & Search Bar */}
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="bg-white dark:bg-gray-800 p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
               <div className="flex flex-wrap items-center gap-3 grow">
                 {/* Search */}
                 <div className="relative min-w-[200px] sm:min-w-[260px]">
@@ -269,7 +286,7 @@ export default function HRDevelopmentPlansPage() {
                     placeholder={t.searchPlaceholder}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
                   />
                 </div>
 
@@ -280,7 +297,7 @@ export default function HRDevelopmentPlansPage() {
                     <select
                       value={selectedDeptId}
                       onChange={(e) => setSelectedDeptId(e.target.value)}
-                      className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 font-medium focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-hidden cursor-pointer"
+                      className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 font-medium focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden cursor-pointer"
                     >
                       <option value="all">{t.allDepts} ({departments.length})</option>
                       {departments.map((d) => (
@@ -298,7 +315,7 @@ export default function HRDevelopmentPlansPage() {
                   <select
                     value={selectedStatus}
                     onChange={(e) => setSelectedStatus(e.target.value)}
-                    className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 font-medium focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-hidden cursor-pointer"
+                    className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 font-medium focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden cursor-pointer"
                   >
                     <option value="all">{t.allStatuses}</option>
                     <option value="in_progress">{t.statusInProgress}</option>
@@ -315,7 +332,7 @@ export default function HRDevelopmentPlansPage() {
                   type="button"
                   onClick={() => setViewLayout("grid")}
                   className={`p-1.5 rounded-lg transition ${
-                    viewLayout === "grid" ? "bg-white text-indigo-700 shadow-xs" : "text-slate-500 hover:text-slate-800"
+                    viewLayout === "grid" ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-xs" : "text-slate-500 hover:text-slate-800"
                   }`}
                   title="Grid View"
                 >
@@ -325,7 +342,7 @@ export default function HRDevelopmentPlansPage() {
                   type="button"
                   onClick={() => setViewLayout("table")}
                   className={`p-1.5 rounded-lg transition ${
-                    viewLayout === "table" ? "bg-white text-indigo-700 shadow-xs" : "text-slate-500 hover:text-slate-800"
+                    viewLayout === "table" ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-xs" : "text-slate-500 hover:text-slate-800"
                   }`}
                   title="Dense Table View"
                 >
@@ -341,8 +358,8 @@ export default function HRDevelopmentPlansPage() {
                 <p className="text-sm font-medium">{t.loadingDataBtn}</p>
               </div>
             ) : filteredPlans.length === 0 ? (
-              <div className="p-16 text-center bg-white rounded-2xl border border-dashed border-slate-200 space-y-4">
-                <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto">
+              <div className="p-16 text-center bg-white dark:bg-gray-800 rounded-2xl border border-dashed border-slate-200 space-y-4">
+                <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto">
                   <Compass className="w-6 h-6" />
                 </div>
                 <div className="space-y-1">
@@ -365,7 +382,7 @@ export default function HRDevelopmentPlansPage() {
                     <button
                       type="button"
                       onClick={() => setIsCreatePlanOpen(true)}
-                      className="px-4 py-2 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-semibold hover:bg-indigo-100 transition"
+                      className="px-4 py-2 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-400/30 rounded-xl text-xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-500/20 transition"
                     >
                       + {t.newPlanBtn}
                     </button>
@@ -384,7 +401,7 @@ export default function HRDevelopmentPlansPage() {
               </div>
             ) : (
               /* Dense Table View */
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+              <div className="bg-white dark:bg-gray-800 rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
@@ -404,7 +421,7 @@ export default function HRDevelopmentPlansPage() {
                         <tr
                           key={plan.id}
                           onClick={() => setSelectedPlanId(plan.id)}
-                          className="hover:bg-indigo-50/40 transition cursor-pointer"
+                          className="hover:bg-indigo-50/40 dark:hover:bg-indigo-500/10 transition cursor-pointer"
                         >
                           <td className="py-3 px-4">
                             <div className="flex items-center gap-2.5">
@@ -415,7 +432,7 @@ export default function HRDevelopmentPlansPage() {
                                   className="w-8 h-8 rounded-full object-cover"
                                 />
                               ) : (
-                                <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-xs">
+                                <div className="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold flex items-center justify-center text-xs">
                                   {plan.employeeName?.charAt(0)}
                                 </div>
                               )}
@@ -427,7 +444,7 @@ export default function HRDevelopmentPlansPage() {
                           </td>
                           <td className="py-3 px-4 max-w-xs">
                             <span className="font-semibold text-slate-900 block truncate">{plan.title}</span>
-                            <span className="text-[11px] text-indigo-700 font-medium">➔ {plan.targetRole}</span>
+                            <span className="text-[11px] text-indigo-700 dark:text-indigo-300 font-medium">➔ {plan.targetRole}</span>
                           </td>
                           <td className="py-3 px-4 font-medium text-slate-600">{plan.departmentName}</td>
                           <td className="py-3 px-4 text-slate-500">{plan.period}</td>
@@ -457,7 +474,7 @@ export default function HRDevelopmentPlansPage() {
                                 e.stopPropagation();
                                 setSelectedPlanId(plan.id);
                               }}
-                              className="font-bold text-indigo-600 hover:text-indigo-800 text-xs"
+                              className="font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 text-xs"
                             >
                               {t.viewRoadmap} ➔
                             </button>
@@ -516,8 +533,8 @@ export default function HRDevelopmentPlansPage() {
               }}
             />
           ) : (
-            <div className="p-12 text-center bg-white rounded-3xl border border-rose-200 shadow-sm space-y-4 max-w-lg mx-auto my-12 animate-in fade-in duration-200">
-              <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+            <div className="p-12 text-center bg-white dark:bg-gray-800 rounded-3xl border border-rose-200 dark:border-rose-400/30 shadow-sm space-y-4 max-w-lg mx-auto my-12 animate-in fade-in duration-200">
+              <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
                 <ShieldCheck className="w-6 h-6" />
               </div>
               <div>
@@ -559,6 +576,6 @@ export default function HRDevelopmentPlansPage() {
           showToast("Development plan created successfully!");
         }}
       />
-    </div>
+    </ThemeScope>
   );
 }

@@ -5,6 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { SessionsPanel } from "@/components/SessionsPanel";
+import { Navbar } from "@/components/Navbar";
+import PageHeader from "@/components/PageHeader";
+import ThemeScope from "@/components/ThemeScope";
+import { usesThemedShell } from "@/lib/theme";
 import {
   SupportedLocale,
   WorkExperienceItem,
@@ -453,15 +457,49 @@ export default function UserProfilePage() {
     window.print();
   };
 
+  const themedShell = usesThemedShell(user?.role);
+  const cvActions = (
+    <>
+      <button
+        type="button"
+        onClick={handlePrintCv}
+        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+      >
+        <Printer className="w-4 h-4" />
+        <span className="hidden sm:inline">{t.downloadCvBtn}</span>
+      </button>
+
+      <button
+        type="button"
+        onClick={() => setViewCvDocumentMode(!viewCvDocumentMode)}
+        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+          viewCvDocumentMode
+            ? "bg-indigo-600 text-white shadow-xs"
+            : "bg-indigo-50 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-400/30"
+        }`}
+      >
+        <FileText className="w-4 h-4" />
+        <span>{viewCvDocumentMode ? "Edit Mode" : t.previewCvBtn}</span>
+      </button>
+
+    </>
+  );
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans">
-      {/* Top Header */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs print:hidden">
+    <ThemeScope className="min-h-screen bg-canvas text-slate-900 flex flex-col font-sans">
+      {/* Employees and managers: shared shell (navigation bar + header bar). HR and administrators keep their own header. */}
+      {themedShell ? (
+        <>
+          <Navbar currentTab="profile" />
+          <PageHeader title={t.profileTitle} actions={cvActions} />
+        </>
+      ) : (
+      <header className="sticky top-0 z-40 bg-white/95 dark:bg-gray-800/95 backdrop-blur-md border-b border-slate-200 shadow-xs print:hidden">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-indigo-600 bg-slate-100 hover:bg-indigo-50 px-3 py-1.5 rounded-xl transition"
+              className="flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-indigo-600 dark:hover:text-indigo-400 bg-slate-100 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 px-3 py-1.5 rounded-xl transition"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>{t.backToDashboard}</span>
@@ -473,7 +511,7 @@ export default function UserProfilePage() {
               <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white group-hover:bg-indigo-700 transition-colors">
                 <Compass className="w-5 h-5" />
               </div>
-              <span className="font-bold text-slate-900 text-sm hidden sm:inline group-hover:text-indigo-600 transition-colors">
+              <span className="font-bold text-slate-900 text-sm hidden sm:inline group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                 {organizationName || t.appName}
               </span>
             </Link>
@@ -495,7 +533,7 @@ export default function UserProfilePage() {
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition ${
                 viewCvDocumentMode
                   ? "bg-indigo-600 text-white shadow-xs"
-                  : "bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200"
+                  : "bg-indigo-50 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-400/30"
               }`}
             >
               <FileText className="w-4 h-4" />
@@ -504,14 +542,15 @@ export default function UserProfilePage() {
           </div>
         </div>
       </header>
+      )}
 
       {/* Toast Notification */}
       {toast && (
         <div
           className={`fixed bottom-6 right-6 z-50 p-4 rounded-2xl border text-xs font-semibold flex items-center gap-3 shadow-xl animate-in slide-in-from-bottom-5 print:hidden ${
             toast.type === "success"
-              ? "bg-slate-900 text-white border-slate-700"
-              : "bg-rose-50 text-rose-800 border-rose-300"
+              ? "bg-gray-900 text-white border-gray-700"
+              : "bg-rose-50 dark:bg-rose-500/10 text-rose-800 dark:text-rose-300 border-rose-300 dark:border-rose-400/30"
           }`}
         >
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -526,12 +565,12 @@ export default function UserProfilePage() {
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8 grow w-full space-y-6">
         {/* --- FULL CV DOCUMENT PREVIEW MODE (PRINTABLE VIEW) --- */}
         {viewCvDocumentMode ? (
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-xl p-8 sm:p-12 space-y-8 animate-in fade-in duration-200 print:shadow-none print:border-none print:p-0">
+          <div data-theme="light" className="bg-white rounded-3xl border border-slate-200 shadow-xl p-8 sm:p-12 space-y-8 animate-in fade-in duration-200 print:shadow-none print:border-none print:p-0">
             {/* CV Document Header */}
-            <div className="border-b-2 border-slate-900 pb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+            <div className="border-b-2 border-gray-900 pb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
               <div className="space-y-1">
                 <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">{name || user?.name}</h1>
-                <p className="text-lg font-bold text-indigo-700">{title || user?.title}</p>
+                <p className="text-lg font-bold text-indigo-700 dark:text-indigo-300">{title || user?.title}</p>
                 <p className="text-xs text-slate-500 font-medium">{user?.departmentName || "Engineering & Tech"}</p>
               </div>
 
@@ -567,7 +606,7 @@ export default function UserProfilePage() {
                   href={linkedinUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-1.5 text-indigo-600 hover:underline"
+                  className="flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 hover:underline"
                 >
                   <LinkedinIcon className="w-3.5 h-3.5" />
                   <span>LinkedIn</span>
@@ -578,7 +617,7 @@ export default function UserProfilePage() {
                   href={githubUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-1.5 text-indigo-600 hover:underline"
+                  className="flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 hover:underline"
                 >
                   <GithubIcon className="w-3.5 h-3.5" />
                   <span>GitHub</span>
@@ -589,7 +628,7 @@ export default function UserProfilePage() {
                   href={portfolioUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-1.5 text-indigo-600 hover:underline"
+                  className="flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 hover:underline"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>Portfolio</span>
@@ -622,7 +661,7 @@ export default function UserProfilePage() {
                         <div className="flex items-center gap-2">
                           <h3 className="font-bold text-slate-900 text-sm">{exp.title}</h3>
                           <span className="text-slate-400">&bull;</span>
-                          <span className="font-semibold text-indigo-700">{exp.company}</span>
+                          <span className="font-semibold text-indigo-700 dark:text-indigo-300">{exp.company}</span>
                         </div>
                         <span className="text-slate-500 font-medium">
                           {exp.period} {exp.location && `| ${exp.location}`}
@@ -657,7 +696,7 @@ export default function UserProfilePage() {
                       <p className="text-slate-700 font-medium">{edu.institution}</p>
                       <div className="text-slate-500 text-[11px] mt-1 flex justify-between">
                         <span>{edu.year}</span>
-                        {edu.gradeHonors && <span className="font-semibold text-indigo-700">{edu.gradeHonors}</span>}
+                        {edu.gradeHonors && <span className="font-semibold text-indigo-700 dark:text-indigo-300">{edu.gradeHonors}</span>}
                       </div>
                     </div>
                   ))}
@@ -675,7 +714,7 @@ export default function UserProfilePage() {
                   {certifications.map((cert) => (
                     <div key={cert.id} className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
                       <div className="font-bold text-slate-900 flex items-center gap-1.5">
-                        <BadgeCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                        <BadgeCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                         <span>{cert.name}</span>
                       </div>
                       <p className="text-slate-600">Issuer: {cert.issuer} &bull; {cert.issueDate}</p>
@@ -698,7 +737,7 @@ export default function UserProfilePage() {
                   {skills.map((skill, i) => (
                     <span
                       key={i}
-                      className="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 text-xs font-semibold border border-indigo-200"
+                      className="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-800 dark:text-indigo-300 text-xs font-semibold border border-indigo-200 dark:border-indigo-400/30"
                     >
                       {skill}
                     </span>
@@ -717,7 +756,7 @@ export default function UserProfilePage() {
                   {spokenLanguages.map((lang) => (
                     <div key={lang.id} className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 min-w-[140px]">
                       <span className="font-bold text-slate-900 block">{lang.language}</span>
-                      <span className="text-indigo-700 font-medium text-[11px]">{lang.proficiency}</span>
+                      <span className="text-indigo-700 dark:text-indigo-300 font-medium text-[11px]">{lang.proficiency}</span>
                     </div>
                   ))}
                 </div>
@@ -738,7 +777,7 @@ export default function UserProfilePage() {
         ) : (
           <>
             {/* User Profile Hero Card */}
-            <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-indigo-900/60 flex flex-col sm:flex-row items-center sm:items-start gap-6">
+            <div className="bg-gradient-to-r from-gray-900 via-indigo-950 to-gray-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-indigo-900/60 flex flex-col sm:flex-row items-center sm:items-start gap-6">
               {avatarUrl ? (
                 <img
                   src={avatarUrl}
@@ -776,7 +815,7 @@ export default function UserProfilePage() {
                 </p>
 
                 {/* Quick Contact Chips */}
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-2 text-[11px] text-slate-300">
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-2 text-[11px] text-gray-300">
                   {phone && (
                     <span className="flex items-center gap-1 bg-white/10 px-2 py-0.5 rounded-lg border border-white/15">
                       <Phone className="w-3 h-3 text-indigo-300" /> {phone}
@@ -801,11 +840,11 @@ export default function UserProfilePage() {
                 onClick={() => setActiveTab("cv")}
                 className={`py-2 px-3.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   activeTab === "cv"
-                    ? "bg-white text-indigo-700 font-bold shadow-xs"
+                    ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 font-bold shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                <Briefcase className="w-4 h-4 text-indigo-600" />
+                <Briefcase className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                 <span>{t.cvTab}</span>
               </button>
 
@@ -814,11 +853,11 @@ export default function UserProfilePage() {
                 onClick={() => setActiveTab("personal")}
                 className={`py-2 px-3.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   activeTab === "personal"
-                    ? "bg-white text-indigo-700 font-bold shadow-xs"
+                    ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 font-bold shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                <User className="w-4 h-4 text-indigo-600" />
+                <User className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                 <span>{t.personalInfoTab}</span>
               </button>
 
@@ -827,11 +866,11 @@ export default function UserProfilePage() {
                 onClick={() => setActiveTab("language")}
                 className={`py-2 px-3.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   activeTab === "language"
-                    ? "bg-white text-indigo-700 font-bold shadow-xs"
+                    ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 font-bold shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                <Globe className="w-4 h-4 text-indigo-600" />
+                <Globe className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                 <span>{t.preferencesTab}</span>
               </button>
 
@@ -841,11 +880,11 @@ export default function UserProfilePage() {
                 onClick={() => setActiveTab("security")}
                 className={`py-2 px-3.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   activeTab === "security"
-                    ? "bg-white text-indigo-700 font-bold shadow-xs"
+                    ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 font-bold shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                <Lock className="w-4 h-4 text-indigo-600" />
+                <Lock className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                 <span>Security</span>
               </button>
             </div>
@@ -854,7 +893,7 @@ export default function UserProfilePage() {
             {activeTab === "cv" && (
               <div className="space-y-6 animate-in fade-in duration-150">
                 {/* CV Overview Card */}
-                <div className="bg-white rounded-3xl border border-slate-200 shadow-xs p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="bg-white dark:bg-gray-800 rounded-3xl border border-slate-200 shadow-xs p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                   <div>
                     <h2 className="text-lg font-bold text-slate-900">{t.cvSectionTitle}</h2>
                     <p className="text-xs text-slate-500 mt-0.5">{t.cvSectionDesc}</p>
@@ -863,7 +902,7 @@ export default function UserProfilePage() {
                     <button
                       type="button"
                       onClick={() => setViewCvDocumentMode(true)}
-                      className="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs border border-indigo-200 transition flex items-center gap-1.5 cursor-pointer"
+                      className="px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold text-xs border border-indigo-200 dark:border-indigo-400/30 transition flex items-center gap-1.5 cursor-pointer"
                     >
                       <FileText className="w-4 h-4" />
                       <span>{t.previewCvBtn}</span>
@@ -871,7 +910,7 @@ export default function UserProfilePage() {
                     <button
                       type="button"
                       onClick={handlePrintCv}
-                      className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+                      className="px-3.5 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 dark:bg-white/10 dark:hover:bg-white/20 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5 cursor-pointer"
                     >
                       <Printer className="w-4 h-4" />
                       <span>{t.downloadCvBtn}</span>
@@ -880,10 +919,10 @@ export default function UserProfilePage() {
                 </div>
 
                 {/* 1. Work Experience Section */}
-                <div className="bg-white rounded-3xl border border-slate-200 shadow-xs p-6 space-y-4">
+                <div className="bg-white dark:bg-gray-800 rounded-3xl border border-slate-200 shadow-xs p-6 space-y-4">
                   <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                     <div className="flex items-center gap-2">
-                      <div className="p-2 rounded-xl bg-indigo-50 text-indigo-700">
+                      <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">
                         <Briefcase className="w-4 h-4" />
                       </div>
                       <div>
@@ -917,12 +956,12 @@ export default function UserProfilePage() {
                               <div className="flex items-center gap-2 flex-wrap">
                                 <h4 className="font-bold text-slate-900 text-sm">{exp.title}</h4>
                                 {exp.current && (
-                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">
                                     {t.presentLabel}
                                   </span>
                                 )}
                               </div>
-                              <p className="text-indigo-700 font-semibold">{exp.company}</p>
+                              <p className="text-indigo-700 dark:text-indigo-300 font-semibold">{exp.company}</p>
                               <div className="flex items-center gap-3 text-slate-400 text-[11px]">
                                 <span className="flex items-center gap-1">
                                   <Calendar className="w-3 h-3" /> {exp.period}
@@ -939,7 +978,7 @@ export default function UserProfilePage() {
                               <button
                                 type="button"
                                 onClick={() => handleOpenEditExp(idx)}
-                                className="p-1.5 text-slate-600 hover:text-indigo-600 hover:bg-white rounded-lg transition"
+                                className="p-1.5 text-slate-600 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-white dark:hover:bg-white/10 rounded-lg transition"
                                 title={t.editRecord}
                               >
                                 <Edit2 className="w-3.5 h-3.5" />
@@ -947,7 +986,7 @@ export default function UserProfilePage() {
                               <button
                                 type="button"
                                 onClick={() => handleDeleteExp(idx)}
-                                className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-white rounded-lg transition"
+                                className="p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-white dark:hover:bg-white/10 rounded-lg transition"
                                 title={t.deleteRecord}
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -956,13 +995,13 @@ export default function UserProfilePage() {
                           </div>
 
                           {exp.description && (
-                            <p className="text-slate-600 leading-relaxed bg-white p-3 rounded-xl border border-slate-100">
+                            <p className="text-slate-600 leading-relaxed bg-white dark:bg-gray-800 p-3 rounded-xl border border-slate-100">
                               {exp.description}
                             </p>
                           )}
 
                           {exp.achievements && exp.achievements.length > 0 && (
-                            <div className="space-y-1 bg-white p-3 rounded-xl border border-slate-100">
+                            <div className="space-y-1 bg-white dark:bg-gray-800 p-3 rounded-xl border border-slate-100">
                               <span className="font-semibold text-slate-700 text-[11px]">
                                 {t.achievementsLabel}:
                               </span>
@@ -980,10 +1019,10 @@ export default function UserProfilePage() {
                 </div>
 
                 {/* 2. Education & Qualifications Section */}
-                <div className="bg-white rounded-3xl border border-slate-200 shadow-xs p-6 space-y-4">
+                <div className="bg-white dark:bg-gray-800 rounded-3xl border border-slate-200 shadow-xs p-6 space-y-4">
                   <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                     <div className="flex items-center gap-2">
-                      <div className="p-2 rounded-xl bg-indigo-50 text-indigo-700">
+                      <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">
                         <GraduationCap className="w-4 h-4" />
                       </div>
                       <div>
@@ -1019,14 +1058,14 @@ export default function UserProfilePage() {
                                 <button
                                   type="button"
                                   onClick={() => handleOpenEditEdu(idx)}
-                                  className="p-1 text-slate-500 hover:text-indigo-600"
+                                  className="p-1 text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400"
                                 >
                                   <Edit2 className="w-3.5 h-3.5" />
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteEdu(idx)}
-                                  className="p-1 text-slate-400 hover:text-rose-600"
+                                  className="p-1 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
@@ -1038,7 +1077,7 @@ export default function UserProfilePage() {
                           <div className="pt-2 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-slate-500">
                             <span>{edu.year}</span>
                             {edu.gradeHonors && (
-                              <span className="font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">
+                              <span className="font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/10 px-2 py-0.5 rounded">
                                 {edu.gradeHonors}
                               </span>
                             )}
@@ -1050,10 +1089,10 @@ export default function UserProfilePage() {
                 </div>
 
                 {/* 3. Certifications & Credentials Section */}
-                <div className="bg-white rounded-3xl border border-slate-200 shadow-xs p-6 space-y-4">
+                <div className="bg-white dark:bg-gray-800 rounded-3xl border border-slate-200 shadow-xs p-6 space-y-4">
                   <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                     <div className="flex items-center gap-2">
-                      <div className="p-2 rounded-xl bg-indigo-50 text-indigo-700">
+                      <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">
                         <BadgeCheck className="w-4 h-4" />
                       </div>
                       <div>
@@ -1085,21 +1124,21 @@ export default function UserProfilePage() {
                           <div>
                             <div className="flex items-start justify-between gap-2">
                               <h4 className="font-bold text-slate-900 text-sm leading-snug flex items-center gap-1.5">
-                                <BadgeCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                                <BadgeCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                                 <span>{cert.name}</span>
                               </h4>
                               <div className="flex items-center gap-1 shrink-0">
                                 <button
                                   type="button"
                                   onClick={() => handleOpenEditCert(idx)}
-                                  className="p-1 text-slate-500 hover:text-indigo-600"
+                                  className="p-1 text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400"
                                 >
                                   <Edit2 className="w-3.5 h-3.5" />
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteCert(idx)}
-                                  className="p-1 text-slate-400 hover:text-rose-600"
+                                  className="p-1 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
@@ -1115,7 +1154,7 @@ export default function UserProfilePage() {
                                 href={cert.credentialUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="text-indigo-600 hover:underline flex items-center gap-1"
+                                className="text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
                               >
                                 Verify <ExternalLink className="w-3 h-3" />
                               </a>
@@ -1128,10 +1167,10 @@ export default function UserProfilePage() {
                 </div>
 
                 {/* 4. Skills & Core Competencies Section */}
-                <div className="bg-white rounded-3xl border border-slate-200 shadow-xs p-6 space-y-4">
+                <div className="bg-white dark:bg-gray-800 rounded-3xl border border-slate-200 shadow-xs p-6 space-y-4">
                   <div className="border-b border-slate-100 pb-3">
                     <div className="flex items-center gap-2">
-                      <div className="p-2 rounded-xl bg-indigo-50 text-indigo-700">
+                      <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">
                         <Award className="w-4 h-4" />
                       </div>
                       <div>
@@ -1149,7 +1188,7 @@ export default function UserProfilePage() {
                       value={newSkillInput}
                       onChange={(e) => setNewSkillInput(e.target.value)}
                       onKeyDown={handleAddSkill}
-                      className="grow px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500"
+                      className="grow px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-indigo-500"
                     />
                     <button
                       type="button"
@@ -1165,13 +1204,13 @@ export default function UserProfilePage() {
                     {skills.map((skill, idx) => (
                       <span
                         key={idx}
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200/80 text-xs font-semibold group"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-800 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-400/30 text-xs font-semibold group"
                       >
                         <span>{skill}</span>
                         <button
                           type="button"
                           onClick={() => handleRemoveSkill(skill)}
-                          className="text-indigo-400 hover:text-rose-600 transition"
+                          className="text-indigo-400 hover:text-rose-600 dark:hover:text-rose-400 transition"
                           title="Remove skill"
                         >
                           <X className="w-3.5 h-3.5" />
@@ -1182,10 +1221,10 @@ export default function UserProfilePage() {
                 </div>
 
                 {/* 5. Spoken Languages Section */}
-                <div className="bg-white rounded-3xl border border-slate-200 shadow-xs p-6 space-y-4">
+                <div className="bg-white dark:bg-gray-800 rounded-3xl border border-slate-200 shadow-xs p-6 space-y-4">
                   <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                     <div className="flex items-center gap-2">
-                      <div className="p-2 rounded-xl bg-indigo-50 text-indigo-700">
+                      <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">
                         <Languages className="w-4 h-4" />
                       </div>
                       <div>
@@ -1216,20 +1255,20 @@ export default function UserProfilePage() {
                         >
                           <div>
                             <span className="font-bold text-slate-900 block">{lang.language}</span>
-                            <span className="text-indigo-600 text-[11px] font-semibold">{lang.proficiency}</span>
+                            <span className="text-indigo-600 dark:text-indigo-400 text-[11px] font-semibold">{lang.proficiency}</span>
                           </div>
                           <div className="flex items-center gap-1">
                             <button
                               type="button"
                               onClick={() => handleOpenEditLang(idx)}
-                              className="p-1 text-slate-500 hover:text-indigo-600"
+                              className="p-1 text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
                             </button>
                             <button
                               type="button"
                               onClick={() => handleDeleteLang(idx)}
-                              className="p-1 text-slate-400 hover:text-rose-600"
+                              className="p-1 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -1244,7 +1283,7 @@ export default function UserProfilePage() {
 
             {/* TAB 2: PERSONAL PROFILE & CONTACT DETAILS */}
             {activeTab === "personal" && (
-              <div className="bg-white rounded-3xl border border-slate-200 shadow-xs p-6 sm:p-8 space-y-6 animate-in fade-in duration-150">
+              <div className="bg-white dark:bg-gray-800 rounded-3xl border border-slate-200 shadow-xs p-6 sm:p-8 space-y-6 animate-in fade-in duration-150">
                 <div>
                   <h2 className="text-lg font-bold text-slate-900">{t.personalInfoTab}</h2>
                   <p className="text-xs text-slate-500">{t.contactInfoTitle}</p>
@@ -1400,10 +1439,10 @@ export default function UserProfilePage() {
 
             {/* TAB 3: LANGUAGE & REGIONAL SETTINGS */}
             {activeTab === "language" && (
-              <div className="bg-white rounded-3xl border border-slate-200 shadow-xs p-6 sm:p-8 space-y-6 animate-in fade-in duration-150">
+              <div className="bg-white dark:bg-gray-800 rounded-3xl border border-slate-200 shadow-xs p-6 sm:p-8 space-y-6 animate-in fade-in duration-150">
                 <div>
                   <div className="flex items-center gap-2">
-                    <div className="p-2 rounded-xl bg-indigo-50 text-indigo-600">
+                    <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
                       <Globe className="w-5 h-5" />
                     </div>
                     <div>
@@ -1424,8 +1463,8 @@ export default function UserProfilePage() {
                         onClick={() => handleSelectLanguage(lang.code)}
                         className={`p-5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between group ${
                           isSelected
-                            ? "border-indigo-600 bg-indigo-50/60 shadow-md ring-2 ring-indigo-500/20"
-                            : "border-slate-200 hover:border-indigo-300 bg-white hover:bg-slate-50/80"
+                            ? "border-indigo-600 bg-indigo-50/60 dark:bg-indigo-500/10 shadow-md ring-2 ring-indigo-500/20"
+                            : "border-slate-200 hover:border-indigo-300 dark:hover:border-indigo-400/30 bg-white dark:bg-gray-800 hover:bg-slate-50/80"
                         }`}
                       >
                         <div>
@@ -1445,14 +1484,14 @@ export default function UserProfilePage() {
                             </div>
                           </div>
 
-                          <h3 className="font-bold text-base text-slate-900 group-hover:text-indigo-600 transition-colors">
+                          <h3 className="font-bold text-base text-slate-900 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                             {lang.label}
                           </h3>
-                          <p className="text-xs font-medium text-indigo-700 mb-1">{lang.nativeName}</p>
+                          <p className="text-xs font-medium text-indigo-700 dark:text-indigo-300 mb-1">{lang.nativeName}</p>
                           <p className="text-[11px] text-slate-500">{lang.region}</p>
                         </div>
 
-                        <div className="pt-4 mt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-indigo-600">
+                        <div className="pt-4 mt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-indigo-600 dark:text-indigo-400">
                           <span>{isSelected ? "Active Preference" : "Switch to " + lang.label}</span>
                           <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                         </div>
@@ -1465,7 +1504,7 @@ export default function UserProfilePage() {
 
             {/* TAB 4: SECURITY & PASSWORD */}
             {activeTab === "security" && (
-              <div className="bg-white rounded-3xl border border-slate-200 shadow-xs p-6 sm:p-8 space-y-6 animate-in fade-in duration-150">
+              <div className="bg-white dark:bg-gray-800 rounded-3xl border border-slate-200 shadow-xs p-6 sm:p-8 space-y-6 animate-in fade-in duration-150">
                 <div>
                   <h2 className="text-lg font-bold text-slate-900">{t.changePasswordLabel}</h2>
                   <p className="text-xs text-slate-500">Update your portal authentication credentials.</p>
@@ -1523,8 +1562,8 @@ export default function UserProfilePage() {
 
       {/* --- MODAL: ADD / EDIT WORK EXPERIENCE --- */}
       {isExpModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-xl my-auto p-6 space-y-4 animate-in fade-in-50 duration-150 text-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs overflow-y-auto">
+          <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-slate-200 w-full max-w-xl my-auto p-6 space-y-4 animate-in fade-in-50 duration-150 text-xs">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="font-bold text-slate-900 text-base">
                 {editingExpIndex !== null ? "Edit Position" : t.addExperienceBtn}
@@ -1593,7 +1632,7 @@ export default function UserProfilePage() {
                     id="currentExpRole"
                     checked={expForm.current || false}
                     onChange={(e) => setExpForm({ ...expForm, current: e.target.checked })}
-                    className="w-4 h-4 text-indigo-600 rounded cursor-pointer"
+                    className="w-4 h-4 text-indigo-600 dark:text-indigo-400 rounded cursor-pointer"
                   />
                   <label htmlFor="currentExpRole" className="font-semibold text-slate-700 cursor-pointer">
                     Current Active Role
@@ -1667,7 +1706,7 @@ export default function UserProfilePage() {
                             const updated = expForm.achievements?.filter((_, idx) => idx !== i);
                             setExpForm({ ...expForm, achievements: updated });
                           }}
-                          className="text-slate-400 hover:text-rose-600"
+                          className="text-slate-400 hover:text-rose-600 dark:hover:text-rose-400"
                         >
                           <X className="w-3 h-3" />
                         </button>
@@ -1699,8 +1738,8 @@ export default function UserProfilePage() {
 
       {/* --- MODAL: ADD / EDIT EDUCATION --- */}
       {isEduModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md my-auto p-6 space-y-4 animate-in fade-in-50 duration-150 text-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs overflow-y-auto">
+          <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md my-auto p-6 space-y-4 animate-in fade-in-50 duration-150 text-xs">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="font-bold text-slate-900 text-base">
                 {editingEduIndex !== null ? "Edit Education" : t.addEducationBtn}
@@ -1785,8 +1824,8 @@ export default function UserProfilePage() {
 
       {/* --- MODAL: ADD / EDIT CERTIFICATION --- */}
       {isCertModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md my-auto p-6 space-y-4 animate-in fade-in-50 duration-150 text-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs overflow-y-auto">
+          <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md my-auto p-6 space-y-4 animate-in fade-in-50 duration-150 text-xs">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="font-bold text-slate-900 text-base">
                 {editingCertIndex !== null ? "Edit Certification" : t.addCertificationBtn}
@@ -1882,8 +1921,8 @@ export default function UserProfilePage() {
 
       {/* --- MODAL: ADD / EDIT SPOKEN LANGUAGE --- */}
       {isLangModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-sm my-auto p-6 space-y-4 animate-in fade-in-50 duration-150 text-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs overflow-y-auto">
+          <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-slate-200 w-full max-w-sm my-auto p-6 space-y-4 animate-in fade-in-50 duration-150 text-xs">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="font-bold text-slate-900 text-base">
                 {editingLangIndex !== null ? "Edit Language" : t.addLanguageBtn}
@@ -1944,7 +1983,7 @@ export default function UserProfilePage() {
           </div>
         </div>
       )}
-    </div>
+    </ThemeScope>
   );
 }
 

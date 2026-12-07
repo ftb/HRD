@@ -84,14 +84,14 @@ test("header and profile page: logo and name are links with the pointer cursor",
   expect(await page.getByTestId("nav-brand").evaluate((e) => getComputedStyle(e).cursor)).toBe("pointer");
 
   await page.goto("/profile");
-  const brand = page.getByTestId("profile-brand");
+  const brand = page.getByTestId("nav-brand");
   await expect(brand).toBeVisible();
   expect(await brand.evaluate((e) => getComputedStyle(e).cursor)).toBe("pointer");
   expect(await wrongCursors(page), "profile").toEqual([]);
 
   await brand.click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByTestId("nav-plans")).toHaveClass(/bg-indigo-50/);
+  await expect(page.getByTestId("nav-plans")).toHaveAttribute("aria-current", "page");
 });
 
 test("login page controls have the pointer cursor", async ({ page }) => {

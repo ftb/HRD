@@ -75,7 +75,7 @@ export function SessionsPanel({ employeeId, onClose }: { employeeId?: number; on
 
   return (
     <div data-testid="sessions-panel" className="space-y-4 text-xs">
-      {error && <p className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl font-medium">{error}</p>}
+      {error && <p className="p-3 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-400/30 text-rose-700 dark:text-rose-300 rounded-xl font-medium">{error}</p>}
       {sessions && sessions.length === 0 && <p className="text-slate-500">{t.sessionsNoOthers}</p>}
       <ul className="space-y-2">
         {(sessions ?? []).map((s) => {
@@ -88,7 +88,7 @@ export function SessionsPanel({ employeeId, onClose }: { employeeId?: number; on
                 <div className="font-semibold text-slate-800 flex items-center gap-2 flex-wrap">
                   <span>{device.label}</span>
                   {s.current && (
-                    <span data-testid="session-current" className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">
+                    <span data-testid="session-current" className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
                       {t.sessionThisOne}
                     </span>
                   )}
@@ -103,7 +103,7 @@ export function SessionsPanel({ employeeId, onClose }: { employeeId?: number; on
                   type="button"
                   data-testid={`session-revoke-${s.id}`}
                   onClick={() => revokeOne(s)}
-                  className="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 font-bold flex items-center gap-1 cursor-pointer shrink-0"
+                  className="px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-400/30 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 font-bold flex items-center gap-1 cursor-pointer shrink-0"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   {t.sessionRevokeBtn}
