@@ -30,7 +30,7 @@ export default function ForgotPasswordPage() {
   return (
     <AuthShell title={t.forgotTitle} intro={sent ? undefined : t.forgotIntro}>
       {sent ? (
-        <p data-testid="forgot-sent" className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl font-medium">
+        <p data-testid="forgot-sent" className="p-3 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-400/30 text-emerald-800 dark:text-emerald-300 text-xs rounded-xl font-medium">
           {t.forgotSentNotice}
         </p>
       ) : (
@@ -52,7 +52,7 @@ export default function ForgotPasswordPage() {
           </button>
         </form>
       )}
-      <Link href="/login" className="block text-center text-xs text-indigo-600 font-semibold hover:underline cursor-pointer">
+      <Link href="/login" className="block text-center text-xs text-indigo-600 dark:text-indigo-400 font-semibold hover:underline cursor-pointer">
         {t.backToLogin}
       </Link>
     </AuthShell>

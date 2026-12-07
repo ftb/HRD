@@ -304,10 +304,10 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
   const budgetAllocated = plan?.budgetAllocated || 2000;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl my-auto max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in-50 duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs overflow-y-auto">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl my-auto max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in-50 duration-200">
         {/* Top Header */}
-        <div className="px-6 py-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex items-start justify-between shrink-0">
+        <div className="px-6 py-5 bg-gradient-to-r from-gray-900 via-indigo-950 to-gray-900 text-white flex items-start justify-between shrink-0">
           <div className="flex items-start gap-4">
             {plan?.employeeAvatar ? (
               <img
@@ -333,7 +333,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
               <div className="flex items-center gap-2 text-sm text-indigo-200 mt-1">
                 <span>{plan?.employeeName}</span>
                 <span>&bull;</span>
-                <span className="text-slate-300">{plan?.employeeTitle}</span>
+                <span className="text-gray-300">{plan?.employeeTitle}</span>
                 <span>&bull;</span>
                 <span className="inline-flex items-center gap-1 font-semibold text-amber-300">
                   <Award className="w-4 h-4" /> Target: {plan?.targetRole}
@@ -346,7 +346,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
             <button
               type="button"
               onClick={handlePrint}
-              className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition text-xs flex items-center gap-1"
+              className="p-2 rounded-xl text-gray-300 hover:text-white hover:bg-white/10 dark:hover:bg-white/10 transition text-xs flex items-center gap-1"
               title="Print / Save as PDF"
             >
               <Printer className="w-4 h-4" />
@@ -355,7 +355,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition"
+              className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 dark:hover:bg-white/10 transition"
               title="Close"
             >
               <X className="w-5 h-5" />
@@ -370,7 +370,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
             <p className="text-sm font-medium">Loading development plan roadmap...</p>
           </div>
         ) : error ? (
-          <div className="p-8 text-center text-rose-600">
+          <div className="p-8 text-center text-rose-600 dark:text-rose-400">
             <AlertCircle className="w-8 h-8 mx-auto mb-2" />
             <p className="font-semibold">{error}</p>
           </div>
@@ -417,7 +417,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                   value={plan.status}
                   onChange={(e) => handleUpdatePlanField({ status: e.target.value as any })}
                   disabled={!canChangeStatus}
-                  className="bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="bg-white dark:bg-gray-800 border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <option value="draft">{t.statusDraft}</option>
                   <option value="in_progress">{t.statusInProgress}</option>
@@ -435,8 +435,8 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                   disabled={!canSignAsManager}
                   className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${canSignAsManager ? "cursor-pointer" : ""} ${
                     plan.managerSignoff
-                      ? "bg-emerald-50 text-emerald-700 border-emerald-300"
-                      : "bg-white text-slate-600 border-slate-300 hover:bg-slate-100"
+                      ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-400/30"
+                      : "bg-white dark:bg-gray-800 text-slate-600 border-slate-300 hover:bg-slate-100"
                   }`}
                   title={canSignAsManager ? "Click to toggle Manager approval" : "Only the employee's manager, HR or an administrator can sign as manager"}
                 >
@@ -450,8 +450,8 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                   disabled={!canSignAsEmployee}
                   className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${canSignAsEmployee ? "cursor-pointer" : ""} ${
                     plan.employeeSignoff
-                      ? "bg-emerald-50 text-emerald-700 border-emerald-300"
-                      : "bg-white text-slate-600 border-slate-300 hover:bg-slate-100"
+                      ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-400/30"
+                      : "bg-white dark:bg-gray-800 text-slate-600 border-slate-300 hover:bg-slate-100"
                   }`}
                   title={canSignAsEmployee ? "Click to toggle Employee signoff" : "Only the employee, HR or an administrator can sign as employee"}
                 >
@@ -462,13 +462,13 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
             </div>
 
             {/* Tab Navigation */}
-            <div className="flex border-b border-slate-200 px-6 bg-white gap-6 shrink-0 text-sm font-medium">
+            <div className="flex border-b border-slate-200 px-6 bg-white dark:bg-gray-800 gap-6 shrink-0 text-sm font-medium">
               <button
                 type="button"
                 onClick={() => setActiveTab("goals")}
                 className={`py-3 flex items-center gap-2 border-b-2 transition ${
                   activeTab === "goals"
-                    ? "border-indigo-600 text-indigo-600 font-semibold"
+                    ? "border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold"
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -481,7 +481,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                 onClick={() => setActiveTab("competencies")}
                 className={`py-3 flex items-center gap-2 border-b-2 transition ${
                   activeTab === "competencies"
-                    ? "border-indigo-600 text-indigo-600 font-semibold"
+                    ? "border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold"
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -494,7 +494,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                 onClick={() => setActiveTab("reviews")}
                 className={`py-3 flex items-center gap-2 border-b-2 transition ${
                   activeTab === "reviews"
-                    ? "border-indigo-600 text-indigo-600 font-semibold"
+                    ? "border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold"
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -507,7 +507,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                 onClick={() => setActiveTab("vision")}
                 className={`py-3 flex items-center gap-2 border-b-2 transition ${
                   activeTab === "vision"
-                    ? "border-indigo-600 text-indigo-600 font-semibold"
+                    ? "border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold"
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -522,10 +522,10 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
               {activeTab === "goals" && (
                 <div className="space-y-6">
                   {/* Framework Overview Summary Card */}
-                  <div className="bg-gradient-to-r from-indigo-50/70 via-purple-50/40 to-slate-50 p-4 rounded-xl border border-indigo-100 flex flex-wrap items-center justify-between gap-4">
+                  <div className="bg-gradient-to-r from-indigo-50/70 dark:from-indigo-500/10 via-purple-50/40 dark:via-purple-500/10 to-slate-50 p-4 rounded-xl border border-indigo-100 dark:border-indigo-400/30 flex flex-wrap items-center justify-between gap-4">
                     <div className="space-y-1">
                       <h3 className="font-semibold text-slate-900 text-sm flex items-center gap-1.5">
-                        <Lightbulb className="w-4 h-4 text-indigo-600" />
+                        <Lightbulb className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                         70-20-10 Strategic Learning Model
                       </h3>
                       <p className="text-xs text-slate-600 max-w-xl">
@@ -534,13 +534,13 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                     </div>
 
                     <div className="flex items-center gap-2 flex-wrap text-xs font-semibold">
-                      <span className="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800">
+                      <span className="px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-500/20 text-indigo-800 dark:text-indigo-300">
                         70% Exp: {experientialGoals.length} goals
                       </span>
-                      <span className="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-800">
+                      <span className="px-2.5 py-1 rounded-lg bg-purple-100 dark:bg-purple-500/20 text-purple-800 dark:text-purple-300">
                         20% Social: {socialGoals.length} goals
                       </span>
-                      <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">
+                      <span className="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">
                         10% Formal: {formalGoals.length} goals
                       </span>
                     </div>
@@ -553,7 +553,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                         type="button"
                         onClick={() => setGoalFilter("all")}
                         className={`px-3 py-1 rounded-lg transition ${
-                          goalFilter === "all" ? "bg-white text-indigo-700 shadow-xs font-semibold" : "text-slate-600"
+                          goalFilter === "all" ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-xs font-semibold" : "text-slate-600"
                         }`}
                       >
                         All Milestones ({goals.length})
@@ -563,7 +563,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                         onClick={() => setGoalFilter("experiential_70")}
                         className={`px-3 py-1 rounded-lg transition ${
                           goalFilter === "experiential_70"
-                            ? "bg-white text-indigo-700 shadow-xs font-semibold"
+                            ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-xs font-semibold"
                             : "text-slate-600"
                         }`}
                       >
@@ -574,7 +574,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                         onClick={() => setGoalFilter("social_20")}
                         className={`px-3 py-1 rounded-lg transition ${
                           goalFilter === "social_20"
-                            ? "bg-white text-purple-700 shadow-xs font-semibold"
+                            ? "bg-white dark:bg-gray-800 text-purple-700 dark:text-purple-300 shadow-xs font-semibold"
                             : "text-slate-600"
                         }`}
                       >
@@ -585,7 +585,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                         onClick={() => setGoalFilter("formal_10")}
                         className={`px-3 py-1 rounded-lg transition ${
                           goalFilter === "formal_10"
-                            ? "bg-white text-emerald-700 shadow-xs font-semibold"
+                            ? "bg-white dark:bg-gray-800 text-emerald-700 dark:text-emerald-300 shadow-xs font-semibold"
                             : "text-slate-600"
                         }`}
                       >
@@ -608,7 +608,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                   {isAddingGoal && (
                     <form
                       onSubmit={handleCreateGoal}
-                      className="p-4 bg-slate-50 rounded-xl border border-indigo-200 space-y-4 animate-in fade-in duration-150"
+                      className="p-4 bg-slate-50 rounded-xl border border-indigo-200 dark:border-indigo-400/30 space-y-4 animate-in fade-in duration-150"
                     >
                       <div className="flex items-center justify-between">
                         <h4 className="font-bold text-slate-900 text-sm">Add New Development Action Item</h4>
@@ -630,7 +630,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                             placeholder="e.g., Lead cross-functional migration to event-driven services"
                             value={goalForm.title}
                             onChange={(e) => setGoalForm({ ...goalForm, title: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
                           />
                         </div>
 
@@ -644,7 +644,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                                 frameworkCategory: e.target.value as any,
                               })
                             }
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
                           >
                             <option value="experiential_70">70% Experiential (On-the-job project / assignment)</option>
                             <option value="social_20">20% Social / Exposure (Mentorship / coaching / shadowing)</option>
@@ -658,7 +658,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                             type="date"
                             value={goalForm.targetDate}
                             onChange={(e) => setGoalForm({ ...goalForm, targetDate: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
                           />
                         </div>
 
@@ -669,7 +669,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                             min="1"
                             value={goalForm.estimatedHours}
                             onChange={(e) => setGoalForm({ ...goalForm, estimatedHours: Number(e.target.value) })}
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
                           />
                         </div>
 
@@ -680,7 +680,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                             min="0"
                             value={goalForm.cost}
                             onChange={(e) => setGoalForm({ ...goalForm, cost: Number(e.target.value) })}
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
                           />
                         </div>
 
@@ -691,7 +691,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                             placeholder="Specific deliverables, key partners, technologies or methodologies involved..."
                             value={goalForm.description}
                             onChange={(e) => setGoalForm({ ...goalForm, description: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
                           />
                         </div>
 
@@ -702,7 +702,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                             placeholder="e.g., Tech Board approves RFC; zero production incidents; certification issued"
                             value={goalForm.successCriteria}
                             onChange={(e) => setGoalForm({ ...goalForm, successCriteria: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
                           />
                         </div>
                       </div>
@@ -744,20 +744,20 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                         const getCategoryPill = (cat: string) => {
                           if (cat === "experiential_70") {
                             return (
-                              <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-100 text-indigo-800">
+                              <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-100 dark:bg-indigo-500/20 text-indigo-800 dark:text-indigo-300">
                                 70% Experiential
                               </span>
                             );
                           }
                           if (cat === "social_20") {
                             return (
-                              <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-purple-100 text-purple-800">
+                              <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-purple-100 dark:bg-purple-500/20 text-purple-800 dark:text-purple-300">
                                 20% Social / Exposure
                               </span>
                             );
                           }
                           return (
-                            <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-800">
+                            <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">
                               10% Formal Learning
                             </span>
                           );
@@ -768,10 +768,10 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                             key={goal.id}
                             className={`p-4 rounded-xl border transition-all ${
                               isDone
-                                ? "bg-emerald-50/40 border-emerald-200 text-slate-800"
+                                ? "bg-emerald-50/40 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-400/30 text-slate-800"
                                 : isWorking
-                                ? "bg-white border-indigo-200 shadow-xs"
-                                : "bg-white border-slate-200"
+                                ? "bg-white dark:bg-gray-800 border-indigo-200 dark:border-indigo-400/30 shadow-xs"
+                                : "bg-white dark:bg-gray-800 border-slate-200"
                             }`}
                           >
                             <div className="flex items-start justify-between gap-3">
@@ -785,8 +785,8 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                                     isDone
                                       ? "bg-emerald-600 border-emerald-600 text-white"
                                       : isWorking
-                                      ? "bg-indigo-50 border-indigo-500 text-indigo-600"
-                                      : "border-slate-300 hover:border-indigo-400 bg-white"
+                                      ? "bg-indigo-50 dark:bg-indigo-500/10 border-indigo-500 text-indigo-600 dark:text-indigo-400"
+                                      : "border-slate-300 hover:border-indigo-400 bg-white dark:bg-gray-800"
                                   }`}
                                   title={`Click to mark ${isDone ? "In Progress" : "Completed"}`}
                                 >
@@ -799,10 +799,10 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                                     <span
                                       className={`text-[11px] font-semibold px-2 py-0.2 rounded ${
                                         goal.priority === "high"
-                                          ? "text-rose-700 bg-rose-50"
+                                          ? "text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/10"
                                           : goal.priority === "low"
                                           ? "text-slate-600 bg-slate-100"
-                                          : "text-amber-700 bg-amber-50"
+                                          : "text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/10"
                                       }`}
                                     >
                                       {goal.priority.toUpperCase()}
@@ -810,9 +810,9 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                                     <span
                                       className={`text-[11px] font-medium px-2 py-0.2 rounded ${
                                         isDone
-                                          ? "text-emerald-700 bg-emerald-100"
+                                          ? "text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-500/20"
                                           : isWorking
-                                          ? "text-blue-700 bg-blue-100"
+                                          ? "text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-500/20"
                                           : "text-slate-600 bg-slate-100"
                                       }`}
                                     >
@@ -839,8 +839,8 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                                   )}
 
                                   {goal.evidenceNotes && (
-                                    <div className="text-xs text-emerald-800 bg-emerald-50/80 p-2 rounded-lg border border-emerald-200 mt-1 flex items-start gap-1.5">
-                                      <FileCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                                    <div className="text-xs text-emerald-800 dark:text-emerald-300 bg-emerald-50/80 dark:bg-emerald-500/10 p-2 rounded-lg border border-emerald-200 dark:border-emerald-400/30 mt-1 flex items-start gap-1.5">
+                                      <FileCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                                       <div>
                                         <strong>Completion Evidence:</strong> {goal.evidenceNotes}
                                       </div>
@@ -868,7 +868,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                                   <button
                                     type="button"
                                     onClick={() => handleDeleteGoal(goal.id)}
-                                    className="text-slate-400 hover:text-rose-600 transition p-1 cursor-pointer"
+                                    className="text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition p-1 cursor-pointer"
                                     title="Delete action item"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
@@ -892,10 +892,10 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                       <h4 className="font-bold text-slate-900 text-sm">Target Role Competency Gap Analysis</h4>
                       <p className="text-xs text-slate-600">
                         Comparing current evaluated proficiency against benchmark for{" "}
-                        <strong className="text-indigo-700">{plan.targetRole}</strong>.
+                        <strong className="text-indigo-700 dark:text-indigo-300">{plan.targetRole}</strong>.
                       </p>
                     </div>
-                    <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700">
+                    <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300">
                       Scale: 1 (Novice) to 5 (Expert)
                     </span>
                   </div>
@@ -913,10 +913,10 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                       {plan.competencies.map((comp) => {
                         const gap = comp.targetScore - comp.currentScore;
                         return (
-                          <div key={comp.id} className="p-4 bg-white rounded-xl border border-slate-200 shadow-xs">
+                          <div key={comp.id} className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-slate-200 shadow-xs">
                             <div className="flex items-start justify-between gap-2 mb-2">
                               <div>
-                                <span className="text-[10px] font-semibold uppercase tracking-wider text-indigo-600">
+                                <span className="text-[10px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                                   {comp.category}
                                 </span>
                                 <h5 className="font-bold text-slate-900 text-sm">{comp.name}</h5>
@@ -924,8 +924,8 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                               <span
                                 className={`text-xs font-bold px-2 py-0.5 rounded ${
                                   gap > 0
-                                    ? "bg-amber-50 text-amber-700 border border-amber-200"
-                                    : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                    ? "bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-400/30"
+                                    : "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-400/30"
                                 }`}
                               >
                                 {gap > 0 ? `Gap: -${gap}` : "Target Met"}
@@ -938,7 +938,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                             <div className="space-y-1.5 text-xs">
                               <div className="flex justify-between text-slate-600">
                                 <span>Current: <strong>{comp.currentScore}/5</strong></span>
-                                <span>Target: <strong className="text-indigo-600">{comp.targetScore}/5</strong></span>
+                                <span>Target: <strong className="text-indigo-600 dark:text-indigo-400">{comp.targetScore}/5</strong></span>
                               </div>
                               <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden relative">
                                 <div
@@ -989,7 +989,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                   {canAddReview && isAddingReview && (
                     <form
                       onSubmit={handleCreateReview}
-                      className="p-5 bg-slate-50 rounded-xl border border-indigo-200 space-y-4 animate-in fade-in duration-150"
+                      className="p-5 bg-slate-50 rounded-xl border border-indigo-200 dark:border-indigo-400/30 space-y-4 animate-in fade-in duration-150"
                     >
                       <div className="flex items-center justify-between">
                         <h4 className="font-bold text-slate-900 text-sm">Log 1-on-1 Check-in Review</h4>
@@ -1011,7 +1011,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                             placeholder="e.g., Sarah Jenkins"
                             value={reviewForm.reviewerName}
                             onChange={(e) => setReviewForm({ ...reviewForm, reviewerName: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
                           />
                         </div>
 
@@ -1020,7 +1020,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                           <select
                             value={reviewForm.reviewerRole}
                             onChange={(e) => setReviewForm({ ...reviewForm, reviewerRole: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
                           >
                             <option value="Manager">Direct Manager</option>
                             <option value="VP / Director">VP / Executive</option>
@@ -1034,7 +1034,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                           <select
                             value={reviewForm.overallRating}
                             onChange={(e) => setReviewForm({ ...reviewForm, overallRating: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
                           >
                             <option value="Exceeding Expectations">Exceeding Expectations</option>
                             <option value="On Track">On Track</option>
@@ -1050,7 +1050,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                             placeholder="What milestones or competencies were demonstrated since last check-in?"
                             value={reviewForm.keyAchievements}
                             onChange={(e) => setReviewForm({ ...reviewForm, keyAchievements: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
                           />
                         </div>
 
@@ -1062,7 +1062,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                             placeholder="Specific feedback, strengths recognized, areas to lean into next..."
                             value={reviewForm.feedback}
                             onChange={(e) => setReviewForm({ ...reviewForm, feedback: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
                           />
                         </div>
 
@@ -1073,7 +1073,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                             placeholder="Employee's perspective on progress, challenges faced, or support needed..."
                             value={reviewForm.employeeReflections}
                             onChange={(e) => setReviewForm({ ...reviewForm, employeeReflections: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
                           />
                         </div>
                       </div>
@@ -1109,7 +1109,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                   ) : (
                     <div className="space-y-4">
                       {plan.reviews.map((rev) => (
-                        <div key={rev.id} className="p-5 bg-white rounded-xl border border-slate-200 shadow-xs space-y-3">
+                        <div key={rev.id} className="p-5 bg-white dark:bg-gray-800 rounded-xl border border-slate-200 shadow-xs space-y-3">
                           <div className="flex items-start justify-between gap-3 flex-wrap">
                             <div>
                               <div className="flex items-center gap-2">
@@ -1125,10 +1125,10 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                             <span
                               className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
                                 rev.overallRating === "Exceeding Expectations"
-                                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                  ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-400/30"
                                   : rev.overallRating === "Needs Attention"
-                                  ? "bg-rose-50 text-rose-700 border border-rose-200"
-                                  : "bg-blue-50 text-blue-700 border border-blue-200"
+                                  ? "bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-400/30"
+                                  : "bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-400/30"
                               }`}
                             >
                               {rev.overallRating}
@@ -1144,7 +1144,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
 
                           <div className="text-xs space-y-1">
                             <span className="font-bold text-slate-800">Manager Feedback:</span>
-                            <p className="text-slate-700 leading-relaxed bg-indigo-50/40 p-3 rounded-lg border border-indigo-100/70">
+                            <p className="text-slate-700 leading-relaxed bg-indigo-50/40 dark:bg-indigo-500/10 p-3 rounded-lg border border-indigo-100/70 dark:border-indigo-400/30">
                               {rev.feedback}
                             </p>
                           </div>
@@ -1152,7 +1152,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                           {rev.employeeReflections && (
                             <div className="text-xs space-y-1">
                               <span className="font-bold text-slate-800">Employee Reflections:</span>
-                              <p className="text-slate-600 italic bg-amber-50/30 p-2.5 rounded-lg border border-amber-100">
+                              <p className="text-slate-600 italic bg-amber-50/30 dark:bg-amber-500/10 p-2.5 rounded-lg border border-amber-100 dark:border-amber-400/30">
                                 &ldquo;{rev.employeeReflections}&rdquo;
                               </p>
                             </div>
@@ -1179,7 +1179,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                       <button
                         type="button"
                         onClick={() => setIsEditingVision(true)}
-                        className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 border border-indigo-200 dark:border-indigo-400/30 transition cursor-pointer"
                       >
                         Edit Strategic Vision
                       </button>
@@ -1197,9 +1197,9 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                   {!isEditingVision ? (
                     <div className="space-y-4">
                       {/* Career Vision Card */}
-                      <div className="p-5 bg-gradient-to-r from-indigo-50/50 to-purple-50/40 rounded-xl border border-indigo-100 space-y-2">
-                        <div className="flex items-center gap-2 text-indigo-800 font-bold text-xs uppercase tracking-wider">
-                          <Award className="w-4 h-4 text-indigo-600" />
+                      <div className="p-5 bg-gradient-to-r from-indigo-50/50 dark:from-indigo-500/10 to-purple-50/40 dark:to-purple-500/10 rounded-xl border border-indigo-100 dark:border-indigo-400/30 space-y-2">
+                        <div className="flex items-center gap-2 text-indigo-800 dark:text-indigo-300 font-bold text-xs uppercase tracking-wider">
+                          <Award className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                           <span>Long-term Career Vision & Target Role</span>
                         </div>
                         <p className="text-sm font-medium text-slate-800 leading-relaxed">
@@ -1209,9 +1209,9 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
 
                       {/* Strengths & Growth Columns */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="p-5 bg-emerald-50/40 rounded-xl border border-emerald-200/80 space-y-2">
-                          <div className="flex items-center gap-2 text-emerald-800 font-bold text-xs uppercase tracking-wider">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                        <div className="p-5 bg-emerald-50/40 dark:bg-emerald-500/10 rounded-xl border border-emerald-200/80 dark:border-emerald-400/30 space-y-2">
+                          <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 font-bold text-xs uppercase tracking-wider">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                             <span>Core Strengths to Leverage</span>
                           </div>
                           <p className="text-xs text-slate-700 leading-relaxed">
@@ -1219,9 +1219,9 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                           </p>
                         </div>
 
-                        <div className="p-5 bg-amber-50/40 rounded-xl border border-amber-200/80 space-y-2">
-                          <div className="flex items-center gap-2 text-amber-800 font-bold text-xs uppercase tracking-wider">
-                            <TrendingUp className="w-4 h-4 text-amber-600" />
+                        <div className="p-5 bg-amber-50/40 dark:bg-amber-500/10 rounded-xl border border-amber-200/80 dark:border-amber-400/30 space-y-2">
+                          <div className="flex items-center gap-2 text-amber-800 dark:text-amber-300 font-bold text-xs uppercase tracking-wider">
+                            <TrendingUp className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                             <span>High-Impact Growth Areas</span>
                           </div>
                           <p className="text-xs text-slate-700 leading-relaxed">
@@ -1248,7 +1248,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                       </div>
                     </div>
                   ) : (
-                    <form onSubmit={handleSaveVision} className="p-5 bg-slate-50 rounded-xl border border-indigo-200 space-y-4">
+                    <form onSubmit={handleSaveVision} className="p-5 bg-slate-50 rounded-xl border border-indigo-200 dark:border-indigo-400/30 space-y-4">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                         <div>
                           <label className="block font-medium text-slate-700 mb-1">Target Role</label>
@@ -1256,7 +1256,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                             type="text"
                             value={visionForm.targetRole}
                             onChange={(e) => setVisionForm({ ...visionForm, targetRole: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900"
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900"
                           />
                         </div>
 
@@ -1266,7 +1266,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                             type="text"
                             value={visionForm.period}
                             onChange={(e) => setVisionForm({ ...visionForm, period: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900"
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900"
                           />
                         </div>
 
@@ -1276,7 +1276,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                             rows={3}
                             value={visionForm.careerVision}
                             onChange={(e) => setVisionForm({ ...visionForm, careerVision: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900"
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900"
                           />
                         </div>
 
@@ -1286,7 +1286,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                             rows={3}
                             value={visionForm.strengths}
                             onChange={(e) => setVisionForm({ ...visionForm, strengths: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900"
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900"
                           />
                         </div>
 
@@ -1296,7 +1296,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                             rows={3}
                             value={visionForm.areasForGrowth}
                             onChange={(e) => setVisionForm({ ...visionForm, areasForGrowth: e.target.value })}
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900"
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900"
                           />
                         </div>
 
@@ -1306,7 +1306,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                             type="number"
                             value={visionForm.budgetAllocated}
                             onChange={(e) => setVisionForm({ ...visionForm, budgetAllocated: Number(e.target.value) })}
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900"
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900"
                           />
                         </div>
                       </div>

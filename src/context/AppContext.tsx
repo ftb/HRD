@@ -5,6 +5,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { Employee, SupportedLocale, RoleType } from "@/types";
 import { translations, TranslationDictionary } from "@/lib/i18n";
 import { DEMO_MODE } from "@/lib/demo";
+import { Theme, parseTheme, themeCookie } from "@/lib/theme";
 
 interface AppContextType {
   user: Employee | null;
@@ -14,6 +15,9 @@ interface AppContextType {
   /** Company name set by administrators (Administration > Settings); empty until loaded. */
   organizationName: string;
   t: TranslationDictionary;
+  /** Color theme chosen by the user (cookie); screens of HR and administrators ignore it. */
+  theme: Theme;
+  setTheme: (theme: Theme) => void;
   setLocale: (locale: SupportedLocale) => void;
   setUser: (user: Employee | null) => void;
   login: (email: string, password?: string) => Promise<{ success: boolean; error?: string; user?: Employee }>;
@@ -27,7 +31,8 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-export function AppProvider({ children }: { children: React.ReactNode }) {
+export function AppProvider({ children, initialTheme = "system" }: { children: React.ReactNode; initialTheme?: Theme }) {
+  const [theme, setThemeState] = useState<Theme>(parseTheme(initialTheme));
   const [user, setUser] = useState<Employee | null>(null);
   const [locale, setLocaleState] = useState<SupportedLocale>("en");
   const [systemDefaultLanguage, setSystemDefaultLanguage] = useState<SupportedLocale>("en");
@@ -98,6 +103,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem("talentforge_locale", newLocale);
     } catch (e) {
       console.error("Failed to persist locale:", e);
+    }
+  };
+
+  const setTheme = (next: Theme) => {
+    setThemeState(next);
+    try {
+      document.cookie = themeCookie(next, window.location.protocol === "https:");
+    } catch (e) {
+      console.error("Failed to persist theme:", e);
     }
   };
 
@@ -243,6 +257,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         systemDefaultLanguage,
         organizationName,
         t,
+        theme,
+        setTheme,
         setLocale,
         setUser,
         login,

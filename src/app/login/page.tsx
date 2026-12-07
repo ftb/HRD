@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { SupportedLocale } from "@/types";
 import { DEMO_MODE } from "@/lib/demo";
+import ThemeScope from "@/components/ThemeScope";
 import {
   Compass,
   ShieldCheck,
@@ -78,8 +79,8 @@ export default function LoginPage() {
       department: "Global Operations & Security",
       email: "admin@company.internal",
       icon: Settings,
-      color: "from-purple-600 to-slate-900",
-      badgeColor: "bg-purple-100 text-purple-800",
+      color: "from-purple-600 to-gray-900",
+      badgeColor: "bg-purple-100 dark:bg-purple-500/20 text-purple-800 dark:text-purple-300",
       avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=256&h=256&q=80",
       description: "Master administrative authority across career blueprints, target benchmark tiers, system defaults, and global access.",
     },
@@ -91,7 +92,7 @@ export default function LoginPage() {
       email: "elena.rostova@company.internal",
       icon: ShieldCheck,
       color: "from-indigo-600 to-indigo-800",
-      badgeColor: "bg-indigo-100 text-indigo-800",
+      badgeColor: "bg-indigo-100 dark:bg-indigo-500/20 text-indigo-800 dark:text-indigo-300",
       avatar: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=256&h=256&q=80",
       description: "Full oversight of organization IDPs, 70-20-10 analytics, competency matrix, and learning budget approvals.",
     },
@@ -103,7 +104,7 @@ export default function LoginPage() {
       email: "sarah.jenkins@company.internal",
       icon: UserCheck,
       color: "from-amber-600 to-amber-800",
-      badgeColor: "bg-amber-100 text-amber-800",
+      badgeColor: "bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300",
       avatar: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=256&h=256&q=80",
       description: "Manages engineering direct reports, conducts 1-on-1 milestone reviews, and signs off on promotions.",
     },
@@ -115,7 +116,7 @@ export default function LoginPage() {
       email: "alex.rivera@company.internal",
       icon: User,
       color: "from-emerald-600 to-emerald-800",
-      badgeColor: "bg-emerald-100 text-emerald-800",
+      badgeColor: "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300",
       avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=256&h=256&q=80",
       description: "Target: Staff Engineer / Technical Lead. 4 milestones (AWS certification, RFC, peer coaching).",
     },
@@ -127,7 +128,7 @@ export default function LoginPage() {
       email: "priya.patel@company.internal",
       icon: Award,
       color: "from-purple-600 to-purple-800",
-      badgeColor: "bg-purple-100 text-purple-800",
+      badgeColor: "bg-purple-100 dark:bg-purple-500/20 text-purple-800 dark:text-purple-300",
       avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=256&h=256&q=80",
       description: "Target: Senior Product Manager. Reforge Product Strategy Cohort and core onboarding redesign.",
     },
@@ -176,7 +177,7 @@ export default function LoginPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-slate-100 flex flex-col justify-between p-4 sm:p-8">
+    <ThemeScope className="min-h-screen bg-gradient-to-br from-gray-900 via-indigo-950 to-gray-900 text-gray-100 flex flex-col justify-between p-4 sm:p-8">
       {/* Top Bar with Language Selector */}
       <div className="max-w-6xl w-full mx-auto flex items-center justify-between pb-6 border-b border-indigo-900/60">
         <div className="flex items-center gap-3">
@@ -198,7 +199,7 @@ export default function LoginPage() {
             className="bg-transparent text-indigo-100 focus:outline-hidden cursor-pointer"
           >
             {languageOptions.map((opt) => (
-              <option key={opt.code} value={opt.code} className="bg-slate-900 text-white">
+              <option key={opt.code} value={opt.code} className="bg-gray-900 text-white">
                 {opt.flag} {opt.label}
               </option>
             ))}
@@ -210,9 +211,9 @@ export default function LoginPage() {
       <div className="max-w-6xl w-full mx-auto my-auto py-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Column: Direct Credentials Sign In Form */}
-          <div className="lg:col-span-5 bg-white text-slate-900 p-6 sm:p-8 rounded-3xl shadow-2xl border border-indigo-100 space-y-6">
+          <div className="lg:col-span-5 bg-white dark:bg-gray-800 text-slate-900 p-6 sm:p-8 rounded-3xl shadow-2xl border border-indigo-100 dark:border-indigo-400/30 space-y-6">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 mb-3 border border-indigo-200/60">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 mb-3 border border-indigo-200/60 dark:border-indigo-400/30">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Enterprise Authentication</span>
               </div>
@@ -221,7 +222,7 @@ export default function LoginPage() {
             </div>
 
             {error && (
-              <div data-testid="login-error" className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl font-medium">
+              <div data-testid="login-error" className="p-3 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-400/30 text-rose-700 dark:text-rose-300 text-xs rounded-xl font-medium">
                 {error}
               </div>
             )}
@@ -230,7 +231,7 @@ export default function LoginPage() {
               <a
                 href="/api/auth/sso/login"
                 data-testid="sso-login"
-                className="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3 rounded-xl bg-gray-900 hover:bg-gray-800 dark:bg-white/10 dark:hover:bg-white/20 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
               >
                 <svg viewBox="0 0 21 21" className="w-4 h-4" aria-hidden="true">
                   <rect x="1" y="1" width="9" height="9" fill="#f25022" />
@@ -248,7 +249,7 @@ export default function LoginPage() {
                   type="button"
                   data-testid="sso-local-admin"
                   onClick={() => setShowPasswordForm(true)}
-                  className="text-xs text-indigo-600 font-semibold hover:underline cursor-pointer"
+                  className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold hover:underline cursor-pointer"
                 >
                   {t.ssoLocalAdminToggle}
                 </button>
@@ -268,7 +269,7 @@ export default function LoginPage() {
                     placeholder="name@company.internal"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden font-medium text-xs"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden font-medium text-xs"
                   />
                 </div>
               </div>
@@ -277,7 +278,7 @@ export default function LoginPage() {
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="font-semibold text-slate-700">{t.passwordLabel}</label>
                   {DEMO_MODE && demoPassword && (
-                    <span className="text-[11px] text-indigo-600">
+                    <span className="text-[11px] text-indigo-600 dark:text-indigo-400">
                       {t.demoPasswordHint} {demoPassword}
                     </span>
                   )}
@@ -291,7 +292,7 @@ export default function LoginPage() {
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden font-medium text-xs"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden font-medium text-xs"
                   />
                 </div>
               </div>
@@ -307,7 +308,7 @@ export default function LoginPage() {
             </form>
 
             <div className="text-center -mt-2">
-              <a href="/forgot-password" data-testid="forgot-link" className="text-xs text-indigo-600 font-semibold hover:underline cursor-pointer">
+              <a href="/forgot-password" data-testid="forgot-link" className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold hover:underline cursor-pointer">
                 {t.forgotPasswordLink}
               </a>
             </div>
@@ -319,7 +320,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => router.push("/")}
-                className="text-indigo-600 font-semibold hover:underline"
+                className="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline"
               >
                 Browse Portal as Guest ➔
               </button>
@@ -344,7 +345,7 @@ export default function LoginPage() {
                   <div
                     key={idx}
                     onClick={() => handleQuickPersona(persona.email)}
-                    className="bg-white/10 backdrop-blur-md border border-white/15 hover:border-indigo-400/80 rounded-2xl p-4 transition-all duration-200 cursor-pointer hover:bg-white/15 hover:shadow-xl group flex flex-col justify-between"
+                    className="bg-white/10 backdrop-blur-md border border-white/15 hover:border-indigo-400/80 rounded-2xl p-4 transition-all duration-200 cursor-pointer hover:bg-white/15 dark:hover:bg-white/10 hover:shadow-xl group flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-center justify-between mb-3">
@@ -358,7 +359,7 @@ export default function LoginPage() {
                         <img
                           src={persona.avatar}
                           alt={persona.name}
-                          className="w-11 h-11 rounded-full object-cover border-2 border-indigo-300/40"
+                          className="w-11 h-11 rounded-full object-cover border-2 border-indigo-300/40 dark:border-indigo-400/30"
                         />
                         <div>
                           <h3 className="font-bold text-sm text-white group-hover:text-amber-300 transition-colors">
@@ -369,7 +370,7 @@ export default function LoginPage() {
                         </div>
                       </div>
 
-                      <p className="text-[11px] text-slate-300 leading-relaxed mb-3 line-clamp-2">
+                      <p className="text-[11px] text-gray-300 leading-relaxed mb-3 line-clamp-2">
                         {persona.description}
                       </p>
                     </div>
@@ -407,6 +408,6 @@ export default function LoginPage() {
       <div className="max-w-6xl w-full mx-auto text-center pt-6 border-t border-indigo-900/60 text-xs text-slate-400">
         &copy; {new Date().getFullYear()} {organizationName || "TalentForge"} Human Resources Development System &bull; Secure Enterprise Portal
       </div>
-    </div>
+    </ThemeScope>
   );
 }

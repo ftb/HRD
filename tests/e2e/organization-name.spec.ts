@@ -7,8 +7,17 @@ test("changing the organization name in Administration updates the portal", asyn
   const name = `Acme Test ${Date.now()}`;
   await page.request.post("/api/auth/login", { data: { email: USERS.admin, password: PASSWORD } });
   await page.goto("/");
+  // The app also reads the settings when the page opens; let that request end first, so the wait below is for the one
+  // the Administration view sends and not for this one.
+  await page.waitForLoadState("networkidle");
 
-  await page.getByRole("button", { name: /Amministrazione|Administration|Administración/ }).first().click();
+  // The Administration view loads its tables (including the stored name) when it opens and then fills the form: typing
+  // before that answer arrives would be overwritten. The field starts with the default name, so "value == original" is
+  // not proof that the load is over; wait for the answer itself.
+  await Promise.all([
+    page.waitForResponse((r) => r.url().endsWith("/api/admin/settings") && r.request().method() === "GET"),
+    page.getByRole("button", { name: /Amministrazione|Administration|Administración/ }).first().click(),
+  ]);
   await page.getByRole("button", { name: /Impostazioni Sistema|System Settings|Systemeinstellungen|Paramètres Système|Configuración del Sistema/ }).first().click();
 
   // wait until the form has loaded the stored value, or the late load would overwrite what we type

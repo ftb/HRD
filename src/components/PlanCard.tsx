@@ -28,19 +28,19 @@ export function PlanCard({ plan, onSelect }: PlanCardProps) {
     switch (status) {
       case "completed":
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-400/30">
             <CheckCircle2 className="w-3 h-3" /> {t.statusCompleted}
           </span>
         );
       case "under_review":
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-400/30">
             <Clock className="w-3 h-3" /> {t.statusUnderReview}
           </span>
         );
       case "needs_attention":
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-400/30">
             <AlertCircle className="w-3 h-3" /> {t.statusNeedsAttention}
           </span>
         );
@@ -52,7 +52,7 @@ export function PlanCard({ plan, onSelect }: PlanCardProps) {
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-400/30">
             <TrendingUp className="w-3 h-3" /> {t.statusInProgress}
           </span>
         );
@@ -62,11 +62,11 @@ export function PlanCard({ plan, onSelect }: PlanCardProps) {
   const getPriorityBadge = (priority: string) => {
     switch (priority) {
       case "high":
-        return <span className="text-[11px] font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded">{t.priorityHigh}</span>;
+        return <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 px-2 py-0.5 rounded">{t.priorityHigh}</span>;
       case "low":
         return <span className="text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded">{t.priorityLow}</span>;
       default:
-        return <span className="text-[11px] font-medium text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">{t.priorityMedium}</span>;
+        return <span className="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/10 px-2 py-0.5 rounded">{t.priorityMedium}</span>;
     }
   };
 
@@ -77,7 +77,7 @@ export function PlanCard({ plan, onSelect }: PlanCardProps) {
   return (
     <div
       onClick={() => onSelect(plan)}
-      className="group bg-white rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md hover:border-indigo-300 transition-all duration-200 flex flex-col justify-between cursor-pointer overflow-hidden"
+      className="group bg-white dark:bg-gray-800 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md hover:border-indigo-300 dark:hover:border-indigo-400/30 transition-all duration-200 flex flex-col justify-between cursor-pointer overflow-hidden"
     >
       <div className="p-5">
         {/* Top bar: Employee Info & Status */}
@@ -87,15 +87,15 @@ export function PlanCard({ plan, onSelect }: PlanCardProps) {
               <img
                 src={plan.employeeAvatar}
                 alt={plan.employeeName || "Employee"}
-                className="w-11 h-11 rounded-full object-cover border-2 border-indigo-100"
+                className="w-11 h-11 rounded-full object-cover border-2 border-indigo-100 dark:border-indigo-400/30"
               />
             ) : (
-              <div className="w-11 h-11 rounded-full bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-sm">
+              <div className="w-11 h-11 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold flex items-center justify-center text-sm">
                 {plan.employeeName ? plan.employeeName.charAt(0) : "E"}
               </div>
             )}
             <div>
-              <h4 className="font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors">
+              <h4 className="font-semibold text-slate-900 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                 {plan.employeeName}
               </h4>
               <p className="text-xs text-slate-500">
@@ -113,12 +113,12 @@ export function PlanCard({ plan, onSelect }: PlanCardProps) {
 
         {/* Plan Title & Target Career Goal */}
         <div className="mb-4">
-          <h3 className="font-bold text-slate-900 text-base leading-snug line-clamp-1 group-hover:text-indigo-700 transition">
+          <h3 className="font-bold text-slate-900 text-base leading-snug line-clamp-1 group-hover:text-indigo-700 dark:group-hover:text-indigo-300 transition">
             {plan.title}
           </h3>
-          <div className="flex items-center gap-1.5 mt-1.5 text-xs text-indigo-900 font-medium bg-indigo-50/70 p-2 rounded-lg border border-indigo-100">
-            <Award className="w-4 h-4 text-indigo-600 shrink-0" />
-            <span className="truncate">{t.targetRoleLabel}: <strong className="text-indigo-800">{plan.targetRole}</strong></span>
+          <div className="flex items-center gap-1.5 mt-1.5 text-xs text-indigo-900 dark:text-indigo-300 font-medium bg-indigo-50/70 dark:bg-indigo-500/10 p-2 rounded-lg border border-indigo-100 dark:border-indigo-400/30">
+            <Award className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+            <span className="truncate">{t.targetRoleLabel}: <strong className="text-indigo-800 dark:text-indigo-300">{plan.targetRole}</strong></span>
           </div>
         </div>
 
@@ -177,7 +177,7 @@ export function PlanCard({ plan, onSelect }: PlanCardProps) {
         <div className="flex items-center gap-3">
           <span
             className={`flex items-center gap-1 font-medium ${
-              plan.managerSignoff ? "text-emerald-700" : "text-slate-400"
+              plan.managerSignoff ? "text-emerald-700 dark:text-emerald-300" : "text-slate-400"
             }`}
             title={plan.managerSignoff ? "Manager Signed Off" : "Manager Sign-off Pending"}
           >
@@ -185,7 +185,7 @@ export function PlanCard({ plan, onSelect }: PlanCardProps) {
           </span>
           <span
             className={`flex items-center gap-1 font-medium ${
-              plan.employeeSignoff ? "text-emerald-700" : "text-slate-400"
+              plan.employeeSignoff ? "text-emerald-700 dark:text-emerald-300" : "text-slate-400"
             }`}
             title={plan.employeeSignoff ? "Employee Acknowledged" : "Employee Sign-off Pending"}
           >
@@ -195,7 +195,7 @@ export function PlanCard({ plan, onSelect }: PlanCardProps) {
 
         <button
           type="button"
-          className="flex items-center gap-1 font-semibold text-indigo-600 group-hover:text-indigo-700 group-hover:translate-x-0.5 transition"
+          className="flex items-center gap-1 font-semibold text-indigo-600 dark:text-indigo-400 group-hover:text-indigo-700 dark:group-hover:text-indigo-300 group-hover:translate-x-0.5 transition"
         >
           {t.viewRoadmap} <ArrowRight className="w-3.5 h-3.5" />
         </button>

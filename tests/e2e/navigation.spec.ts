@@ -16,14 +16,14 @@ for (const [label, email] of [
   ["employee", USERS.alex],
   ["manager", USERS.sarah],
 ] as const) {
-  test(`${label}: only Development Plans, in the header; no section tabs`, async ({ page }) => {
+  test(`${label}: Development Plans and Profile in the bar; no section tabs`, async ({ page }) => {
     await open(page, email);
     for (const tab of SECTIONS) await expect(page.getByTestId(`nav-tab-${tab}`)).toHaveCount(0);
     // the button is inside the header's top row, not in a strip below it
     const box = await page.getByTestId("nav-plans").boundingBox();
     expect(box!.y).toBeLessThan(64);
     // and the header is just that one row (no second row of tabs)
-    const header = await page.locator("header").boundingBox();
+    const header = await page.getByTestId("app-navbar").boundingBox();
     expect(header!.height).toBeLessThan(80);
   });
 }
@@ -42,9 +42,9 @@ for (const [label, email] of [
   test(`${label}: the section tabs switch the view`, async ({ page }) => {
     await open(page, email);
     await page.getByTestId("nav-tab-employees").click();
-    await expect(page.getByTestId("nav-tab-employees")).toHaveClass(/bg-indigo-50/);
+    await expect(page.getByTestId("nav-tab-employees")).toHaveAttribute("aria-current", "page");
     await page.getByTestId("nav-plans").click();
-    await expect(page.getByTestId("nav-plans")).toHaveClass(/bg-indigo-50/);
+    await expect(page.getByTestId("nav-plans")).toHaveAttribute("aria-current", "page");
   });
 }
 
@@ -52,10 +52,10 @@ test("clicking the logo and name goes back to the plans list from any section", 
   await open(page, USERS.hr);
   for (const tab of ["analytics", "competencies", "catalog", "employees", "admin"]) {
     await page.getByTestId(`nav-tab-${tab}`).click();
-    await expect(page.getByTestId(`nav-tab-${tab}`)).toHaveClass(/bg-(indigo|purple)-50/);
+    await expect(page.getByTestId(`nav-tab-${tab}`)).toHaveAttribute("aria-current", "page");
     await page.getByTestId("nav-brand").click();
-    await expect(page.getByTestId("nav-plans")).toHaveClass(/bg-indigo-50/);
-    await expect(page.getByTestId(`nav-tab-${tab}`)).not.toHaveClass(/bg-(indigo|purple)-50/);
+    await expect(page.getByTestId("nav-plans")).toHaveAttribute("aria-current", "page");
+    await expect(page.getByTestId(`nav-tab-${tab}`)).not.toHaveAttribute("aria-current", "page");
   }
 });
 
@@ -64,5 +64,5 @@ test("the logo also returns an employee to the plans list from the profile page"
   await page.goto("/profile");
   await page.locator("a[href='/']").first().click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByTestId("nav-plans")).toHaveClass(/bg-indigo-50/);
+  await expect(page.getByTestId("nav-plans")).toHaveAttribute("aria-current", "page");
 });
