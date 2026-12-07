@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { PASSWORD, USERS } from "../api/helpers";
 
-// The company name set in Administration > System Settings must show up in the header,
+// The company name set in Administration > System Settings must show up in the navigation (bar or side),
 // on the login screen and on the profile page.
 test("changing the organization name in Administration updates the portal", async ({ page, browser }) => {
   const name = `Acme Test ${Date.now()}`;
@@ -16,7 +16,7 @@ test("changing the organization name in Administration updates the portal", asyn
   // not proof that the load is over; wait for the answer itself.
   await Promise.all([
     page.waitForResponse((r) => r.url().endsWith("/api/admin/settings") && r.request().method() === "GET"),
-    page.getByRole("button", { name: /Amministrazione|Administration|Administración/ }).first().click(),
+    page.getByTestId("nav-tab-admin").click(),
   ]);
   await page.getByRole("button", { name: /Impostazioni Sistema|System Settings|Systemeinstellungen|Paramètres Système|Configuración del Sistema/ }).first().click();
 

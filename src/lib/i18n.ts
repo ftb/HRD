@@ -114,6 +114,7 @@ export interface TranslationDictionary {
   openMainMenu: string;
   closeMainMenu: string;
   mainNavigation: string;
+  managementSection: string;
   sessionsTitle: string;
   sessionsIntro: string;
   sessionThisOne: string;
@@ -349,6 +350,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     openMainMenu: "Open main menu",
     closeMainMenu: "Close main menu",
     mainNavigation: "Main navigation",
+    managementSection: "Management",
     sessionsTitle: "Where you are signed in",
     sessionsIntro: "Each browser or device you signed in from. Ending a session signs it out at once.",
     sessionThisOne: "This session",
@@ -579,6 +581,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     openMainMenu: "Abrir menú principal",
     closeMainMenu: "Cerrar menú principal",
     mainNavigation: "Navegación principal",
+    managementSection: "Gestión",
     sessionsTitle: "Dónde has iniciado sesión",
     sessionsIntro: "Cada navegador o dispositivo desde el que has iniciado sesión. Terminar una sesión la cierra al instante.",
     sessionThisOne: "Esta sesión",
@@ -809,6 +812,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     openMainMenu: "Ouvrir le menu principal",
     closeMainMenu: "Fermer le menu principal",
     mainNavigation: "Navigation principale",
+    managementSection: "Gestion",
     sessionsTitle: "Où vous êtes connecté",
     sessionsIntro: "Chaque navigateur ou appareil depuis lequel vous vous êtes connecté. Terminer une session la déconnecte immédiatement.",
     sessionThisOne: "Cette session",
@@ -1039,6 +1043,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     openMainMenu: "Hauptmenü öffnen",
     closeMainMenu: "Hauptmenü schließen",
     mainNavigation: "Hauptnavigation",
+    managementSection: "Verwaltung",
     sessionsTitle: "Wo Sie angemeldet sind",
     sessionsIntro: "Jeder Browser und jedes Gerät, von dem Sie sich angemeldet haben. Eine Sitzung zu beenden meldet sie sofort ab.",
     sessionThisOne: "Diese Sitzung",
@@ -1269,6 +1274,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     openMainMenu: "Apri il menu principale",
     closeMainMenu: "Chiudi il menu principale",
     mainNavigation: "Navigazione principale",
+    managementSection: "Gestione",
     sessionsTitle: "Dove hai effettuato l'accesso",
     sessionsIntro: "Ogni browser o dispositivo da cui hai effettuato l'accesso. Terminare una sessione la disconnette subito.",
     sessionThisOne: "Questa sessione",

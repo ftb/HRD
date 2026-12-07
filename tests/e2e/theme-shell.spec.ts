@@ -6,7 +6,8 @@ import { PASSWORD, USERS } from "../api/helpers";
 async function signIn(page: Page, email: string, path = "/") {
   await page.request.post("/api/auth/login", { data: { email, password: PASSWORD } });
   await page.goto(path);
-  await expect(page.getByTestId("app-navbar")).toBeVisible();
+  // employees and managers: navigation bar; HR and administrators: top bar next to the side navigation
+  await expect(page.getByTestId("app-navbar").or(page.getByTestId("app-topbar"))).toBeVisible();
   await expect(page.getByTestId("nav-brand")).toBeVisible();
 }
 const scope = (page: Page) => page.getByTestId("theme-scope").first();
@@ -133,13 +134,6 @@ test.describe("phone", () => {
     // no horizontal scroll at phone width
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
-  });
-
-  test("a section chosen from the menu closes it (HR)", async ({ page }) => {
-    await signIn(page, USERS.hr);
-    await page.getByTestId("nav-mobile-toggle").click();
-    await page.getByTestId("nav-m-tab-catalog").click();
-    await expect(page.getByTestId("nav-mobile-panel")).toHaveCount(0);
   });
 });
 

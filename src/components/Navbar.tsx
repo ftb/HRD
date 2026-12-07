@@ -5,19 +5,19 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { RoleType } from "@/types";
-import { usesThemedShell } from "@/lib/theme";
-import { Compass, Menu as MenuIcon, X, BarChart3, Layers, BookOpen, Users, Settings, PlusCircle, UserCircle } from "lucide-react";
+import { Compass, Menu as MenuIcon, X, UserCircle } from "lucide-react";
 import UserMenu from "./shell/UserMenu";
 import ThemeChoice from "./shell/ThemeChoice";
 import { Avatar, roleLabel } from "./shell/user-bits";
 
 export type RoleView = RoleType;
 
-interface NavbarProps {
-  /** Section on screen: "plans", the tabs of HR and administrators, or "profile". */
+export interface NavbarProps {
+  /** Section on screen: "plans", a section of HR and administrators, or "profile". */
   currentTab: string;
-  /** Switches section on the home page. Without it (profile page) the bar only links to pages. */
+  /** Switches section on the home page. Without it (profile page) the navigation only links to pages. */
   onSelectTab?: (tab: string) => void;
+  /** "New plan" action of HR and administrators (shown in the top bar of their layout). */
   onOpenCreatePlan?: () => void;
   totalPlansCount?: number;
 }
@@ -26,7 +26,7 @@ type Item = {
   id: string;
   label: string;
   icon: typeof Compass;
-  href?: string;
+  href: string;
   badge?: React.ReactNode;
 };
 
@@ -34,15 +34,14 @@ const linkTone = (current: boolean) =>
   current ? "bg-shell-active text-white" : "text-shell-ink hover:bg-white/5 hover:text-white";
 
 /**
- * Navigation bar of the application shell, shared by every role: dark bar, items on the left, profile menu on the
- * right, hamburger panel below the `lg` breakpoint. Always dark, in light and dark theme alike (so it only uses fixed
- * grays and white, never the neutral scale that the dark theme inverts). Employees and managers have Plans and Profile;
- * HR and administrators also get the management sections.
+ * Navigation bar of employees and managers (HR and administrators get the side navigation, see SidebarLayout and
+ * AppFrame): dark bar, Plans and Profile on the left, profile menu on the right, hamburger panel below the `lg`
+ * breakpoint. Always dark, in light and dark theme alike (so it only uses fixed grays and white, never the neutral
+ * scale that the dark theme inverts).
  */
-export function Navbar({ currentTab, onSelectTab, onOpenCreatePlan, totalPlansCount = 0 }: NavbarProps) {
+export function Navbar({ currentTab, onSelectTab, totalPlansCount = 0 }: NavbarProps) {
   const router = useRouter();
   const { user, role, t, logout, organizationName } = useApp();
-  const isPrivileged = role === "administrator" || role === "hr_director";
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
@@ -68,30 +67,8 @@ export function Navbar({ currentTab, onSelectTab, onOpenCreatePlan, totalPlansCo
         <span className="ml-2 rounded-full bg-white/10 px-1.5 text-xs font-semibold text-white">{totalPlansCount}</span>
       ),
     },
+    { id: "profile", label: t.profileTitle, icon: UserCircle, href: "/profile" },
   ];
-  if (usesThemedShell(role)) items.push({ id: "profile", label: t.profileTitle, icon: UserCircle, href: "/profile" });
-  if (isPrivileged && onSelectTab) {
-    items.push(
-      { id: "analytics", label: t.analyticsTab, icon: BarChart3 },
-      { id: "competencies", label: t.competenciesTab, icon: Layers },
-      { id: "catalog", label: t.catalogTab, icon: BookOpen },
-      { id: "employees", label: t.employeesTab, icon: Users },
-      {
-        id: "admin",
-        label: t.adminTab,
-        icon: Settings,
-        badge: (
-          <span className="ml-2 rounded-full bg-white/10 px-1.5 text-[10px] font-semibold text-white">
-            {role === "administrator" ? "Admin" : "HR"}
-          </span>
-        ),
-      },
-    );
-  }
-
-  // Management sections of HR and administrators are many and long: they get their own row under the bar on large screens.
-  const topItems = items.filter((i) => i.id === "plans" || i.id === "profile");
-  const sectionItems = items.filter((i) => i.id !== "plans" && i.id !== "profile");
 
   // The desktop row and the phone panel both exist in the page (one is hidden by CSS): the phone ones get their own ids.
   const testId = (id: string, size: "desktop" | "mobile") => {
@@ -116,52 +93,20 @@ export function Navbar({ currentTab, onSelectTab, onOpenCreatePlan, totalPlansCo
       "aria-current": current ? ("page" as const) : undefined,
       className,
     };
-    if (item.href) {
-      return (
-        <Link
-          key={item.id}
-          {...common}
-          href={item.href}
-          onClick={() => {
-            setMobileOpen(false);
-            if (item.id === "plans") onSelectTab?.("plans");
-          }}
-        >
-          {content}
-        </Link>
-      );
-    }
     return (
-      <button
+      <Link
         key={item.id}
         {...common}
-        type="button"
+        href={item.href}
         onClick={() => {
           setMobileOpen(false);
-          onSelectTab?.(item.id);
+          if (item.id === "plans") onSelectTab?.("plans");
         }}
       >
         {content}
-      </button>
+      </Link>
     );
   };
-
-  const createPlan = (size: "desktop" | "mobile") =>
-    isPrivileged &&
-    onOpenCreatePlan && (
-    <button
-      type="button"
-      data-testid={size === "mobile" ? "nav-m-new-plan" : "nav-new-plan"}
-      onClick={() => {
-        setMobileOpen(false);
-        onOpenCreatePlan();
-      }}
-      className="flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-    >
-      <PlusCircle aria-hidden="true" className="size-4" />
-      <span>{t.newPlanBtn}</span>
-    </button>
-  );
 
   return (
     <nav
@@ -186,12 +131,11 @@ export function Navbar({ currentTab, onSelectTab, onOpenCreatePlan, totalPlansCo
               </span>
             </Link>
             <div className="ml-10 hidden items-baseline space-x-2 lg:flex">
-              {topItems.map((item) => renderItem(item, "desktop"))}
+              {items.map((item) => renderItem(item, "desktop"))}
             </div>
           </div>
 
           <div className="hidden items-center gap-3 lg:flex">
-            {createPlan("desktop")}
             {user ? (
               <UserMenu onSignOut={handleLogout} />
             ) : (
@@ -221,14 +165,6 @@ export function Navbar({ currentTab, onSelectTab, onOpenCreatePlan, totalPlansCo
         </div>
       </div>
 
-      {sectionItems.length > 0 && (
-        <div className="hidden border-t border-white/10 lg:block">
-          <div className="mx-auto flex max-w-7xl items-center space-x-2 overflow-x-auto px-4 py-2 sm:px-6 lg:px-8">
-            {sectionItems.map((item) => renderItem(item, "desktop"))}
-          </div>
-        </div>
-      )}
-
       {mobileOpen && (
         <div id="main-menu" data-testid="nav-mobile-panel" className="lg:hidden">
           <div className="space-y-1 px-2 pt-2 pb-3 sm:px-3">{items.map((item) => renderItem(item, "mobile"))}</div>
@@ -243,13 +179,10 @@ export function Navbar({ currentTab, onSelectTab, onOpenCreatePlan, totalPlansCo
                 </div>
               </div>
               <div className="mt-3 space-y-1 px-2">
-                {isPrivileged && onOpenCreatePlan && <div className="px-1 pb-1">{createPlan("mobile")}</div>}
-                {usesThemedShell(role) && (
-                  <div className="px-3 py-2">
-                    <p className="mb-1.5 text-xs font-medium text-gray-400">{t.themeLabel}</p>
-                    <ThemeChoice variant="bar" />
-                  </div>
-                )}
+                <div className="px-3 py-2">
+                  <p className="mb-1.5 text-xs font-medium text-gray-400">{t.themeLabel}</p>
+                  <ThemeChoice variant="bar" />
+                </div>
                 <Link
                   href="/profile"
                   onClick={() => setMobileOpen(false)}

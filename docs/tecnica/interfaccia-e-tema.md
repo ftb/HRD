@@ -1,21 +1,35 @@
 # Interfaccia, barra di navigazione e tema chiaro/scuro
 
-Descrive lo schema dell'interfaccia (barra di navigazione, intestazione di pagina, menu del profilo), la palette e come funziona il tema scuro. Per i test: `tests/e2e/theme-shell.spec.ts`, `tests/unit/theme.test.ts` e `tests/unit/theme-css.test.ts`.
+Descrive i due schemi dell'interfaccia (barra di navigazione per employee e manager, navigazione laterale per HR e amministratore), il menu del profilo, la palette e come funziona il tema scuro. Per i test: `tests/e2e/theme-shell.spec.ts`, `tests/e2e/sidebar.spec.ts`, `tests/e2e/navigation.spec.ts`, `tests/unit/theme.test.ts` e `tests/unit/theme-css.test.ts`.
 
-## Schema delle schermate
+## Due schemi, in base al ruolo
 
-| Parte | File | Note |
+`AppFrame` (`src/components/AppFrame.tsx`) sceglie la navigazione della pagina in base al ruolo (`usesSidebarShell` in `src/lib/shell.ts`). Mentre la sessione non è ancora nota mostra solo una barra scura vuota, per non far lampeggiare la navigazione sbagliata.
+
+| Ruolo | Schema | File |
 |---|---|---|
-| Barra di navigazione | `src/components/Navbar.tsx` | Uguale per tutti i ruoli. Sempre scura (grigio 800 in chiaro, quasi nero in scuro). Dal breakpoint `lg` in su le voci sono in riga; sotto compare il pulsante a tre linee che apre il pannello. |
-| Menu del profilo | `src/components/shell/UserMenu.tsx` | Avatar a destra: ruolo, **Il Mio Profilo**, scelta del tema, **Cambia Account**, **Disconnetti**. Menu realizzato senza librerie: frecce, Home/End, Esc (riporta il focus sul pulsante), clic fuori e Tab lo chiudono. |
-| Scelta del tema | `src/components/shell/ThemeChoice.tsx` | Sistema / Chiaro / Scuro. Nel menu del profilo (desktop) e nel pannello (telefono). |
-| Intestazione di pagina | `src/components/PageHeader.tsx` | Barra bianca con titolo (h1), sottotitolo, azioni e indicatori. Solo per employee e manager. |
+| Employee, manager | Barra scura in alto + intestazione di pagina bianca. Tema chiaro/scuro. | `Navbar.tsx`, `PageHeader.tsx` |
+| HR, amministratore | Navigazione laterale scura a sinistra + barra superiore bianca. Sempre chiaro. | `SidebarLayout.tsx` |
 
-Voci della barra: tutti hanno **Piani di Sviluppo**; employee e manager anche **Il Mio Profilo**; HR e amministratore anche le sezioni di gestione (analitica, matrice, catalogo, rubrica, amministrazione), che stanno in una seconda riga sotto la barra perché i testi sono lunghi, e il pulsante **Nuovo Piano**. La voce corrente ha `aria-current="page"` (i test usano quello, non le classi CSS).
+Il menu del profilo (`src/components/shell/UserMenu.tsx`) è lo stesso nei due schemi: ruolo, **Il Mio Profilo**, scelta del tema (solo employee e manager), **Cambia Account**, **Disconnetti**. È realizzato senza librerie: frecce, Home/End, Esc (riporta il focus sul pulsante), clic fuori e Tab lo chiudono. La scelta del tema sta in `shell/ThemeChoice.tsx`.
 
-Non c'è l'icona delle notifiche dello schema originale: l'applicazione non ha notifiche e un pulsante senza funzione sarebbe fuorviante.
+### Employee e manager: barra di navigazione
 
-Gli `data-testid` delle voci nella riga desktop sono `nav-plans`, `nav-profile`, `nav-tab-<sezione>`; nel pannello del telefono hanno il prefisso `nav-m-` (per evitare id duplicati nella pagina).
+Sempre scura (grigio 800 in chiaro, quasi nero in scuro). Dal breakpoint `lg` in su le voci **Piani di Sviluppo** (con il numero dei piani) e **Il Mio Profilo** sono in riga; sotto compare il pulsante a tre linee che apre il pannello. Sotto la barra c'è l'intestazione di pagina (`PageHeader`): titolo (h1), sottotitolo, azioni e indicatori.
+
+### HR e amministratore: navigazione laterale
+
+- **Dal breakpoint `lg`**: colonna fissa a sinistra (larghezza 18 rem) con logo e nome dell'azienda, **Piani di Sviluppo** (con il numero dei piani), il gruppo **Gestione** (analitica, matrice delle competenze, catalogo, rubrica, amministrazione) e in fondo il profilo (foto, nome, ruolo; link a `/profile`). Resta ferma mentre la pagina scorre; il contenuto sta a destra.
+- **Sotto `lg`**: la colonna diventa un cassetto che si apre dal pulsante a tre linee. È un dialogo (`role="dialog"`, `aria-modal`): il focus entra nel cassetto, Tab e Maiusc+Tab restano dentro, Esc o un clic sullo sfondo lo chiudono e il focus torna al pulsante; la pagina sotto non scorre finché è aperto. Scegliere una voce lo chiude.
+- **Barra superiore** bianca e fissa: a sinistra la sezione corrente, a destra **Nuovo Piano** (solo nella home) e il menu del profilo (con nome e freccia dal breakpoint `lg`).
+- Le voci della sezione sono link a `/?tab=<sezione>`: nella home cambiano sezione senza ricaricare la pagina (clic normale), altrove — per esempio dal profilo — portano alla home già sulla sezione; con Ctrl/Cmd+clic si apre una nuova scheda. Valori di `tab` sconosciuti, o per ruoli senza sezioni, vengono ignorati (`parseSectionTab`, `src/lib/shell.ts`).
+- La navigazione laterale è scura in ogni caso: usa solo grigi fissi (`gray-*`) e bianco, mai la scala `slate-*` che nel tema scuro si inverte. Non si stampa.
+
+Non c'è l'icona delle notifiche né il campo di ricerca dello schema originale: l'applicazione non ha notifiche né una ricerca globale (la ricerca dei piani sta nella pagina dei piani) e comandi senza funzione sarebbero fuorvianti.
+
+### Identificatori per i test
+
+La voce corrente ha `aria-current="page"` (i test usano quello, non le classi CSS). `data-testid`: `nav-plans`, `nav-profile`, `nav-tab-<sezione>`, `nav-brand`; nel pannello o cassetto del telefono hanno il prefisso `nav-m-` (per evitare id duplicati). Inoltre `app-navbar` (barra di employee/manager), `app-sidebar`, `app-topbar`, `current-section`, `nav-new-plan`, `nav-mobile-toggle`, `nav-mobile-panel`, `nav-mobile-close`.
 
 ## Palette (`src/app/globals.css`)
 
@@ -52,7 +66,7 @@ Nel cookie `hrd_theme` (`system`, `light` o `dark`; un anno; `SameSite=Lax`; `Se
 
 ### Chi vede il tema scuro
 
-Solo employee e manager (`usesThemedShell` in `src/lib/theme.ts`): barra, intestazione, elenco e dettaglio dei piani, profilo, accesso e recupero password. HR e amministratore vedono sempre il tema chiaro (con la stessa barra e la stessa palette) e non hanno la scelta del tema nel menu: anche se il cookie dice `dark`, `ThemeScope` fissa `light` in base al ruolo. Le pagine prima dell'accesso (login, password dimenticata, nuova password) seguono la scelta salvata o il dispositivo.
+Solo employee e manager (`usesThemedShell` in `src/lib/theme.ts`): barra, intestazione, elenco e dettaglio dei piani, profilo, accesso e recupero password. HR e amministratore vedono sempre il tema chiaro (con la navigazione laterale e la stessa palette) e non hanno la scelta del tema nel menu: anche se il cookie dice `dark`, `ThemeScope` fissa `light` in base al ruolo. Le pagine prima dell'accesso (login, password dimenticata, nuova password) seguono la scelta salvata o il dispositivo.
 
 ## Aggiungere o modificare schermate
 
@@ -60,5 +74,6 @@ Solo employee e manager (`usesThemedShell` in `src/lib/theme.ts`): barra, intest
 - Nuovi sfondi bianchi o tinte colorate nelle schermate di employee/manager: aggiungere la variante `dark:` (vedi i punti 2 e 3 sopra).
 - Un riquadro che deve restare chiaro in ogni tema: `data-theme="light"`.
 - Un riquadro che deve restare scuro in ogni tema: classi `gray-*` fisse, non `slate-*`.
-- Una nuova schermata per employee/manager: avvolgerla in `<ThemeScope>` e usare `Navbar` + `PageHeader`.
+- Una nuova schermata per gli utenti con ruolo: avvolgerla in `<ThemeScope>` e in `<AppFrame currentTab=…>` (sceglie da solo barra o navigazione laterale); per employee/manager aggiungere `PageHeader`.
+- Una nuova sezione per HR/amministratore: aggiungerla a `SECTION_TABS` in `src/lib/shell.ts`, alle icone e alle etichette di `SidebarLayout.tsx` e alla home.
 - Il test `tests/unit/theme-css.test.ts` controlla che i due blocchi di variabili scure (`dark` e `system`) restino identici: se se ne modifica uno va modificato anche l'altro.

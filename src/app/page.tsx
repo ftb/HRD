@@ -1,12 +1,14 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
+import { useSearchParams } from "next/navigation";
 import { DevelopmentPlan, Department, Employee } from "@/types";
 import { useApp } from "@/context/AppContext";
-import { Navbar } from "@/components/Navbar";
+import AppFrame from "@/components/AppFrame";
 import PageHeader from "@/components/PageHeader";
 import ThemeScope from "@/components/ThemeScope";
 import { usesThemedShell } from "@/lib/theme";
+import { parseSectionTab } from "@/lib/shell";
 import { PlanCard } from "@/components/PlanCard";
 import { PlanDetailModal } from "@/components/PlanDetailModal";
 import { CreatePlanModal } from "@/components/CreatePlanModal";
@@ -38,7 +40,11 @@ import {
 export default function HRDevelopmentPlansPage() {
   const { user, role, t } = useApp();
 
-  const [selectedTab, setCurrentTab] = useState<string>("plans");
+  // The side navigation of HR and administrators links to `/?tab=<section>` from other pages (e.g. the profile). For
+  // anyone else the section is ignored (see currentTab below), so the first render is the same for every role.
+  // useSearchParams (not window.location): during a client-side navigation the address is updated after the render.
+  const searchParams = useSearchParams();
+  const [selectedTab, setCurrentTab] = useState<string>(() => parseSectionTab(searchParams.get("tab")) ?? "plans");
   const [plans, setPlans] = useState<DevelopmentPlan[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -197,13 +203,13 @@ export default function HRDevelopmentPlansPage() {
         </div>
       )}
 
-      {/* Main App Navbar */}
-      <Navbar
+      {/* Navigation by role: navigation bar (employee, manager) or side navigation + top bar (HR, administrator) */}
+      <AppFrame
         currentTab={currentTab}
         onSelectTab={setCurrentTab}
         onOpenCreatePlan={() => setIsCreatePlanOpen(true)}
         totalPlansCount={plans.length}
-      />
+      >
 
       {themedShell && currentTab === "plans" && (
         <PageHeader title={plansTitle} subtitle={plansSubtitle}>
@@ -554,6 +560,7 @@ export default function HRDevelopmentPlansPage() {
           )
         )}
       </main>
+      </AppFrame>
 
       {/* Plan Details Modal / Drawer */}
       {selectedPlanId && (
