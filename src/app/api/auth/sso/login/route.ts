@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { NextRequest, NextResponse } from "next/server";
 import { ssoConfig } from "@/lib/auth-mode";
 import { authorizeUrl, discover, newToken } from "@/lib/oidc";
@@ -20,7 +21,7 @@ export async function GET(req: NextRequest) {
     setSsoState(res, { state, nonce, verifier });
     return res;
   } catch (err) {
-    console.error("SSO start failed:", err);
+    logger.error("SSO start failed", err);
     return back("idp_unreachable");
   }
 }

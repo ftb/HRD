@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -28,7 +29,7 @@ export async function GET(req: NextRequest, context: { params: Promise<{ id: str
     if ("response" in a) return a.response;
     return NextResponse.json({ sessions: await listSessions(a.employeeId) });
   } catch (error: unknown) {
-    console.error("Error listing sessions:", error);
+    logger.error("Error listing sessions", error);
     return NextResponse.json({ error: "Internal error" }, { status: 500 });
   }
 }
@@ -42,7 +43,7 @@ export async function DELETE(req: NextRequest, context: { params: Promise<{ id: 
     await recordAudit(a.session, "session.revoked_all", "employee", a.employeeId, { reason: "by_admin", count: revoked });
     return NextResponse.json({ revoked });
   } catch (error: unknown) {
-    console.error("Error revoking sessions:", error);
+    logger.error("Error revoking sessions", error);
     return NextResponse.json({ error: "Internal error" }, { status: 500 });
   }
 }

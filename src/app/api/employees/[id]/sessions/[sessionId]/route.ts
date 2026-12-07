@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -33,7 +34,7 @@ export async function DELETE(req: NextRequest, context: { params: Promise<{ id: 
     await recordAudit(session, "session.revoked", "employee", employeeId, { sessionId, own: false });
     return NextResponse.json({ success: true });
   } catch (error: unknown) {
-    console.error("Error revoking session:", error);
+    logger.error("Error revoking session", error);
     return NextResponse.json({ error: "Internal error" }, { status: 500 });
   }
 }

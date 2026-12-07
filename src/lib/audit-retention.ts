@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
@@ -177,9 +178,9 @@ export function startAuditArchiver(): void {
   const run = async () => {
     try {
       const r = await archiveOldAudit();
-      if (r.archived > 0) console.log(`Audit log: ${r.archived} entries archived to ${archiveDir()}`);
+      if (r.archived > 0) logger.info("Audit log archived", { archived: r.archived, dir: archiveDir() });
     } catch (err) {
-      console.error("Audit log archiving failed (entries stay in the table):", err);
+      logger.error("Audit log archiving failed (entries stay in the table)", err);
     }
   };
   setTimeout(() => {

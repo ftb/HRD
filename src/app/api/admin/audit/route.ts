@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { NextRequest, NextResponse } from "next/server";
 import { desc, eq, and, lt } from "drizzle-orm";
 import { db } from "@/db";
@@ -38,7 +39,7 @@ export async function GET(req: NextRequest) {
       retentionMonths: retentionMonths(), // 0 = never archived
     });
   } catch (error: unknown) {
-    console.error("Error reading audit log:", error);
+    logger.error("Error reading audit log", error);
     return NextResponse.json({ error: "Internal error" }, { status: 500 });
   }
 }

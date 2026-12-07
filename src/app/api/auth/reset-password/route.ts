@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -66,7 +67,7 @@ export async function POST(req: NextRequest) {
     await recordAudit({ id: result.id, name: result.name }, "password.reset_by_email", "employee", result.id);
     return NextResponse.json({ success: true });
   } catch (error: unknown) {
-    console.error("Password reset failed:", error);
+    logger.error("Password reset failed", error);
     return NextResponse.json({ error: "Internal error" }, { status: 500 });
   }
 }

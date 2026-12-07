@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { auditFromRequest, recordAudit } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
@@ -121,7 +122,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json(plansWithCounts);
   } catch (error: unknown) {
-    console.error("Error fetching plans:", error);
+    logger.error("Error fetching plans", error);
     const message = error instanceof Error ? error.message : "Internal error";
     return NextResponse.json({ error: message }, { status: 500 });
   }
@@ -203,7 +204,7 @@ export async function POST(req: NextRequest) {
     await auditFromRequest(req, "plan.create", "plan", newPlan.id, { employeeId: newPlan.employeeId, title: newPlan.title });
     return NextResponse.json(newPlan, { status: 201 });
   } catch (error: unknown) {
-    console.error("Error creating plan:", error);
+    logger.error("Error creating plan", error);
     const message = error instanceof Error ? error.message : "Internal error";
     return NextResponse.json({ error: message }, { status: 500 });
   }

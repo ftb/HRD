@@ -12,6 +12,8 @@ Tre livelli. Il dettaglio dei comandi e della preparazione dell'ambiente è in [
 
 Controlli statici: `npm run lint` e `npm run typecheck`.
 
+**CI**: tutto questo gira anche su GitHub Actions a ogni pull request (`.github/workflows/ci.yml`: controlli statici, unit, build, audit delle dipendenze, API in tre modalità di accesso, browser, immagine Docker); vedere [docker-ci-osservabilita.md](docker-ci-osservabilita.md).
+
 **Attenzione:** i test API ed e2e **ricaricano i dati demo e svuotano il database**. Usare sempre un database di test dedicato (esempio in `tests/README.md`), mai quello con dati reali.
 
 ### Quando aggiungere o aggiornare test
@@ -35,6 +37,31 @@ Controlli statici: `npm run lint` e `npm run typecheck`.
 I test dell'accesso con Microsoft (`tests/api/sso.test.ts`, `scim.test.ts`, `tests/e2e/sso-login.spec.ts`) usano un **provider finto** (`tests/api/mock-idp.ts`: scoperta, chiavi, endpoint dei token con controllo di PKCE e segreto, token firmati anche in modo sbagliato apposta). Partono solo con `TEST_SSO=1` e l'app avviata contro di lui; senza, vengono saltati e girano invece i controlli "tutto spento di default" (`sso-off.test.ts`). Preparazione e comandi in [tests/README.md](../../tests/README.md). Riavviare l'app tra una serie di test e l'altra: tiene in memoria le chiavi del provider (e il documento di scoperta per un'ora).
 
 Il provider finto non sostituisce una prova su un tenant Entra vero: vedere "Limiti noti" in [sso-scim.md](sso-scim.md).
+
+## Provare a mano senza un ambiente enterprise
+
+Per vedere con i propri occhi accesso con Microsoft, provisioning, log e metriche non serve un tenant Entra né un'infrastruttura: bastano MariaDB e due piccoli script di prova (solo per sviluppo: il provider fa entrare chiunque senza password).
+
+```bash
+export DATABASE_URL=mysql://root:root@127.0.0.1:3306/hrd          # database di sviluppo, migrato
+export SCIM_TOKEN=dev-scim-token-dev-scim-token-0123456789         # 32+ caratteri, stesso valore per app e script
+
+# terminale 1: il provider di prova (fa le veci di Entra ID), http://127.0.0.1:4010
+npm run dev:idp
+
+# terminale 2: l'app, con accesso con Microsoft e provisioning attivi
+AUTH_MODE=both OIDC_ISSUER=http://127.0.0.1:4010 OIDC_CLIENT_ID=dev-client OIDC_CLIENT_SECRET=dev-secret \
+APP_BASE_URL=http://localhost:3000 METRICS_TOKEN=$(openssl rand -hex 32) LOG_FORMAT=json npm run dev
+curl -X POST localhost:3000/api/seed                               # dati demo, se il database è vuoto
+```
+
+1. **Accesso**: apri `http://localhost:3000/login` e premi "Accedi con Microsoft". Si apre la pagina del provider di prova: scegli una persona (gli account demo, oppure un indirizzo qualunque) e torni nell'app già dentro. Un indirizzo che l'app non conosce mostra l'errore "nessun account" (con `SSO_AUTO_PROVISION=true` lo crea).
+2. **Provisioning**: `npm run dev:scim -- create nuova.persona@company.internal "Nuova Persona" "Analista"` fa quello che farebbe Entra; ora quella persona può accedere. `deactivate <email>` (PATCH `active=False`, scritto come lo scrive Entra) chiude subito le sue sessioni e non la fa più entrare ("Your account has been deactivated"); `activate`, `rename`, `title`, `delete` (disattiva, non cancella), `list`, `get`. Le azioni compaiono nel registro attività (`scim.user.*`, `login.sso_denied`).
+3. **Solo Microsoft**: riavvia l'app con `AUTH_MODE=sso` (e `SSO_LOCAL_ADMIN_EMAILS=admin@company.internal`): il modulo password rifiuta chiunque tranne l'amministratore locale.
+4. **Log, request id, metriche**: le righe JSON sono nel terminale dell'app (cerca `"msg":"audit"`); `curl -i localhost:3000/login` mostra `X-Request-Id`; `curl -H "Authorization: Bearer <METRICS_TOKEN>" localhost:3000/api/metrics`.
+5. **Più istanze e Docker**: `docker compose up -d --build` (vedere [docker-ci-osservabilita.md](docker-ci-osservabilita.md)); ferma un'istanza con `docker stop` e il sito continua a rispondere.
+
+Il provider di prova tiene la sua chiave in `.dev-idp-key.json` (ignorato da git), così riavviarlo non invalida le chiavi che l'app ha già in memoria. Quello che non si prova così è la configurazione vera in Entra (registrazione dell'app, mappature degli attributi, tempi di sincronizzazione): vedere [sso-scim.md](sso-scim.md).
 
 ### Archivio del registro attività
 

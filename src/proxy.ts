@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { configuredOrigins, isCrossSiteWrite } from "@/lib/csrf";
+import { requestIdFrom } from "@/lib/request-id";
 
 /**
  * Runs before every page and API request:
@@ -10,6 +11,7 @@ import { configuredOrigins, isCrossSiteWrite } from "@/lib/csrf";
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const requestId = requestIdFrom(request.headers.get("x-request-id"));
 
   if (pathname.startsWith("/api/")) {
     const refused = isCrossSiteWrite({
@@ -20,10 +22,14 @@ export function proxy(request: NextRequest) {
       allowedOrigins: configuredOrigins(),
     });
     if (refused) {
-      return NextResponse.json({ error: "Cross-site request refused" }, { status: 403, headers: { "Cache-Control": "no-store" } });
+      return NextResponse.json({ error: "Cross-site request refused" }, { status: 403, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } });
     }
-    const response = NextResponse.next();
+    // The id is on the request too, so a handler can put it in its log lines, and on the response, so a person can quote it.
+    const forwarded = new Headers(request.headers);
+    forwarded.set("x-request-id", requestId);
+    const response = NextResponse.next({ request: { headers: forwarded } });
     response.headers.set("Cache-Control", "no-store");
+    response.headers.set("X-Request-Id", requestId);
     return response;
   }
 
@@ -47,9 +53,11 @@ export function proxy(request: NextRequest) {
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("x-request-id", requestId);
   requestHeaders.set("Content-Security-Policy", csp);
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);
+  response.headers.set("X-Request-Id", requestId);
   return response;
 }
 

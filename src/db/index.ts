@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { drizzle } from "drizzle-orm/mysql2";
 import mysql from "mysql2/promise";
 import * as schema from "./schema";
@@ -14,7 +15,7 @@ const globalForDb = globalThis as typeof globalThis & {
 function createPool(): mysql.Pool {
   const ssl = sslOptions();
   if (!ssl && process.env.NODE_ENV === "production" && !isLocalDatabase(databaseUrl)) {
-    console.warn("DATABASE_SSL is off: the connection to the database is not encrypted. Set DATABASE_SSL=on (see docs).");
+    logger.warn("DATABASE_SSL is off: the connection to the database is not encrypted. Set DATABASE_SSL=on (see docs).");
   }
   const created = mysql.createPool({
     uri: databaseUrl,
