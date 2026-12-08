@@ -17,7 +17,7 @@
     "dev:scim": "node scripts/dev-scim.mjs"
   },
   "dependencies": {
-    "dotenv": "17.3.1",
+    "dotenv": "18.0.10",
     "drizzle-orm": "0.45.2",
     "jose": "^6.2.19",
     "lucide-react": "^1.80.0",
