@@ -708,9 +708,12 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
         </div>
       </div>
 
-      {/* Sub-Navigation Tabs & Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl text-xs font-semibold overflow-x-auto w-full sm:w-auto">
+      {/* Sub-navigation tabs (they wrap instead of scrolling) and, below them, the search */}
+      <div className="flex flex-col items-start gap-3">
+        <div
+          data-testid="admin-subtabs"
+          className="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-2xl text-xs font-semibold w-full sm:w-fit max-w-full"
+        >
           <button
             type="button"
             onClick={() => {
@@ -811,10 +814,11 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
           </button>
         </div>
 
-        <div className="relative w-full sm:w-64 text-xs">
+        <div className="relative w-full sm:w-72 text-xs">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
+            data-testid="admin-search"
             placeholder={t.searchPlaceholder}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
