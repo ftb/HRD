@@ -30,7 +30,7 @@ src/
     api/                  Endpoint REST (vedi api.md)
   proxy.ts                Prima di ogni richiesta: CSP con nonce (pagine), rifiuto scritture da altri siti e no-store (API)
   instrumentation.ts      All'avvio del server: avvia archiviazione del registro e pulizia oraria
-  components/             Navbar, PlanCard, PlanDetailModal, CreatePlanModal,
+  components/             Navbar, SidebarLayout, AppFrame, PlanCard, PlanDetailModal, CreatePlanModal,
                           AnalyticsView, CompetencyMatrixView, CourseCatalogView,
                           EmployeeDirectoryView, AdministrationView
   context/AppContext.tsx  Utente, ruolo, lingua, nome azienda, traduzioni

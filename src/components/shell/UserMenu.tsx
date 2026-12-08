@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
-import { LogOut, User as UserIcon, UserCheck } from "lucide-react";
+import { ChevronDown, LogOut, User as UserIcon, UserCheck } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { usesThemedShell } from "@/lib/theme";
 import ThemeChoice from "./ThemeChoice";
@@ -13,7 +13,16 @@ import { Avatar, roleLabel } from "./user-bits";
  * needed: Enter/Space/ArrowDown open it, arrows move between items, Escape closes and gives the focus back, a click or
  * Tab outside closes it.
  */
-export default function UserMenu({ onSignOut }: { onSignOut: () => void }) {
+export default function UserMenu({
+  onSignOut,
+  className = "relative ml-3",
+  showName = false,
+}: {
+  onSignOut: () => void;
+  className?: string;
+  /** Light bar (side-navigation layout): the name and a chevron next to the avatar on large screens. */
+  showName?: boolean;
+}) {
   const { user, role, t } = useApp();
   const [open, setOpen] = useState(false);
   const wrapper = useRef<HTMLDivElement>(null);
@@ -80,7 +89,7 @@ export default function UserMenu({ onSignOut }: { onSignOut: () => void }) {
     "flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 focus:bg-gray-100 focus:outline-hidden dark:text-gray-200 dark:hover:bg-white/10 dark:focus:bg-white/10";
 
   return (
-    <div ref={wrapper} className="relative ml-3">
+    <div ref={wrapper} className={className}>
       <button
         ref={button}
         type="button"
@@ -95,6 +104,12 @@ export default function UserMenu({ onSignOut }: { onSignOut: () => void }) {
         <span className="absolute -inset-1.5" />
         <span className="sr-only">{t.openUserMenu}</span>
         <Avatar user={user} className="size-8" />
+        {showName && (
+          <span className="hidden lg:flex lg:items-center" aria-hidden="true">
+            <span className="ml-2 text-sm/6 font-semibold text-gray-900">{user.name}</span>
+            <ChevronDown className="ml-2 size-5 text-gray-400" />
+          </span>
+        )}
       </button>
 
       {open && (

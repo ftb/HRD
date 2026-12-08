@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { SessionsPanel } from "@/components/SessionsPanel";
-import { Navbar } from "@/components/Navbar";
+import AppFrame from "@/components/AppFrame";
 import PageHeader from "@/components/PageHeader";
 import ThemeScope from "@/components/ThemeScope";
 import { usesThemedShell } from "@/lib/theme";
@@ -487,61 +487,15 @@ export default function UserProfilePage() {
 
   return (
     <ThemeScope className="min-h-screen bg-canvas text-slate-900 flex flex-col font-sans">
-      {/* Employees and managers: shared shell (navigation bar + header bar). HR and administrators keep their own header. */}
+      {/* Navigation by role (navigation bar or side navigation) with the page title and the CV actions */}
+      <AppFrame currentTab="profile">
       {themedShell ? (
-        <>
-          <Navbar currentTab="profile" />
-          <PageHeader title={t.profileTitle} actions={cvActions} />
-        </>
+        <PageHeader title={t.profileTitle} actions={cvActions} />
       ) : (
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-gray-800/95 backdrop-blur-md border-b border-slate-200 shadow-xs print:hidden">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-indigo-600 dark:hover:text-indigo-400 bg-slate-100 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 px-3 py-1.5 rounded-xl transition"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>{t.backToDashboard}</span>
-            </Link>
-
-            <div className="h-4 w-px bg-slate-200 hidden sm:block" />
-
-            <Link href="/" data-testid="profile-brand" className="flex items-center gap-2 group">
-              <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white group-hover:bg-indigo-700 transition-colors">
-                <Compass className="w-5 h-5" />
-              </div>
-              <span className="font-bold text-slate-900 text-sm hidden sm:inline group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                {organizationName || t.appName}
-              </span>
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={handlePrintCv}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
-            >
-              <Printer className="w-4 h-4" />
-              <span className="hidden sm:inline">{t.downloadCvBtn}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setViewCvDocumentMode(!viewCvDocumentMode)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition ${
-                viewCvDocumentMode
-                  ? "bg-indigo-600 text-white shadow-xs"
-                  : "bg-indigo-50 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-400/30"
-              }`}
-            >
-              <FileText className="w-4 h-4" />
-              <span>{viewCvDocumentMode ? "Edit Mode" : t.previewCvBtn}</span>
-            </button>
-          </div>
+        <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-8 flex flex-wrap items-center justify-between gap-4 print:hidden">
+          <h1 className="text-2xl font-black text-slate-900 tracking-tight">{t.profileTitle}</h1>
+          <div className="flex flex-wrap items-center gap-2">{cvActions}</div>
         </div>
-      </header>
       )}
 
       {/* Toast Notification */}
@@ -1559,6 +1513,7 @@ export default function UserProfilePage() {
           </>
         )}
       </main>
+      </AppFrame>
 
       {/* --- MODAL: ADD / EDIT WORK EXPERIENCE --- */}
       {isExpModalOpen && (

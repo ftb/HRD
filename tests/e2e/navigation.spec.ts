@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { PASSWORD, USERS } from "../api/helpers";
 
-// The sections under the header (analytics, competency matrix, catalog, directory, administration)
-// are for HR and administrators only. "Development Plans" is for everyone and sits in the header itself.
+// The sections (analytics, competency matrix, catalog, directory, administration) are for HR and administrators only,
+// in their side navigation. "Development Plans" is for everyone: in the top bar for employees and managers, first
+// item of the side navigation for HR and administrators.
 
 const SECTIONS = ["analytics", "competencies", "catalog", "employees", "admin"];
 
@@ -32,11 +33,21 @@ for (const [label, email] of [
   ["HR director", USERS.hr],
   ["administrator", USERS.admin],
 ] as const) {
-  test(`${label}: sees the section tabs below the header, and Development Plans in the header`, async ({ page }) => {
+  test(`${label}: side navigation with Development Plans and every section, no top navigation bar`, async ({ page }) => {
     await open(page, email);
-    for (const tab of SECTIONS) await expect(page.getByTestId(`nav-tab-${tab}`)).toBeVisible();
-    expect((await page.getByTestId("nav-plans").boundingBox())!.y).toBeLessThan(64);
-    expect((await page.getByTestId("nav-tab-analytics").boundingBox())!.y).toBeGreaterThan(64);
+    const sidebar = page.getByTestId("app-sidebar");
+    await expect(sidebar).toBeVisible();
+    await expect(page.getByTestId("app-navbar")).toHaveCount(0);
+    for (const id of ["nav-plans", ...SECTIONS.map((s) => `nav-tab-${s}`)]) {
+      await expect(sidebar.getByTestId(id)).toBeVisible();
+    }
+    // a column on the left, the plans item first
+    const side = (await sidebar.boundingBox())!;
+    expect(side.x).toBe(0);
+    expect(side.width).toBeGreaterThan(250);
+    expect((await sidebar.getByTestId("nav-plans").boundingBox())!.y).toBeLessThan(
+      (await sidebar.getByTestId("nav-tab-analytics").boundingBox())!.y,
+    );
   });
 
   test(`${label}: the section tabs switch the view`, async ({ page }) => {
