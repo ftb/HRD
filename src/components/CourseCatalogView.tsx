@@ -165,10 +165,10 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Top Banner */}
-      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-1 rounded-lg bg-emerald-50 text-emerald-700">
+            <span className="p-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
               <BookOpen className="w-4 h-4" />
             </span>
             <h2 className="text-xl font-bold text-slate-900">{t.catalogTitle}</h2>
@@ -180,7 +180,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
 
         <div className="flex items-center gap-2">
           {successToast && (
-            <span className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
+            <span className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-400/30 flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5" /> {successToast}
             </span>
           )}
@@ -206,7 +206,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
               onClick={() => setSelectedCategory(cat)}
               className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition ${
                 selectedCategory === cat
-                  ? "bg-white text-indigo-700 font-bold shadow-xs"
+                  ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 font-bold shadow-xs"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -222,7 +222,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
             placeholder="Search programs or skills..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+            className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
           />
         </div>
       </div>
@@ -234,7 +234,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
           <p className="text-sm font-medium">Loading training catalog...</p>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="p-12 text-center text-slate-500 bg-white rounded-2xl border border-slate-200">
+        <div className="p-12 text-center text-slate-500 bg-white dark:bg-gray-800 rounded-2xl border border-slate-200">
           <BookOpen className="w-8 h-8 mx-auto text-slate-400 mb-2" />
           <p className="font-semibold text-sm">No courses match the current filter.</p>
         </div>
@@ -243,11 +243,11 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
           {filtered.map((course) => (
             <div
               key={course.id}
-              className="bg-white rounded-2xl border border-slate-200 shadow-xs hover:shadow-md hover:border-indigo-300 transition-all p-5 flex flex-col justify-between"
+              className="bg-white dark:bg-gray-800 rounded-2xl border border-slate-200 shadow-xs hover:shadow-md hover:border-indigo-300 dark:hover:border-indigo-400/30 transition-all p-5 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start justify-between gap-2 mb-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded">
                     {course.category}
                   </span>
                   <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
@@ -259,7 +259,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
                   {course.title}
                 </h3>
 
-                <div className="flex items-center gap-1.5 text-xs text-indigo-700 font-semibold mb-3">
+                <div className="flex items-center gap-1.5 text-xs text-indigo-700 dark:text-indigo-300 font-semibold mb-3">
                   <Building className="w-3.5 h-3.5" />
                   <span>{course.provider}</span>
                 </div>
@@ -297,7 +297,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
                 <button
                   type="button"
                   onClick={() => handleOpenAssign(course)}
-                  className="w-full py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs border border-indigo-200 transition flex items-center justify-center gap-1.5"
+                  className="w-full py-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold text-xs border border-indigo-200 dark:border-indigo-400/30 transition flex items-center justify-center gap-1.5"
                 >
                   <Plus className="w-3.5 h-3.5" /> Add to Employee Plan
                 </button>
@@ -309,8 +309,8 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
 
       {/* Assign to Plan Modal */}
       {isAssigning && selectedCourse && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4 animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4 animate-in fade-in duration-150">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-slate-900 text-base">Add Program to Development Plan</h3>
               <button
@@ -322,8 +322,8 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
               </button>
             </div>
 
-            <div className="bg-indigo-50/70 p-3 rounded-xl border border-indigo-100 text-xs space-y-1">
-              <span className="font-bold text-indigo-900">{selectedCourse.title}</span>
+            <div className="bg-indigo-50/70 dark:bg-indigo-500/10 p-3 rounded-xl border border-indigo-100 dark:border-indigo-400/30 text-xs space-y-1">
+              <span className="font-bold text-indigo-900 dark:text-indigo-300">{selectedCourse.title}</span>
               <p className="text-slate-600">Provider: {selectedCourse.provider} &bull; Cost: ${selectedCourse.cost}</p>
             </div>
 
@@ -334,7 +334,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
                   required
                   value={selectedPlanId}
                   onChange={(e) => setSelectedPlanId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900"
                 >
                   {plans.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -367,8 +367,8 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
 
       {/* Create New Course Modal */}
       {isCreatingCourse && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 animate-in fade-in duration-150">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-slate-900 text-base">Add New Course to Catalog</h3>
               <button

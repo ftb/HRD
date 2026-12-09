@@ -7,8 +7,7 @@ import { useApp } from "@/context/AppContext";
 import AppFrame from "@/components/AppFrame";
 import PageHeader from "@/components/PageHeader";
 import ThemeScope from "@/components/ThemeScope";
-import { usesThemedShell } from "@/lib/theme";
-import { parseSectionTab } from "@/lib/shell";
+import { parseSectionTab, usesSidebarShell } from "@/lib/shell";
 import { PlanCard } from "@/components/PlanCard";
 import { PlanDetailModal } from "@/components/PlanDetailModal";
 import { CreatePlanModal } from "@/components/CreatePlanModal";
@@ -156,7 +155,7 @@ export default function HRDevelopmentPlansPage() {
     return plans.find((p) => p.employeeId === user.id) || null;
   }, [plans, user]);
 
-  const themedShell = usesThemedShell(role);
+  const withHeaderBar = !usesSidebarShell(role); // employees and managers: header bar under the navigation bar
   const plansTitle =
     role === "administrator"
       ? `${t.administratorRole} — Enterprise System Oversight`
@@ -211,7 +210,7 @@ export default function HRDevelopmentPlansPage() {
         totalPlansCount={plans.length}
       >
 
-      {themedShell && currentTab === "plans" && (
+      {withHeaderBar && currentTab === "plans" && (
         <PageHeader title={plansTitle} subtitle={plansSubtitle}>
           {statBadges}
         </PageHeader>
@@ -271,7 +270,7 @@ export default function HRDevelopmentPlansPage() {
         {currentTab === "plans" && (
           <div className="space-y-6">
             {/* Page title: employees and managers get it in the header bar under the navigation bar (PageHeader) */}
-            {!themedShell && (
+            {!withHeaderBar && (
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h1 className="text-2xl font-black text-slate-900 tracking-tight">{plansTitle}</h1>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { THEME_COOKIE, parseTheme, themeCookie, themeForRole, usesThemedShell } from "@/lib/theme";
+import { THEME_COOKIE, parseTheme, themeCookie } from "@/lib/theme";
 
 describe("theme preference", () => {
   it("accepts only the three known values and starts from the device otherwise", () => {
@@ -9,18 +9,6 @@ describe("theme preference", () => {
     expect(parseTheme("light")).toBe("light");
     expect(parseTheme("system")).toBe("system");
     for (const bad of [undefined, null, "", "DARK", "midnight", 1, {}]) expect(parseTheme(bad)).toBe("system");
-  });
-
-  it("only employees and managers get the theme; HR and administrators are always light", () => {
-    expect(usesThemedShell("employee")).toBe(true);
-    expect(usesThemedShell("manager")).toBe(true);
-    expect(usesThemedShell("hr_director")).toBe(false);
-    expect(usesThemedShell("administrator")).toBe(false);
-    expect(usesThemedShell(null)).toBe(false);
-    expect(themeForRole("manager", "dark")).toBe("dark");
-    expect(themeForRole("employee", "system")).toBe("system");
-    expect(themeForRole("hr_director", "dark")).toBe("light");
-    expect(themeForRole("administrator", "system")).toBe("light");
   });
 
   it("writes a one-year, same-site cookie, Secure only over https", () => {

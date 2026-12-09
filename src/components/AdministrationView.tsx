@@ -626,12 +626,12 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
         <div
           className={`p-3.5 rounded-2xl border text-xs font-semibold flex items-center justify-between shadow-lg ${
             notification.type === "success"
-              ? "bg-emerald-50 text-emerald-800 border-emerald-300"
-              : "bg-rose-50 text-rose-800 border-rose-300"
+              ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-400/30"
+              : "bg-rose-50 dark:bg-rose-500/10 text-rose-800 dark:text-rose-300 border-rose-300 dark:border-rose-400/30"
           }`}
         >
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <span>{notification.message}</span>
           </div>
           <button type="button" onClick={() => setNotification(null)}>
@@ -641,10 +641,10 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
       )}
 
       {/* Header Banner */}
-      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-indigo-50 text-indigo-700">
+            <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">
               <Settings className="w-5 h-5" />
             </div>
             <h2 className="text-xl font-black text-slate-900 tracking-tight">{t.adminTitle}</h2>
@@ -721,7 +721,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
               setSearchQuery("");
             }}
             className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 ${
-              activeSubTab === "blueprints" ? "bg-white text-indigo-700 shadow-xs font-bold" : "text-slate-600"
+              activeSubTab === "blueprints" ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-xs font-bold" : "text-slate-600"
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
@@ -735,7 +735,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
               setSearchQuery("");
             }}
             className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 ${
-              activeSubTab === "targets" ? "bg-white text-indigo-700 shadow-xs font-bold" : "text-slate-600"
+              activeSubTab === "targets" ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-xs font-bold" : "text-slate-600"
             }`}
           >
             <Award className="w-3.5 h-3.5" />
@@ -749,7 +749,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
               setSearchQuery("");
             }}
             className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 ${
-              activeSubTab === "competencies" ? "bg-white text-indigo-700 shadow-xs font-bold" : "text-slate-600"
+              activeSubTab === "competencies" ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-xs font-bold" : "text-slate-600"
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -763,7 +763,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
               setSearchQuery("");
             }}
             className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 ${
-              activeSubTab === "departments" ? "bg-white text-indigo-700 shadow-xs font-bold" : "text-slate-600"
+              activeSubTab === "departments" ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-xs font-bold" : "text-slate-600"
             }`}
           >
             <Building className="w-3.5 h-3.5" />
@@ -777,7 +777,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
               setSearchQuery("");
             }}
             className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 ${
-              activeSubTab === "courses" ? "bg-white text-indigo-700 shadow-xs font-bold" : "text-slate-600"
+              activeSubTab === "courses" ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-xs font-bold" : "text-slate-600"
             }`}
           >
             <BookOpen className="w-3.5 h-3.5" />
@@ -791,7 +791,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
               setSearchQuery("");
             }}
             className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 ${
-              activeSubTab === "settings" ? "bg-white text-indigo-700 shadow-xs font-bold" : "text-slate-600"
+              activeSubTab === "settings" ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-xs font-bold" : "text-slate-600"
             }`}
           >
             <Globe className="w-3.5 h-3.5" />
@@ -806,7 +806,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
               setSearchQuery("");
             }}
             className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 ${
-              activeSubTab === "audit" ? "bg-white text-indigo-700 shadow-xs font-bold" : "text-slate-600"
+              activeSubTab === "audit" ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-xs font-bold" : "text-slate-600"
             }`}
           >
             <ScrollText className="w-3.5 h-3.5" />
@@ -822,14 +822,14 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
             placeholder={t.searchPlaceholder}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+            className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
           />
         </div>
       </div>
 
       {/* --- TABLE 1: CAREER BLUEPRINTS --- */}
       {activeSubTab === "blueprints" && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
@@ -855,7 +855,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                     <tr key={bp.id} className="hover:bg-slate-50/80 transition">
                       <td className="py-3.5 px-4 font-bold text-slate-900">{bp.name}</td>
                       <td className="py-3.5 px-4">
-                        <span className="font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">
+                        <span className="font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/10 px-2 py-0.5 rounded">
                           {bp.targetRole}
                         </span>
                       </td>
@@ -871,7 +871,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                         <button
                           type="button"
                           onClick={() => handleOpenEditBlueprint(bp)}
-                          className="p-1.5 text-indigo-600 hover:text-indigo-800 transition rounded-lg hover:bg-indigo-50 inline-flex items-center gap-1 font-semibold"
+                          className="p-1.5 text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-500/10 inline-flex items-center gap-1 font-semibold"
                           title={t.editRecord}
                         >
                           <Edit2 className="w-3.5 h-3.5" />
@@ -880,7 +880,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                         <button
                           type="button"
                           onClick={() => handleDeleteBlueprint(bp.id)}
-                          className="p-1.5 text-rose-600 hover:text-rose-800 transition rounded-lg hover:bg-rose-50 inline-flex items-center gap-1 font-semibold"
+                          className="p-1.5 text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300 transition rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10 inline-flex items-center gap-1 font-semibold"
                           title={t.deleteRecord}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -898,7 +898,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
       {/* --- TABLE 2: TARGET ROLES & BENCHMARKS --- */}
       {activeSubTab === "targets" && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
@@ -937,7 +937,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                         </span>
                       </td>
                       <td className="py-3.5 px-4">
-                        <span className="px-2.5 py-0.5 rounded-full font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                        <span className="px-2.5 py-0.5 rounded-full font-bold bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-400/30">
                           {tr.benchmarkTargetScore} / 5
                         </span>
                       </td>
@@ -947,7 +947,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                         <button
                           type="button"
                           onClick={() => handleOpenEditTarget(tr)}
-                          className="p-1.5 text-indigo-600 hover:text-indigo-800 transition rounded-lg hover:bg-indigo-50 inline-flex items-center gap-1 font-semibold"
+                          className="p-1.5 text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-500/10 inline-flex items-center gap-1 font-semibold"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                           <span>{t.editRecord}</span>
@@ -955,7 +955,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                         <button
                           type="button"
                           onClick={() => handleDeleteTarget(tr.id)}
-                          className="p-1.5 text-rose-600 hover:text-rose-800 transition rounded-lg hover:bg-rose-50 inline-flex items-center gap-1 font-semibold"
+                          className="p-1.5 text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300 transition rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10 inline-flex items-center gap-1 font-semibold"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>{t.deleteRecord}</span>
@@ -972,7 +972,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
       {/* --- TABLE 3: COMPETENCIES MASTER --- */}
       {activeSubTab === "competencies" && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
@@ -996,7 +996,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                     <tr key={comp.id} className="hover:bg-slate-50/80 transition">
                       <td className="py-3.5 px-4 font-bold text-slate-900">{comp.name}</td>
                       <td className="py-3.5 px-4">
-                        <span className="font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded text-[11px]">
+                        <span className="font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/10 px-2 py-0.5 rounded text-[11px]">
                           {comp.category}
                         </span>
                       </td>
@@ -1006,7 +1006,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                         <button
                           type="button"
                           onClick={() => handleOpenEditComp(comp)}
-                          className="p-1.5 text-indigo-600 hover:text-indigo-800 transition rounded-lg hover:bg-indigo-50 inline-flex items-center gap-1 font-semibold"
+                          className="p-1.5 text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-500/10 inline-flex items-center gap-1 font-semibold"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                           <span>{t.editRecord}</span>
@@ -1014,7 +1014,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                         <button
                           type="button"
                           onClick={() => handleDeleteComp(comp.id)}
-                          className="p-1.5 text-rose-600 hover:text-rose-800 transition rounded-lg hover:bg-rose-50 inline-flex items-center gap-1 font-semibold"
+                          className="p-1.5 text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300 transition rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10 inline-flex items-center gap-1 font-semibold"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>{t.deleteRecord}</span>
@@ -1031,7 +1031,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
       {/* --- TABLE 4: DEPARTMENTS & BUDGETS --- */}
       {activeSubTab === "departments" && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
@@ -1067,7 +1067,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                         <button
                           type="button"
                           onClick={() => handleOpenEditDept(dept)}
-                          className="p-1.5 text-indigo-600 hover:text-indigo-800 transition rounded-lg hover:bg-indigo-50 inline-flex items-center gap-1 font-semibold"
+                          className="p-1.5 text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-500/10 inline-flex items-center gap-1 font-semibold"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                           <span>{t.editRecord}</span>
@@ -1075,7 +1075,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                         <button
                           type="button"
                           onClick={() => handleDeleteDept(dept.id)}
-                          className="p-1.5 text-rose-600 hover:text-rose-800 transition rounded-lg hover:bg-rose-50 inline-flex items-center gap-1 font-semibold"
+                          className="p-1.5 text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300 transition rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10 inline-flex items-center gap-1 font-semibold"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>{t.deleteRecord}</span>
@@ -1092,7 +1092,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
       {/* --- TABLE 5: TRAINING COURSES --- */}
       {activeSubTab === "courses" && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
@@ -1117,7 +1117,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                   filteredCourses.map((crs) => (
                     <tr key={crs.id} className="hover:bg-slate-50/80 transition">
                       <td className="py-3.5 px-4 font-bold text-slate-900">{crs.title}</td>
-                      <td className="py-3.5 px-4 text-indigo-700 font-medium">{crs.provider}</td>
+                      <td className="py-3.5 px-4 text-indigo-700 dark:text-indigo-300 font-medium">{crs.provider}</td>
                       <td className="py-3.5 px-4">
                         <span className="font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded text-[11px]">
                           {crs.category}
@@ -1130,7 +1130,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                         <button
                           type="button"
                           onClick={() => handleOpenEditCourse(crs)}
-                          className="p-1.5 text-indigo-600 hover:text-indigo-800 transition rounded-lg hover:bg-indigo-50 inline-flex items-center gap-1 font-semibold"
+                          className="p-1.5 text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-500/10 inline-flex items-center gap-1 font-semibold"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                           <span>{t.editRecord}</span>
@@ -1138,7 +1138,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                         <button
                           type="button"
                           onClick={() => handleDeleteCourse(crs.id)}
-                          className="p-1.5 text-rose-600 hover:text-rose-800 transition rounded-lg hover:bg-rose-50 inline-flex items-center gap-1 font-semibold"
+                          className="p-1.5 text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300 transition rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10 inline-flex items-center gap-1 font-semibold"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>{t.deleteRecord}</span>
@@ -1157,10 +1157,10 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
       {activeSubTab === "audit" && <AuditLogView />}
 
       {activeSubTab === "settings" && (
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-xs p-6 sm:p-8 space-y-6 animate-in fade-in duration-200">
+        <div className="bg-white dark:bg-gray-800 rounded-3xl border border-slate-200 shadow-xs p-6 sm:p-8 space-y-6 animate-in fade-in duration-200">
           <div>
             <div className="flex items-center gap-2">
-              <div className="p-2 rounded-xl bg-indigo-50 text-indigo-700">
+              <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">
                 <Globe className="w-5 h-5" />
               </div>
               <div>
@@ -1192,8 +1192,8 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                       onClick={() => setAdminDefaultLang(item.code)}
                       className={`p-4 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between ${
                         isSelected
-                          ? "border-indigo-600 bg-indigo-50/70 shadow-sm ring-2 ring-indigo-500/20"
-                          : "border-slate-200 hover:border-indigo-300 bg-slate-50 hover:bg-white"
+                          ? "border-indigo-600 bg-indigo-50/70 dark:bg-indigo-500/10 shadow-sm ring-2 ring-indigo-500/20"
+                          : "border-slate-200 hover:border-indigo-300 dark:hover:border-indigo-400/30 bg-slate-50 hover:bg-white"
                       }`}
                     >
                       <div className="flex items-start justify-between">
@@ -1266,8 +1266,8 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
       {/* --- MODAL 1: CAREER BLUEPRINT FORM --- */}
       {isBlueprintModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl my-auto max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in-50 duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs overflow-y-auto">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl my-auto max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in-50 duration-200">
             <div className="px-6 py-4 bg-indigo-900 text-white flex items-center justify-between shrink-0">
               <h3 className="font-bold text-base">
                 {editingBlueprint ? `Edit: ${editingBlueprint.name}` : t.addNewBlueprint}
@@ -1393,7 +1393,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                         ],
                       })
                     }
-                    className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1"
+                    className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 flex items-center gap-1"
                   >
                     <Plus className="w-3.5 h-3.5" /> Add Goal Milestone
                   </button>
@@ -1413,7 +1413,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                                 goals: blueprintForm.goals.filter((_, i) => i !== idx),
                               })
                             }
-                            className="text-rose-500 hover:text-rose-700"
+                            className="text-rose-500 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -1431,7 +1431,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                             updated[idx].title = e.target.value;
                             setBlueprintForm({ ...blueprintForm, goals: updated });
                           }}
-                          className="sm:col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white"
+                          className="sm:col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white dark:bg-gray-800"
                         />
 
                         <select
@@ -1441,7 +1441,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                             updated[idx].frameworkCategory = e.target.value as any;
                             setBlueprintForm({ ...blueprintForm, goals: updated });
                           }}
-                          className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold"
+                          className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 font-semibold"
                         >
                           <option value="experiential_70">70% Experiential</option>
                           <option value="social_20">20% Social Mentorship</option>
@@ -1476,8 +1476,8 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
       {/* --- MODAL 2: TARGET ROLE FORM --- */}
       {isTargetModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 animate-in fade-in duration-150">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-slate-900 text-base">
                 {editingTarget ? `Edit: ${editingTarget.title}` : t.addNewTarget}
@@ -1612,8 +1612,8 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
       {/* --- MODAL 3: COMPETENCY FORM --- */}
       {isCompModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4 animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4 animate-in fade-in duration-150">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-slate-900 text-base">
                 {editingComp ? `Edit: ${editingComp.name}` : t.addNewCompetency}
@@ -1697,8 +1697,8 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
       {/* --- MODAL 4: DEPARTMENT FORM --- */}
       {isDeptModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4 animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4 animate-in fade-in duration-150">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-slate-900 text-base">
                 {editingDept ? `Edit: ${editingDept.name}` : t.addNewDepartment}
@@ -1779,8 +1779,8 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
       {/* --- MODAL 5: COURSE FORM --- */}
       {isCourseModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 animate-in fade-in duration-150">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-slate-900 text-base">
                 {editingCourse ? `Edit: ${editingCourse.title}` : t.addTrainingCourse}

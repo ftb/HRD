@@ -8,7 +8,7 @@ import { SessionsPanel } from "@/components/SessionsPanel";
 import AppFrame from "@/components/AppFrame";
 import PageHeader from "@/components/PageHeader";
 import ThemeScope from "@/components/ThemeScope";
-import { usesThemedShell } from "@/lib/theme";
+import { usesSidebarShell } from "@/lib/shell";
 import {
   SupportedLocale,
   WorkExperienceItem,
@@ -457,7 +457,7 @@ export default function UserProfilePage() {
     window.print();
   };
 
-  const themedShell = usesThemedShell(user?.role);
+  const withHeaderBar = !usesSidebarShell(user?.role);
   const cvActions = (
     <>
       <button
@@ -489,7 +489,7 @@ export default function UserProfilePage() {
     <ThemeScope className="min-h-screen bg-canvas text-slate-900 flex flex-col font-sans">
       {/* Navigation by role (navigation bar or side navigation) with the page title and the CV actions */}
       <AppFrame currentTab="profile">
-      {themedShell ? (
+      {withHeaderBar ? (
         <PageHeader title={t.profileTitle} actions={cvActions} />
       ) : (
         <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-8 flex flex-wrap items-center justify-between gap-4 print:hidden">

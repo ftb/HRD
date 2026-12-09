@@ -62,12 +62,12 @@ for (const [label, email] of [
       await expect(page.getByText("Create Human Resources Development Plan")).toBeVisible();
     });
 
-    test("the profile menu in the top bar: name, no theme choice, sign out", async ({ page }) => {
+    test("the profile menu in the top bar: name, theme choice, sign out", async ({ page }) => {
       await signIn(page, email);
       await page.getByTestId("user-menu-button").click();
       const menu = page.getByTestId("user-menu");
       await expect(menu).toBeVisible();
-      await expect(page.getByTestId("theme-choice")).toHaveCount(0);
+      await expect(page.getByTestId("theme-choice")).toBeVisible();
       await page.getByTestId("user-menu-signout").click();
       await expect(page).toHaveURL(/\/login/);
     });

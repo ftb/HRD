@@ -15,7 +15,7 @@ interface AppContextType {
   /** Company name set by administrators (Administration > Settings); empty until loaded. */
   organizationName: string;
   t: TranslationDictionary;
-  /** Color theme chosen by the user (cookie); screens of HR and administrators ignore it. */
+  /** Color theme chosen by the user (cookie); the same for every role. */
   theme: Theme;
   setTheme: (theme: Theme) => void;
   setLocale: (locale: SupportedLocale) => void;

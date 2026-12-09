@@ -1,7 +1,7 @@
 import { expect, Page, test } from "@playwright/test";
 import { PASSWORD, USERS } from "../api/helpers";
 
-// Application shell of employees and managers: navigation bar, profile menu, color theme.
+// Application shell of every role: navigation bar or side navigation, profile menu, color theme.
 
 async function signIn(page: Page, email: string, path = "/") {
   await page.request.post("/api/auth/login", { data: { email, password: PASSWORD } });
@@ -37,6 +37,27 @@ test.describe("light device", () => {
     expect(await bg(page, "page-header")).toBe(light);
   });
 
+  test("HR: the choice applies to the side-navigation pages, is remembered and follows to the profile page", async ({ page }) => {
+    await signIn(page, USERS.hr);
+    const light = await bg(page, "app-topbar");
+    await page.getByTestId("user-menu-button").click();
+    await page.getByTestId("theme-option-dark").click();
+    await expect(scope(page)).toHaveAttribute("data-theme", "dark");
+    expect(await bg(page, "app-topbar")).toBe("rgb(31, 41, 55)");
+    expect(await bg(page, "app-topbar")).not.toBe(light);
+
+    await page.reload();
+    await expect(scope(page)).toHaveAttribute("data-theme", "dark");
+
+    await page.getByTestId("nav-tab-employees").click();
+    await expect(page.getByTestId("directory-search")).toBeVisible();
+    await expect(scope(page)).toHaveAttribute("data-theme", "dark");
+
+    await page.getByTestId("nav-profile").click();
+    await expect(page).toHaveURL(/\/profile$/);
+    await expect(scope(page)).toHaveAttribute("data-theme", "dark");
+  });
+
   test("the choice follows the person to the profile page", async ({ page }) => {
     await signIn(page, USERS.sarah);
     await page.getByTestId("user-menu-button").click();
@@ -61,15 +82,18 @@ test.describe("dark device", () => {
     expect(await bg(page, "page-header")).toBe("rgb(255, 255, 255)");
   });
 
-  test("HR and administrators stay light whatever the device or the cookie say", async ({ page, context, baseURL }) => {
-    await context.addCookies([{ name: "hrd_theme", value: "dark", url: baseURL! }]);
+  test("HR and administrators get the theme choice and the dark theme too", async ({ page }) => {
     for (const email of [USERS.hr, USERS.admin]) {
+      await page.context().clearCookies(); // each role starts from the device theme
       await signIn(page, email);
-      await expect(scope(page)).toHaveAttribute("data-theme", "light");
-      await expect(page.getByTestId("theme-choice")).toHaveCount(0);
+      await expect(scope(page)).toHaveAttribute("data-theme", "system");
+      const dark = await bg(page, "app-topbar");
       await page.getByTestId("user-menu-button").click();
-      await expect(page.getByTestId("user-menu")).toBeVisible();
-      await expect(page.getByTestId("theme-choice")).toHaveCount(0);
+      await expect(page.getByTestId("theme-choice")).toBeVisible();
+      await page.getByTestId("theme-option-light").click();
+      await expect(scope(page)).toHaveAttribute("data-theme", "light");
+      expect(await bg(page, "app-topbar")).not.toBe(dark);
+      expect(await bg(page, "app-topbar")).toBe("rgb(255, 255, 255)");
     }
   });
 

@@ -115,10 +115,10 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Header & Description */}
-      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-1 rounded-lg bg-indigo-50 text-indigo-700">
+            <span className="p-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">
               <Sparkles className="w-4 h-4" />
             </span>
             <h2 className="text-xl font-bold text-slate-900">{t.competencyMatrixTitle}</h2>
@@ -130,7 +130,7 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
 
         <div className="flex items-center gap-2">
           {successMessage && (
-            <span className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl font-semibold">
+            <span className="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-400/30 px-3 py-1.5 rounded-xl font-semibold">
               {successMessage}
             </span>
           )}
@@ -147,7 +147,7 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
               onClick={() => setSelectedCategory(cat)}
               className={`px-3 py-1.5 rounded-lg capitalize whitespace-nowrap transition ${
                 selectedCategory === cat
-                  ? "bg-white text-indigo-700 font-bold shadow-xs"
+                  ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 font-bold shadow-xs"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -163,7 +163,7 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
             placeholder="Search competencies..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+            className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
           />
         </div>
       </div>
@@ -175,7 +175,7 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
           <p className="text-sm font-medium">Loading skill framework...</p>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="p-12 text-center text-slate-500 bg-white rounded-2xl border border-slate-200">
+        <div className="p-12 text-center text-slate-500 bg-white dark:bg-gray-800 rounded-2xl border border-slate-200">
           <Layers className="w-8 h-8 mx-auto text-slate-400 mb-2" />
           <p className="font-semibold text-sm">No competencies match your filter.</p>
         </div>
@@ -189,12 +189,12 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
             return (
               <div
                 key={comp.id}
-                className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs hover:border-indigo-300 transition-all flex flex-col justify-between"
+                className="bg-white dark:bg-gray-800 p-5 rounded-2xl border border-slate-200 shadow-xs hover:border-indigo-300 dark:hover:border-indigo-400/30 transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/10 px-2 py-0.5 rounded">
                         {comp.category}
                       </span>
                       <h3 className="font-bold text-slate-900 text-base mt-1.5 leading-snug">
@@ -205,10 +205,10 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
                     <span
                       className={`text-xs font-bold px-2.5 py-0.5 rounded-full shrink-0 ${
                         gap > 1
-                          ? "bg-rose-50 text-rose-700 border border-rose-200"
+                          ? "bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-400/30"
                           : gap > 0
-                          ? "bg-amber-50 text-amber-700 border border-amber-200"
-                          : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                          ? "bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-400/30"
+                          : "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-400/30"
                       }`}
                     >
                       {gap > 0 ? `Avg Gap: -${gap}` : "Target Aligned"}
@@ -224,13 +224,13 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
                         Current Avg: <strong className="text-slate-900">{avgCur}/5</strong>
                       </span>
                       <span>
-                        Target Avg: <strong className="text-indigo-700">{avgTar}/5</strong>
+                        Target Avg: <strong className="text-indigo-700 dark:text-indigo-300">{avgTar}/5</strong>
                       </span>
                     </div>
 
                     <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden relative">
                       <div
-                        className="h-full bg-indigo-200 rounded-full absolute"
+                        className="h-full bg-indigo-200 dark:bg-indigo-500/30 rounded-full absolute"
                         style={{ width: `${(avgTar / 5) * 100}%` }}
                       />
                       <div
@@ -247,8 +247,8 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
 
                   {/* Benchmark criteria description */}
                   {comp.benchmarks && (
-                    <div className="text-[11px] text-slate-500 bg-indigo-50/40 p-2.5 rounded-lg border border-indigo-100/60 mb-4">
-                      <strong className="text-indigo-900 font-semibold block mb-0.5">Proficiency Benchmarks:</strong>
+                    <div className="text-[11px] text-slate-500 bg-indigo-50/40 dark:bg-indigo-500/10 p-2.5 rounded-lg border border-indigo-100/60 dark:border-indigo-400/30 mb-4">
+                      <strong className="text-indigo-900 dark:text-indigo-300 font-semibold block mb-0.5">Proficiency Benchmarks:</strong>
                       {comp.benchmarks}
                     </div>
                   )}
@@ -259,7 +259,7 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
                   <button
                     type="button"
                     onClick={() => handleOpenAssess(comp)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 border border-indigo-200 dark:border-indigo-400/30 transition"
                   >
                     <Plus className="w-3.5 h-3.5" /> Assess Employee
                   </button>
@@ -272,8 +272,8 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
 
       {/* Assess Employee Competency Modal */}
       {isAssessing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 animate-in fade-in duration-150">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-slate-900 text-base">Evaluate Employee Competency</h3>
               <button
@@ -292,7 +292,7 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
                   required
                   value={assessEmpId}
                   onChange={(e) => setAssessEmpId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900"
                 >
                   {employees.map((emp) => (
                     <option key={emp.id} value={emp.id}>
@@ -308,7 +308,7 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
                   <select
                     value={currentScore}
                     onChange={(e) => setCurrentScore(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 font-bold"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 font-bold"
                   >
                     <option value="1">1 - Novice</option>
                     <option value="2">2 - Developing</option>
@@ -323,7 +323,7 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
                   <select
                     value={targetScore}
                     onChange={(e) => setTargetScore(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 font-bold"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 font-bold"
                   >
                     <option value="1">1 - Novice</option>
                     <option value="2">2 - Developing</option>
@@ -341,7 +341,7 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
                   placeholder="Concrete instances where the employee demonstrated or lacked this competency..."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900"
                 />
               </div>
 

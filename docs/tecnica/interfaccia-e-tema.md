@@ -8,10 +8,10 @@ Descrive i due schemi dell'interfaccia (barra di navigazione per employee e mana
 
 | Ruolo | Schema | File |
 |---|---|---|
-| Employee, manager | Barra scura in alto + intestazione di pagina bianca. Tema chiaro/scuro. | `Navbar.tsx`, `PageHeader.tsx` |
-| HR, amministratore | Navigazione laterale scura a sinistra + barra superiore bianca. Sempre chiaro. | `SidebarLayout.tsx` |
+| Employee, manager | Barra scura in alto + intestazione di pagina. Tema chiaro/scuro. | `Navbar.tsx`, `PageHeader.tsx` |
+| HR, amministratore | Navigazione laterale scura a sinistra + barra superiore. Tema chiaro/scuro. | `SidebarLayout.tsx` |
 
-Il menu del profilo (`src/components/shell/UserMenu.tsx`) è lo stesso nei due schemi: ruolo, **Il Mio Profilo**, scelta del tema (solo employee e manager), **Cambia Account**, **Disconnetti**. È realizzato senza librerie: frecce, Home/End, Esc (riporta il focus sul pulsante), clic fuori e Tab lo chiudono. La scelta del tema sta in `shell/ThemeChoice.tsx`.
+Il menu del profilo (`src/components/shell/UserMenu.tsx`) è lo stesso nei due schemi: ruolo, **Il Mio Profilo**, scelta del tema, **Cambia Account**, **Disconnetti**. È realizzato senza librerie: frecce, Home/End, Esc (riporta il focus sul pulsante), clic fuori e Tab lo chiudono. La scelta del tema sta in `shell/ThemeChoice.tsx`.
 
 ### Employee e manager: barra di navigazione
 
@@ -66,12 +66,12 @@ Nel cookie `hrd_theme` (`system`, `light` o `dark`; un anno; `SameSite=Lax`; `Se
 
 ### Chi vede il tema scuro
 
-Solo employee e manager (`usesThemedShell` in `src/lib/theme.ts`): barra, intestazione, elenco e dettaglio dei piani, profilo, accesso e recupero password. HR e amministratore vedono sempre il tema chiaro (con la navigazione laterale e la stessa palette) e non hanno la scelta del tema nel menu: anche se il cookie dice `dark`, `ThemeScope` fissa `light` in base al ruolo. Le pagine prima dell'accesso (login, password dimenticata, nuova password) seguono la scelta salvata o il dispositivo.
+Tutti i ruoli, con la stessa scelta (Sistema, Chiaro, Scuro) nel menu del profilo: barra o navigazione laterale, piani, analitica, matrice delle competenze, catalogo corsi, rubrica, amministrazione, registro attività, profilo, finestre di creazione e modifica, accesso e recupero password. Il ruolo non cambia il tema: `ThemeScope` usa sempre la scelta salvata nel cookie. Fanno eccezione le anteprime del CV, che restano un foglio bianco (`data-theme="light"`).
 
 ## Aggiungere o modificare schermate
 
 - Nuovi colori neutri: usare `slate-*`; si adattano da soli.
-- Nuovi sfondi bianchi o tinte colorate nelle schermate di employee/manager: aggiungere la variante `dark:` (vedi i punti 2 e 3 sopra).
+- Nuovi sfondi bianchi o tinte colorate nelle schermate: aggiungere la variante `dark:` (vedi i punti 2 e 3 sopra).
 - Un riquadro che deve restare chiaro in ogni tema: `data-theme="light"`.
 - Un riquadro che deve restare scuro in ogni tema: classi `gray-*` fisse, non `slate-*`.
 - Una nuova schermata per gli utenti con ruolo: avvolgerla in `<ThemeScope>` e in `<AppFrame currentTab=…>` (sceglie da solo barra o navigazione laterale); per employee/manager aggiungere `PageHeader`.

@@ -70,10 +70,10 @@ export function AuditLogView() {
   }, [fetchPage]);
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200 shadow-xs p-6 space-y-4 animate-in fade-in duration-200" data-testid="audit-log">
+    <div className="bg-white dark:bg-gray-800 rounded-3xl border border-slate-200 shadow-xs p-6 space-y-4 animate-in fade-in duration-200" data-testid="audit-log">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <div className="p-2 rounded-xl bg-indigo-50 text-indigo-700">
+          <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">
             <ScrollText className="w-5 h-5" />
           </div>
           <div>
@@ -96,7 +96,7 @@ export function AuditLogView() {
         </button>
       </div>
 
-      {error && <p className="text-xs text-rose-600">{error}</p>}
+      {error && <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
 
       <div className="overflow-x-auto">
         <table className="w-full text-xs text-left">
@@ -115,7 +115,7 @@ export function AuditLogView() {
                   {new Date(e.createdAt).toLocaleString(locale)}
                 </td>
                 <td className="py-2 pr-3 text-slate-800">{e.actorName ?? (e.actorId ? `#${e.actorId}` : "—")}</td>
-                <td className="py-2 pr-3 font-mono text-[11px] text-indigo-700">
+                <td className="py-2 pr-3 font-mono text-[11px] text-indigo-700 dark:text-indigo-300">
                   {e.action}
                   {e.entityId ? <span className="text-slate-400"> #{e.entityId}</span> : null}
                 </td>
