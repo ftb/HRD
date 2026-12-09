@@ -8,6 +8,11 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
     open-pull-requests-limit: 5
+    ignore:
+      # TypeScript 7 removes the options and API that typescript-eslint (and so the lint step) still needs: it
+      # supports TypeScript up to 6.0.x. Allow 7 again when typescript-eslint supports it.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
     schedule:
