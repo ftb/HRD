@@ -46,7 +46,7 @@ Sono stringhe libere nel database; il codice usa questi valori.
 | `employees.role` | `employee`, `manager`, `hr_director`, `administrator` |
 | `employees.preferred_language` | `it`, `en`, `es`, `fr`, `de` |
 | `employees.status` | `active`, `on_leave` |
-| `development_plans.status` | `draft`, `in_progress`, `under_review`, `completed`, `needs_attention` |
+| `development_plans.status` | `draft`, `in_progress`, `under_review`, `completed`, `needs_attention`. Un piano creato dall'API nasce `draft` e passa a `in_progress` quando `employee_signoff` e `manager_signoff` sono entrambi veri (solo se la richiesta non imposta già lo `status`). Il valore predefinito della colonna resta `in_progress`, usato dai dati di esempio. |
 | `development_plans.priority`, `plan_goals.priority` | `low`, `medium`, `high` |
 | `plan_goals.framework_category` | `experiential_70`, `social_20`, `formal_10` |
 | `plan_goals.status` | `not_started`, `in_progress`, `completed` |

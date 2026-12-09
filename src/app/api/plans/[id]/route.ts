@@ -172,7 +172,12 @@ export async function PATCH(
     }
 
     const [planRow] = await db
-      .select({ employeeId: developmentPlans.employeeId })
+      .select({
+        employeeId: developmentPlans.employeeId,
+        status: developmentPlans.status,
+        managerSignoff: developmentPlans.managerSignoff,
+        employeeSignoff: developmentPlans.employeeSignoff,
+      })
       .from(developmentPlans)
       .where(eq(developmentPlans.id, planId));
     if (!planRow) {
@@ -211,6 +216,13 @@ export async function PATCH(
       if (body[key] !== undefined) {
         updateData[key] = body[key];
       }
+    }
+
+    // A draft plan starts as soon as both signatures are in, unless this request sets the status itself.
+    if (planRow.status === "draft" && updateData.status === undefined) {
+      const managerSigned = updateData.managerSignoff ?? planRow.managerSignoff;
+      const employeeSigned = updateData.employeeSignoff ?? planRow.employeeSignoff;
+      if (managerSigned && employeeSigned) updateData.status = "in_progress";
     }
 
     const updated = await updateReturning(developmentPlans, planId, updateData);

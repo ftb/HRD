@@ -460,6 +460,9 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                 </button>
               </div>
             </div>
+            {plan.status === "draft" && (
+              <p data-testid="draft-hint" className="px-6 pb-2 text-xs text-slate-500">{t.draftStartsOnSignatures}</p>
+            )}
 
             {/* Tab Navigation */}
             <div className="flex border-b border-slate-200 px-6 bg-white dark:bg-gray-800 gap-6 shrink-0 text-sm font-medium">
