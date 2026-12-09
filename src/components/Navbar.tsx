@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { RoleType } from "@/types";
 import { Compass, Menu as MenuIcon, X, UserCircle } from "lucide-react";
+import BrandMark from "./shell/BrandMark";
 import UserMenu from "./shell/UserMenu";
 import ThemeChoice from "./shell/ThemeChoice";
 import { Avatar, roleLabel } from "./shell/user-bits";
@@ -123,9 +124,7 @@ export function Navbar({ currentTab, onSelectTab, totalPlansCount = 0 }: NavbarP
               onClick={() => onSelectTab?.("plans")}
               className="flex shrink-0 items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              <span className="flex size-8 items-center justify-center rounded-lg bg-indigo-500 text-white">
-                <Compass aria-hidden="true" className="size-5" />
-              </span>
+              <BrandMark />
               <span className="max-w-[12rem] truncate text-base font-semibold text-white">
                 {organizationName || t.appName}
               </span>

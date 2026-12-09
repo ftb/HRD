@@ -25,6 +25,10 @@ Sempre scura (grigio 800 in chiaro, quasi nero in scuro). Dal breakpoint `lg` in
 - Le voci della sezione sono link a `/?tab=<sezione>`: nella home cambiano sezione senza ricaricare la pagina (clic normale), altrove — per esempio dal profilo — portano alla home già sulla sezione; con Ctrl/Cmd+clic si apre una nuova scheda. Valori di `tab` sconosciuti, o per ruoli senza sezioni, vengono ignorati (`parseSectionTab`, `src/lib/shell.ts`).
 - La navigazione laterale è scura in ogni caso: usa solo grigi fissi (`gray-*`) e bianco, mai la scala `slate-*` che nel tema scuro si inverte. Non si stampa.
 
+### Logo
+
+I file sono in `public/`: `logo.png` (completo, scritta blu scuro, per sfondi chiari), `logo-dark.png` (stesso logo con la scritta bianca, per sfondi scuri) e `logo-mark.png` (solo il simbolo). Sono tutti trasparenti, quindi non c'è uno sfondo blu da far combaciare con quello dell'app. Barre, navigazione laterale e intestazione dell'accesso mostrano il simbolo (`BrandMark` in `shell/BrandMark.tsx`); la scheda di accesso mostra il logo completo con `BrandLogo`, che sceglie la versione giusta in base al tema. Il nome dell'azienda accanto al simbolo resta testo (impostazione **Nome azienda**). L'icona della scheda del browser è `src/app/icon.png` (e `apple-icon.png` per iOS). Per cambiare il logo basta sostituire questi file mantenendo i nomi; `logo-mark.png` e le icone sono quadrati.
+
 Non c'è l'icona delle notifiche né il campo di ricerca dello schema originale: l'applicazione non ha notifiche né una ricerca globale (la ricerca dei piani sta nella pagina dei piani) e comandi senza funzione sarebbero fuorvianti.
 
 ### Identificatori per i test

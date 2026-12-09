@@ -59,6 +59,21 @@ for (const [label, email] of [
   });
 }
 
+test("the TalentForge logo is shown in the bar and on the login page, and loads", async ({ page }) => {
+  const loaded = (selector: string) =>
+    page.locator(selector).evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0);
+  await page.goto("/login");
+  await expect(page.locator('img[src="/logo-mark.png"]')).toBeVisible();
+  expect(await loaded('img[src="/logo-mark.png"]')).toBe(true);
+  for (const email of [USERS.alex, USERS.hr]) {
+    await open(page, email);
+    await expect(page.getByTestId("nav-brand").locator('img[src="/logo-mark.png"]')).toBeVisible();
+    expect(await loaded('[data-testid="nav-brand"] img')).toBe(true);
+  }
+  expect((await page.request.get("/logo.png")).ok()).toBe(true);
+  expect((await page.request.get("/icon.png")).ok()).toBe(true);
+});
+
 test("clicking the logo and name goes back to the plans list from any section", async ({ page }) => {
   await open(page, USERS.hr);
   for (const tab of ["analytics", "competencies", "catalog", "employees", "admin"]) {
