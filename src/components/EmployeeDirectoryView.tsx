@@ -150,9 +150,12 @@ export function EmployeeDirectoryView({
         )}
       </div>
 
-      {/* Filters & Search */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-medium overflow-x-auto w-full sm:w-auto">
+      {/* Filters (they wrap instead of scrolling) and, below them, the search */}
+      <div className="flex flex-col items-start gap-3">
+        <div
+          data-testid="directory-filters"
+          className="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-medium w-full sm:w-fit max-w-full"
+        >
           <button
             type="button"
             onClick={() => setSelectedDeptId("all")}
@@ -180,10 +183,11 @@ export function EmployeeDirectoryView({
           ))}
         </div>
 
-        <div className="relative w-full sm:w-64 text-xs">
+        <div className="relative w-full sm:w-72 text-xs">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
+            data-testid="directory-search"
             placeholder="Search by name, title, email..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -281,7 +285,7 @@ export function EmployeeDirectoryView({
                 </div>
 
                 {/* Footer action */}
-                <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
                   {canManage && (
                     <button
                       type="button"
