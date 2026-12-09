@@ -141,8 +141,8 @@ export function CreatePlanModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl my-auto max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in-50 duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs overflow-y-auto">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl my-auto max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in-50 duration-200">
         {/* Header */}
         <div className="px-6 py-5 bg-gradient-to-r from-indigo-900 via-indigo-800 to-purple-900 text-white flex items-center justify-between shrink-0">
           <div>
@@ -169,7 +169,7 @@ export function CreatePlanModal({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-6">
           {error && (
-            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl font-medium">
+            <div className="p-3 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-400/30 text-rose-700 dark:text-rose-300 text-xs rounded-xl font-medium">
               {error}
             </div>
           )}
@@ -187,12 +187,12 @@ export function CreatePlanModal({
                   onClick={() => handleApplyTemplate(tmpl)}
                   className={`p-3 rounded-xl border text-left transition-all ${
                     String(selectedTemplateId) === String(tmpl.id)
-                      ? "border-indigo-600 bg-indigo-50/70 shadow-xs ring-1 ring-indigo-500"
-                      : "border-slate-200 hover:border-indigo-200 bg-slate-50 hover:bg-white"
+                      ? "border-indigo-600 bg-indigo-50/70 dark:bg-indigo-500/10 shadow-xs ring-1 ring-indigo-500"
+                      : "border-slate-200 hover:border-indigo-200 dark:hover:border-indigo-400/30 bg-slate-50 hover:bg-white"
                   }`}
                 >
                   <div className="font-bold text-xs text-slate-900 leading-tight mb-1">{tmpl.name}</div>
-                  <div className="text-[11px] text-indigo-700 font-medium truncate">{tmpl.departmentName}</div>
+                  <div className="text-[11px] text-indigo-700 dark:text-indigo-300 font-medium truncate">{tmpl.departmentName}</div>
                   <div className="text-[10px] text-slate-500 mt-1">{tmpl.goals?.length || 0} pre-mapped milestones</div>
                 </button>
               ))}
@@ -208,7 +208,7 @@ export function CreatePlanModal({
                 required
                 value={effectiveEmployeeId}
                 onChange={(e) => setEmployeeId(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
               >
                 {employees.map((emp) => (
                   <option key={emp.id} value={emp.id}>
@@ -227,7 +227,7 @@ export function CreatePlanModal({
                 placeholder="e.g., Staff Engineer, Senior Product Manager"
                 value={targetRole}
                 onChange={(e) => setTargetRole(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
               />
             </div>
 
@@ -240,7 +240,7 @@ export function CreatePlanModal({
                 placeholder="e.g., 2026 Technical Lead & Cloud Architecture Trajectory"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden font-medium"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden font-medium"
               />
             </div>
 
@@ -252,7 +252,7 @@ export function CreatePlanModal({
                 placeholder="e.g., H1 2026, Q2-Q3 2026, Annual 2026"
                 value={period}
                 onChange={(e) => setPeriod(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
               />
             </div>
 
@@ -261,7 +261,7 @@ export function CreatePlanModal({
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as any)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
               >
                 <option value="high">High Priority</option>
                 <option value="medium">Medium Priority</option>
@@ -277,7 +277,7 @@ export function CreatePlanModal({
                 placeholder="Aspirational growth trajectory and broader organizational impact..."
                 value={careerVision}
                 onChange={(e) => setCareerVision(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
               />
             </div>
 
@@ -289,7 +289,7 @@ export function CreatePlanModal({
                 placeholder="Proven skills, leadership traits, or execution strengths..."
                 value={strengths}
                 onChange={(e) => setStrengths(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
               />
             </div>
 
@@ -300,7 +300,7 @@ export function CreatePlanModal({
                 placeholder="Capabilities, certifications, or competencies to develop..."
                 value={areasForGrowth}
                 onChange={(e) => setAreasForGrowth(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
               />
             </div>
 
@@ -312,7 +312,7 @@ export function CreatePlanModal({
                 min="0"
                 value={budgetAllocated}
                 onChange={(e) => setBudgetAllocated(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
               />
             </div>
 
@@ -324,7 +324,7 @@ export function CreatePlanModal({
                   placeholder="e.g., Sarah Jenkins"
                   value={mentorName}
                   onChange={(e) => setMentorName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
                 />
               </div>
               <div>
@@ -334,16 +334,16 @@ export function CreatePlanModal({
                   placeholder="e.g., VP of Eng"
                   value={mentorTitle}
                   onChange={(e) => setMentorTitle(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
                 />
               </div>
             </div>
           </div>
 
           {/* Starter Goals Checkbox */}
-          <div className="p-3 bg-indigo-50/60 rounded-xl border border-indigo-200/80 flex items-center justify-between text-xs">
+          <div className="p-3 bg-indigo-50/60 dark:bg-indigo-500/10 rounded-xl border border-indigo-200/80 dark:border-indigo-400/30 flex items-center justify-between text-xs">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
               <span className="text-slate-800">
                 Pre-populate 70-20-10 starter milestones from template into this plan
               </span>
@@ -352,7 +352,7 @@ export function CreatePlanModal({
               type="checkbox"
               checked={includeStarterGoals}
               onChange={(e) => setIncludeStarterGoals(e.target.checked)}
-              className="w-4 h-4 text-indigo-600 rounded cursor-pointer"
+              className="w-4 h-4 text-indigo-600 dark:text-indigo-400 rounded cursor-pointer"
             />
           </div>
 

@@ -4,7 +4,6 @@ import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } f
 import Link from "next/link";
 import { ChevronDown, LogOut, User as UserIcon, UserCheck } from "lucide-react";
 import { useApp } from "@/context/AppContext";
-import { usesThemedShell } from "@/lib/theme";
 import ThemeChoice from "./ThemeChoice";
 import { Avatar, roleLabel } from "./user-bits";
 
@@ -106,7 +105,7 @@ export default function UserMenu({
         <Avatar user={user} className="size-8" />
         {showName && (
           <span className="hidden lg:flex lg:items-center" aria-hidden="true">
-            <span className="ml-2 text-sm/6 font-semibold text-gray-900">{user.name}</span>
+            <span className="ml-2 text-sm/6 font-semibold text-slate-900">{user.name}</span>
             <ChevronDown className="ml-2 size-5 text-gray-400" />
           </span>
         )}
@@ -132,12 +131,10 @@ export default function UserMenu({
             {t.profileTitle}
           </Link>
 
-          {usesThemedShell(role) && (
-            <div className="px-3 py-2">
-              <p className="mb-1.5 px-1 text-xs font-medium text-gray-500 dark:text-gray-400">{t.themeLabel}</p>
-              <ThemeChoice variant="menu" />
-            </div>
-          )}
+          <div className="px-3 py-2">
+            <p className="mb-1.5 px-1 text-xs font-medium text-gray-500 dark:text-gray-400">{t.themeLabel}</p>
+            <ThemeChoice variant="menu" />
+          </div>
 
           <Link href="/login" role="menuitem" tabIndex={-1} onClick={() => close(false)} className={itemClass}>
             <UserCheck aria-hidden="true" className="size-4 text-gray-400" />

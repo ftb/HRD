@@ -25,9 +25,9 @@ const itemTone = (current: boolean) =>
 
 /**
  * Layout of HR directors and administrators: fixed dark side navigation on large screens (a slide-in drawer on phones),
- * and a top bar with the current section, the "new plan" action and the profile menu. Always light in content (their
- * screens never use the dark theme); the side navigation is dark in any case, so it only uses fixed grays and white,
- * never the neutral scale the dark theme inverts.
+ * and a top bar with the current section, the "new plan" action and the profile menu. The side navigation is dark in
+ * light and dark theme alike, so it only uses fixed grays and white, never the neutral scale the dark theme inverts;
+ * the top bar uses the neutral scale and follows the theme.
  *
  * Children are the page content (with its own <main>). On the home page the items switch section without leaving the
  * page (`onSelectTab`); elsewhere (profile page) they are plain links to `/?tab=<section>`.
@@ -145,7 +145,7 @@ export default function SidebarLayout({
   };
 
   const sidebarContent = (size: "desktop" | "mobile") => (
-    <div className="relative flex grow flex-col gap-y-5 overflow-y-auto bg-gray-900 px-6">
+    <div className="relative flex grow flex-col gap-y-5 overflow-y-auto bg-gray-900 px-6 dark:bg-black/25">
       <div className="relative flex h-16 shrink-0 items-center">
         <Link
           href="/"
@@ -239,7 +239,7 @@ export default function SidebarLayout({
       <div className="flex grow flex-col lg:pl-72 print:pl-0">
         <div
           data-testid="app-topbar"
-          className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-gray-200 bg-panel px-4 shadow-xs sm:gap-x-6 sm:px-6 lg:px-8 print:hidden"
+          className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-slate-200 bg-panel px-4 shadow-xs sm:gap-x-6 sm:px-6 lg:px-8 print:hidden"
         >
           <button
             ref={toggle}
@@ -248,16 +248,16 @@ export default function SidebarLayout({
             aria-expanded={drawerOpen}
             aria-controls="sidebar-drawer"
             onClick={() => setDrawerOpen(true)}
-            className="-m-2.5 p-2.5 text-gray-700 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-accent lg:hidden"
+            className="-m-2.5 p-2.5 text-slate-700 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-accent lg:hidden"
           >
             <span className="sr-only">{t.openMainMenu}</span>
             <MenuIcon aria-hidden="true" className="size-6" />
           </button>
 
-          <div aria-hidden="true" className="h-6 w-px bg-gray-900/10 lg:hidden" />
+          <div aria-hidden="true" className="h-6 w-px bg-slate-900/10 lg:hidden" />
 
           <div className="flex flex-1 items-center gap-x-4 self-stretch lg:gap-x-6">
-            <p data-testid="current-section" className="min-w-0 flex-1 truncate text-sm/6 font-semibold text-gray-900">
+            <p data-testid="current-section" className="min-w-0 flex-1 truncate text-sm/6 font-semibold text-slate-900">
               {currentLabel}
             </p>
             <div className="flex items-center gap-x-4 lg:gap-x-6">
@@ -273,11 +273,11 @@ export default function SidebarLayout({
                   <span className="sr-only sm:hidden">{t.newPlanBtn}</span>
                 </button>
               )}
-              <div aria-hidden="true" className="hidden lg:block lg:h-6 lg:w-px lg:bg-gray-900/10" />
+              <div aria-hidden="true" className="hidden lg:block lg:h-6 lg:w-px lg:bg-slate-900/10" />
               {user ? (
                 <UserMenu onSignOut={handleLogout} className="relative" showName />
               ) : (
-                <Link href="/login" className="text-sm font-medium text-gray-700 hover:text-gray-900">
+                <Link href="/login" className="text-sm font-medium text-slate-700 hover:text-slate-900">
                   {t.signInBtn}
                 </Link>
               )}

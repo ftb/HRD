@@ -59,7 +59,7 @@ export function AnalyticsView() {
 
   if (error || !data) {
     return (
-      <div className="p-8 text-center text-rose-600 bg-white rounded-2xl border border-rose-200">
+      <div className="p-8 text-center text-rose-600 dark:text-rose-400 bg-white dark:bg-gray-800 rounded-2xl border border-rose-200 dark:border-rose-400/30">
         <p className="font-semibold">{error || "No data available"}</p>
         <button
           onClick={fetchAnalytics}
@@ -113,32 +113,32 @@ export function AnalyticsView() {
       {/* Executive KPI Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* KPI 1 */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs relative overflow-hidden">
+        <div className="bg-white dark:bg-gray-800 p-5 rounded-2xl border border-slate-200 shadow-xs relative overflow-hidden">
           <div className="flex items-center justify-between text-slate-500 mb-2">
             <span className="text-xs font-semibold tracking-wider uppercase">{t.activeGrowthPlans}</span>
-            <div className="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
+            <div className="p-2 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-xl">
               <CompassIcon className="w-5 h-5" />
             </div>
           </div>
           <div className="text-2xl font-black text-slate-900">{activePlans}</div>
           <div className="text-xs text-slate-500 mt-1 flex items-center gap-1">
-            <span className="text-indigo-600 font-semibold">{totalPlans} {t.totalPlansCount}</span>
+            <span className="text-indigo-600 dark:text-indigo-400 font-semibold">{totalPlans} {t.totalPlansCount}</span>
             <span>across {totalEmployees} team members</span>
           </div>
-          <div className="absolute -bottom-2 -right-2 w-16 h-16 bg-indigo-50/50 rounded-full blur-xl pointer-events-none" />
+          <div className="absolute -bottom-2 -right-2 w-16 h-16 bg-indigo-50/50 dark:bg-indigo-500/10 rounded-full blur-xl pointer-events-none" />
         </div>
 
         {/* KPI 2 */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs relative overflow-hidden">
+        <div className="bg-white dark:bg-gray-800 p-5 rounded-2xl border border-slate-200 shadow-xs relative overflow-hidden">
           <div className="flex items-center justify-between text-slate-500 mb-2">
             <span className="text-xs font-semibold tracking-wider uppercase">{t.avgCompletion}</span>
-            <div className="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
+            <div className="p-2 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-xl">
               <TrendingUp className="w-5 h-5" />
             </div>
           </div>
           <div className="text-2xl font-black text-slate-900">{avgCompletion}%</div>
           <div className="text-xs text-slate-500 mt-1 flex items-center gap-1">
-            <span className="text-emerald-600 font-semibold">{completedPlans} {t.statusCompleted.toLowerCase()}</span>
+            <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{completedPlans} {t.statusCompleted.toLowerCase()}</span>
             <span>plans fully signed off</span>
           </div>
           <div className="w-full h-1.5 bg-slate-100 rounded-full mt-3 overflow-hidden">
@@ -147,10 +147,10 @@ export function AnalyticsView() {
         </div>
 
         {/* KPI 3 */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs relative overflow-hidden">
+        <div className="bg-white dark:bg-gray-800 p-5 rounded-2xl border border-slate-200 shadow-xs relative overflow-hidden">
           <div className="flex items-center justify-between text-slate-500 mb-2">
             <span className="text-xs font-semibold tracking-wider uppercase">{t.budgetUtilized}</span>
-            <div className="p-2 bg-amber-50 text-amber-600 rounded-xl">
+            <div className="p-2 bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 rounded-xl">
               <DollarSign className="w-5 h-5" />
             </div>
           </div>
@@ -159,7 +159,7 @@ export function AnalyticsView() {
           </div>
           <div className="text-xs text-slate-500 mt-1 flex items-center gap-1">
             <span>of ${totalBudgetAllocated.toLocaleString()} allocated</span>
-            <span className="font-semibold text-amber-700">({budgetPct}%)</span>
+            <span className="font-semibold text-amber-700 dark:text-amber-300">({budgetPct}%)</span>
           </div>
           <div className="w-full h-1.5 bg-slate-100 rounded-full mt-3 overflow-hidden">
             <div className="h-full bg-amber-500 rounded-full" style={{ width: `${budgetPct}%` }} />
@@ -167,17 +167,17 @@ export function AnalyticsView() {
         </div>
 
         {/* KPI 4 */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs relative overflow-hidden">
+        <div className="bg-white dark:bg-gray-800 p-5 rounded-2xl border border-slate-200 shadow-xs relative overflow-hidden">
           <div className="flex items-center justify-between text-slate-500 mb-2">
             <span className="text-xs font-semibold tracking-wider uppercase">{t.topSkillNeed}</span>
-            <div className="p-2 bg-purple-50 text-purple-600 rounded-xl">
+            <div className="p-2 bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400 rounded-xl">
               <Sparkles className="w-5 h-5" />
             </div>
           </div>
           <div className="text-sm font-bold text-slate-900 truncate">
             {skillGaps[0]?.name || "People Leadership & Coaching"}
           </div>
-          <div className="text-xs text-purple-700 font-semibold mt-1">
+          <div className="text-xs text-purple-700 dark:text-purple-300 font-semibold mt-1">
             Average Gap: {skillGaps[0]?.gap || 1.8} points on 1-5 scale
           </div>
           <p className="text-[11px] text-slate-400 mt-1">Identified across evaluated departments</p>
@@ -185,11 +185,11 @@ export function AnalyticsView() {
       </div>
 
       {/* 70-20-10 Learning Framework Interactive Deep-Dive */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-6">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-slate-200 shadow-xs p-6 space-y-6">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-400/30">
                 Core HR Philosophy
               </span>
               <h3 className="text-lg font-bold text-slate-900">
@@ -212,12 +212,12 @@ export function AnalyticsView() {
         {/* 3 Pillars Visual Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {/* 70% Experiential */}
-          <div className="p-5 rounded-xl border border-indigo-200 bg-indigo-50/40 space-y-3 relative">
+          <div className="p-5 rounded-xl border border-indigo-200 dark:border-indigo-400/30 bg-indigo-50/40 dark:bg-indigo-500/10 space-y-3 relative">
             <div className="flex items-center justify-between">
               <span className="px-2.5 py-1 rounded-lg text-xs font-black bg-indigo-600 text-white">
                 70% Experiential
               </span>
-              <span className="text-xs font-bold text-indigo-800">
+              <span className="text-xs font-bold text-indigo-800 dark:text-indigo-300">
                 {expPct}% of active goals
               </span>
             </div>
@@ -225,21 +225,21 @@ export function AnalyticsView() {
             <p className="text-xs text-slate-600 leading-relaxed">
               Real-world stretch projects, cross-functional squad ownership, architectural migrations, and production releases.
             </p>
-            <div className="pt-2 border-t border-indigo-100 flex items-center justify-between text-xs">
+            <div className="pt-2 border-t border-indigo-100 dark:border-indigo-400/30 flex items-center justify-between text-xs">
               <span className="text-slate-500">Progress:</span>
-              <span className="font-bold text-indigo-900">
+              <span className="font-bold text-indigo-900 dark:text-indigo-300">
                 {frameworkStats?.experiential?.completed || 0} / {frameworkStats?.experiential?.total || 0} completed
               </span>
             </div>
           </div>
 
           {/* 20% Social */}
-          <div className="p-5 rounded-xl border border-purple-200 bg-purple-50/40 space-y-3 relative">
+          <div className="p-5 rounded-xl border border-purple-200 dark:border-purple-400/30 bg-purple-50/40 dark:bg-purple-500/10 space-y-3 relative">
             <div className="flex items-center justify-between">
               <span className="px-2.5 py-1 rounded-lg text-xs font-black bg-purple-600 text-white">
                 20% Social
               </span>
-              <span className="text-xs font-bold text-purple-800">
+              <span className="text-xs font-bold text-purple-800 dark:text-purple-300">
                 {socPct}% of active goals
               </span>
             </div>
@@ -247,21 +247,21 @@ export function AnalyticsView() {
             <p className="text-xs text-slate-600 leading-relaxed">
               1-on-1 executive shadowing, reverse mentoring, peer code reviews, community of practice leadership, and 360 feedback.
             </p>
-            <div className="pt-2 border-t border-purple-100 flex items-center justify-between text-xs">
+            <div className="pt-2 border-t border-purple-100 dark:border-purple-400/30 flex items-center justify-between text-xs">
               <span className="text-slate-500">Progress:</span>
-              <span className="font-bold text-purple-900">
+              <span className="font-bold text-purple-900 dark:text-purple-300">
                 {frameworkStats?.social?.completed || 0} / {frameworkStats?.social?.total || 0} completed
               </span>
             </div>
           </div>
 
           {/* 10% Formal */}
-          <div className="p-5 rounded-xl border border-emerald-200 bg-emerald-50/40 space-y-3 relative">
+          <div className="p-5 rounded-xl border border-emerald-200 dark:border-emerald-400/30 bg-emerald-50/40 dark:bg-emerald-500/10 space-y-3 relative">
             <div className="flex items-center justify-between">
               <span className="px-2.5 py-1 rounded-lg text-xs font-black bg-emerald-600 text-white">
                 10% Formal
               </span>
-              <span className="text-xs font-bold text-emerald-800">
+              <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
                 {forPct}% of active goals
               </span>
             </div>
@@ -269,9 +269,9 @@ export function AnalyticsView() {
             <p className="text-xs text-slate-600 leading-relaxed">
               Accredited certifications (AWS, SHRM, Harvard), structured cohort academies, workshops, and domain book clubs.
             </p>
-            <div className="pt-2 border-t border-emerald-100 flex items-center justify-between text-xs">
+            <div className="pt-2 border-t border-emerald-100 dark:border-emerald-400/30 flex items-center justify-between text-xs">
               <span className="text-slate-500">Progress:</span>
-              <span className="font-bold text-emerald-900">
+              <span className="font-bold text-emerald-900 dark:text-emerald-300">
                 {frameworkStats?.formal?.completed || 0} / {frameworkStats?.formal?.total || 0} completed
               </span>
             </div>
@@ -282,7 +282,7 @@ export function AnalyticsView() {
       {/* Two-column layout: Department Capabilities & Top Skill Gaps */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Department Breakdown Table (2 cols) */}
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
+        <div className="lg:col-span-2 bg-white dark:bg-gray-800 rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-slate-900 text-base">Department Development Overview</h3>
             <span className="text-xs text-slate-500">6 Departments Tracked</span>
@@ -310,7 +310,7 @@ export function AnalyticsView() {
                     </td>
                     <td className="py-3 text-slate-600">{dept.headcount} members</td>
                     <td className="py-3">
-                      <span className="font-bold text-indigo-700">{dept.plansCount}</span>
+                      <span className="font-bold text-indigo-700 dark:text-indigo-300">{dept.plansCount}</span>
                     </td>
                     <td className="py-3 text-slate-600">
                       ${dept.budgetSpent.toLocaleString()} / ${dept.budgetAllocated.toLocaleString()}
@@ -334,10 +334,10 @@ export function AnalyticsView() {
         </div>
 
         {/* Top Skill Gaps (1 col) */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-slate-900 text-base">Key Skill Gaps</h3>
-            <span className="text-xs text-indigo-600 font-semibold">Scale 1 - 5</span>
+            <span className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold">Scale 1 - 5</span>
           </div>
           <p className="text-xs text-slate-500">
             Competencies where target role expectations exceed current evaluated capabilities the most:
@@ -348,12 +348,12 @@ export function AnalyticsView() {
               <div key={gap.id} className="space-y-1.5 text-xs">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="text-[10px] font-semibold text-indigo-600 uppercase">
+                    <span className="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 uppercase">
                       {gap.category}
                     </span>
                     <h5 className="font-bold text-slate-900 leading-tight">{gap.name}</h5>
                   </div>
-                  <span className="text-xs font-black text-rose-600 bg-rose-50 px-2 py-0.5 rounded shrink-0">
+                  <span className="text-xs font-black text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 px-2 py-0.5 rounded shrink-0">
                     -{gap.gap} gap
                   </span>
                 </div>
@@ -380,7 +380,7 @@ export function AnalyticsView() {
       </div>
 
       {/* Recent Manager & Mentor Check-ins Feed */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="font-bold text-slate-900 text-base">Recent Check-in Feedback Stream</h3>
@@ -401,15 +401,15 @@ export function AnalyticsView() {
                 <span
                   className={`px-2 py-0.5 rounded text-[10px] font-bold shrink-0 ${
                     review.overallRating === "Exceeding Expectations"
-                      ? "bg-emerald-100 text-emerald-800"
-                      : "bg-blue-100 text-blue-800"
+                      ? "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300"
+                      : "bg-blue-100 dark:bg-blue-500/20 text-blue-800 dark:text-blue-300"
                   }`}
                 >
                   {review.overallRating}
                 </span>
               </div>
 
-              <p className="text-slate-600 italic line-clamp-3 bg-white p-2.5 rounded-lg border border-slate-100">
+              <p className="text-slate-600 italic line-clamp-3 bg-white dark:bg-gray-800 p-2.5 rounded-lg border border-slate-100">
                 &ldquo;{review.feedback}&rdquo;
               </p>
 
