@@ -25,6 +25,10 @@ Sempre scura (grigio 800 in chiaro, quasi nero in scuro). Dal breakpoint `lg` in
 - Le voci della sezione sono link a `/?tab=<sezione>`: nella home cambiano sezione senza ricaricare la pagina (clic normale), altrove — per esempio dal profilo — portano alla home già sulla sezione; con Ctrl/Cmd+clic si apre una nuova scheda. Valori di `tab` sconosciuti, o per ruoli senza sezioni, vengono ignorati (`parseSectionTab`, `src/lib/shell.ts`).
 - La navigazione laterale è scura in ogni caso: usa solo grigi fissi (`gray-*`) e bianco, mai la scala `slate-*` che nel tema scuro si inverte. Non si stampa.
 
+### Logo
+
+Il logo di TalentForge è in `public/logo.png` (completo, con il nome) e `public/logo-mark.png` (solo il simbolo). Le barre, la navigazione laterale e la pagina di accesso mostrano il simbolo con `shell/BrandMark.tsx`, sempre su un riquadro bianco: il logo ha forme e scritte blu scuro e sullo sfondo scuro non si leggerebbero. Il nome dell'azienda accanto resta testo (impostazione **Nome azienda**). L'icona della scheda del browser è `src/app/icon.png` (e `apple-icon.png` per iOS), cioè il simbolo su riquadro bianco. Per cambiare il logo basta sostituire questi quattro file mantenendo il nome e il formato quadrato per `logo-mark.png` e le icone.
+
 Non c'è l'icona delle notifiche né il campo di ricerca dello schema originale: l'applicazione non ha notifiche né una ricerca globale (la ricerca dei piani sta nella pagina dei piani) e comandi senza funzione sarebbero fuorvianti.
 
 ### Identificatori per i test

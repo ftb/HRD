@@ -6,8 +6,8 @@ import { useApp } from "@/context/AppContext";
 import { SupportedLocale } from "@/types";
 import { DEMO_MODE } from "@/lib/demo";
 import ThemeScope from "@/components/ThemeScope";
+import BrandMark from "@/components/shell/BrandMark";
 import {
-  Compass,
   ShieldCheck,
   UserCheck,
   User,
@@ -181,9 +181,7 @@ export default function LoginPage() {
       {/* Top Bar with Language Selector */}
       <div className="max-w-6xl w-full mx-auto flex items-center justify-between pb-6 border-b border-indigo-900/60">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/30">
-            <Compass className="w-6 h-6" />
-          </div>
+          <BrandMark className="size-10" rounded="rounded-xl" />
           <div>
             <span className="font-black text-xl text-white tracking-tight">{organizationName || t.appName}</span>
             <span className="ml-2 text-xs text-indigo-300 hidden sm:inline">&bull; {t.portalBadge}</span>

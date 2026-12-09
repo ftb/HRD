@@ -7,6 +7,7 @@ import { BarChart3, BookOpen, Compass, Layers, Menu as MenuIcon, PlusCircle, Set
 import { useApp } from "@/context/AppContext";
 import { SECTION_TABS, type SectionTab } from "@/lib/shell";
 import type { NavbarProps } from "./Navbar";
+import BrandMark from "./shell/BrandMark";
 import UserMenu from "./shell/UserMenu";
 import { Avatar, roleLabel } from "./shell/user-bits";
 
@@ -153,9 +154,7 @@ export default function SidebarLayout({
           onClick={go("plans", size)}
           className="flex min-w-0 items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-indigo-500 text-white">
-            <Compass aria-hidden="true" className="size-5" />
-          </span>
+          <BrandMark />
           <span className="truncate text-base font-semibold text-white">{organizationName || t.appName}</span>
         </Link>
       </div>
