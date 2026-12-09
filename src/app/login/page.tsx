@@ -6,7 +6,7 @@ import { useApp } from "@/context/AppContext";
 import { SupportedLocale } from "@/types";
 import { DEMO_MODE } from "@/lib/demo";
 import ThemeScope from "@/components/ThemeScope";
-import BrandMark from "@/components/shell/BrandMark";
+import BrandMark, { BrandLogo } from "@/components/shell/BrandMark";
 import {
   ShieldCheck,
   UserCheck,
@@ -181,7 +181,7 @@ export default function LoginPage() {
       {/* Top Bar with Language Selector */}
       <div className="max-w-6xl w-full mx-auto flex items-center justify-between pb-6 border-b border-indigo-900/60">
         <div className="flex items-center gap-3">
-          <BrandMark className="size-10" rounded="rounded-xl" />
+          <BrandMark className="size-10" />
           <div>
             <span className="font-black text-xl text-white tracking-tight">{organizationName || t.appName}</span>
             <span className="ml-2 text-xs text-indigo-300 hidden sm:inline">&bull; {t.portalBadge}</span>
@@ -211,6 +211,9 @@ export default function LoginPage() {
           {/* Left Column: Direct Credentials Sign In Form */}
           <div className="lg:col-span-5 bg-white dark:bg-gray-800 text-slate-900 p-6 sm:p-8 rounded-3xl shadow-2xl border border-indigo-100 dark:border-indigo-400/30 space-y-6">
             <div>
+              <div className="mb-4 flex justify-center">
+                <BrandLogo className="h-28" />
+              </div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 mb-3 border border-indigo-200/60 dark:border-indigo-400/30">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Enterprise Authentication</span>

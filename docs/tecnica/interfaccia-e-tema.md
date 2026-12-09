@@ -27,7 +27,7 @@ Sempre scura (grigio 800 in chiaro, quasi nero in scuro). Dal breakpoint `lg` in
 
 ### Logo
 
-Il logo di TalentForge è in `public/logo.png` (completo, con il nome) e `public/logo-mark.png` (solo il simbolo). Le barre, la navigazione laterale e la pagina di accesso mostrano il simbolo con `shell/BrandMark.tsx`, sempre su un riquadro bianco: il logo ha forme e scritte blu scuro e sullo sfondo scuro non si leggerebbero. Il nome dell'azienda accanto resta testo (impostazione **Nome azienda**). L'icona della scheda del browser è `src/app/icon.png` (e `apple-icon.png` per iOS), cioè il simbolo su riquadro bianco. Per cambiare il logo basta sostituire questi quattro file mantenendo il nome e il formato quadrato per `logo-mark.png` e le icone.
+I file sono in `public/`: `logo.png` (completo, scritta blu scuro, per sfondi chiari), `logo-dark.png` (stesso logo con la scritta bianca, per sfondi scuri) e `logo-mark.png` (solo il simbolo). Sono tutti trasparenti, quindi non c'è uno sfondo blu da far combaciare con quello dell'app. Barre, navigazione laterale e intestazione dell'accesso mostrano il simbolo (`BrandMark` in `shell/BrandMark.tsx`); la scheda di accesso mostra il logo completo con `BrandLogo`, che sceglie la versione giusta in base al tema. Il nome dell'azienda accanto al simbolo resta testo (impostazione **Nome azienda**). L'icona della scheda del browser è `src/app/icon.png` (e `apple-icon.png` per iOS). Per cambiare il logo basta sostituire questi file mantenendo i nomi; `logo-mark.png` e le icone sono quadrati.
 
 Non c'è l'icona delle notifiche né il campo di ricerca dello schema originale: l'applicazione non ha notifiche né una ricerca globale (la ricerca dei piani sta nella pagina dei piani) e comandi senza funzione sarebbero fuorvianti.
 

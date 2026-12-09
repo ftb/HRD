@@ -1,11 +1,19 @@
 /* eslint-disable @next/next/no-img-element -- fixed local asset, nothing to optimise */
 
-// TalentForge symbol. The logo has dark blue lettering and shapes, so it always sits on a white tile
-// (readable on the dark bars and in the dark theme alike). Decorative: the company name is written next to it.
-export default function BrandMark({ className = "size-8", rounded = "rounded-lg" }: { className?: string; rounded?: string }) {
+// TalentForge symbol, for the always-dark bars and the sign-in page. Transparent, so it takes the bar's own color.
+// Decorative: the company name is written next to it.
+export default function BrandMark({ className = "size-8" }: { className?: string }) {
   return (
-    <span className={`flex shrink-0 items-center justify-center bg-white p-[3px] ring-1 ring-white/10 ${rounded} ${className}`}>
-      <img src="/logo-mark.png" alt="" aria-hidden="true" width={256} height={256} className="size-full object-contain" />
-    </span>
+    <img src="/logo-mark.png" alt="" aria-hidden="true" width={256} height={256} className={`shrink-0 object-contain ${className}`} />
+  );
+}
+
+// Full logo (symbol + lettering) for light and dark panels: the lettering is dark blue on light panels and white on dark ones.
+export function BrandLogo({ className = "h-24" }: { className?: string }) {
+  return (
+    <>
+      <img src="/logo.png" alt="TalentForge" className={`dark:hidden w-auto ${className}`} />
+      <img src="/logo-dark.png" alt="TalentForge" className={`hidden dark:block w-auto ${className}`} />
+    </>
   );
 }
