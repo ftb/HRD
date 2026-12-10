@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import ExcelCatalogActions from "@/components/ExcelCatalogActions";
 import { Competency, Employee } from "@/types";
 import {
   Layers,
@@ -128,7 +129,15 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <ExcelCatalogActions
+            kind="competencies"
+            onImported={(message) => {
+              setSuccessMessage(message);
+              fetchCompetencies();
+              setTimeout(() => setSuccessMessage(null), 4000);
+            }}
+          />
           {successMessage && (
             <span className="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-400/30 px-3 py-1.5 rounded-xl font-semibold">
               {successMessage}

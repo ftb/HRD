@@ -139,6 +139,12 @@ Ricordati di salvare le modifiche. Il ruolo e lo stato di impiego non si cambian
 
 ### Analisi, competenze, catalogo, rubrica
 
+> **Excel (competenze e corsi).** In **"Matrice delle Competenze"** e in **"Catalogo Formazione"** (solo HR e amministratori) ci sono **"Esporta in Excel"** e **"Importa da Excel"**.
+> - **Esporta** scarica un file `.xlsx` con tutto il catalogo, con i titoli delle colonne nella lingua che stai usando e un secondo foglio di istruzioni. Le colonne con valori fissi (livello, tipo di apprendimento 70-20-10, certificazione) hanno il menu a tendina.
+> - **Importa** apre una finestra: scegli il file e vedi **prima** quanti elementi sarebbero nuovi, aggiornati o invariati, e gli eventuali errori riga per riga; solo con **"Importa ora"** viene salvato qualcosa. Se c'è anche un solo errore non viene importato nulla: correggi il file e riprova. **"Scarica il modello vuoto"** dà il file con i soli titoli.
+> - Un elemento è riconosciuto dal **nome** (competenze) o da **titolo + ente erogatore** (corsi), senza badare a maiuscole e spazi: se esiste viene aggiornato, altrimenti creato. **Nulla viene mai eliminato**: ciò che manca nel file resta nel catalogo. Una colonna tolta dal file non viene toccata; una cella vuota in una colonna di testo (descrizione, indicatori, competenze coperte, link) cancella il valore, in quelle con valori fissi o numeri mantiene il valore attuale (un elemento nuovo riceve quello predefinito).
+> - Si accettano file `.xlsx` fino a 2 MB e 2000 righe. I titoli delle colonne si riconoscono in italiano, inglese, spagnolo, francese e tedesco, in qualsiasi ordine; le colonne sconosciute sono ignorate.
+
 - **"70-20-10 & Analitica Risorse Umane"**: piani attivi, avanzamento medio, budget formazione usato, competenza più richiesta, distribuzione 70-20-10.
 - **"Matrice delle Competenze"**: livelli per persona e competenza e divari rispetto agli obiettivi; **"Valuta Dipendente"** registra punteggio attuale e obiettivo.
 - **"Catalogo Formazione"**: corsi e certificazioni; **"Aggiungi Corso"** per inserirne di nuovi, **"Assegna al Piano"** per collegarli a un piano.

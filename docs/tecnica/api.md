@@ -66,6 +66,8 @@ Anche il cambio password (proprio: restano solo le sessioni in uso; altrui o res
 | `POST /api/employees/{id}/competencies` | il manager del dipendente, A, HR (non il dipendente stesso) | Crea o aggiorna la valutazione di una competenza (`competencyId`, `currentScore`, `targetScore`, `notes`). |
 | `GET /api/competencies` | A, HR | Quadro delle competenze. |
 | `POST`, `PATCH /{id}`, `DELETE /{id}` su `/api/competencies` | A, HR | Gestione. |
+| `GET /api/competencies/export`, `GET /api/courses/export` | A, HR | File `.xlsx` del catalogo. `?lang=it\|en\|es\|fr\|de` sceglie la lingua dei titoli (predefinita `en`); `?template=1` dà il modello con i soli titoli. Registra `competency.export` / `course.export` nel registro attività. |
+| `POST /api/competencies/import`, `POST /api/courses/import` | A, HR | `multipart/form-data`, campo `file` (`.xlsx`, massimo 2 MB, 2000 righe). Senza `?apply=1` è un'**anteprima**: risponde 200 con `summary` (`create`, `update`, `unchanged`, `total`), `items` (riga, azione, etichetta, massimo 300), `errors` (riga, colonna, `code`, `detail`; massimo 200) e `canImport`. Con `?apply=1` applica tutto in una transazione o nulla: con errori risponde **422** `validation_failed` e non cambia niente. `400` `file_required`/`invalid_file`, `413` `file_too_large`. Registra `competency.import` / `course.import` con i conteggi. Dettagli in [excel-catalogo.md](excel-catalogo.md). |
 
 ## Tabelle di riferimento e sezioni HR
 

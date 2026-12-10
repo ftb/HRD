@@ -65,6 +65,8 @@ Variabili:
 - `TEST_MAIL_OUTBOX`: cartella dove l'app scrive le email (la stessa di `MAIL_OUTBOX_DIR` con cui l'hai avviata, sulla stessa macchina). Abilita i test del recupero password via email, che altrimenti vengono saltati. Esempio: avvia con `MAIL_OUTBOX_DIR=/tmp/outbox npm run dev -- -p 3100` e lancia i test con `TEST_MAIL_OUTBOX=/tmp/outbox`.
 - `PW_CHROMIUM_PATH`: percorso di un Chromium già installato per `test:e2e` (altrimenti `npx playwright install chromium`).
 
+`tests/api/catalog-excel.test.ts` prova l'esportazione e l'importazione Excel dei cataloghi (permessi, anteprima, applicazione tutto o niente, limiti); i file di prova sono costruiti dai test stessi. Dettagli in [docs/tecnica/excel-catalogo.md](../docs/tecnica/excel-catalogo.md).
+
 I test usano gli account del seed (`src/lib/seed-data.ts`): Alex (employee, risponde a Sarah), Sarah (manager), Priya (employee, risponde a Marcus), Marcus (manager), Elena (HR), admin. Se cambi il seed, aggiorna `tests/api/helpers.ts`.
 
 I file API girano uno dopo l'altro e ricaricano i dati demo all'inizio, quindi si possono rilanciare quante volte vuoi.
