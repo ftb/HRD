@@ -34,14 +34,17 @@ for (const [label, email] of [
       await expect(page.getByTestId("current-section")).toHaveText(await sidebar.getByTestId("nav-tab-catalog").innerText());
     });
 
-    test("the profile is a link at the foot of the side navigation, and the sections still work from there", async ({ page }) => {
+    test("the profile is reached from the profile menu only (no second entry in the side navigation), and the sections still work from the profile page", async ({ page }) => {
       await signIn(page, email);
       const sidebar = page.getByTestId("app-sidebar");
-      await sidebar.getByTestId("nav-profile").click();
+      await expect(sidebar.locator('a[href="/profile"]')).toHaveCount(0);
+      await expect(sidebar.getByTestId("nav-profile")).toHaveCount(0);
+      await page.getByTestId("user-menu-button").click();
+      await page.getByTestId("user-menu").locator('a[href="/profile"]').click();
       await expect(page).toHaveURL(/\/profile$/);
-      // same layout on the profile page, with the profile as current item and the CV actions at the top
+      // same layout on the profile page, with the CV actions at the top
       await expect(sidebar).toBeVisible();
-      await expect(sidebar.getByTestId("nav-profile")).toHaveAttribute("aria-current", "page");
+      await expect(sidebar.getByTestId("nav-plans")).not.toHaveAttribute("aria-current", "page");
       await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
       await sidebar.getByTestId("nav-tab-employees").click();
       await expect(page).toHaveURL(/\/\?tab=employees$/);

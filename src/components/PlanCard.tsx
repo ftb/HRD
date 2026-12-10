@@ -156,10 +156,7 @@ export function PlanCard({ plan, onSelect }: PlanCardProps) {
         <div className="grid grid-cols-2 gap-2 text-xs border-t border-slate-100 pt-3">
           <div className="flex items-center gap-1.5 text-slate-600">
             <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span className="truncate">
-              {plan.period}
-              {plan.targetCompletionDate ? ` · ${t.planEndsOn} ${formatPlanDate(plan.targetCompletionDate, locale)}` : ""}
-            </span>
+            <span className="truncate">{plan.period}</span>
           </div>
           <div className="flex items-center gap-1.5 text-slate-600">
             <DollarSign className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -167,6 +164,14 @@ export function PlanCard({ plan, onSelect }: PlanCardProps) {
               ${budgetSpent} / ${budgetAllocated}
             </span>
           </div>
+          {plan.targetCompletionDate && (
+            <div data-testid="plan-card-end" className="flex items-center gap-1.5 text-slate-600 col-span-2">
+              <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              <span className="truncate">
+                {t.planEndsOn}: <strong className="font-medium text-slate-700">{formatPlanDate(plan.targetCompletionDate, locale)}</strong>
+              </span>
+            </div>
+          )}
           <div className="flex items-center gap-1.5 text-slate-600 col-span-2">
             <UserCheck className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <span className="truncate">
