@@ -58,6 +58,7 @@ export interface TranslationDictionary {
   employeeSignoff: string;
   signed: string;
   pending: string;
+  draftStartsOnSignatures: string;
   noPlansFound: string;
   noPlansDesc: string;
   resetFilters: string;
@@ -299,6 +300,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     employeeSignoff: "Emp Sign-off",
     signed: "Signed",
     pending: "Pending",
+    draftStartsOnSignatures: "This plan is a draft: it starts as soon as the employee and the manager have both signed.",
     noPlansFound: "No development plans found",
     noPlansDesc: "Try adjusting your search query, department, or status filters.",
     resetFilters: "Reset Filters",
@@ -530,6 +532,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     employeeSignoff: "Aprobación Empleado",
     signed: "Firmado",
     pending: "Pendiente",
+    draftStartsOnSignatures: "Este plan es un borrador: empieza en cuanto el empleado y el manager lo hayan firmado.",
     noPlansFound: "No se encontraron planes de desarrollo",
     noPlansDesc: "Intente ajustar su búsqueda o los filtros de departamento y estado.",
     resetFilters: "Restablecer Filtros",
@@ -761,6 +764,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     employeeSignoff: "Signature Collaborateur",
     signed: "Validé",
     pending: "En Attente",
+    draftStartsOnSignatures: "Ce plan est un brouillon : il démarre dès que l'employé et le manager l'ont tous deux signé.",
     noPlansFound: "Aucun plan de développement trouvé",
     noPlansDesc: "Essayez de modifier vos filtres de recherche ou de département.",
     resetFilters: "Réinitialiser les Filtres",
@@ -992,6 +996,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     employeeSignoff: "Mitarbeiter-Bestätigung",
     signed: "Freigegeben",
     pending: "Ausstehend",
+    draftStartsOnSignatures: "Dieser Plan ist ein Entwurf: Er startet, sobald Mitarbeiter und Manager unterschrieben haben.",
     noPlansFound: "Keine Entwicklungspläne gefunden",
     noPlansDesc: "Passen Sie Ihre Suchanfrage oder die Abteilungsfilter an.",
     resetFilters: "Filter Zurücksetzen",
@@ -1223,6 +1228,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     employeeSignoff: "Firma Dipendente",
     signed: "Firmato",
     pending: "In Sospeso",
+    draftStartsOnSignatures: "Questo piano è una bozza: parte non appena dipendente e manager lo hanno firmato.",
     noPlansFound: "Nessun piano di sviluppo trovato",
     noPlansDesc: "Prova a modificare i termini di ricerca o i filtri di dipartimento e stato.",
     resetFilters: "Ripristina Filtri",

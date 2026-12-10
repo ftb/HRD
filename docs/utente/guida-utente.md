@@ -104,7 +104,7 @@ Testo di visione e punti di forza. Solo HR e amministratori possono modificarli 
 
 - **"Firma Dipendente"**: la può apporre il dipendente stesso (o HR/amministratore). Un secondo clic la toglie.
 - **"Approvazione Manager"**: la può apporre il manager del dipendente (o HR/amministratore). Un manager non può firmare come manager il proprio piano.
-- **Stato del piano**: lo cambiano il manager del dipendente, HR e amministratori.
+- **Stato del piano**: lo cambiano il manager del dipendente, HR e amministratori. Un piano nuovo è in **Bozza** e passa da solo a **In Corso** quando le due firme ci sono.
 - **"Stampa / PDF"**: apre la stampa del piano, utilizzabile anche per salvarlo in PDF.
 
 ## Il mio profilo
@@ -134,7 +134,8 @@ Ricordati di salvare le modifiche. Il ruolo e lo stato di impiego non si cambian
 
 1. Clicca **"Nuovo Piano"**.
 2. Scegli il dipendente, il ruolo obiettivo e il titolo (obbligatori); aggiungi se vuoi periodo di valutazione, priorità, visione di carriera, punti di forza, aree di crescita, budget approvato e mentore.
-3. Salva: il piano compare nell'elenco.
+3. Salva: il piano compare nell'elenco in stato **Bozza**, con le due firme in sospeso. La persona lo vede subito nel proprio elenco.
+4. Quando la persona (**"Firma Dipendente"**) e il suo manager (**"Approvazione Manager"**) hanno firmato, in qualsiasi ordine, il piano passa da solo a **In Corso** e inizia. Finché manca una firma resta in bozza; se una firma viene tolta prima che il piano parta, torna in attesa. Una volta partito, togliere una firma non lo riporta in bozza. HR e amministratori possono firmare al posto di entrambi o cambiare lo stato a mano.
 
 ### Analisi, competenze, catalogo, rubrica
 

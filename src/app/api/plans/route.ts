@@ -177,7 +177,8 @@ export async function POST(req: NextRequest) {
         mentorName,
         mentorTitle,
         completionPercentage: 0,
-        status: "in_progress",
+        // A new plan is a draft: it starts (in_progress) once the employee and the manager have both signed.
+        status: "draft",
         startDate,
         targetCompletionDate: targetCompletionDate || null,
         managerSignoff: false,

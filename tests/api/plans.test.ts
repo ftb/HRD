@@ -270,3 +270,69 @@ describe("input handling", () => {
     expect(plan.employeeId).not.toBe(1);
   });
 });
+
+describe("a new plan starts when the employee and the manager have signed", () => {
+  const create = async () => {
+    const res = await hr.post("/api/plans", {
+      employeeId: await employeeIdByEmail(admin, USERS.alex),
+      title: "Workflow test",
+      targetRole: "Lead",
+    });
+    expect(res.status).toBe(201);
+    return res.body.id as number;
+  };
+  const status = async (id: number) => (await admin.get(`/api/plans/${id}`)).body.status;
+
+  it("is a draft with no signatures, visible to the employee", async () => {
+    const id = await create();
+    try {
+      expect(await status(id)).toBe("draft");
+      expect((await alex.get(`/api/plans/${id}`)).status).toBe(200);
+    } finally {
+      await hr.delete(`/api/plans/${id}`);
+    }
+  });
+
+  it("stays a draft with one signature and starts with the second, in any order", async () => {
+    for (const [first, second] of [
+      [[alex, "employeeSignoff"], [sarah, "managerSignoff"]],
+      [[sarah, "managerSignoff"], [alex, "employeeSignoff"]],
+    ] as const) {
+      const id = await create();
+      try {
+        expect((await first[0].patch(`/api/plans/${id}`, { [first[1]]: true })).status).toBe(200);
+        expect(await status(id)).toBe("draft");
+        expect((await second[0].patch(`/api/plans/${id}`, { [second[1]]: true })).status).toBe(200);
+        expect(await status(id)).toBe("in_progress");
+      } finally {
+        await hr.delete(`/api/plans/${id}`);
+      }
+    }
+  });
+
+  it("does not start while a signature is withdrawn, and keeps running once started", async () => {
+    const id = await create();
+    try {
+      await alex.patch(`/api/plans/${id}`, { employeeSignoff: true });
+      await alex.patch(`/api/plans/${id}`, { employeeSignoff: false });
+      await sarah.patch(`/api/plans/${id}`, { managerSignoff: true });
+      expect(await status(id)).toBe("draft");
+      await alex.patch(`/api/plans/${id}`, { employeeSignoff: true });
+      expect(await status(id)).toBe("in_progress");
+      await alex.patch(`/api/plans/${id}`, { employeeSignoff: false });
+      expect(await status(id)).toBe("in_progress");
+    } finally {
+      await hr.delete(`/api/plans/${id}`);
+    }
+  });
+
+  it("respects a status set explicitly together with the signatures", async () => {
+    const id = await create();
+    try {
+      expect((await hr.patch(`/api/plans/${id}`, { status: "under_review", managerSignoff: true, employeeSignoff: true })).status).toBe(200);
+      expect(await status(id)).toBe("under_review");
+    } finally {
+      await hr.delete(`/api/plans/${id}`);
+    }
+  });
+});

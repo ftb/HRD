@@ -99,7 +99,7 @@ export const developmentPlans = mysqlTable("development_plans", {
   title: text("title").notNull(),
   period: text("period").notNull(), // e.g. "Annual 2026", "H1 2026"
   targetRole: text("target_role").notNull(),
-  status: varchar("status", { length: 255 }).default("in_progress").notNull(), // draft, in_progress, under_review, completed, needs_attention
+  status: varchar("status", { length: 255 }).default("in_progress").notNull(), // draft (new plan, until both signatures), in_progress, under_review, completed, needs_attention
   priority: varchar("priority", { length: 255 }).default("medium").notNull(), // high, medium, low
   careerVision: text("career_vision"),
   strengths: text("strengths"),
