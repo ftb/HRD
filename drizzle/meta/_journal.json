@@ -15,6 +15,13 @@
       "when": 1796452601145,
       "tag": "0001_sso_scim",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1796881914528,
+      "tag": "0002_plan_signature_dates",
+      "breakpoints": true
     }
   ]
 }

@@ -63,6 +63,8 @@ export async function GET(req: NextRequest) {
         targetCompletionDate: developmentPlans.targetCompletionDate,
         managerSignoff: developmentPlans.managerSignoff,
         employeeSignoff: developmentPlans.employeeSignoff,
+        managerSignedAt: developmentPlans.managerSignedAt,
+        employeeSignedAt: developmentPlans.employeeSignedAt,
         createdAt: developmentPlans.createdAt,
         updatedAt: developmentPlans.updatedAt,
         employeeName: employees.name,

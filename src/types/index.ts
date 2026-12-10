@@ -194,6 +194,9 @@ export interface DevelopmentPlan {
   targetCompletionDate?: string | null;
   managerSignoff: boolean;
   employeeSignoff: boolean;
+  /** Epoch ms of each signature; null while pending or when signed before the date was recorded. */
+  managerSignedAt?: number | null;
+  employeeSignedAt?: number | null;
   createdAt: string;
   updatedAt: string;
   // Joined fields
