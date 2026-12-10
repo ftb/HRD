@@ -19,7 +19,7 @@ Sempre scura (grigio 800 in chiaro, quasi nero in scuro). Dal breakpoint `lg` in
 
 ### HR e amministratore: navigazione laterale
 
-- **Dal breakpoint `lg`**: colonna fissa a sinistra (larghezza 18 rem) con logo e nome dell'azienda, **Piani di Sviluppo** (con il numero dei piani), il gruppo **Gestione** (analitica, matrice delle competenze, catalogo, rubrica, amministrazione) e in fondo il profilo (foto, nome, ruolo; link a `/profile`). Resta ferma mentre la pagina scorre; il contenuto sta a destra.
+- **Dal breakpoint `lg`**: colonna fissa a sinistra (larghezza 18 rem) con logo e nome dell'azienda, **Piani di Sviluppo** (con il numero dei piani), il gruppo **Gestione** (analitica, matrice delle competenze, catalogo, rubrica, amministrazione) senza voce per il profilo, che sta solo nel menu della barra superiore. Resta ferma mentre la pagina scorre; il contenuto sta a destra.
 - **Sotto `lg`**: la colonna diventa un cassetto che si apre dal pulsante a tre linee. È un dialogo (`role="dialog"`, `aria-modal`): il focus entra nel cassetto, Tab e Maiusc+Tab restano dentro, Esc o un clic sullo sfondo lo chiudono e il focus torna al pulsante; la pagina sotto non scorre finché è aperto. Scegliere una voce lo chiude.
 - **Barra superiore** bianca e fissa: a sinistra la sezione corrente, a destra **Nuovo Piano** (solo nella home) e il menu del profilo (con nome e freccia dal breakpoint `lg`).
 - Le voci della sezione sono link a `/?tab=<sezione>`: nella home cambiano sezione senza ricaricare la pagina (clic normale), altrove — per esempio dal profilo — portano alla home già sulla sezione; con Ctrl/Cmd+clic si apre una nuova scheda. Valori di `tab` sconosciuti, o per ruoli senza sezioni, vengono ignorati (`parseSectionTab`, `src/lib/shell.ts`).
@@ -33,7 +33,7 @@ Non c'è l'icona delle notifiche né il campo di ricerca dello schema originale:
 
 ### Identificatori per i test
 
-La voce corrente ha `aria-current="page"` (i test usano quello, non le classi CSS). `data-testid`: `nav-plans`, `nav-profile`, `nav-tab-<sezione>`, `nav-brand`; nel pannello o cassetto del telefono hanno il prefisso `nav-m-` (per evitare id duplicati). Inoltre `app-navbar` (barra di employee/manager), `app-sidebar`, `app-topbar`, `current-section`, `nav-new-plan`, `nav-mobile-toggle`, `nav-mobile-panel`, `nav-mobile-close`.
+La voce corrente ha `aria-current="page"` (i test usano quello, non le classi CSS). `data-testid`: `nav-plans`, `nav-tab-<sezione>`, `nav-brand`; nel pannello o cassetto del telefono hanno il prefisso `nav-m-` (per evitare id duplicati). Inoltre `app-navbar` (barra di employee/manager), `app-sidebar`, `app-topbar`, `current-section`, `nav-new-plan`, `nav-mobile-toggle`, `nav-mobile-panel`, `nav-mobile-close`.
 
 ## Palette (`src/app/globals.css`)
 

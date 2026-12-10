@@ -53,7 +53,8 @@ test.describe("light device", () => {
     await expect(page.getByTestId("directory-search")).toBeVisible();
     await expect(scope(page)).toHaveAttribute("data-theme", "dark");
 
-    await page.getByTestId("nav-profile").click();
+    await page.getByTestId("user-menu-button").click();
+    await page.getByTestId("user-menu").locator('a[href="/profile"]').click();
     await expect(page).toHaveURL(/\/profile$/);
     await expect(scope(page)).toHaveAttribute("data-theme", "dark");
   });

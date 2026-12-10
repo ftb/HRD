@@ -9,7 +9,6 @@ import { SECTION_TABS, type SectionTab } from "@/lib/shell";
 import type { NavbarProps } from "./Navbar";
 import BrandMark from "./shell/BrandMark";
 import UserMenu from "./shell/UserMenu";
-import { Avatar, roleLabel } from "./shell/user-bits";
 
 type Item = { id: string; label: string; icon: typeof Compass; href: string; count?: number };
 
@@ -41,7 +40,7 @@ export default function SidebarLayout({
   children,
 }: NavbarProps & { children: React.ReactNode }) {
   const router = useRouter();
-  const { user, role, t, logout, organizationName } = useApp();
+  const { user, t, logout, organizationName } = useApp();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const drawer = useRef<HTMLDivElement>(null);
@@ -109,14 +108,14 @@ export default function SidebarLayout({
 
   // The side navigation exists twice (fixed one, drawer): the drawer's ids get the `m-` prefix so they stay unique.
   const testId = (id: string, size: "desktop" | "mobile") => {
-    const base = id === "plans" ? "nav-plans" : id === "profile" ? "nav-profile" : `nav-tab-${id}`;
+    const base = id === "plans" ? "nav-plans" : `nav-tab-${id}`;
     return size === "mobile" ? base.replace("nav-", "nav-m-") : base;
   };
 
   const go = (id: string, size: "desktop" | "mobile") => (e: MouseEvent) => {
     if (size === "mobile") closeDrawer(false);
     // On the home page the items change section in place; with a modifier key the browser opens a new tab as usual.
-    if (onSelectTab && id !== "profile" && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+    if (onSelectTab && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
       e.preventDefault();
       onSelectTab(id);
     }
@@ -171,24 +170,6 @@ export default function SidebarLayout({
               {sections.map((item) => renderItem(item, size))}
             </ul>
           </li>
-          {user && (
-            <li className="-mx-6 mt-auto">
-              <Link
-                href="/profile"
-                data-testid={testId("profile", size)}
-                aria-current={currentTab === "profile" ? "page" : undefined}
-                onClick={go("profile", size)}
-                className={`${currentTab === "profile" ? "bg-white/5" : ""} flex items-center gap-x-4 px-6 py-3 text-sm/6 font-semibold text-white hover:bg-white/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent`}
-              >
-                <Avatar user={user} className="size-8 shrink-0 bg-gray-800" />
-                <span className="sr-only">{t.profileTitle}</span>
-                <span aria-hidden="true" className="min-w-0">
-                  <span className="block truncate">{user.name}</span>
-                  <span className="block truncate text-xs/4 font-medium text-gray-400">{roleLabel(role, t)}</span>
-                </span>
-              </Link>
-            </li>
-          )}
         </ul>
       </nav>
     </div>
