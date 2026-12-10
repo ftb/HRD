@@ -57,6 +57,9 @@ export interface TranslationDictionary {
   managerSignoff: string;
   employeeSignoff: string;
   signed: string;
+  signedOn: string;
+  signaturesFinal: string;
+  confirmSignature: string;
   pending: string;
   excelExport: string;
   excelImport: string;
@@ -91,6 +94,7 @@ export interface TranslationDictionary {
   excelErrFile: string;
   excelErrSize: string;
   excelErrGeneric: string;
+  draftStartsOnSignatures: string;
   noPlansFound: string;
   noPlansDesc: string;
   resetFilters: string;
@@ -331,6 +335,9 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     managerSignoff: "Mgr Sign-off",
     employeeSignoff: "Emp Sign-off",
     signed: "Signed",
+    signedOn: "Signed on",
+    signaturesFinal: "Signatures are final: once given, a signature cannot be withdrawn.",
+    confirmSignature: "Confirm the signature? Once given it cannot be withdrawn.",
     pending: "Pending",
     excelExport: "Export to Excel",
     excelImport: "Import from Excel",
@@ -365,6 +372,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     excelErrFile: "This is not a valid .xlsx file.",
     excelErrSize: "The file is larger than 2 MB.",
     excelErrGeneric: "The import could not be completed.",
+    draftStartsOnSignatures: "This plan is a draft: it starts as soon as the employee and the manager have both signed.",
     noPlansFound: "No development plans found",
     noPlansDesc: "Try adjusting your search query, department, or status filters.",
     resetFilters: "Reset Filters",
@@ -595,6 +603,9 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     managerSignoff: "Aprobación Manager",
     employeeSignoff: "Aprobación Empleado",
     signed: "Firmado",
+    signedOn: "Firmado el",
+    signaturesFinal: "Las firmas son definitivas: una vez puesta, no se puede retirar.",
+    confirmSignature: "¿Confirmar la firma? Una vez puesta no se puede retirar.",
     pending: "Pendiente",
     excelExport: "Exportar a Excel",
     excelImport: "Importar desde Excel",
@@ -629,6 +640,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     excelErrFile: "No es un archivo .xlsx válido.",
     excelErrSize: "El archivo supera los 2 MB.",
     excelErrGeneric: "No se pudo completar la importación.",
+    draftStartsOnSignatures: "Este plan es un borrador: empieza en cuanto el empleado y el manager lo hayan firmado.",
     noPlansFound: "No se encontraron planes de desarrollo",
     noPlansDesc: "Intente ajustar su búsqueda o los filtros de departamento y estado.",
     resetFilters: "Restablecer Filtros",
@@ -859,6 +871,9 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     managerSignoff: "Validation Manager",
     employeeSignoff: "Signature Collaborateur",
     signed: "Validé",
+    signedOn: "Validé le",
+    signaturesFinal: "Les signatures sont définitives : une fois apposée, une signature ne peut pas être retirée.",
+    confirmSignature: "Confirmer la signature ? Une fois apposée, elle ne peut pas être retirée.",
     pending: "En Attente",
     excelExport: "Exporter vers Excel",
     excelImport: "Importer depuis Excel",
@@ -893,6 +908,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     excelErrFile: "Ce n'est pas un fichier .xlsx valide.",
     excelErrSize: "Le fichier dépasse 2 Mo.",
     excelErrGeneric: "L'importation n'a pas pu être terminée.",
+    draftStartsOnSignatures: "Ce plan est un brouillon : il démarre dès que l'employé et le manager l'ont tous deux signé.",
     noPlansFound: "Aucun plan de développement trouvé",
     noPlansDesc: "Essayez de modifier vos filtres de recherche ou de département.",
     resetFilters: "Réinitialiser les Filtres",
@@ -1123,6 +1139,9 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     managerSignoff: "Manager-Freigabe",
     employeeSignoff: "Mitarbeiter-Bestätigung",
     signed: "Freigegeben",
+    signedOn: "Freigegeben am",
+    signaturesFinal: "Unterschriften sind endgültig: Eine erteilte Unterschrift kann nicht zurückgezogen werden.",
+    confirmSignature: "Unterschrift bestätigen? Sie kann danach nicht zurückgezogen werden.",
     pending: "Ausstehend",
     excelExport: "Nach Excel exportieren",
     excelImport: "Aus Excel importieren",
@@ -1157,6 +1176,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     excelErrFile: "Keine gültige .xlsx-Datei.",
     excelErrSize: "Die Datei ist größer als 2 MB.",
     excelErrGeneric: "Der Import konnte nicht abgeschlossen werden.",
+    draftStartsOnSignatures: "Dieser Plan ist ein Entwurf: Er startet, sobald Mitarbeiter und Manager unterschrieben haben.",
     noPlansFound: "Keine Entwicklungspläne gefunden",
     noPlansDesc: "Passen Sie Ihre Suchanfrage oder die Abteilungsfilter an.",
     resetFilters: "Filter Zurücksetzen",
@@ -1387,6 +1407,9 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     managerSignoff: "Approvazione Manager",
     employeeSignoff: "Firma Dipendente",
     signed: "Firmato",
+    signedOn: "Firmato il",
+    signaturesFinal: "Le firme sono definitive: una volta messa, una firma non si può togliere.",
+    confirmSignature: "Confermi la firma? Una volta messa non si può togliere.",
     pending: "In Sospeso",
     excelExport: "Esporta in Excel",
     excelImport: "Importa da Excel",
@@ -1421,6 +1444,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     excelErrFile: "Non è un file .xlsx valido.",
     excelErrSize: "Il file supera i 2 MB.",
     excelErrGeneric: "Non è stato possibile completare l'importazione.",
+    draftStartsOnSignatures: "Questo piano è una bozza: parte non appena dipendente e manager lo hanno firmato.",
     noPlansFound: "Nessun piano di sviluppo trovato",
     noPlansDesc: "Prova a modificare i termini di ricerca o i filtri di dipartimento e stato.",
     resetFilters: "Ripristina Filtri",

@@ -74,6 +74,8 @@ export async function GET(
         targetCompletionDate: developmentPlans.targetCompletionDate,
         managerSignoff: developmentPlans.managerSignoff,
         employeeSignoff: developmentPlans.employeeSignoff,
+        managerSignedAt: developmentPlans.managerSignedAt,
+        employeeSignedAt: developmentPlans.employeeSignedAt,
         createdAt: developmentPlans.createdAt,
         updatedAt: developmentPlans.updatedAt,
         employeeName: employees.name,
@@ -172,7 +174,14 @@ export async function PATCH(
     }
 
     const [planRow] = await db
-      .select({ employeeId: developmentPlans.employeeId })
+      .select({
+        employeeId: developmentPlans.employeeId,
+        status: developmentPlans.status,
+        managerSignoff: developmentPlans.managerSignoff,
+        employeeSignoff: developmentPlans.employeeSignoff,
+        managerSignedAt: developmentPlans.managerSignedAt,
+        employeeSignedAt: developmentPlans.employeeSignedAt,
+      })
       .from(developmentPlans)
       .where(eq(developmentPlans.id, planId));
     if (!planRow) {
@@ -205,12 +214,37 @@ export async function PATCH(
       );
     }
 
+    // Signatures are final: a given signature cannot be withdrawn (not even by HR or an administrator).
+    const withdrawn = (["managerSignoff", "employeeSignoff"] as const).filter(
+      (field) => body[field] === false && planRow[field]
+    );
+    if (withdrawn.length > 0) {
+      return NextResponse.json({ error: "A signature cannot be withdrawn once it has been given." }, { status: 409 });
+    }
+
     const updateData: Record<string, any> = { updatedAt: new Date() };
 
     for (const key of ALLOWED_PLAN_FIELDS) {
       if (body[key] !== undefined) {
         updateData[key] = body[key];
       }
+    }
+
+    // Each new signature records its date; one that was already given keeps its original date.
+    const now = Date.now();
+    for (const [field, signedAt] of [
+      ["managerSignoff", "managerSignedAt"],
+      ["employeeSignoff", "employeeSignedAt"],
+    ] as const) {
+      if (updateData[field] === true && !planRow[field]) updateData[signedAt] = now;
+      if (updateData[field] !== undefined && updateData[field] === planRow[field]) delete updateData[field];
+    }
+
+    // A draft plan starts as soon as both signatures are in, unless this request sets the status itself.
+    if (planRow.status === "draft" && updateData.status === undefined) {
+      const managerSigned = updateData.managerSignoff ?? planRow.managerSignoff;
+      const employeeSigned = updateData.employeeSignoff ?? planRow.employeeSignoff;
+      if (managerSigned && employeeSigned) updateData.status = "in_progress";
     }
 
     const updated = await updateReturning(developmentPlans, planId, updateData);

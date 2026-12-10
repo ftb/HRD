@@ -102,9 +102,9 @@ Testo di visione e punti di forza. Solo HR e amministratori possono modificarli 
 
 ### Firme e stato
 
-- **"Firma Dipendente"**: la può apporre il dipendente stesso (o HR/amministratore). Un secondo clic la toglie.
+- **"Firma Dipendente"**: la può apporre il dipendente stesso (o HR/amministratore). Il programma chiede una conferma, perché **una firma è definitiva**: una volta messa non si può togliere, da nessuno, e accanto compare la **data** (per esempio "Firmato il 10/12/2026"). Anche nelle schede dei piani la firma riporta la data.
 - **"Approvazione Manager"**: la può apporre il manager del dipendente (o HR/amministratore). Un manager non può firmare come manager il proprio piano.
-- **Stato del piano**: lo cambiano il manager del dipendente, HR e amministratori.
+- **Stato del piano**: lo cambiano il manager del dipendente, HR e amministratori. Un piano nuovo è in **Bozza** e passa da solo a **In Corso** quando le due firme ci sono.
 - **"Stampa / PDF"**: apre la stampa del piano, utilizzabile anche per salvarlo in PDF.
 
 ## Il mio profilo
@@ -134,7 +134,8 @@ Ricordati di salvare le modifiche. Il ruolo e lo stato di impiego non si cambian
 
 1. Clicca **"Nuovo Piano"**.
 2. Scegli il dipendente, il ruolo obiettivo e il titolo (obbligatori); aggiungi se vuoi periodo di valutazione, priorità, visione di carriera, punti di forza, aree di crescita, budget approvato e mentore.
-3. Salva: il piano compare nell'elenco.
+3. Salva: il piano compare nell'elenco in stato **Bozza**, con le due firme in sospeso. La persona lo vede subito nel proprio elenco.
+4. Quando la persona (**"Firma Dipendente"**) e il suo manager (**"Approvazione Manager"**) hanno firmato, in qualsiasi ordine, il piano passa da solo a **In Corso** e inizia. Finché manca una firma resta in bozza. HR e amministratori possono firmare al posto di entrambi o cambiare lo stato a mano. HR e amministratori possono modificare un piano anche quando è già in corso (titolo, budget, visione, obiettivi e il resto), non solo l'avanzamento; le firme già messe restano.
 
 ### Analisi, competenze, catalogo, rubrica
 

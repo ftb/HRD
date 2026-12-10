@@ -47,7 +47,7 @@ Anche il cambio password (proprio: restano solo le sessioni in uso; altrui o res
 | `GET /api/plans` | autenticato | Elenco dei piani **visibili all'utente** (vedere [sicurezza-permessi.md](sicurezza-permessi.md)), ognuno con `permissions`. Filtri: `departmentId`, `status`, `employeeId`, `search`. |
 | `POST /api/plans` | A, HR | Crea un piano, con obiettivi opzionali (`goals`). Obbligatori `employeeId`, `title`, `targetRole`. |
 | `GET /api/plans/{id}` | chi può vedere il piano | Dettaglio con `goals`, `reviews`, `competencies`, percentuale e spesa calcolate, `permissions`. |
-| `PATCH /api/plans/{id}` | chi può vedere il piano, **campo per campo** | Vedere la matrice nel documento sulla sicurezza. Un campo non consentito fa rispondere 403 e **non** viene applicato nessun campo della richiesta. |
+| `PATCH /api/plans/{id}` | chi può vedere il piano, **campo per campo** | Vedere la matrice nel documento sulla sicurezza. Un campo non consentito fa rispondere 403 e **non** viene applicato nessun campo della richiesta. Le firme sono definitive: `managerSignoff: false` o `employeeSignoff: false` su una firma già data risponde **409** (anche per HR e amministratori); rifirmare non cambia nulla. Ogni nuova firma registra la sua data in `managerSignedAt` / `employeeSignedAt` (millisecondi epoch, `null` se in sospeso o data non registrata), che il client non può impostare. |
 | `DELETE /api/plans/{id}` | A, HR | Elimina il piano. |
 | `POST /api/plans/{id}/goals` | A, HR | Aggiunge un obiettivo. |
 | `POST /api/plans/{id}/reviews` | manager del dipendente, A, HR | Aggiunge una review. Il nome del revisore è sempre quello dell'utente connesso; un nome inviato dal client viene ignorato. |

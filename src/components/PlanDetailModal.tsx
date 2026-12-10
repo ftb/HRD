@@ -35,6 +35,7 @@ interface PlanDetailModalProps {
 }
 
 import { useApp } from "@/context/AppContext";
+import { formatSignedDate } from "@/lib/dates";
 
 async function requestPlan(planId: number) {
   const res = await fetch(`/api/plans/${planId}`);
@@ -43,7 +44,7 @@ async function requestPlan(planId: number) {
 }
 
 export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailModalProps) {
-  const { t } = useApp();
+  const { t, locale } = useApp();
   const [plan, setPlan] = useState<DevelopmentPlan | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -272,6 +273,13 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
     }
   };
 
+  // A signature is final, so it is asked for once and never toggled back.
+  const signPlan = async (field: "managerSignoff" | "employeeSignoff") => {
+    if (!window.confirm(t.confirmSignature)) return;
+    await handleUpdatePlanField({ [field]: true });
+  };
+  const signedLabel = (at?: number | null) => (at ? `${t.signedOn} ${formatSignedDate(at, locale)}` : t.signed);
+
   // Save vision form
   const handleSaveVision = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -431,35 +439,40 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
               <div className="flex items-center gap-2 border-l border-slate-200 pl-4">
                 <button
                   type="button"
-                  onClick={() => handleUpdatePlanField({ managerSignoff: !plan.managerSignoff })}
-                  disabled={!canSignAsManager}
+                  data-testid="manager-sign"
+                  onClick={() => signPlan("managerSignoff")}
+                  disabled={!canSignAsManager || plan.managerSignoff}
                   className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${canSignAsManager ? "cursor-pointer" : ""} ${
                     plan.managerSignoff
                       ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-400/30"
                       : "bg-white dark:bg-gray-800 text-slate-600 border-slate-300 hover:bg-slate-100"
                   }`}
-                  title={canSignAsManager ? "Click to toggle Manager approval" : "Only the employee's manager, HR or an administrator can sign as manager"}
+                  title={plan.managerSignoff ? t.signaturesFinal : canSignAsManager ? "Click to sign as manager" : "Only the employee's manager, HR or an administrator can sign as manager"}
                 >
                   <FileCheck className="w-3.5 h-3.5" />
-                  <span>{t.managerSignoff}: {plan.managerSignoff ? t.signed : t.pending}</span>
+                  <span data-testid="manager-signature">{t.managerSignoff}: {plan.managerSignoff ? signedLabel(plan.managerSignedAt) : t.pending}</span>
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => handleUpdatePlanField({ employeeSignoff: !plan.employeeSignoff })}
-                  disabled={!canSignAsEmployee}
+                  data-testid="employee-sign"
+                  onClick={() => signPlan("employeeSignoff")}
+                  disabled={!canSignAsEmployee || plan.employeeSignoff}
                   className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${canSignAsEmployee ? "cursor-pointer" : ""} ${
                     plan.employeeSignoff
                       ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-400/30"
                       : "bg-white dark:bg-gray-800 text-slate-600 border-slate-300 hover:bg-slate-100"
                   }`}
-                  title={canSignAsEmployee ? "Click to toggle Employee signoff" : "Only the employee, HR or an administrator can sign as employee"}
+                  title={plan.employeeSignoff ? t.signaturesFinal : canSignAsEmployee ? "Click to sign as employee" : "Only the employee, HR or an administrator can sign as employee"}
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>{t.employeeSignoff}: {plan.employeeSignoff ? t.signed : t.pending}</span>
+                  <span data-testid="employee-signature">{t.employeeSignoff}: {plan.employeeSignoff ? signedLabel(plan.employeeSignedAt) : t.pending}</span>
                 </button>
               </div>
             </div>
+            {plan.status === "draft" && (
+              <p data-testid="draft-hint" className="px-6 pb-2 text-xs text-slate-500">{t.draftStartsOnSignatures}</p>
+            )}
 
             {/* Tab Navigation */}
             <div className="flex border-b border-slate-200 px-6 bg-white dark:bg-gray-800 gap-6 shrink-0 text-sm font-medium">

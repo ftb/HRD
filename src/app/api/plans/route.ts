@@ -63,6 +63,8 @@ export async function GET(req: NextRequest) {
         targetCompletionDate: developmentPlans.targetCompletionDate,
         managerSignoff: developmentPlans.managerSignoff,
         employeeSignoff: developmentPlans.employeeSignoff,
+        managerSignedAt: developmentPlans.managerSignedAt,
+        employeeSignedAt: developmentPlans.employeeSignedAt,
         createdAt: developmentPlans.createdAt,
         updatedAt: developmentPlans.updatedAt,
         employeeName: employees.name,
@@ -177,7 +179,8 @@ export async function POST(req: NextRequest) {
         mentorName,
         mentorTitle,
         completionPercentage: 0,
-        status: "in_progress",
+        // A new plan is a draft: it starts (in_progress) once the employee and the manager have both signed.
+        status: "draft",
         startDate,
         targetCompletionDate: targetCompletionDate || null,
         managerSignoff: false,

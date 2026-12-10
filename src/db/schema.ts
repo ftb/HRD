@@ -99,7 +99,7 @@ export const developmentPlans = mysqlTable("development_plans", {
   title: text("title").notNull(),
   period: text("period").notNull(), // e.g. "Annual 2026", "H1 2026"
   targetRole: text("target_role").notNull(),
-  status: varchar("status", { length: 255 }).default("in_progress").notNull(), // draft, in_progress, under_review, completed, needs_attention
+  status: varchar("status", { length: 255 }).default("in_progress").notNull(), // draft (new plan, until both signatures), in_progress, under_review, completed, needs_attention
   priority: varchar("priority", { length: 255 }).default("medium").notNull(), // high, medium, low
   careerVision: text("career_vision"),
   strengths: text("strengths"),
@@ -113,6 +113,10 @@ export const developmentPlans = mysqlTable("development_plans", {
   targetCompletionDate: text("target_completion_date"),
   managerSignoff: boolean("manager_signoff").default(false).notNull(),
   employeeSignoff: boolean("employee_signoff").default(false).notNull(),
+  // When each signature was given. A signature is final: once set it is never withdrawn or re-dated.
+  // Null for a signature that is pending, or that was given before the date was recorded.
+  managerSignedAt: bigint("manager_signed_at", { mode: "number" }), // epoch ms
+  employeeSignedAt: bigint("employee_signed_at", { mode: "number" }), // epoch ms
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
