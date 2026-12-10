@@ -11,6 +11,7 @@ import {
   employeeCompetencies,
 } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
+import { daysLate, todayIso } from "@/lib/plan-lateness";
 import { isPrivilegedRole, requireSession, requirePrivileged } from "@/lib/auth-check";
 
 export async function GET(req: NextRequest) {
@@ -20,7 +21,7 @@ export async function GET(req: NextRequest) {
 
     // Only ids and departments are needed here; never load password hashes or contact data.
     const allEmployees = await db
-      .select({ id: employees.id, departmentId: employees.departmentId })
+      .select({ id: employees.id, name: employees.name, departmentId: employees.departmentId })
       .from(employees);
     const allPlans = await db.select().from(developmentPlans);
     const allGoals = await db.select().from(planGoals);
@@ -87,6 +88,28 @@ export async function GET(req: NextRequest) {
       draft: allPlans.filter((p) => p.status === "draft").length,
     };
 
+    // Running plans past their planned end date, the most late first (the list shows the first few).
+    const today = todayIso();
+    const employeeById = new Map(allEmployees.map((e) => [e.id, e]));
+    const deptNameById = new Map(allDepts.map((d) => [d.id, d.name]));
+    const latePlans = allPlans
+      .map((p) => ({ plan: p, late: daysLate(p, today) }))
+      .filter((x) => x.late > 0)
+      .sort((a, b) => b.late - a.late || a.plan.id - b.plan.id);
+    const overduePlanList = latePlans.slice(0, 8).map(({ plan: p, late }) => {
+      const emp = employeeById.get(p.employeeId);
+      return {
+        id: p.id,
+        title: p.title,
+        employeeName: emp?.name ?? "",
+        departmentName: (emp?.departmentId != null ? deptNameById.get(emp.departmentId) : undefined) ?? "",
+        status: p.status,
+        targetCompletionDate: p.targetCompletionDate,
+        daysLate: late,
+        completionPercentage: p.completionPercentage,
+      };
+    });
+
     // Department breakdown
     const departmentBreakdown = allDepts.map((d) => {
       const deptEmployees = allEmployees.filter((e) => e.departmentId === d.id);
@@ -145,6 +168,9 @@ export async function GET(req: NextRequest) {
       avgCompletion,
       frameworkStats,
       statusCounts,
+      draftPlans: statusCounts.draft,
+      overduePlans: latePlans.length,
+      overduePlanList,
       departmentBreakdown,
       skillGaps,
       recentReviews: allReviews,

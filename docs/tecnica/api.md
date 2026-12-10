@@ -73,7 +73,7 @@ Anche il cambio password (proprio: restano solo le sessioni in uso; altrui o res
 
 | Metodo e percorso | Lettura | Scrittura |
 |---|---|---|
-| `/api/analytics` | A, HR | — (solo `GET`) |
+| `/api/analytics` | A, HR | — (solo `GET`). Oltre ai totali: `draftPlans` (piani in bozza), `overduePlans` (piani in corso con `targetCompletionDate` passata, oggi in UTC) e `overduePlanList` (i primi 8, dal più in ritardo: `id`, `title`, `employeeName`, `departmentName`, `status`, `targetCompletionDate`, `daysLate`, `completionPercentage`). Regola in `src/lib/plan-lateness.ts`. |
 | `/api/courses`, `/api/courses/{id}` | A, HR | A, HR |
 | `/api/departments`, `/api/departments/{id}` | A, HR | A, HR |
 | `/api/admin/blueprints`, `/api/admin/blueprints/{id}` | A, HR | A, HR |

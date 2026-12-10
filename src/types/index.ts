@@ -291,6 +291,21 @@ export interface AnalyticsData {
     completed: number;
     draft: number;
   };
+  /** Plans still in draft (waiting for the signatures that start them). */
+  draftPlans: number;
+  /** Running plans past their planned end date. */
+  overduePlans: number;
+  /** The most late of them, first (at most 8). */
+  overduePlanList: Array<{
+    id: number;
+    title: string;
+    employeeName: string;
+    departmentName: string;
+    status: string;
+    targetCompletionDate?: string | null;
+    daysLate: number;
+    completionPercentage: number;
+  }>;
   departmentBreakdown: Array<{
     id: number;
     name: string;
