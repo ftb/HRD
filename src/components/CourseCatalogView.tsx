@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import ExcelCatalogActions from "@/components/ExcelCatalogActions";
 import { TrainingCourse, DevelopmentPlan } from "@/types";
 import {
   BookOpen,
@@ -178,11 +179,21 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {successToast && (
             <span className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-400/30 flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5" /> {successToast}
             </span>
+          )}
+          {(role === "administrator" || role === "hr_director") && (
+            <ExcelCatalogActions
+              kind="courses"
+              onImported={(message) => {
+                setSuccessToast(message);
+                fetchCourses();
+                setTimeout(() => setSuccessToast(null), 4000);
+              }}
+            />
           )}
           {(role === "administrator" || role === "hr_director") && (
             <button

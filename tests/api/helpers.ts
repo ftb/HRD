@@ -75,6 +75,29 @@ export class Client {
     return { status: res.status, body: parsed, headers: res.headers };
   }
 
+  /** POST a multipart form (a file upload). The response is parsed as JSON like request() does. */
+  async upload<T = any>(path: string, form: FormData): Promise<Res<T>> {
+    const headers: Record<string, string> = { ...this.extraHeaders };
+    if (this.cookies.size > 0) headers.cookie = [...this.cookies].map(([k, v]) => `${k}=${v}`).join("; ");
+    const res = await fetch(this.base + path, { method: "POST", headers, body: form, redirect: "manual" });
+    const text = await res.text();
+    let parsed: any = text;
+    try {
+      parsed = text ? JSON.parse(text) : null;
+    } catch {
+      /* not JSON */
+    }
+    return { status: res.status, body: parsed, headers: res.headers };
+  }
+
+  /** GET a binary file (for example an .xlsx): status, headers and the bytes. */
+  async download(path: string): Promise<{ status: number; headers: Headers; bytes: Uint8Array }> {
+    const headers: Record<string, string> = { ...this.extraHeaders };
+    if (this.cookies.size > 0) headers.cookie = [...this.cookies].map(([k, v]) => `${k}=${v}`).join("; ");
+    const res = await fetch(this.base + path, { headers, redirect: "manual" });
+    return { status: res.status, headers: res.headers, bytes: new Uint8Array(await res.arrayBuffer()) };
+  }
+
   get = <T = any>(path: string) => this.request<T>("GET", path);
   post = <T = any>(path: string, body?: unknown) => this.request<T>("POST", path, body ?? {});
   patch = <T = any>(path: string, body: unknown) => this.request<T>("PATCH", path, body);
