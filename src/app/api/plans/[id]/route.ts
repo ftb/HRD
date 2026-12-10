@@ -16,6 +16,7 @@ import { eq, desc } from "drizzle-orm";
 import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
 import { getEmployeeRef } from "@/lib/employee-fields";
 import { planPermissions } from "@/lib/plan-permissions";
+import { PLAN_DATES_MESSAGES, planDatesProblem } from "@/lib/plan-dates";
 
 const ALLOWED_PLAN_FIELDS = [
   "title",
@@ -177,6 +178,8 @@ export async function PATCH(
       .select({
         employeeId: developmentPlans.employeeId,
         status: developmentPlans.status,
+        startDate: developmentPlans.startDate,
+        targetCompletionDate: developmentPlans.targetCompletionDate,
         managerSignoff: developmentPlans.managerSignoff,
         employeeSignoff: developmentPlans.employeeSignoff,
         managerSignedAt: developmentPlans.managerSignedAt,
@@ -220,6 +223,18 @@ export async function PATCH(
     );
     if (withdrawn.length > 0) {
       return NextResponse.json({ error: "A signature cannot be withdrawn once it has been given." }, { status: 409 });
+    }
+
+    // The planned end date cannot be removed, and the dates stay in order. A plan that has no end date yet
+    // (created before it was required) is only checked when its dates are touched.
+    if (body.targetCompletionDate !== undefined || body.startDate !== undefined) {
+      const datesProblem = planDatesProblem(
+        body.startDate !== undefined ? body.startDate : planRow.startDate,
+        body.targetCompletionDate !== undefined ? body.targetCompletionDate : planRow.targetCompletionDate
+      );
+      if (datesProblem) {
+        return NextResponse.json({ error: PLAN_DATES_MESSAGES[datesProblem], code: datesProblem }, { status: 400 });
+      }
     }
 
     const updateData: Record<string, any> = { updatedAt: new Date() };

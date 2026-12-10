@@ -1,4 +1,5 @@
 import { logger } from "@/lib/logger";
+import { PLAN_DATES_MESSAGES, planDatesProblem } from "@/lib/plan-dates";
 import { auditFromRequest, recordAudit } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
@@ -165,6 +166,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Every plan has a planned end date (and, when given, a start date before it).
+    const datesProblem = planDatesProblem(startDate, targetCompletionDate);
+    if (datesProblem) {
+      return NextResponse.json({ error: PLAN_DATES_MESSAGES[datesProblem], code: datesProblem }, { status: 400 });
+    }
+
     const newPlan = await insertReturning(developmentPlans, {
         employeeId: parseInt(employeeId, 10),
         title,
@@ -182,7 +189,7 @@ export async function POST(req: NextRequest) {
         // A new plan is a draft: it starts (in_progress) once the employee and the manager have both signed.
         status: "draft",
         startDate,
-        targetCompletionDate: targetCompletionDate || null,
+        targetCompletionDate,
         managerSignoff: false,
         employeeSignoff: false,
       });

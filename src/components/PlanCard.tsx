@@ -3,7 +3,7 @@
 import React from "react";
 import { DevelopmentPlan } from "@/types";
 import { useApp } from "@/context/AppContext";
-import { formatSignedDate } from "@/lib/dates";
+import { formatPlanDate, formatSignedDate } from "@/lib/dates";
 import {
   Calendar,
   CheckCircle2,
@@ -156,7 +156,10 @@ export function PlanCard({ plan, onSelect }: PlanCardProps) {
         <div className="grid grid-cols-2 gap-2 text-xs border-t border-slate-100 pt-3">
           <div className="flex items-center gap-1.5 text-slate-600">
             <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span className="truncate">{plan.period}</span>
+            <span className="truncate">
+              {plan.period}
+              {plan.targetCompletionDate ? ` · ${t.planEndsOn} ${formatPlanDate(plan.targetCompletionDate, locale)}` : ""}
+            </span>
           </div>
           <div className="flex items-center gap-1.5 text-slate-600">
             <DollarSign className="w-3.5 h-3.5 text-slate-400 shrink-0" />

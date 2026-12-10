@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { AnalyticsData } from "@/types";
 import { useApp } from "@/context/AppContext";
+import { formatPlanDate } from "@/lib/dates";
 import {
   BarChart3,
   TrendingUp,
@@ -216,20 +217,23 @@ export function AnalyticsView() {
           ) : (
             <ul data-testid="stat-overdue-list" className="mt-3 divide-y divide-slate-100 dark:divide-gray-700">
               {overduePlanList.map((p) => (
-                <li key={p.id} className="py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-3 text-xs">
-                  <div className="min-w-0 flex-1">
-                    <div className="font-semibold text-slate-900 truncate">{p.employeeName}</div>
+                <li
+                  key={p.id}
+                  className="py-2.5 grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_9.5rem_10.5rem] items-center gap-x-4 gap-y-1 text-xs"
+                >
+                  <div className="min-w-0 col-span-2 sm:col-span-1">
+                    <div className="font-semibold text-slate-900 truncate">
+                      {p.employeeName} <span className="font-normal tabular-nums text-slate-400">· {p.completionPercentage}%</span>
+                    </div>
                     <div className="text-slate-500 truncate">
                       {p.title}{p.departmentName ? ` · ${p.departmentName}` : ""}
                     </div>
                   </div>
-                  <div className="sm:text-right sm:shrink-0 sm:whitespace-nowrap">
-                    <div className="font-bold text-rose-600 dark:text-rose-400">
-                      {t.overdueDaysLate.replace("{n}", String(p.daysLate))}
-                    </div>
-                    <div className="text-slate-500">
-                      {t.overdueDue.replace("{date}", formatPlanDate(p.targetCompletionDate, locale))} · {p.completionPercentage}%
-                    </div>
+                  <div data-testid="stat-overdue-days" className="sm:text-right font-bold tabular-nums text-rose-600 dark:text-rose-400">
+                    {t.overdueDaysLate.replace("{n}", String(p.daysLate))}
+                  </div>
+                  <div className="text-right tabular-nums whitespace-nowrap text-slate-500">
+                    {t.overdueDue.replace("{date}", formatPlanDate(p.targetCompletionDate, locale))}
                   </div>
                 </li>
               ))}
@@ -494,16 +498,4 @@ function CompassIcon(props: React.SVGProps<SVGSVGElement>) {
       <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
     </svg>
   );
-}
-
-/** A planned end date (YYYY-MM-DD) in the language of the interface. */
-function formatPlanDate(iso: string | null | undefined, locale: string): string {
-  const m = iso ? /^(\d{4})-(\d{2})-(\d{2})/.exec(iso) : null;
-  if (!m) return iso ?? "";
-  return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))).toLocaleDateString(locale, {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    timeZone: "UTC",
-  });
 }

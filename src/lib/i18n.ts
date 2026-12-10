@@ -68,6 +68,10 @@ export interface TranslationDictionary {
   overdueDue: string;
   draftPlans: string;
   draftPlansHint: string;
+  planStartDate: string;
+  planEndDate: string;
+  planEndRequiredError: string;
+  planEndsOn: string;
   excelExport: string;
   excelImport: string;
   excelDialogCompetencies: string;
@@ -353,6 +357,10 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     overdueDue: "due {date}",
     draftPlans: "Draft Plans",
     draftPlansHint: "Waiting for the employee and manager signatures",
+    planStartDate: "Start date",
+    planEndDate: "Planned end date",
+    planEndRequiredError: "The planned end date is required and cannot be before the start date.",
+    planEndsOn: "Ends",
     excelExport: "Export to Excel",
     excelImport: "Import from Excel",
     excelDialogCompetencies: "Import competencies from Excel",
@@ -628,6 +636,10 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     overdueDue: "previsto {date}",
     draftPlans: "Planes en Borrador",
     draftPlansHint: "A la espera de las firmas del empleado y del responsable",
+    planStartDate: "Fecha de inicio",
+    planEndDate: "Fecha de fin prevista",
+    planEndRequiredError: "La fecha de fin prevista es obligatoria y no puede ser anterior a la de inicio.",
+    planEndsOn: "Fin",
     excelExport: "Exportar a Excel",
     excelImport: "Importar desde Excel",
     excelDialogCompetencies: "Importar competencias desde Excel",
@@ -903,6 +915,10 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     overdueDue: "prévu le {date}",
     draftPlans: "Plans en Brouillon",
     draftPlansHint: "En attente des signatures du collaborateur et du manager",
+    planStartDate: "Date de début",
+    planEndDate: "Date de fin prévue",
+    planEndRequiredError: "La date de fin prévue est obligatoire et ne peut pas précéder la date de début.",
+    planEndsOn: "Fin",
     excelExport: "Exporter vers Excel",
     excelImport: "Importer depuis Excel",
     excelDialogCompetencies: "Importer des compétences depuis Excel",
@@ -1178,6 +1194,10 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     overdueDue: "geplant bis {date}",
     draftPlans: "Pläne im Entwurf",
     draftPlansHint: "Warten auf die Unterschriften von Mitarbeiter und Führungskraft",
+    planStartDate: "Startdatum",
+    planEndDate: "Geplantes Enddatum",
+    planEndRequiredError: "Das geplante Enddatum ist erforderlich und darf nicht vor dem Startdatum liegen.",
+    planEndsOn: "Ende",
     excelExport: "Nach Excel exportieren",
     excelImport: "Aus Excel importieren",
     excelDialogCompetencies: "Kompetenzen aus Excel importieren",
@@ -1453,6 +1473,10 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     overdueDue: "previsto il {date}",
     draftPlans: "Piani in Bozza",
     draftPlansHint: "In attesa delle firme di dipendente e responsabile",
+    planStartDate: "Data di inizio",
+    planEndDate: "Data di fine prevista",
+    planEndRequiredError: "La data di fine prevista è obbligatoria e non può precedere la data di inizio.",
+    planEndsOn: "Fine",
     excelExport: "Esporta in Excel",
     excelImport: "Importa da Excel",
     excelDialogCompetencies: "Importa competenze da Excel",

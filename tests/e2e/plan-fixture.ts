@@ -16,6 +16,7 @@ export async function createDraftPlan(page: Page, title: string): Promise<number
       employeeId: employees.find((e) => e.email === USERS.alex)!.id,
       title,
       targetRole: "Lead",
+      targetCompletionDate: "2027-06-30",
       goals: [{ title: "Goal A" }, { title: "Goal B" }],
     },
   });

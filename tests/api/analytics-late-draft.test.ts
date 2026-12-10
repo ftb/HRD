@@ -18,8 +18,8 @@ beforeAll(async () => {
 
 describe("plans in draft and behind schedule", () => {
   it("reports both counts and a list, the most late first", async () => {
-    await patch(alexPlan, { status: "in_progress", targetCompletionDate: "2020-01-01" });
-    await patch(priyaPlan, { status: "under_review", targetCompletionDate: "2021-01-01" });
+    await patch(alexPlan, { status: "in_progress", startDate: "2019-01-01", targetCompletionDate: "2020-01-01" });
+    await patch(priyaPlan, { status: "under_review", startDate: "2019-01-01", targetCompletionDate: "2021-01-01" });
     const s = await stats();
     expect(typeof s.draftPlans).toBe("number");
     expect(s.overduePlans).toBeGreaterThanOrEqual(2);
@@ -33,7 +33,7 @@ describe("plans in draft and behind schedule", () => {
 
   it("a draft plan counts as draft and is never late; a completed one is never late", async () => {
     const before = await stats();
-    await patch(alexPlan, { status: "draft", targetCompletionDate: "2020-01-01" });
+    await patch(alexPlan, { status: "draft", startDate: "2019-01-01", targetCompletionDate: "2020-01-01" });
     const afterDraft = await stats();
     expect(afterDraft.draftPlans).toBe(before.draftPlans + 1);
     expect(afterDraft.overduePlans).toBe(before.overduePlans - 1);
@@ -45,13 +45,10 @@ describe("plans in draft and behind schedule", () => {
     expect(afterDone.overduePlans).toBe(before.overduePlans - 1);
   });
 
-  it("a future or missing planned end date is not late", async () => {
-    await patch(alexPlan, { status: "in_progress", targetCompletionDate: "2099-12-31" });
+  it("a plan with a future end date is not late", async () => {
+    expect((await patch(alexPlan, { status: "in_progress", targetCompletionDate: "2099-12-31" })).status).toBe(200);
     const future = await stats();
     expect(future.overduePlanList.some((p: any) => p.id === alexPlan)).toBe(false);
-    await patch(alexPlan, { targetCompletionDate: "" });
-    const none = await stats();
-    expect(none.overduePlanList.some((p: any) => p.id === alexPlan)).toBe(false);
   });
 
   it("is for administrators and HR only", async () => {
