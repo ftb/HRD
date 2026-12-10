@@ -1,5 +1,6 @@
 import { expect, Page, test } from "@playwright/test";
 import { PASSWORD, USERS } from "../api/helpers";
+import { createDraftPlan, deletePlan } from "./plan-fixture";
 
 // Everything clickable shows the pointer cursor; disabled controls show "not-allowed".
 // Tailwind 4 leaves buttons on the default arrow, so a base rule in globals.css provides it.
@@ -56,7 +57,7 @@ test("HR: every control on every section has the right cursor", async ({ page })
 test("HR: plan detail modal (all tabs) and create-plan modal", async ({ page }) => {
   await signIn(page, USERS.hr);
   await page.locator("h3").first().click();
-  await page.locator("button[title*='toggle'], button[title*='Only the']").first().waitFor();
+  await page.getByTestId("employee-sign").waitFor();
   expect(await wrongCursors(page), "plan modal").toEqual([]);
   const tabs = page.locator("button", { hasText: /\(\d+\)$/ });
   for (let i = 0; i < (await tabs.count()); i++) {
@@ -66,17 +67,28 @@ test("HR: plan detail modal (all tabs) and create-plan modal", async ({ page }) 
 });
 
 test("employee: disabled plan controls show not-allowed, enabled ones the pointer", async ({ page }) => {
-  await signIn(page, USERS.alex);
-  await page.locator("h3").first().click();
-  await page.locator("button[title*='toggle'], button[title*='Only the']").first().waitFor();
-  expect(await wrongCursors(page)).toEqual([]);
+  // on a plan with the signatures still to give, plus the signed seed plan whose buttons are locked
+  const id = await createDraftPlan(page, "Cursor e2e plan");
+  try {
+    await signIn(page, USERS.alex);
+    await page.getByRole("heading", { name: "Cursor e2e plan", level: 3 }).click();
+    await page.getByTestId("employee-sign").waitFor();
+    expect(await wrongCursors(page)).toEqual([]);
 
-  const cursor = (loc: ReturnType<Page["locator"]>) => loc.evaluate((e) => getComputedStyle(e).cursor);
-  const managerSign = page.locator("button[title*='anager approval'], button[title*='sign as manager']").first();
-  const employeeSign = page.locator("button[title*='mployee signoff'], button[title*='sign as employee']").first();
-  expect(await cursor(managerSign)).toBe("not-allowed"); // an employee cannot sign as the manager
-  expect(await cursor(employeeSign)).toBe("pointer");
-  expect(await cursor(page.locator("select").last())).toBe("not-allowed"); // plan status
+    const cursor = (loc: ReturnType<Page["locator"]>) => loc.evaluate((e) => getComputedStyle(e).cursor);
+    expect(await cursor(page.getByTestId("manager-sign"))).toBe("not-allowed"); // an employee cannot sign as the manager
+    expect(await cursor(page.getByTestId("employee-sign"))).toBe("pointer");
+    expect(await cursor(page.locator("select").last())).toBe("not-allowed"); // plan status
+
+    // a signature already given is locked
+    await page.goto("/");
+    await page.getByRole("heading", { level: 3 }).filter({ hasNotText: "Cursor e2e plan" }).first().click();
+    await page.getByTestId("employee-sign").waitFor();
+    await expect(page.getByTestId("employee-sign")).toBeDisabled();
+    expect(await cursor(page.getByTestId("employee-sign"))).toBe("not-allowed");
+  } finally {
+    await deletePlan(page, id);
+  }
 });
 
 test("header and profile page: logo and name are links with the pointer cursor", async ({ page }) => {

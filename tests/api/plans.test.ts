@@ -310,17 +310,59 @@ describe("a new plan starts when the employee and the manager have signed", () =
     }
   });
 
-  it("does not start while a signature is withdrawn, and keeps running once started", async () => {
+  it("a given signature is final: nobody can withdraw it, and it keeps its date", async () => {
+    const id = await create();
+    try {
+      const before = Date.now();
+      expect((await alex.patch(`/api/plans/${id}`, { employeeSignoff: true })).status).toBe(200);
+      const first = (await admin.get(`/api/plans/${id}`)).body;
+      expect(first.employeeSignoff).toBe(true);
+      expect(first.employeeSignedAt).toBeGreaterThanOrEqual(before);
+      expect(first.employeeSignedAt).toBeLessThanOrEqual(Date.now());
+      expect(first.managerSignedAt).toBeNull();
+
+      // withdrawing is refused for everyone, HR and administrators included
+      for (const who of [alex, hr, admin]) {
+        expect((await who.patch(`/api/plans/${id}`, { employeeSignoff: false })).status).toBe(409);
+      }
+      // a person without the right still gets 403, not 409
+      expect((await sarah.patch(`/api/plans/${id}`, { employeeSignoff: false })).status).toBe(403);
+      // signing again changes nothing, the date included
+      expect((await hr.patch(`/api/plans/${id}`, { employeeSignoff: true })).status).toBe(200);
+      const again = (await admin.get(`/api/plans/${id}`)).body;
+      expect(again.employeeSignoff).toBe(true);
+      expect(again.employeeSignedAt).toBe(first.employeeSignedAt);
+      expect(again.status).toBe("draft");
+
+      // the second signature gets its own date and starts the plan; both stay final
+      expect((await sarah.patch(`/api/plans/${id}`, { managerSignoff: true })).status).toBe(200);
+      const started = (await admin.get(`/api/plans/${id}`)).body;
+      expect(started.status).toBe("in_progress");
+      expect(started.managerSignedAt).toBeGreaterThanOrEqual(first.employeeSignedAt);
+      expect((await sarah.patch(`/api/plans/${id}`, { managerSignoff: false })).status).toBe(409);
+      expect((await alex.patch(`/api/plans/${id}`, { employeeSignoff: false })).status).toBe(409);
+      const list = (await alex.get<any[]>("/api/plans")).body.find((p) => p.id === id);
+      expect(list.employeeSignedAt).toBe(first.employeeSignedAt);
+    } finally {
+      await hr.delete(`/api/plans/${id}`);
+    }
+  });
+
+  it("an HR director can still edit a plan that is already running", async () => {
     const id = await create();
     try {
       await alex.patch(`/api/plans/${id}`, { employeeSignoff: true });
-      await alex.patch(`/api/plans/${id}`, { employeeSignoff: false });
       await sarah.patch(`/api/plans/${id}`, { managerSignoff: true });
-      expect(await status(id)).toBe("draft");
-      await alex.patch(`/api/plans/${id}`, { employeeSignoff: true });
       expect(await status(id)).toBe("in_progress");
-      await alex.patch(`/api/plans/${id}`, { employeeSignoff: false });
-      expect(await status(id)).toBe("in_progress");
+      expect((await hr.patch(`/api/plans/${id}`, { title: "Edited while running", budgetAllocated: 4200, careerVision: "New vision" })).status).toBe(200);
+      const goal = await hr.post(`/api/plans/${id}/goals`, { title: "Added while running" });
+      expect(goal.status).toBe(201);
+      const plan = (await admin.get(`/api/plans/${id}`)).body;
+      expect(plan.title).toBe("Edited while running");
+      expect(plan.budgetAllocated).toBe(4200);
+      expect(plan.goals.map((g: any) => g.title)).toContain("Added while running");
+      expect(plan.employeeSignoff && plan.managerSignoff).toBe(true);
+      expect(plan.status).toBe("in_progress");
     } finally {
       await hr.delete(`/api/plans/${id}`);
     }

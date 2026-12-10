@@ -57,6 +57,9 @@ export interface TranslationDictionary {
   managerSignoff: string;
   employeeSignoff: string;
   signed: string;
+  signedOn: string;
+  signaturesFinal: string;
+  confirmSignature: string;
   pending: string;
   draftStartsOnSignatures: string;
   noPlansFound: string;
@@ -299,6 +302,9 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     managerSignoff: "Mgr Sign-off",
     employeeSignoff: "Emp Sign-off",
     signed: "Signed",
+    signedOn: "Signed on",
+    signaturesFinal: "Signatures are final: once given, a signature cannot be withdrawn.",
+    confirmSignature: "Confirm the signature? Once given it cannot be withdrawn.",
     pending: "Pending",
     draftStartsOnSignatures: "This plan is a draft: it starts as soon as the employee and the manager have both signed.",
     noPlansFound: "No development plans found",
@@ -531,6 +537,9 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     managerSignoff: "Aprobación Manager",
     employeeSignoff: "Aprobación Empleado",
     signed: "Firmado",
+    signedOn: "Firmado el",
+    signaturesFinal: "Las firmas son definitivas: una vez puesta, no se puede retirar.",
+    confirmSignature: "¿Confirmar la firma? Una vez puesta no se puede retirar.",
     pending: "Pendiente",
     draftStartsOnSignatures: "Este plan es un borrador: empieza en cuanto el empleado y el manager lo hayan firmado.",
     noPlansFound: "No se encontraron planes de desarrollo",
@@ -763,6 +772,9 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     managerSignoff: "Validation Manager",
     employeeSignoff: "Signature Collaborateur",
     signed: "Validé",
+    signedOn: "Validé le",
+    signaturesFinal: "Les signatures sont définitives : une fois apposée, une signature ne peut pas être retirée.",
+    confirmSignature: "Confirmer la signature ? Une fois apposée, elle ne peut pas être retirée.",
     pending: "En Attente",
     draftStartsOnSignatures: "Ce plan est un brouillon : il démarre dès que l'employé et le manager l'ont tous deux signé.",
     noPlansFound: "Aucun plan de développement trouvé",
@@ -995,6 +1007,9 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     managerSignoff: "Manager-Freigabe",
     employeeSignoff: "Mitarbeiter-Bestätigung",
     signed: "Freigegeben",
+    signedOn: "Freigegeben am",
+    signaturesFinal: "Unterschriften sind endgültig: Eine erteilte Unterschrift kann nicht zurückgezogen werden.",
+    confirmSignature: "Unterschrift bestätigen? Sie kann danach nicht zurückgezogen werden.",
     pending: "Ausstehend",
     draftStartsOnSignatures: "Dieser Plan ist ein Entwurf: Er startet, sobald Mitarbeiter und Manager unterschrieben haben.",
     noPlansFound: "Keine Entwicklungspläne gefunden",
@@ -1227,6 +1242,9 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     managerSignoff: "Approvazione Manager",
     employeeSignoff: "Firma Dipendente",
     signed: "Firmato",
+    signedOn: "Firmato il",
+    signaturesFinal: "Le firme sono definitive: una volta messa, una firma non si può togliere.",
+    confirmSignature: "Confermi la firma? Una volta messa non si può togliere.",
     pending: "In Sospeso",
     draftStartsOnSignatures: "Questo piano è una bozza: parte non appena dipendente e manager lo hanno firmato.",
     noPlansFound: "Nessun piano di sviluppo trovato",

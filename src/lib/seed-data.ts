@@ -68,6 +68,9 @@ export const SEED_WIPE_TABLES = [
   "sso_identities",
 ] as const;
 
+/** Demo data: a signature given `days` after the plan's start date, at 09:00 UTC. */
+const signedOn = (date: string, days: number) => Date.parse(`${date}T09:00:00Z`) + days * 86_400_000;
+
 async function runSeed() {
   // Demo accounts share one password, stored hashed like any other.
   // In production it must be chosen explicitly; the well-known development default is never used there.
@@ -1083,7 +1086,9 @@ async function runSeed() {
         startDate: "2026-01-10",
         targetCompletionDate: "2026-06-30",
         managerSignoff: true,
+        managerSignedAt: signedOn("2026-01-10", 1),
         employeeSignoff: true,
+        employeeSignedAt: signedOn("2026-01-10", 0),
       },
       {
         employeeId: priya.id,
@@ -1103,7 +1108,9 @@ async function runSeed() {
         startDate: "2026-01-05",
         targetCompletionDate: "2026-12-15",
         managerSignoff: true,
+        managerSignedAt: signedOn("2026-01-05", 1),
         employeeSignoff: true,
+        employeeSignedAt: signedOn("2026-01-05", 0),
       },
       {
         employeeId: elena.id,
@@ -1123,7 +1130,9 @@ async function runSeed() {
         startDate: "2026-01-15",
         targetCompletionDate: "2026-09-30",
         managerSignoff: true,
+        managerSignedAt: signedOn("2026-01-15", 1),
         employeeSignoff: true,
+        employeeSignedAt: signedOn("2026-01-15", 0),
       },
       {
         employeeId: david.id,
@@ -1143,6 +1152,7 @@ async function runSeed() {
         startDate: "2026-01-01",
         targetCompletionDate: "2026-06-15",
         managerSignoff: true,
+        managerSignedAt: signedOn("2026-01-01", 1),
         employeeSignoff: false,
       },
       {
@@ -1163,7 +1173,9 @@ async function runSeed() {
         startDate: "2026-02-01",
         targetCompletionDate: "2026-08-30",
         managerSignoff: true,
+        managerSignedAt: signedOn("2026-02-01", 1),
         employeeSignoff: true,
+        employeeSignedAt: signedOn("2026-02-01", 0),
       },
       {
         employeeId: jordan?.id ?? alex.id,

@@ -3,6 +3,7 @@
 import React from "react";
 import { DevelopmentPlan } from "@/types";
 import { useApp } from "@/context/AppContext";
+import { formatSignedDate } from "@/lib/dates";
 import {
   Calendar,
   CheckCircle2,
@@ -22,7 +23,7 @@ interface PlanCardProps {
 }
 
 export function PlanCard({ plan, onSelect }: PlanCardProps) {
-  const { t } = useApp();
+  const { t, locale } = useApp();
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -173,23 +174,23 @@ export function PlanCard({ plan, onSelect }: PlanCardProps) {
       </div>
 
       {/* Footer bar with sign-off statuses & Action button */}
-      <div className="bg-slate-50/80 px-5 py-3 border-t border-slate-100 flex items-center justify-between text-xs">
-        <div className="flex items-center gap-3">
+      <div className="bg-slate-50/80 px-5 py-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-y-2 text-xs">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span
             className={`flex items-center gap-1 font-medium ${
               plan.managerSignoff ? "text-emerald-700 dark:text-emerald-300" : "text-slate-400"
             }`}
-            title={plan.managerSignoff ? "Manager Signed Off" : "Manager Sign-off Pending"}
+            title={plan.managerSignoff ? `${t.signedOn} ${formatSignedDate(plan.managerSignedAt, locale)}`.trim() : "Manager Sign-off Pending"}
           >
-            <FileCheck className="w-3.5 h-3.5" /> {t.managerSignoff}: {plan.managerSignoff ? t.signed : t.pending}
+            <FileCheck className="w-3.5 h-3.5" /> {t.managerSignoff}: {plan.managerSignoff ? `${t.signed}${plan.managerSignedAt ? ` ${formatSignedDate(plan.managerSignedAt, locale, true)}` : ""}` : t.pending}
           </span>
           <span
             className={`flex items-center gap-1 font-medium ${
               plan.employeeSignoff ? "text-emerald-700 dark:text-emerald-300" : "text-slate-400"
             }`}
-            title={plan.employeeSignoff ? "Employee Acknowledged" : "Employee Sign-off Pending"}
+            title={plan.employeeSignoff ? `${t.signedOn} ${formatSignedDate(plan.employeeSignedAt, locale)}`.trim() : "Employee Sign-off Pending"}
           >
-            <CheckCircle2 className="w-3.5 h-3.5" /> {t.employeeSignoff}: {plan.employeeSignoff ? t.signed : t.pending}
+            <CheckCircle2 className="w-3.5 h-3.5" /> {t.employeeSignoff}: {plan.employeeSignoff ? `${t.signed}${plan.employeeSignedAt ? ` ${formatSignedDate(plan.employeeSignedAt, locale, true)}` : ""}` : t.pending}
           </span>
         </div>
 

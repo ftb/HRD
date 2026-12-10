@@ -53,7 +53,7 @@ Un manager sul **proprio** piano agisce come employee (non firma come manager di
 
 Se nella richiesta c'è anche un solo campo non consentito, l'intera richiesta è respinta con 403 e nulla viene scritto. I campi sconosciuti vengono ignorati.
 
-Le due firme fanno partire il piano: da `draft`, quando entrambe sono presenti, `PATCH /api/plans/{id}` imposta da solo `status: in_progress` (a meno che la stessa richiesta non specifichi lo stato). Nessun permesso aggiuntivo: chi firma ha già `canSignAsEmployee` o `canSignAsManager`.
+Le due firme fanno partire il piano: da `draft`, quando entrambe sono presenti, `PATCH /api/plans/{id}` imposta da solo `status: in_progress` (a meno che la stessa richiesta non specifichi lo stato). Nessun permesso aggiuntivo: chi firma ha già `canSignAsEmployee` o `canSignAsManager`. Le firme sono definitive: ritirarne una risponde 409 a tutti, HR e amministratori compresi (dopo il controllo dei permessi, quindi chi non può firmare riceve 403). Ogni firma registra la propria data; HR e amministratori possono modificare un piano in corso in ogni campo (`canEditPlan`).
 
 Sugli obiettivi (`PATCH /api/goals/{id}`): `status` richiede `canUpdateProgress` e deve essere uno di `not_started`, `in_progress`, `completed` (altrimenti 400); ogni altro campo richiede `canEditPlan`.
 
