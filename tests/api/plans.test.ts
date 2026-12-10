@@ -240,6 +240,7 @@ describe.each([
       employeeId: david,
       title: "Created by test",
       targetRole: "Lead",
+      targetCompletionDate: "2027-06-30",
       goals: [{ title: "Goal A" }, { title: "Goal B" }],
     });
     expect(created.status).toBe(201);
@@ -277,6 +278,7 @@ describe("a new plan starts when the employee and the manager have signed", () =
       employeeId: await employeeIdByEmail(admin, USERS.alex),
       title: "Workflow test",
       targetRole: "Lead",
+      targetCompletionDate: "2027-06-30",
     });
     expect(res.status).toBe(201);
     return res.body.id as number;
@@ -376,5 +378,50 @@ describe("a new plan starts when the employee and the manager have signed", () =
     } finally {
       await hr.delete(`/api/plans/${id}`);
     }
+  });
+});
+
+describe("a plan always has a planned end date", () => {
+  const base = async () => ({ employeeId: await employeeIdByEmail(admin, USERS.david), title: "Dates test", targetRole: "Lead" });
+
+  it("cannot be created without it, with an invalid one, or ending before it starts", async () => {
+    for (const bad of [undefined, "", "soon", "2026-02-30"]) {
+      const res = await hr.post("/api/plans", { ...(await base()), targetCompletionDate: bad });
+      expect(res.status).toBe(400);
+      expect(res.body.code).toMatch(/^end_/);
+    }
+    const before = await hr.post("/api/plans", { ...(await base()), startDate: "2027-06-01", targetCompletionDate: "2027-05-31" });
+    expect(before.status).toBe(400);
+    expect(before.body.code).toBe("end_before_start");
+  });
+
+  it("is stored as given and shows in the plan", async () => {
+    const created = await hr.post("/api/plans", { ...(await base()), startDate: "2027-01-01", targetCompletionDate: "2027-06-30" });
+    expect(created.status).toBe(201);
+    try {
+      const plan = (await hr.get(`/api/plans/${created.body.id}`)).body;
+      expect(plan).toMatchObject({ startDate: "2027-01-01", targetCompletionDate: "2027-06-30" });
+    } finally {
+      await hr.delete(`/api/plans/${created.body.id}`);
+    }
+  });
+
+  it("cannot lose it on edit, and the dates stay in order", async () => {
+    const created = await hr.post("/api/plans", { ...(await base()), startDate: "2027-01-01", targetCompletionDate: "2027-06-30" });
+    const url = `/api/plans/${created.body.id}`;
+    try {
+      for (const bad of ["", null, "soon"]) expect((await hr.patch(url, { targetCompletionDate: bad })).status).toBe(400);
+      expect((await hr.patch(url, { targetCompletionDate: "2026-12-31" })).body.code).toBe("end_before_start");
+      expect((await hr.patch(url, { startDate: "2027-07-01" })).body.code).toBe("end_before_start");
+      expect((await hr.patch(url, { title: "Renamed" })).status).toBe(200); // other fields are not affected
+      expect((await hr.patch(url, { targetCompletionDate: "2027-09-30" })).status).toBe(200);
+      expect((await hr.get(url)).body.targetCompletionDate).toBe("2027-09-30");
+    } finally {
+      await hr.delete(url);
+    }
+  });
+
+  it("is still the HR/administrator who sets it: others get 403 before any check", async () => {
+    expect((await alex.patch(`/api/plans/${alexPlan}`, { targetCompletionDate: "" })).status).toBe(403);
   });
 });

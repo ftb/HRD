@@ -18,7 +18,7 @@ test("the employee signs once, the date is shown and the signature cannot be tak
   await login(page, USERS.hr);
   const employees = (await (await page.request.get("/api/employees")).json()) as { id: number; email: string }[];
   const alexId = employees.find((e) => e.email === USERS.alex)!.id;
-  const created = await page.request.post("/api/plans", { data: { employeeId: alexId, title: "Signature e2e", targetRole: "Lead" } });
+  const created = await page.request.post("/api/plans", { data: { employeeId: alexId, title: "Signature e2e", targetRole: "Lead", targetCompletionDate: "2027-06-30" } });
   expect(created.status()).toBe(201);
   const planId = (await created.json()).id as number;
 

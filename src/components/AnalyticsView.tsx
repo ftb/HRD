@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { AnalyticsData } from "@/types";
 import { useApp } from "@/context/AppContext";
+import { formatPlanDate } from "@/lib/dates";
 import {
   BarChart3,
   TrendingUp,
@@ -21,7 +22,7 @@ import {
 } from "lucide-react";
 
 export function AnalyticsView() {
-  const { t } = useApp();
+  const { t, locale } = useApp();
   const [data, setData] = useState<AnalyticsData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -80,6 +81,9 @@ export function AnalyticsView() {
     totalBudgetSpent,
     avgCompletion,
     frameworkStats,
+    draftPlans,
+    overduePlans,
+    overduePlanList,
     departmentBreakdown,
     skillGaps,
     recentReviews,
@@ -181,6 +185,60 @@ export function AnalyticsView() {
             Average Gap: {skillGaps[0]?.gap || 1.8} points on 1-5 scale
           </div>
           <p className="text-[11px] text-slate-400 mt-1">Identified across evaluated departments</p>
+        </div>
+      </div>
+
+      {/* Draft plans and plans behind schedule */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div data-testid="stat-draft-plans" className="self-start bg-white dark:bg-gray-800 p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <div className="flex items-center justify-between text-slate-500 mb-2">
+            <span className="text-xs font-semibold tracking-wider uppercase">{t.draftPlans}</span>
+            <div className="p-2 bg-slate-100 dark:bg-slate-500/10 text-slate-600 dark:text-slate-300 rounded-xl">
+              <Layers className="w-5 h-5" />
+            </div>
+          </div>
+          <div data-testid="stat-draft-count" className="text-2xl font-black text-slate-900">{draftPlans ?? 0}</div>
+          <p className="text-xs text-slate-500 mt-1">{t.draftPlansHint}</p>
+        </div>
+
+        <div data-testid="stat-overdue-plans" className="lg:col-span-2 bg-white dark:bg-gray-800 p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <div className="flex items-center justify-between text-slate-500 mb-2">
+            <span className="text-xs font-semibold tracking-wider uppercase">{t.overduePlans}</span>
+            <div className="p-2 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 rounded-xl">
+              <AlertTriangle className="w-5 h-5" />
+            </div>
+          </div>
+          <div className="flex items-baseline gap-3 flex-wrap">
+            <div data-testid="stat-overdue-count" className="text-2xl font-black text-slate-900">{overduePlans ?? 0}</div>
+            <p className="text-xs text-slate-500">{t.overduePlansHint}</p>
+          </div>
+          {(overduePlanList?.length ?? 0) === 0 ? (
+            <p className="text-xs text-slate-400 mt-3">{t.overdueNone}</p>
+          ) : (
+            <ul data-testid="stat-overdue-list" className="mt-3 divide-y divide-slate-100 dark:divide-gray-700">
+              {overduePlanList.map((p) => (
+                <li
+                  key={p.id}
+                  className="py-2.5 grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_9.5rem_10.5rem] items-center gap-x-4 gap-y-1 text-xs"
+                >
+                  <div className="min-w-0 col-span-2 sm:col-span-1">
+                    <div className="font-semibold text-slate-900 truncate">
+                      {p.employeeName} <span className="font-normal tabular-nums text-slate-400">· {p.completionPercentage}%</span>
+                    </div>
+                    <div className="text-slate-500 truncate">
+                      {p.title}{p.departmentName ? ` · ${p.departmentName}` : ""}
+                    </div>
+                  </div>
+                  <div data-testid="stat-overdue-days" className="sm:text-right font-bold tabular-nums text-rose-600 dark:text-rose-400">
+                    {t.overdueDaysLate.replace("{n}", String(p.daysLate))}
+                  </div>
+                  <div className="text-right tabular-nums whitespace-nowrap text-slate-500">
+                    {t.overdueDue.replace("{date}", formatPlanDate(p.targetCompletionDate, locale))}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
 

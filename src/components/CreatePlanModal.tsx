@@ -37,6 +37,8 @@ export function CreatePlanModal({
   const [title, setTitle] = useState<string>("2026 Technical Lead & Cloud Architecture Trajectory");
   const [targetRole, setTargetRole] = useState<string>("Technical Lead / Staff Engineer");
   const [period, setPeriod] = useState<string>("H1 2026");
+  const [startDate, setStartDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
+  const [targetCompletionDate, setTargetCompletionDate] = useState<string>("");
   const [priority, setPriority] = useState<"low" | "medium" | "high">("high");
   const [careerVision, setCareerVision] = useState<string>(
     PLAN_TEMPLATES[0].careerVision
@@ -91,6 +93,11 @@ export function CreatePlanModal({
       return;
     }
 
+    if (!startDate || !targetCompletionDate || targetCompletionDate < startDate) {
+      setError(t.planEndRequiredError);
+      return;
+    }
+
     try {
       setIsSubmitting(true);
       setError(null);
@@ -110,6 +117,8 @@ export function CreatePlanModal({
         title,
         targetRole,
         period,
+        startDate,
+        targetCompletionDate,
         priority,
         careerVision,
         strengths,
@@ -257,6 +266,33 @@ export function CreatePlanModal({
             </div>
 
             <div>
+              <label htmlFor="plan-start-date" className="block font-medium text-slate-700 mb-1">{t.planStartDate} *</label>
+              <input
+                id="plan-start-date"
+                data-testid="plan-start-date"
+                type="date"
+                required
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="plan-end-date" className="block font-medium text-slate-700 mb-1">{t.planEndDate} *</label>
+              <input
+                id="plan-end-date"
+                data-testid="plan-end-date"
+                type="date"
+                required
+                min={startDate || undefined}
+                value={targetCompletionDate}
+                onChange={(e) => setTargetCompletionDate(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              />
+            </div>
+
+            <div>
               <label className="block font-medium text-slate-700 mb-1">Strategic Priority</label>
               <select
                 value={priority}
@@ -367,6 +403,7 @@ export function CreatePlanModal({
             </button>
             <button
               type="submit"
+              data-testid="create-plan-submit"
               disabled={isSubmitting}
               className="px-5 py-2 rounded-xl bg-indigo-600 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 shadow-xs hover:shadow transition cursor-pointer"
             >

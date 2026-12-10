@@ -35,7 +35,7 @@ interface PlanDetailModalProps {
 }
 
 import { useApp } from "@/context/AppContext";
-import { formatSignedDate } from "@/lib/dates";
+import { formatPlanDate, formatSignedDate } from "@/lib/dates";
 
 async function requestPlan(planId: number) {
   const res = await fetch(`/api/plans/${planId}`);
@@ -85,6 +85,8 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
     areasForGrowth: "",
     targetRole: "",
     period: "",
+    startDate: "",
+    targetCompletionDate: "",
     budgetAllocated: 2000,
   });
 
@@ -108,6 +110,8 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
       areasForGrowth: data.areasForGrowth || "",
       targetRole: data.targetRole || "",
       period: data.period || "",
+      startDate: data.startDate || "",
+      targetCompletionDate: data.targetCompletionDate || "",
       budgetAllocated: data.budgetAllocated || 2000,
     });
     // Pre-fill reviewer name if mentor is known
@@ -334,6 +338,11 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                   {plan?.departmentName || "Department"}
                 </span>
                 <span className="text-xs text-slate-400">Period: {plan?.period}</span>
+                {plan?.targetCompletionDate && (
+                  <span data-testid="plan-end-shown" className="text-xs text-slate-400">
+                    {t.planEndsOn}: {formatPlanDate(plan.targetCompletionDate, locale)}
+                  </span>
+                )}
               </div>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
                 {plan?.title || "Development Plan"}
@@ -518,6 +527,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
               <button
                 type="button"
                 onClick={() => setActiveTab("vision")}
+                data-testid="tab-vision"
                 className={`py-3 flex items-center gap-2 border-b-2 transition ${
                   activeTab === "vision"
                     ? "border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold"
@@ -1192,6 +1202,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                       <button
                         type="button"
                         onClick={() => setIsEditingVision(true)}
+                        data-testid="edit-vision"
                         className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 border border-indigo-200 dark:border-indigo-400/30 transition cursor-pointer"
                       >
                         Edit Strategic Vision
@@ -1283,6 +1294,32 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                           />
                         </div>
 
+                        <div>
+                          <label htmlFor="vision-start-date" className="block font-medium text-slate-700 mb-1">{t.planStartDate}</label>
+                          <input
+                            id="vision-start-date"
+                            data-testid="plan-start-date"
+                            type="date"
+                            value={visionForm.startDate}
+                            onChange={(e) => setVisionForm({ ...visionForm, startDate: e.target.value })}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900"
+                          />
+                        </div>
+
+                        <div>
+                          <label htmlFor="vision-end-date" className="block font-medium text-slate-700 mb-1">{t.planEndDate} *</label>
+                          <input
+                            id="vision-end-date"
+                            data-testid="plan-end-date"
+                            type="date"
+                            required
+                            min={visionForm.startDate || undefined}
+                            value={visionForm.targetCompletionDate}
+                            onChange={(e) => setVisionForm({ ...visionForm, targetCompletionDate: e.target.value })}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900"
+                          />
+                        </div>
+
                         <div className="sm:col-span-2">
                           <label className="block font-medium text-slate-700 mb-1">Career Vision</label>
                           <textarea
@@ -1335,6 +1372,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                         <button
                           type="submit"
                           disabled={isSubmitting}
+                          data-testid="save-vision"
                           className="px-4 py-1.5 rounded-lg bg-indigo-600 text-xs font-semibold text-white hover:bg-indigo-700"
                         >
                           {isSubmitting ? "Saving..." : "Save Changes"}

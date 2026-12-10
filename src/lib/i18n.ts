@@ -61,6 +61,17 @@ export interface TranslationDictionary {
   signaturesFinal: string;
   confirmSignature: string;
   pending: string;
+  overduePlans: string;
+  overduePlansHint: string;
+  overdueNone: string;
+  overdueDaysLate: string;
+  overdueDue: string;
+  draftPlans: string;
+  draftPlansHint: string;
+  planStartDate: string;
+  planEndDate: string;
+  planEndRequiredError: string;
+  planEndsOn: string;
   excelExport: string;
   excelImport: string;
   excelDialogCompetencies: string;
@@ -339,6 +350,17 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     signaturesFinal: "Signatures are final: once given, a signature cannot be withdrawn.",
     confirmSignature: "Confirm the signature? Once given it cannot be withdrawn.",
     pending: "Pending",
+    overduePlans: "Plans Behind Schedule",
+    overduePlansHint: "Running plans past their planned end date",
+    overdueNone: "No plan is behind schedule.",
+    overdueDaysLate: "{n} days late",
+    overdueDue: "due {date}",
+    draftPlans: "Draft Plans",
+    draftPlansHint: "Waiting for the employee and manager signatures",
+    planStartDate: "Start date",
+    planEndDate: "Planned end date",
+    planEndRequiredError: "The planned end date is required and cannot be before the start date.",
+    planEndsOn: "Ends",
     excelExport: "Export to Excel",
     excelImport: "Import from Excel",
     excelDialogCompetencies: "Import competencies from Excel",
@@ -607,6 +629,17 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     signaturesFinal: "Las firmas son definitivas: una vez puesta, no se puede retirar.",
     confirmSignature: "¿Confirmar la firma? Una vez puesta no se puede retirar.",
     pending: "Pendiente",
+    overduePlans: "Planes con Retraso",
+    overduePlansHint: "Planes en curso con la fecha de fin prevista superada",
+    overdueNone: "Ningún plan va con retraso.",
+    overdueDaysLate: "{n} días de retraso",
+    overdueDue: "previsto {date}",
+    draftPlans: "Planes en Borrador",
+    draftPlansHint: "A la espera de las firmas del empleado y del responsable",
+    planStartDate: "Fecha de inicio",
+    planEndDate: "Fecha de fin prevista",
+    planEndRequiredError: "La fecha de fin prevista es obligatoria y no puede ser anterior a la de inicio.",
+    planEndsOn: "Fin",
     excelExport: "Exportar a Excel",
     excelImport: "Importar desde Excel",
     excelDialogCompetencies: "Importar competencias desde Excel",
@@ -875,6 +908,17 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     signaturesFinal: "Les signatures sont définitives : une fois apposée, une signature ne peut pas être retirée.",
     confirmSignature: "Confirmer la signature ? Une fois apposée, elle ne peut pas être retirée.",
     pending: "En Attente",
+    overduePlans: "Plans en Retard",
+    overduePlansHint: "Plans en cours dont la date de fin prévue est dépassée",
+    overdueNone: "Aucun plan n'est en retard.",
+    overdueDaysLate: "{n} jours de retard",
+    overdueDue: "prévu le {date}",
+    draftPlans: "Plans en Brouillon",
+    draftPlansHint: "En attente des signatures du collaborateur et du manager",
+    planStartDate: "Date de début",
+    planEndDate: "Date de fin prévue",
+    planEndRequiredError: "La date de fin prévue est obligatoire et ne peut pas précéder la date de début.",
+    planEndsOn: "Fin",
     excelExport: "Exporter vers Excel",
     excelImport: "Importer depuis Excel",
     excelDialogCompetencies: "Importer des compétences depuis Excel",
@@ -1143,6 +1187,17 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     signaturesFinal: "Unterschriften sind endgültig: Eine erteilte Unterschrift kann nicht zurückgezogen werden.",
     confirmSignature: "Unterschrift bestätigen? Sie kann danach nicht zurückgezogen werden.",
     pending: "Ausstehend",
+    overduePlans: "Verspätete Pläne",
+    overduePlansHint: "Laufende Pläne nach dem geplanten Enddatum",
+    overdueNone: "Kein Plan ist im Verzug.",
+    overdueDaysLate: "{n} Tage Verzug",
+    overdueDue: "geplant bis {date}",
+    draftPlans: "Pläne im Entwurf",
+    draftPlansHint: "Warten auf die Unterschriften von Mitarbeiter und Führungskraft",
+    planStartDate: "Startdatum",
+    planEndDate: "Geplantes Enddatum",
+    planEndRequiredError: "Das geplante Enddatum ist erforderlich und darf nicht vor dem Startdatum liegen.",
+    planEndsOn: "Ende",
     excelExport: "Nach Excel exportieren",
     excelImport: "Aus Excel importieren",
     excelDialogCompetencies: "Kompetenzen aus Excel importieren",
@@ -1411,6 +1466,17 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     signaturesFinal: "Le firme sono definitive: una volta messa, una firma non si può togliere.",
     confirmSignature: "Confermi la firma? Una volta messa non si può togliere.",
     pending: "In Sospeso",
+    overduePlans: "Piani in Ritardo",
+    overduePlansHint: "Piani in corso oltre la data di fine prevista",
+    overdueNone: "Nessun piano è in ritardo.",
+    overdueDaysLate: "{n} giorni di ritardo",
+    overdueDue: "previsto il {date}",
+    draftPlans: "Piani in Bozza",
+    draftPlansHint: "In attesa delle firme di dipendente e responsabile",
+    planStartDate: "Data di inizio",
+    planEndDate: "Data di fine prevista",
+    planEndRequiredError: "La data di fine prevista è obbligatoria e non può precedere la data di inizio.",
+    planEndsOn: "Fine",
     excelExport: "Esporta in Excel",
     excelImport: "Importa da Excel",
     excelDialogCompetencies: "Importa competenze da Excel",
