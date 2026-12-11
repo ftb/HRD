@@ -1,5 +1,6 @@
 import { logger } from "@/lib/logger";
 import { PLAN_DATES_MESSAGES, planDatesProblem } from "@/lib/plan-dates";
+import { GOAL_PROBLEM_MESSAGES, checkBlueprintGoals } from "@/lib/self-learning";
 import { auditFromRequest, recordAudit } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
@@ -172,6 +173,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: PLAN_DATES_MESSAGES[datesProblem], code: datesProblem }, { status: 400 });
     }
 
+    // Starter goals (from a plan model): category and self-learning resource are checked before anything is created.
+    const checkedGoals = checkBlueprintGoals(goals);
+    if ("problem" in checkedGoals) {
+      return NextResponse.json(
+        { error: GOAL_PROBLEM_MESSAGES[checkedGoals.problem], code: checkedGoals.problem, goalIndex: checkedGoals.index },
+        { status: 400 }
+      );
+    }
+
     const newPlan = await insertReturning(developmentPlans, {
         employeeId: parseInt(employeeId, 10),
         title,
@@ -194,11 +204,14 @@ export async function POST(req: NextRequest) {
         employeeSignoff: false,
       });
 
-    if (goals && Array.isArray(goals) && goals.length > 0) {
-      const goalsToInsert = goals.map((g: any) => ({
+    if (checkedGoals.goals.length > 0) {
+      const goalsToInsert = checkedGoals.goals.map((g: any) => ({
         planId: newPlan.id,
         title: g.title,
-        frameworkCategory: g.frameworkCategory || "experiential_70",
+        frameworkCategory: g.frameworkCategory,
+        resourceType: g.resourceType ?? null,
+        resourceCreator: g.resourceCreator ?? null,
+        resourceUrl: g.resourceUrl ?? null,
         description: g.description || "",
         targetDate: g.targetDate || null,
         status: g.status || "not_started",

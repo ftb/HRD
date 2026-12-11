@@ -6,6 +6,7 @@ import { updateReturning } from "@/db/helpers";
 import { careerBlueprints } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
+import { GOAL_PROBLEM_MESSAGES, checkBlueprintGoals } from "@/lib/self-learning";
 
 export async function PATCH(
   req: NextRequest,
@@ -46,10 +47,24 @@ export async function PATCH(
       }
     }
 
-    if (body.goals !== undefined) {
-      updateData.goalsJson = typeof body.goals === "string" ? body.goals : JSON.stringify(body.goals);
-    } else if (body.goalsJson !== undefined) {
-      updateData.goalsJson = body.goalsJson;
+    const sentGoals = body.goals !== undefined ? body.goals : body.goalsJson;
+    if (sentGoals !== undefined) {
+      let goalsList: unknown = sentGoals;
+      if (typeof sentGoals === "string") {
+        try {
+          goalsList = JSON.parse(sentGoals);
+        } catch {
+          return NextResponse.json({ error: "Goals must be a list.", code: "goals_invalid" }, { status: 400 });
+        }
+      }
+      const checkedGoals = checkBlueprintGoals(goalsList);
+      if ("problem" in checkedGoals) {
+        return NextResponse.json(
+          { error: GOAL_PROBLEM_MESSAGES[checkedGoals.problem], code: checkedGoals.problem, goalIndex: checkedGoals.index },
+          { status: 400 }
+        );
+      }
+      updateData.goalsJson = JSON.stringify(checkedGoals.goals);
     }
 
     const updated = await updateReturning(careerBlueprints, blueprintId, updateData);

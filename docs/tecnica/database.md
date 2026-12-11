@@ -26,7 +26,7 @@ Le tabelle `system_settings`, `training_courses`, `career_blueprints` e `target_
 | `competencies` | Quadro delle competenze | `name`, `category`, `description`, `benchmarks` |
 | `employee_competencies` | Valutazioni | `employee_id`, `competency_id`, `current_score` e `target_score` (1-5), `notes`, `last_assessed_date` |
 | `development_plans` | Piani di sviluppo | `employee_id`, `title`, `period`, `target_role`, `status`, `priority`, `career_vision`, `strengths`, `areas_for_growth`, `budget_allocated`, `budget_spent`, mentore, `completion_percentage`, date, `manager_signoff`, `employee_signoff`, `manager_signed_at`, `employee_signed_at` (epoch ms; null se la firma manca o è antecedente alla registrazione della data) |
-| `plan_goals` | Obiettivi del piano | `plan_id`, `title`, `framework_category`, `status`, `priority`, `success_criteria`, `evidence_notes`, `estimated_hours`, `cost`, `target_date` |
+| `plan_goals` | Obiettivi del piano | `plan_id`, `title`, `framework_category`, `status`, `priority`, `success_criteria`, `evidence_notes`, `estimated_hours`, `cost`, `target_date`, e per l'autoapprendimento `resource_type`, `resource_creator`, `resource_url` |
 | `plan_reviews` | Check-in e feedback | `plan_id`, `reviewer_name`, `reviewer_role`, `review_date`, `overall_rating`, `key_achievements`, `feedback`, `employee_reflections`, `next_milestones`, `status` |
 | `training_courses` | Catalogo formativo | `title`, `provider`, `category`, `framework_category`, `duration_hours`, `cost`, `level`, `skills_covered`, `certification_offered`, `url` |
 | `career_blueprints` | Modelli di piano per ruolo | `name`, `target_role`, `department_name`, `period`, testi, `budget_allocated`, `goals_json` |
@@ -48,7 +48,8 @@ Sono stringhe libere nel database; il codice usa questi valori.
 | `employees.status` | `active`, `on_leave` |
 | `development_plans.status` | `draft`, `in_progress`, `under_review`, `completed`, `needs_attention`. Un piano creato dall'API nasce `draft` e passa a `in_progress` quando `employee_signoff` e `manager_signoff` sono entrambi veri (solo se la richiesta non imposta già lo `status`). Il valore predefinito della colonna resta `in_progress`, usato dai dati di esempio. Le firme sono definitive: una volta vere non tornano false e le loro date (`*_signed_at`) non cambiano. Le firme già presenti prima della migrazione `0002` non hanno data. |
 | `development_plans.priority`, `plan_goals.priority` | `low`, `medium`, `high` |
-| `plan_goals.framework_category` | `experiential_70`, `social_20`, `formal_10` |
+| `plan_goals.framework_category` | `experiential_70`, `social_20`, `formal_10`, `self_learning` (autoapprendimento: fuori dalle percentuali 70-20-10) |
+| `plan_goals.resource_type` | solo per `self_learning`, facoltativo: `book`, `film`, `video`, `podcast`; `resource_creator` (autore, regista, canale; max 300 caratteri) e `resource_url` (link `http`/`https`, max 2000) sono facoltativi come il tipo. Per le altre categorie le tre colonne sono sempre nulle. Aggiunte dalla migrazione `0003`. Anche gli obiettivi nel JSON `career_blueprints.goals_json` possono essere `self_learning` con gli stessi tre campi facoltativi (`resourceType`, `resourceCreator`, `resourceUrl`); quando da un modello nasce un piano si copiano sull'obiettivo. |
 | `plan_goals.status` | `not_started`, `in_progress`, `completed` |
 | `plan_reviews.overall_rating` | `Exceeding Expectations`, `On Track`, `Needs Attention`, `Blocked` |
 

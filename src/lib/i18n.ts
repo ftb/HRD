@@ -72,6 +72,20 @@ export interface TranslationDictionary {
   planEndDate: string;
   planEndRequiredError: string;
   planEndsOn: string;
+  selfLearning: string;
+  selfLearningOption: string;
+  selfLearningHint: string;
+  selfLearningSummary: string;
+  resourceBook: string;
+  resourceFilm: string;
+  resourceVideo: string;
+  resourcePodcast: string;
+  resourceTypeLabel: string;
+  resourceCreatorLabel: string;
+  resourceUrlLabel: string;
+  resourceOpen: string;
+  resourceNone: string;
+  blueprintSelfLearningHint: string;
   languagesEnabledTitle: string;
   languagesEnabledHint: string;
   languageSelectable: string;
@@ -366,6 +380,20 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planEndDate: "Planned end date",
     planEndRequiredError: "The planned end date is required and cannot be before the start date.",
     planEndsOn: "Ends",
+    selfLearning: "Self-learning",
+    selfLearningOption: "Self-learning (book, film, video, podcast)",
+    selfLearningHint: "Books, films, videos and podcasts",
+    selfLearningSummary: "{total} initiatives, {done} completed",
+    resourceBook: "Book",
+    resourceFilm: "Film",
+    resourceVideo: "Video",
+    resourcePodcast: "Podcast",
+    resourceTypeLabel: "Type of resource",
+    resourceCreatorLabel: "Author / director / channel / host",
+    resourceUrlLabel: "Link (video, podcast, page)",
+    resourceOpen: "Open",
+    resourceNone: "Not specified",
+    blueprintSelfLearningHint: "Optional: the person or HR can fill in the details when the plan is used.",
     languagesEnabledTitle: "Languages people can choose",
     languagesEnabledHint: "Tick the languages that appear in the language selectors (sign-in page and profile). Click a card to make it the default language: it is always selectable. People whose language is switched off see the default language.",
     languageSelectable: "Selectable",
@@ -650,6 +678,20 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planEndDate: "Fecha de fin prevista",
     planEndRequiredError: "La fecha de fin prevista es obligatoria y no puede ser anterior a la de inicio.",
     planEndsOn: "Fin",
+    selfLearning: "Autoaprendizaje",
+    selfLearningOption: "Autoaprendizaje (libro, película, vídeo, pódcast)",
+    selfLearningHint: "Libros, películas, vídeos y pódcasts",
+    selfLearningSummary: "{total} iniciativas, {done} completadas",
+    resourceBook: "Libro",
+    resourceFilm: "Película",
+    resourceVideo: "Vídeo",
+    resourcePodcast: "Pódcast",
+    resourceTypeLabel: "Tipo de recurso",
+    resourceCreatorLabel: "Autor / director / canal / presentador",
+    resourceUrlLabel: "Enlace (vídeo, pódcast, página)",
+    resourceOpen: "Abrir",
+    resourceNone: "Sin especificar",
+    blueprintSelfLearningHint: "Opcional: la persona o RR. HH. pueden completar los detalles al usar el plan.",
     languagesEnabledTitle: "Idiomas entre los que se puede elegir",
     languagesEnabledHint: "Marque los idiomas que aparecen en los selectores de idioma (acceso y perfil). Haga clic en una tarjeta para fijarla como idioma predeterminado: siempre es seleccionable. Quien tenga un idioma desactivado verá el idioma predeterminado.",
     languageSelectable: "Seleccionable",
@@ -934,6 +976,20 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planEndDate: "Date de fin prévue",
     planEndRequiredError: "La date de fin prévue est obligatoire et ne peut pas précéder la date de début.",
     planEndsOn: "Fin",
+    selfLearning: "Auto-apprentissage",
+    selfLearningOption: "Auto-apprentissage (livre, film, vidéo, podcast)",
+    selfLearningHint: "Livres, films, vidéos et podcasts",
+    selfLearningSummary: "{total} initiatives, {done} terminées",
+    resourceBook: "Livre",
+    resourceFilm: "Film",
+    resourceVideo: "Vidéo",
+    resourcePodcast: "Podcast",
+    resourceTypeLabel: "Type de ressource",
+    resourceCreatorLabel: "Auteur / réalisateur / chaîne / animateur",
+    resourceUrlLabel: "Lien (vidéo, podcast, page)",
+    resourceOpen: "Ouvrir",
+    resourceNone: "Non précisé",
+    blueprintSelfLearningHint: "Facultatif : la personne ou les RH peuvent compléter les détails lors de l'utilisation du plan.",
     languagesEnabledTitle: "Langues au choix",
     languagesEnabledHint: "Cochez les langues proposées dans les sélecteurs de langue (connexion et profil). Cliquez sur une carte pour en faire la langue par défaut : elle est toujours sélectionnable. Les personnes dont la langue est désactivée voient la langue par défaut.",
     languageSelectable: "Sélectionnable",
@@ -1218,6 +1274,20 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planEndDate: "Geplantes Enddatum",
     planEndRequiredError: "Das geplante Enddatum ist erforderlich und darf nicht vor dem Startdatum liegen.",
     planEndsOn: "Ende",
+    selfLearning: "Selbstlernen",
+    selfLearningOption: "Selbstlernen (Buch, Film, Video, Podcast)",
+    selfLearningHint: "Bücher, Filme, Videos und Podcasts",
+    selfLearningSummary: "{total} Initiativen, {done} abgeschlossen",
+    resourceBook: "Buch",
+    resourceFilm: "Film",
+    resourceVideo: "Video",
+    resourcePodcast: "Podcast",
+    resourceTypeLabel: "Art der Ressource",
+    resourceCreatorLabel: "Autor / Regie / Kanal / Moderation",
+    resourceUrlLabel: "Link (Video, Podcast, Seite)",
+    resourceOpen: "Öffnen",
+    resourceNone: "Nicht angegeben",
+    blueprintSelfLearningHint: "Optional: Die Angaben können beim Einsatz des Plans ergänzt werden.",
     languagesEnabledTitle: "Wählbare Sprachen",
     languagesEnabledHint: "Haken Sie die Sprachen an, die in den Sprachauswahlen (Anmeldung und Profil) erscheinen. Ein Klick auf eine Karte macht sie zur Standardsprache: Sie ist immer wählbar. Wessen Sprache abgeschaltet ist, sieht die Standardsprache.",
     languageSelectable: "Wählbar",
@@ -1502,6 +1572,20 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planEndDate: "Data di fine prevista",
     planEndRequiredError: "La data di fine prevista è obbligatoria e non può precedere la data di inizio.",
     planEndsOn: "Fine",
+    selfLearning: "Autoapprendimento",
+    selfLearningOption: "Autoapprendimento (libro, film, video, podcast)",
+    selfLearningHint: "Libri, film, video e podcast",
+    selfLearningSummary: "{total} iniziative, {done} completate",
+    resourceBook: "Libro",
+    resourceFilm: "Film",
+    resourceVideo: "Video",
+    resourcePodcast: "Podcast",
+    resourceTypeLabel: "Tipo di risorsa",
+    resourceCreatorLabel: "Autore / regista / canale / conduttore",
+    resourceUrlLabel: "Link (video, podcast, pagina)",
+    resourceOpen: "Apri",
+    resourceNone: "Non specificato",
+    blueprintSelfLearningHint: "Facoltativo: i dettagli si possono completare quando il piano viene usato.",
     languagesEnabledTitle: "Lingue selezionabili",
     languagesEnabledHint: "Spunta le lingue che compaiono nei selettori (pagina di accesso e profilo). Fai clic su una scheda per renderla la lingua predefinita: è sempre selezionabile. Chi ha una lingua disattivata vede la lingua predefinita.",
     languageSelectable: "Selezionabile",

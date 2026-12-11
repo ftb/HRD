@@ -6,6 +6,7 @@ import { insertReturning } from "@/db/helpers";
 import { careerBlueprints } from "@/db/schema";
 import { desc } from "drizzle-orm";
 import { isAuthorizedAdminOrHr, requireSession, requirePrivileged } from "@/lib/auth-check";
+import { GOAL_PROBLEM_MESSAGES, checkBlueprintGoals } from "@/lib/self-learning";
 
 export async function GET(req: NextRequest) {
   try {
@@ -64,7 +65,23 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const goalsJson = typeof goals === "string" ? goals : JSON.stringify(goals || []);
+    // The goals may come as a list or as JSON text; the category and the (optional) self-learning resource are checked.
+    let goalsList: unknown = goals;
+    if (typeof goals === "string") {
+      try {
+        goalsList = JSON.parse(goals);
+      } catch {
+        return NextResponse.json({ error: "Goals must be a list.", code: "goals_invalid" }, { status: 400 });
+      }
+    }
+    const checkedGoals = checkBlueprintGoals(goalsList || []);
+    if ("problem" in checkedGoals) {
+      return NextResponse.json(
+        { error: GOAL_PROBLEM_MESSAGES[checkedGoals.problem], code: checkedGoals.problem, goalIndex: checkedGoals.index },
+        { status: 400 }
+      );
+    }
+    const goalsJson = JSON.stringify(checkedGoals.goals);
 
     const created = await insertReturning(careerBlueprints, {
         name,
@@ -83,7 +100,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         ...created,
-        goals: typeof goals === "string" ? JSON.parse(goals) : goals,
+        goals: checkedGoals.goals,
       },
       { status: 201 }
     );

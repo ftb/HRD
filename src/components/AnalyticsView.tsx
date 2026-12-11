@@ -337,6 +337,21 @@ export function AnalyticsView() {
         </div>
       </div>
 
+      {/* Self-learning initiatives (books, films, videos, podcasts): outside the 70-20-10 shares */}
+      <div data-testid="stat-self-learning" className="-mt-2 bg-white dark:bg-gray-800 rounded-2xl border border-slate-200 shadow-xs px-5 py-3 flex items-center gap-x-4 gap-y-1 flex-wrap text-xs">
+        <span className="inline-flex items-center gap-1.5 font-bold text-slate-900">
+          <BookOpen className="w-4 h-4 text-sky-600 dark:text-sky-400" /> {t.selfLearning}
+        </span>
+        <span data-testid="stat-self-learning-summary" className="text-slate-600">
+          {t.selfLearningSummary
+            .replace("{total}", String(frameworkStats?.selfLearning?.total ?? 0))
+            .replace("{done}", String(frameworkStats?.selfLearning?.completed ?? 0))}
+        </span>
+        <span className="text-slate-500 tabular-nums">
+          {t.resourceBook} {frameworkStats?.selfLearning?.byType?.book ?? 0} · {t.resourceFilm} {frameworkStats?.selfLearning?.byType?.film ?? 0} · {t.resourceVideo} {frameworkStats?.selfLearning?.byType?.video ?? 0} · {t.resourcePodcast} {frameworkStats?.selfLearning?.byType?.podcast ?? 0}
+        </span>
+      </div>
+
       {/* Two-column layout: Department Capabilities & Top Skill Gaps */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Department Breakdown Table (2 cols) */}

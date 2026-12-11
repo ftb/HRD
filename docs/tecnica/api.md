@@ -45,13 +45,13 @@ Anche il cambio password (proprio: restano solo le sessioni in uso; altrui o res
 | Metodo e percorso | Chi | Descrizione |
 |---|---|---|
 | `GET /api/plans` | autenticato | Elenco dei piani **visibili all'utente** (vedere [sicurezza-permessi.md](sicurezza-permessi.md)), ognuno con `permissions`. Filtri: `departmentId`, `status`, `employeeId`, `search`. |
-| `POST /api/plans` | A, HR | Crea un piano, con obiettivi opzionali (`goals`). Obbligatori `employeeId`, `title`, `targetRole` e `targetCompletionDate` (giorno `AAAA-MM-GG`); `startDate` (predefinita: oggi) non può essere dopo la fine. Errori `400` con `code`: `end_required`, `end_invalid`, `start_invalid`, `end_before_start` (regole in `src/lib/plan-dates.ts`). |
+| `POST /api/plans` | A, HR | Crea un piano, con obiettivi opzionali (`goals`). Obbligatori `employeeId`, `title`, `targetRole` e `targetCompletionDate` (giorno `AAAA-MM-GG`); `startDate` (predefinita: oggi) non può essere dopo la fine. Errori `400` con `code`: `end_required`, `end_invalid`, `start_invalid`, `end_before_start` (regole in `src/lib/plan-dates.ts`). Gli obiettivi di partenza (`goals`, per esempio da un modello di carriera) sono controllati prima di creare il piano: categoria e risorsa non valide danno `400` con `code` e `goalIndex`, e non nasce nulla. |
 | `GET /api/plans/{id}` | chi può vedere il piano | Dettaglio con `goals`, `reviews`, `competencies`, percentuale e spesa calcolate, `permissions`. |
 | `PATCH /api/plans/{id}` | chi può vedere il piano, **campo per campo** | Vedere la matrice nel documento sulla sicurezza. Un campo non consentito fa rispondere 403 e **non** viene applicato nessun campo della richiesta. Le firme sono definitive: `managerSignoff: false` o `employeeSignoff: false` su una firma già data risponde **409** (anche per HR e amministratori); rifirmare non cambia nulla. `targetCompletionDate` non si può svuotare né mettere prima di `startDate` (stessi `400`); un piano creato prima che fosse obbligatoria e senza data viene controllato solo quando se ne toccano le date. Ogni nuova firma registra la sua data in `managerSignedAt` / `employeeSignedAt` (millisecondi epoch, `null` se in sospeso o data non registrata), che il client non può impostare. |
 | `DELETE /api/plans/{id}` | A, HR | Elimina il piano. |
-| `POST /api/plans/{id}/goals` | A, HR | Aggiunge un obiettivo. |
+| `POST /api/plans/{id}/goals` | A, HR | Aggiunge un obiettivo. `frameworkCategory`: `experiential_70` (predefinita), `social_20`, `formal_10`, `self_learning`; per `self_learning` si possono dare, tutti facoltativi, `resourceType` (`book`, `film`, `video`, `podcast`), `resourceCreator` e `resourceUrl` (solo `http`/`https`). Errori `400` con `code`: `category_invalid`, `resource_type_invalid`, `resource_url_invalid`, `resource_too_long` (regole in `src/lib/self-learning.ts`). Per le altre categorie i campi della risorsa sono ignorati. |
 | `POST /api/plans/{id}/reviews` | manager del dipendente, A, HR | Aggiunge una review. Il nome del revisore è sempre quello dell'utente connesso; un nome inviato dal client viene ignorato. |
-| `PATCH /api/goals/{id}` | chi può vedere il piano | `status` (`not_started`, `in_progress`, `completed`) per tutti; ogni altro campo solo A e HR. Ricalcola percentuale e spesa del piano. |
+| `PATCH /api/goals/{id}` | chi può vedere il piano | `status` (`not_started`, `in_progress`, `completed`) per tutti; ogni altro campo (anche `frameworkCategory`, `resourceType`, `resourceCreator`, `resourceUrl`, controllati insieme come in `POST`; cambiando categoria la risorsa si azzera) solo A e HR. Ricalcola percentuale e spesa del piano. |
 | `DELETE /api/goals/{id}` | A, HR | Elimina l'obiettivo e ricalcola il piano. |
 
 ## Persone e competenze
@@ -73,10 +73,10 @@ Anche il cambio password (proprio: restano solo le sessioni in uso; altrui o res
 
 | Metodo e percorso | Lettura | Scrittura |
 |---|---|---|
-| `/api/analytics` | A, HR | — (solo `GET`). Oltre ai totali: `draftPlans` (piani in bozza), `overduePlans` (piani in corso con `targetCompletionDate` passata, oggi in UTC) e `overduePlanList` (i primi 8, dal più in ritardo: `id`, `title`, `employeeName`, `departmentName`, `status`, `targetCompletionDate`, `daysLate`, `completionPercentage`). Regola in `src/lib/plan-lateness.ts`. |
+| `/api/analytics` | A, HR | — (solo `GET`). `frameworkStats.selfLearning` ha `total`, `completed` e `byType` (`book`, `film`, `video`, `podcast`). Oltre ai totali: `draftPlans` (piani in bozza), `overduePlans` (piani in corso con `targetCompletionDate` passata, oggi in UTC) e `overduePlanList` (i primi 8, dal più in ritardo: `id`, `title`, `employeeName`, `departmentName`, `status`, `targetCompletionDate`, `daysLate`, `completionPercentage`). Regola in `src/lib/plan-lateness.ts`. |
 | `/api/courses`, `/api/courses/{id}` | A, HR | A, HR |
 | `/api/departments`, `/api/departments/{id}` | A, HR | A, HR |
-| `/api/admin/blueprints`, `/api/admin/blueprints/{id}` | A, HR | A, HR |
+| `/api/admin/blueprints`, `/api/admin/blueprints/{id}` | A, HR | A, HR. `goals` (lista, o testo JSON) può contenere obiettivi `self_learning` con `resourceType`, `resourceCreator`, `resourceUrl` facoltativi; categoria e risorsa sono controllate come negli obiettivi del piano (`400` con `code` e `goalIndex`, o `goals_invalid` se il testo non è JSON). Le altre categorie non tengono la risorsa. |
 | `/api/admin/targets`, `/api/admin/targets/{id}` | A, HR | A, HR |
 
 Per ciascuno: `GET` elenco, `POST` crea, `PATCH /{id}` modifica, `DELETE /{id}` elimina (404 se l'id non esiste, dove previsto).
