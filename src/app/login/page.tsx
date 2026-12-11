@@ -25,7 +25,7 @@ import {
 
 export default function LoginPage() {
   const router = useRouter();
-  const { user, login, quickLoginAsPersona, locale, setLocale, t, organizationName } = useApp();
+  const { user, login, quickLoginAsPersona, locale, setLocale, enabledLanguages, t, organizationName } = useApp();
 
   const [email, setEmail] = useState<string>(DEMO_MODE ? "alex.rivera@company.internal" : "");
   const [password, setPassword] = useState<string>("");
@@ -188,21 +188,23 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Language selector */}
-        <div className="flex items-center gap-2 bg-indigo-950/80 border border-indigo-800/80 px-3 py-1.5 rounded-xl text-xs font-semibold">
+        {/* Language selector: only the languages the administrator made selectable (nothing to choose with just one) */}
+        {enabledLanguages.length > 1 && (
+        <div data-testid="login-language" className="flex items-center gap-2 bg-indigo-950/80 border border-indigo-800/80 px-3 py-1.5 rounded-xl text-xs font-semibold">
           <Globe className="w-3.5 h-3.5 text-indigo-400" />
           <select
             value={locale}
             onChange={(e) => setLocale(e.target.value as SupportedLocale)}
             className="bg-transparent text-indigo-100 focus:outline-hidden cursor-pointer"
           >
-            {languageOptions.map((opt) => (
+            {languageOptions.filter((opt) => enabledLanguages.includes(opt.code)).map((opt) => (
               <option key={opt.code} value={opt.code} className="bg-gray-900 text-white">
                 {opt.flag} {opt.label}
               </option>
             ))}
           </select>
         </div>
+        )}
       </div>
 
       {/* Main Login Content */}

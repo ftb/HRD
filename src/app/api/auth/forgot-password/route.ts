@@ -1,4 +1,6 @@
 import { logger } from "@/lib/logger";
+import { loadLanguageSettings } from "@/lib/language-settings";
+import { effectiveLanguage } from "@/lib/languages";
 import { NextRequest, NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";
 import { eq } from "drizzle-orm";
@@ -61,8 +63,11 @@ export async function POST(req: NextRequest) {
         expiresAt: Date.now() + RESET_TOKEN_TTL_MS,
       });
 
+      const languages = await loadLanguageSettings();
+      const mailLanguage = effectiveLanguage(user.preferredLanguage, languages.enabled, languages.defaultLanguage);
+
       // Not awaited: the answer takes the same time whether or not a message is sent.
-      void sendMail(passwordResetMail(user.email, user.name, user.preferredLanguage, token))
+      void sendMail(passwordResetMail(user.email, user.name, mailLanguage, token))
         .then(() => recordAudit({ id: user.id, name: user.name }, "password.reset_requested", "employee", user.id))
         .catch(async (err) => {
           logger.error("Password reset email failed", err);

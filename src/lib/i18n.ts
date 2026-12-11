@@ -72,6 +72,11 @@ export interface TranslationDictionary {
   planEndDate: string;
   planEndRequiredError: string;
   planEndsOn: string;
+  languagesEnabledTitle: string;
+  languagesEnabledHint: string;
+  languageSelectable: string;
+  languageDefaultBadge: string;
+  languagesOnlyOneHint: string;
   excelExport: string;
   excelImport: string;
   excelDialogCompetencies: string;
@@ -361,6 +366,11 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planEndDate: "Planned end date",
     planEndRequiredError: "The planned end date is required and cannot be before the start date.",
     planEndsOn: "Ends",
+    languagesEnabledTitle: "Languages people can choose",
+    languagesEnabledHint: "Tick the languages that appear in the language selectors (sign-in page and profile). Click a card to make it the default language: it is always selectable. People whose language is switched off see the default language.",
+    languageSelectable: "Selectable",
+    languageDefaultBadge: "Default",
+    languagesOnlyOneHint: "Only one language is selectable: the language selector is hidden on the sign-in page and in profiles.",
     excelExport: "Export to Excel",
     excelImport: "Import from Excel",
     excelDialogCompetencies: "Import competencies from Excel",
@@ -640,6 +650,11 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planEndDate: "Fecha de fin prevista",
     planEndRequiredError: "La fecha de fin prevista es obligatoria y no puede ser anterior a la de inicio.",
     planEndsOn: "Fin",
+    languagesEnabledTitle: "Idiomas entre los que se puede elegir",
+    languagesEnabledHint: "Marque los idiomas que aparecen en los selectores de idioma (acceso y perfil). Haga clic en una tarjeta para fijarla como idioma predeterminado: siempre es seleccionable. Quien tenga un idioma desactivado verá el idioma predeterminado.",
+    languageSelectable: "Seleccionable",
+    languageDefaultBadge: "Predeterminado",
+    languagesOnlyOneHint: "Solo hay un idioma seleccionable: el selector de idioma se oculta en el acceso y en los perfiles.",
     excelExport: "Exportar a Excel",
     excelImport: "Importar desde Excel",
     excelDialogCompetencies: "Importar competencias desde Excel",
@@ -919,6 +934,11 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planEndDate: "Date de fin prévue",
     planEndRequiredError: "La date de fin prévue est obligatoire et ne peut pas précéder la date de début.",
     planEndsOn: "Fin",
+    languagesEnabledTitle: "Langues au choix",
+    languagesEnabledHint: "Cochez les langues proposées dans les sélecteurs de langue (connexion et profil). Cliquez sur une carte pour en faire la langue par défaut : elle est toujours sélectionnable. Les personnes dont la langue est désactivée voient la langue par défaut.",
+    languageSelectable: "Sélectionnable",
+    languageDefaultBadge: "Par défaut",
+    languagesOnlyOneHint: "Une seule langue est sélectionnable : le sélecteur de langue est masqué sur la page de connexion et dans les profils.",
     excelExport: "Exporter vers Excel",
     excelImport: "Importer depuis Excel",
     excelDialogCompetencies: "Importer des compétences depuis Excel",
@@ -1198,6 +1218,11 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planEndDate: "Geplantes Enddatum",
     planEndRequiredError: "Das geplante Enddatum ist erforderlich und darf nicht vor dem Startdatum liegen.",
     planEndsOn: "Ende",
+    languagesEnabledTitle: "Wählbare Sprachen",
+    languagesEnabledHint: "Haken Sie die Sprachen an, die in den Sprachauswahlen (Anmeldung und Profil) erscheinen. Ein Klick auf eine Karte macht sie zur Standardsprache: Sie ist immer wählbar. Wessen Sprache abgeschaltet ist, sieht die Standardsprache.",
+    languageSelectable: "Wählbar",
+    languageDefaultBadge: "Standard",
+    languagesOnlyOneHint: "Nur eine Sprache ist wählbar: Die Sprachauswahl wird auf der Anmeldeseite und in den Profilen ausgeblendet.",
     excelExport: "Nach Excel exportieren",
     excelImport: "Aus Excel importieren",
     excelDialogCompetencies: "Kompetenzen aus Excel importieren",
@@ -1477,6 +1502,11 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planEndDate: "Data di fine prevista",
     planEndRequiredError: "La data di fine prevista è obbligatoria e non può precedere la data di inizio.",
     planEndsOn: "Fine",
+    languagesEnabledTitle: "Lingue selezionabili",
+    languagesEnabledHint: "Spunta le lingue che compaiono nei selettori (pagina di accesso e profilo). Fai clic su una scheda per renderla la lingua predefinita: è sempre selezionabile. Chi ha una lingua disattivata vede la lingua predefinita.",
+    languageSelectable: "Selezionabile",
+    languageDefaultBadge: "Predefinita",
+    languagesOnlyOneHint: "È selezionabile una sola lingua: il selettore della lingua è nascosto nella pagina di accesso e nei profili.",
     excelExport: "Esporta in Excel",
     excelImport: "Importa da Excel",
     excelDialogCompetencies: "Importa competenze da Excel",

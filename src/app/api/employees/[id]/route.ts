@@ -1,4 +1,6 @@
 import { logger } from "@/lib/logger";
+import { loadLanguageSettings } from "@/lib/language-settings";
+import type { LanguageCode } from "@/lib/languages";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import {
@@ -187,6 +189,15 @@ export async function PATCH(
         typeof body[key] === "object"
       ) {
         updateData[key] = JSON.stringify(body[key]);
+      } else if (key === "preferredLanguage") {
+        const { enabled } = await loadLanguageSettings();
+        if (typeof body.preferredLanguage !== "string" || !enabled.includes(body.preferredLanguage as LanguageCode)) {
+          return NextResponse.json(
+            { error: "This language is not available.", code: "language_not_enabled", enabledLanguages: enabled },
+            { status: 400 }
+          );
+        }
+        updateData.preferredLanguage = body.preferredLanguage;
       } else {
         updateData[key] = body[key];
       }
