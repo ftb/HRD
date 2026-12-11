@@ -18,7 +18,7 @@ describe("organization name", () => {
     const res = await new Client().get("/api/admin/settings");
     expect(res.status).toBe(200);
     expect(res.body.settingsMap.organization_name).toBeTruthy();
-    expect(Object.keys(res.body.settingsMap).sort()).toEqual(["default_language", "organization_name"]);
+    expect(Object.keys(res.body.settingsMap).sort()).toEqual(["default_language", "enabled_languages", "organization_name"]);
   });
 
   it("employees and managers cannot change it", async () => {

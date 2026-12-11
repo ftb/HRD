@@ -136,7 +136,7 @@ export function Navbar({ currentTab, onSelectTab, totalPlansCount = 0 }: NavbarP
 
           <div className="hidden items-center gap-3 lg:flex">
             {user ? (
-              <UserMenu onSignOut={handleLogout} />
+              <UserMenu onSignOut={handleLogout} showName onDark />
             ) : (
               <Link
                 href="/login"

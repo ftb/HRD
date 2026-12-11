@@ -86,6 +86,11 @@ export interface TranslationDictionary {
   resourceOpen: string;
   resourceNone: string;
   blueprintSelfLearningHint: string;
+  languagesEnabledTitle: string;
+  languagesEnabledHint: string;
+  languageSelectable: string;
+  languageDefaultBadge: string;
+  languagesOnlyOneHint: string;
   excelExport: string;
   excelImport: string;
   excelDialogCompetencies: string;
@@ -389,6 +394,11 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     resourceOpen: "Open",
     resourceNone: "Not specified",
     blueprintSelfLearningHint: "Optional: the person or HR can fill in the details when the plan is used.",
+    languagesEnabledTitle: "Languages people can choose",
+    languagesEnabledHint: "Tick the languages that appear in the language selectors (sign-in page and profile). Click a card to make it the default language: it is always selectable. People whose language is switched off see the default language.",
+    languageSelectable: "Selectable",
+    languageDefaultBadge: "Default",
+    languagesOnlyOneHint: "Only one language is selectable: the language selector is hidden on the sign-in page and in profiles.",
     excelExport: "Export to Excel",
     excelImport: "Import from Excel",
     excelDialogCompetencies: "Import competencies from Excel",
@@ -682,6 +692,11 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     resourceOpen: "Abrir",
     resourceNone: "Sin especificar",
     blueprintSelfLearningHint: "Opcional: la persona o RR. HH. pueden completar los detalles al usar el plan.",
+    languagesEnabledTitle: "Idiomas entre los que se puede elegir",
+    languagesEnabledHint: "Marque los idiomas que aparecen en los selectores de idioma (acceso y perfil). Haga clic en una tarjeta para fijarla como idioma predeterminado: siempre es seleccionable. Quien tenga un idioma desactivado verá el idioma predeterminado.",
+    languageSelectable: "Seleccionable",
+    languageDefaultBadge: "Predeterminado",
+    languagesOnlyOneHint: "Solo hay un idioma seleccionable: el selector de idioma se oculta en el acceso y en los perfiles.",
     excelExport: "Exportar a Excel",
     excelImport: "Importar desde Excel",
     excelDialogCompetencies: "Importar competencias desde Excel",
@@ -975,6 +990,11 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     resourceOpen: "Ouvrir",
     resourceNone: "Non précisé",
     blueprintSelfLearningHint: "Facultatif : la personne ou les RH peuvent compléter les détails lors de l'utilisation du plan.",
+    languagesEnabledTitle: "Langues au choix",
+    languagesEnabledHint: "Cochez les langues proposées dans les sélecteurs de langue (connexion et profil). Cliquez sur une carte pour en faire la langue par défaut : elle est toujours sélectionnable. Les personnes dont la langue est désactivée voient la langue par défaut.",
+    languageSelectable: "Sélectionnable",
+    languageDefaultBadge: "Par défaut",
+    languagesOnlyOneHint: "Une seule langue est sélectionnable : le sélecteur de langue est masqué sur la page de connexion et dans les profils.",
     excelExport: "Exporter vers Excel",
     excelImport: "Importer depuis Excel",
     excelDialogCompetencies: "Importer des compétences depuis Excel",
@@ -1268,6 +1288,11 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     resourceOpen: "Öffnen",
     resourceNone: "Nicht angegeben",
     blueprintSelfLearningHint: "Optional: Die Angaben können beim Einsatz des Plans ergänzt werden.",
+    languagesEnabledTitle: "Wählbare Sprachen",
+    languagesEnabledHint: "Haken Sie die Sprachen an, die in den Sprachauswahlen (Anmeldung und Profil) erscheinen. Ein Klick auf eine Karte macht sie zur Standardsprache: Sie ist immer wählbar. Wessen Sprache abgeschaltet ist, sieht die Standardsprache.",
+    languageSelectable: "Wählbar",
+    languageDefaultBadge: "Standard",
+    languagesOnlyOneHint: "Nur eine Sprache ist wählbar: Die Sprachauswahl wird auf der Anmeldeseite und in den Profilen ausgeblendet.",
     excelExport: "Nach Excel exportieren",
     excelImport: "Aus Excel importieren",
     excelDialogCompetencies: "Kompetenzen aus Excel importieren",
@@ -1561,6 +1586,11 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     resourceOpen: "Apri",
     resourceNone: "Non specificato",
     blueprintSelfLearningHint: "Facoltativo: i dettagli si possono completare quando il piano viene usato.",
+    languagesEnabledTitle: "Lingue selezionabili",
+    languagesEnabledHint: "Spunta le lingue che compaiono nei selettori (pagina di accesso e profilo). Fai clic su una scheda per renderla la lingua predefinita: è sempre selezionabile. Chi ha una lingua disattivata vede la lingua predefinita.",
+    languageSelectable: "Selezionabile",
+    languageDefaultBadge: "Predefinita",
+    languagesOnlyOneHint: "È selezionabile una sola lingua: il selettore della lingua è nascosto nella pagina di accesso e nei profili.",
     excelExport: "Esporta in Excel",
     excelImport: "Importa da Excel",
     excelDialogCompetencies: "Importa competenze da Excel",

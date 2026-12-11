@@ -1,5 +1,12 @@
 "use client";
 
+import {
+  LANGUAGE_CODES,
+  LANGUAGE_INFO,
+  parseEnabledLanguages,
+  serializeEnabledLanguages,
+  type LanguageCode,
+} from "@/lib/languages";
 import React, { useState, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
 import { AuditLogView } from "@/components/AuditLogView";
@@ -58,6 +65,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
   // System settings state
   const [adminDefaultLang, setAdminDefaultLang] = useState<string>("en");
+  const [adminEnabledLangs, setAdminEnabledLangs] = useState<string[]>([...LANGUAGE_CODES]);
   const [adminOrgName, setAdminOrgName] = useState<string>("TalentForge Enterprise");
   const [adminDefaultPeriod, setAdminDefaultPeriod] = useState<string>("Annual 2026");
   const [isSavingSettings, setIsSavingSettings] = useState<boolean>(false);
@@ -185,6 +193,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
         const stData = await stRes.json();
         if (stData.settingsMap) {
           if (stData.settingsMap.default_language) setAdminDefaultLang(stData.settingsMap.default_language);
+          setAdminEnabledLangs(parseEnabledLanguages(stData.settingsMap.enabled_languages));
           if (stData.settingsMap.organization_name) setAdminOrgName(stData.settingsMap.organization_name);
           if (stData.settingsMap.default_plan_period) setAdminDefaultPeriod(stData.settingsMap.default_plan_period);
         }
@@ -200,24 +209,21 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
     e.preventDefault();
     setIsSavingSettings(true);
     try {
-      const entries = [
+      // One request: the default language is checked against the selectable ones sent with it.
+      const updates = [
         { key: "default_language", value: adminDefaultLang },
+        { key: "enabled_languages", value: serializeEnabledLanguages(adminEnabledLangs as LanguageCode[]), description: "Languages people can choose (codes separated by commas)" },
         { key: "organization_name", value: adminOrgName.trim() },
         { key: "default_plan_period", value: adminDefaultPeriod },
       ];
-      const responses = await Promise.all(
-        entries.map((entry) =>
-          fetch("/api/admin/settings", {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(entry),
-          })
-        )
-      );
-      const failed = responses.find((r) => !r.ok);
-      if (failed) {
-        const data = await failed.json().catch(() => ({}));
-        throw new Error(data.error || `Request failed (${failed.status})`);
+      const response = await fetch("/api/admin/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ updates }),
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || `Request failed (${response.status})`);
       }
 
       await refreshSystemSettings();
@@ -812,6 +818,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
               setActiveSubTab("settings");
               setSearchQuery("");
             }}
+            data-testid="admin-subtab-settings"
             className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 ${
               activeSubTab === "settings" ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-xs font-bold" : "text-slate-600"
             }`}
@@ -1197,45 +1204,70 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
             {/* Language Selection Grid */}
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">
-                {t.systemDefaultLanguageTitle}
+                {t.systemDefaultLanguageTitle} · {t.languagesEnabledTitle}
               </label>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                {[
-                  { code: "en", label: "English", flag: "🇺🇸", sub: "International" },
-                  { code: "es", label: "Español", flag: "🇪🇸", sub: "Spanish" },
-                  { code: "fr", label: "Français", flag: "🇫🇷", sub: "French" },
-                  { code: "de", label: "Deutsch", flag: "🇩🇪", sub: "German" },
-                  { code: "it", label: "Italiano", flag: "🇮🇹", sub: "Italian" },
-                ].map((item) => {
-                  const isSelected = adminDefaultLang === item.code;
+              <div data-testid="admin-language-cards" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                {LANGUAGE_CODES.map((code) => {
+                  const item = LANGUAGE_INFO[code];
+                  const isSelected = adminDefaultLang === code;
+                  const isEnabled = adminEnabledLangs.includes(code);
                   return (
                     <div
-                      key={item.code}
-                      onClick={() => setAdminDefaultLang(item.code)}
+                      key={code}
+                      data-testid={`admin-language-${code}`}
+                      onClick={() => {
+                        // the default language is always selectable
+                        setAdminDefaultLang(code);
+                        setAdminEnabledLangs((list) => (list.includes(code) ? list : [...list, code]));
+                      }}
                       className={`p-4 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between ${
                         isSelected
                           ? "border-indigo-600 bg-indigo-50/70 dark:bg-indigo-500/10 shadow-sm ring-2 ring-indigo-500/20"
-                          : "border-slate-200 hover:border-indigo-300 dark:hover:border-indigo-400/30 bg-slate-50 hover:bg-white"
+                          : isEnabled
+                            ? "border-slate-200 hover:border-indigo-300 dark:hover:border-indigo-400/30 bg-slate-50 hover:bg-white"
+                            : "border-dashed border-slate-300 bg-slate-50/50 opacity-70 hover:opacity-100"
                       }`}
                     >
                       <div className="flex items-start justify-between">
                         <span className="text-2xl">{item.flag}</span>
                         {isSelected && (
                           <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white">
-                            Default
+                            {t.languageDefaultBadge}
                           </span>
                         )}
                       </div>
                       <div className="mt-3">
                         <span className="font-bold text-slate-900 text-sm block">{item.label}</span>
-                        <span className="text-[11px] text-slate-500 font-medium">{item.sub}</span>
+                        <span className="text-[11px] text-slate-500 font-medium">{item.english}</span>
                       </div>
+                      <label
+                        className="mt-3 flex items-center gap-2 text-[11px] font-semibold text-slate-700"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <input
+                          type="checkbox"
+                          data-testid={`admin-language-enabled-${code}`}
+                          checked={isEnabled}
+                          disabled={isSelected}
+                          onChange={(e) =>
+                            setAdminEnabledLangs((list) => (e.target.checked ? [...list, code] : list.filter((c) => c !== code)))
+                          }
+                          className="size-4 rounded border-slate-300 accent-indigo-600"
+                        />
+                        {t.languageSelectable}
+                      </label>
                     </div>
                   );
                 })}
               </div>
 
+              <p className="text-[11px] text-slate-500 mt-2">{t.languagesEnabledHint}</p>
+              {adminEnabledLangs.length === 1 && (
+                <p data-testid="admin-language-one-hint" className="text-[11px] text-amber-700 dark:text-amber-400 mt-1">
+                  {t.languagesOnlyOneHint}
+                </p>
+              )}
               <p className="text-[11px] text-slate-500 mt-2">
                 * Note: Individual users can also set their personal language preference anytime in their User Profile.
               </p>
@@ -1276,6 +1308,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
               </span>
               <button
                 type="submit"
+                data-testid="admin-settings-save"
                 disabled={isSavingSettings}
                 className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition flex items-center gap-2 cursor-pointer disabled:opacity-50"
               >

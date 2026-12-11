@@ -54,6 +54,7 @@ export default function UserProfilePage() {
     organizationName,
     locale,
     systemDefaultLanguage,
+    enabledLanguages,
     t,
     updateUserLanguage,
     updateUserProfile,
@@ -1406,8 +1407,8 @@ export default function UserProfilePage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {languageCards.map((lang) => {
+                <div data-testid="profile-language-cards" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {languageCards.filter((lang) => enabledLanguages.includes(lang.code)).map((lang) => {
                     const isSelected = locale === lang.code;
                     const isDefault = systemDefaultLanguage === lang.code;
 
