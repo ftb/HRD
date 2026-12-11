@@ -16,11 +16,14 @@ export default function UserMenu({
   onSignOut,
   className = "relative ml-3",
   showName = false,
+  onDark = false,
 }: {
   onSignOut: () => void;
   className?: string;
   /** Light bar (side-navigation layout): the name and a chevron next to the avatar on large screens. */
   showName?: boolean;
+  /** Dark bar (top navigation of employees and managers): light text for the name. */
+  onDark?: boolean;
 }) {
   const { user, role, t } = useApp();
   const [open, setOpen] = useState(false);
@@ -104,8 +107,10 @@ export default function UserMenu({
         <span className="sr-only">{t.openUserMenu}</span>
         <Avatar user={user} className="size-8" />
         {showName && (
-          <span className="hidden lg:flex lg:items-center" aria-hidden="true">
-            <span className="ml-2 text-sm/6 font-semibold text-slate-900">{user.name}</span>
+          <span className="hidden lg:flex lg:items-center" aria-hidden="true" data-testid="user-menu-name">
+            <span className={`ml-2 max-w-[14rem] truncate text-sm/6 font-semibold ${onDark ? "text-white" : "text-slate-900"}`}>
+              {user.name}
+            </span>
             <ChevronDown className="ml-2 size-5 text-gray-400" />
           </span>
         )}

@@ -15,7 +15,7 @@ Il menu del profilo (`src/components/shell/UserMenu.tsx`) è lo stesso nei due s
 
 ### Employee e manager: barra di navigazione
 
-Sempre scura (grigio 800 in chiaro, quasi nero in scuro). Dal breakpoint `lg` in su le voci **Piani di Sviluppo** (con il numero dei piani) e **Il Mio Profilo** sono in riga; sotto compare il pulsante a tre linee che apre il pannello. Sotto la barra c'è l'intestazione di pagina (`PageHeader`): titolo (h1), sottotitolo, azioni e indicatori.
+Sempre scura (grigio 800 in chiaro, quasi nero in scuro). A destra il menu del profilo mostra la foto con il nome e la freccia dal breakpoint `lg` (`UserMenu` con `showName` e `onDark`; test `tests/e2e/header-name.spec.ts`). Dal breakpoint `lg` in su le voci **Piani di Sviluppo** (con il numero dei piani) e **Il Mio Profilo** sono in riga; sotto compare il pulsante a tre linee che apre il pannello. Sotto la barra c'è l'intestazione di pagina (`PageHeader`): titolo (h1), sottotitolo, azioni e indicatori.
 
 ### HR e amministratore: navigazione laterale
 
