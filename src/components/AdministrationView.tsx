@@ -65,7 +65,29 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
   // Modals & form states
   const [isBlueprintModalOpen, setIsBlueprintModalOpen] = useState<boolean>(false);
   const [editingBlueprint, setEditingBlueprint] = useState<CareerBlueprint | null>(null);
-  const [blueprintForm, setBlueprintForm] = useState({
+  type BlueprintFormGoal = {
+    title: string;
+    frameworkCategory: "experiential_70" | "social_20" | "formal_10" | "self_learning";
+    description: string;
+    priority: "low" | "medium" | "high";
+    estimatedHours: number;
+    cost: number;
+    successCriteria: string;
+    resourceType?: "" | "book" | "film" | "video" | "podcast" | null;
+    resourceCreator?: string | null;
+    resourceUrl?: string | null;
+  };
+  const [blueprintForm, setBlueprintForm] = useState<{
+    name: string;
+    targetRole: string;
+    departmentName: string;
+    period: string;
+    careerVision: string;
+    strengths: string;
+    areasForGrowth: string;
+    budgetAllocated: number;
+    goals: BlueprintFormGoal[];
+  }>({
     name: "",
     targetRole: "",
     departmentName: "Engineering & Tech",
@@ -77,9 +99,9 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
     goals: [
       {
         title: "",
-        frameworkCategory: "experiential_70" as "experiential_70" | "social_20" | "formal_10",
+        frameworkCategory: "experiential_70",
         description: "",
-        priority: "high" as "low" | "medium" | "high",
+        priority: "high",
         estimatedHours: 40,
         cost: 0,
         successCriteria: "",
@@ -871,6 +893,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                         <button
                           type="button"
                           onClick={() => handleOpenEditBlueprint(bp)}
+                          data-testid={`bp-edit-${bp.id}`}
                           className="p-1.5 text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-500/10 inline-flex items-center gap-1 font-semibold"
                           title={t.editRecord}
                         >
@@ -1373,7 +1396,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
               {/* Goals Editor */}
               <div className="pt-2 border-t border-slate-200">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="font-bold text-slate-800">Pre-Mapped 70-20-10 Goals ({blueprintForm.goals.length})</span>
+                  <span className="font-bold text-slate-800">Pre-Mapped 70-20-10 + {t.selfLearning} Goals ({blueprintForm.goals.length})</span>
                   <button
                     type="button"
                     onClick={() =>
@@ -1389,6 +1412,9 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                             estimatedHours: 20,
                             cost: 0,
                             successCriteria: "",
+                            resourceType: "",
+                            resourceCreator: "",
+                            resourceUrl: "",
                           },
                         ],
                       })
@@ -1435,6 +1461,8 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                         />
 
                         <select
+                          data-testid={`bp-goal-category-${idx}`}
+                          aria-label="Category"
                           value={g.frameworkCategory}
                           onChange={(e) => {
                             const updated = [...blueprintForm.goals];
@@ -1446,8 +1474,62 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                           <option value="experiential_70">70% Experiential</option>
                           <option value="social_20">20% Social Mentorship</option>
                           <option value="formal_10">10% Formal Course</option>
+                          <option value="self_learning">{t.selfLearning}</option>
                         </select>
                       </div>
+
+                      {g.frameworkCategory === "self_learning" && (
+                        <div data-testid={`bp-self-learning-${idx}`} className="space-y-1.5 p-2 rounded-lg border border-sky-200 dark:border-sky-400/30 bg-sky-50/50 dark:bg-sky-500/5">
+                          <p className="text-[11px] text-slate-500">{t.selfLearningHint}. {t.blueprintSelfLearningHint}</p>
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <select
+                              data-testid={`bp-resource-type-${idx}`}
+                              aria-label={t.resourceTypeLabel}
+                              value={g.resourceType || ""}
+                              onChange={(e) => {
+                                const updated = [...blueprintForm.goals];
+                                updated[idx].resourceType = e.target.value as "" | "book" | "film" | "video" | "podcast";
+                                setBlueprintForm({ ...blueprintForm, goals: updated });
+                              }}
+                              className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white dark:bg-gray-800"
+                            >
+                              <option value="">{t.resourceTypeLabel}: {t.resourceNone}</option>
+                              <option value="book">{t.resourceBook}</option>
+                              <option value="film">{t.resourceFilm}</option>
+                              <option value="video">{t.resourceVideo}</option>
+                              <option value="podcast">{t.resourcePodcast}</option>
+                            </select>
+                            <input
+                              type="text"
+                              data-testid={`bp-resource-creator-${idx}`}
+                              aria-label={t.resourceCreatorLabel}
+                              placeholder={t.resourceCreatorLabel}
+                              maxLength={300}
+                              value={g.resourceCreator || ""}
+                              onChange={(e) => {
+                                const updated = [...blueprintForm.goals];
+                                updated[idx].resourceCreator = e.target.value;
+                                setBlueprintForm({ ...blueprintForm, goals: updated });
+                              }}
+                              className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white dark:bg-gray-800"
+                            />
+                            <input
+                              type="url"
+                              data-testid={`bp-resource-url-${idx}`}
+                              aria-label={t.resourceUrlLabel}
+                              placeholder={t.resourceUrlLabel}
+                              maxLength={2000}
+                              value={g.resourceUrl || ""}
+                              onChange={(e) => {
+                                const updated = [...blueprintForm.goals];
+                                updated[idx].resourceUrl = e.target.value;
+                                setBlueprintForm({ ...blueprintForm, goals: updated });
+                              }}
+                              className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white dark:bg-gray-800"
+                            />
+                          </div>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -1463,6 +1545,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 </button>
                 <button
                   type="submit"
+                  data-testid="bp-save"
                   disabled={isSubmitting}
                   className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold disabled:opacity-50"
                 >

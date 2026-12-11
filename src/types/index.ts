@@ -251,12 +251,16 @@ export interface CareerBlueprint {
   goalsJson: string;
   goals?: Array<{
     title: string;
-    frameworkCategory: "experiential_70" | "social_20" | "formal_10";
+    frameworkCategory: "experiential_70" | "social_20" | "formal_10" | "self_learning";
     description: string;
     priority: "low" | "medium" | "high";
     estimatedHours: number;
     cost: number;
     successCriteria: string;
+    /** Self-learning only, all optional. */
+    resourceType?: "book" | "film" | "video" | "podcast" | null;
+    resourceCreator?: string | null;
+    resourceUrl?: string | null;
   }>;
   createdAt?: string;
   updatedAt?: string;

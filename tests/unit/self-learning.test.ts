@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkGoalResource, isWebUrl } from "@/lib/self-learning";
+import { checkBlueprintGoals, checkGoalResource, isWebUrl } from "@/lib/self-learning";
 
 describe("isWebUrl", () => {
   it("accepts http and https links only", () => {
@@ -14,12 +14,16 @@ describe("isWebUrl", () => {
 });
 
 describe("checkGoalResource", () => {
-  it("a self-learning initiative needs a valid type; author/channel and link are optional", () => {
-    expect(checkGoalResource({ frameworkCategory: "self_learning" })).toEqual({ problem: "resource_type_required" });
-    expect(checkGoalResource({ frameworkCategory: "self_learning", resourceType: "" })).toEqual({ problem: "resource_type_required" });
+  it("type, author/channel and link of a self-learning initiative are all optional; a type, when given, must be valid", () => {
+    const none = { resource: { resourceType: null, resourceCreator: null, resourceUrl: null } };
+    expect(checkGoalResource({ frameworkCategory: "self_learning" })).toEqual(none);
+    expect(checkGoalResource({ frameworkCategory: "self_learning", resourceType: "", resourceCreator: " ", resourceUrl: "" })).toEqual(none);
     expect(checkGoalResource({ frameworkCategory: "self_learning", resourceType: "magazine" })).toEqual({ problem: "resource_type_invalid" });
     expect(checkGoalResource({ frameworkCategory: "self_learning", resourceType: "book" })).toEqual({
       resource: { resourceType: "book", resourceCreator: null, resourceUrl: null },
+    });
+    expect(checkGoalResource({ frameworkCategory: "self_learning", resourceCreator: "TED" })).toEqual({
+      resource: { resourceType: null, resourceCreator: "TED", resourceUrl: null },
     });
   });
 
@@ -46,5 +50,44 @@ describe("checkGoalResource", () => {
     }
     expect(checkGoalResource({ frameworkCategory: "nope" })).toEqual({ problem: "category_invalid" });
     expect(checkGoalResource({ frameworkCategory: undefined })).toEqual({ problem: "category_invalid" });
+  });
+});
+
+describe("checkBlueprintGoals", () => {
+  it("keeps the goals of a plan model as they are, with a default category", () => {
+    const res = checkBlueprintGoals([{ title: "A", priority: "high", estimatedHours: 40 }, { title: "B", frameworkCategory: "social_20" }]);
+    expect(res).toEqual({
+      goals: [
+        { title: "A", priority: "high", estimatedHours: 40, frameworkCategory: "experiential_70" },
+        { title: "B", frameworkCategory: "social_20" },
+      ],
+    });
+  });
+
+  it("a self-learning goal may carry a resource, or none at all", () => {
+    expect(
+      checkBlueprintGoals([
+        { title: "Read something", frameworkCategory: "self_learning" },
+        { title: "A podcast", frameworkCategory: "self_learning", resourceType: "podcast", resourceCreator: " HBR ", resourceUrl: "https://example.org/p" },
+      ])
+    ).toEqual({
+      goals: [
+        { title: "Read something", frameworkCategory: "self_learning", resourceType: null, resourceCreator: null, resourceUrl: null },
+        { title: "A podcast", frameworkCategory: "self_learning", resourceType: "podcast", resourceCreator: "HBR", resourceUrl: "https://example.org/p" },
+      ],
+    });
+  });
+
+  it("other categories drop any resource; problems name the goal", () => {
+    expect(checkBlueprintGoals([{ title: "C", frameworkCategory: "formal_10", resourceType: "book", resourceUrl: "javascript:1" }])).toEqual({
+      goals: [{ title: "C", frameworkCategory: "formal_10" }],
+    });
+    expect(checkBlueprintGoals([{ title: "ok" }, { title: "bad", frameworkCategory: "self_learning", resourceUrl: "javascript:1" }])).toEqual({
+      problem: "resource_url_invalid",
+      index: 1,
+    });
+    expect(checkBlueprintGoals([{ title: "x", frameworkCategory: "nope" }])).toEqual({ problem: "category_invalid", index: 0 });
+    expect(checkBlueprintGoals(["text"])).toEqual({ problem: "category_invalid", index: 0 });
+    expect(checkBlueprintGoals(undefined)).toEqual({ goals: [] });
   });
 });

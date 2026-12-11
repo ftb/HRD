@@ -67,7 +67,7 @@ Variabili:
 
 `tests/api/analytics-late-draft.test.ts` e `tests/unit/plan-lateness.test.ts` provano i conteggi dei piani in bozza e in ritardo delle statistiche; `tests/e2e/stats-late-draft.spec.ts` la pagina. `tests/unit/plan-dates.test.ts`, la sezione "a plan always has a planned end date" di `tests/api/plans.test.ts` e `tests/e2e/plan-end-date.spec.ts` provano che la data di fine prevista è obbligatoria.
 
-`tests/unit/self-learning.test.ts`, `tests/api/self-learning.test.ts` e `tests/e2e/self-learning.spec.ts` provano le iniziative di autoapprendimento (libri, film, video, podcast).
+`tests/unit/self-learning.test.ts`, `tests/api/self-learning.test.ts` e `tests/e2e/self-learning.spec.ts` provano le iniziative di autoapprendimento (libri, film, video, podcast), anche nei modelli di piano (`tests/e2e/blueprint-self-learning.spec.ts`), dove i dati della risorsa sono facoltativi.
 
 `tests/api/catalog-excel.test.ts` prova l'esportazione e l'importazione Excel dei cataloghi (permessi, anteprima, applicazione tutto o niente, limiti); i file di prova sono costruiti dai test stessi. Dettagli in [docs/tecnica/excel-catalogo.md](../docs/tecnica/excel-catalogo.md).
 
