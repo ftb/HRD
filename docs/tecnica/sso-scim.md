@@ -65,7 +65,7 @@ In modalità `sso` la richiesta di accesso con password risponde `403 { code: "S
 | `givenName` / `surname` | `name.givenName` / `name.familyName` | |
 | `jobTitle` | `title` | |
 | `telephoneNumber` | `phoneNumbers[type eq "work"].value` | |
-| `preferredLanguage` | `preferredLanguage` | si usano le prime 2 lettere (it, en, es, fr, de) |
+| `preferredLanguage` | `preferredLanguage` | si usano le prime 2 lettere (it, en, es, fr, de); una lingua non selezionabile è ignorata |
 | `department` | `urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:department` | deve coincidere con nome o codice di un reparto già esistente nell'app; altrimenti è ignorato |
 | `manager` | `urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:manager` | il manager deve essere già provisionato; altrimenti la riga si completa al ciclo dopo |
 | `Switch([IsSoftDeleted], , "False", "True", "True", "False")` | `active` | predefinita |

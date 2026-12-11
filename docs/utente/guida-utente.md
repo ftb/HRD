@@ -115,7 +115,7 @@ Dal menu del nome scegli **"Il Mio Profilo"**. Il logo riporta all'elenco dei pi
 |---|---|
 | **"Curriculum Vitae (CV)"** | Esperienza lavorativa, istruzione, certificazioni, competenze, lingue, contatti. C'è un'anteprima e la stampa/salvataggio del CV. |
 | **"Informazioni Profilo"** | Nome, ruolo, biografia, telefono, sede. |
-| **"Lingua & Regione"** | Lingua personale dell'interfaccia (italiano, inglese, spagnolo, francese, tedesco). Ha la precedenza sulla lingua predefinita aziendale. |
+| **"Lingua & Regione"** | Lingua personale dell'interfaccia (italiano, inglese, spagnolo, francese, tedesco). Ha la precedenza sulla lingua predefinita aziendale. Compaiono solo le **lingue selezionabili** scelte dall'amministrazione. |
 | **"Security"** | Cambio della password (almeno 8 caratteri) e **"Dove hai effettuato l'accesso"**: l'elenco dei browser e dispositivi in cui sei connesso. |
 
 ### Dove hai effettuato l'accesso
@@ -158,7 +158,7 @@ La scheda **"Amministrazione"** raccoglie le tabelle di riferimento, in sottosch
 - **"Matrice Competenze"**
 - **"Dipartimenti & Budget"**
 - **"Catalogo Formazione"**
-- **"Impostazioni Sistema"**: lingua predefinita aziendale, **nome dell'organizzazione** (mostrato nell'intestazione e nella pagina di accesso) e periodo predefinito dei piani.
+- **"Impostazioni Sistema"**: lingua predefinita aziendale e **lingue selezionabili** (ogni scheda lingua ha la casella "Selezionabile"; un clic sulla scheda la rende predefinita, e la lingua predefinita è sempre selezionabile; ne serve almeno una; con una sola lingua il selettore sparisce dalla pagina di accesso e dal profilo; chi aveva scelto una lingua poi disattivata vede la lingua predefinita), **nome dell'organizzazione** (mostrato nell'intestazione e nella pagina di accesso) e periodo predefinito dei piani.
 - **"Registro Attività"**: chi ha cambiato cosa e quando (piani, obiettivi, check-in, persone, tabelle, impostazioni, accessi riusciti, falliti e bloccati). Le password non vengono mai registrate. Si possono caricare le voci più vecchie con **"Carica altri"**. Le voci con più di 3 mesi vengono salvate in un file sul server e tolte dall'elenco: per consultarle chiedere a chi gestisce il server.
 
 In ogni tabella ci sono i comandi **"Modifica"** ed **"Elimina"**; l'eliminazione chiede conferma e non è annullabile.

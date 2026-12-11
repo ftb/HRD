@@ -61,7 +61,7 @@ Anche il cambio password (proprio: restano solo le sessioni in uso; altrui o res
 | `GET /api/employees` | A, HR | Rubrica completa. |
 | `POST /api/employees` | A, HR | Inserisce un dipendente. Il manager si indica con `managerId` (id di un dipendente esistente); `managerName` è accettato solo come etichetta per un manager esterno al sistema e non dà alcun accesso. Senza `password` ne genera una temporanea, restituita una sola volta (`temporaryPassword`). |
 | `GET /api/employees/{id}` | il dipendente, il suo manager, A, HR | Profilo completo con competenze e piani. Per gli altri: 403. |
-| `PATCH /api/employees/{id}` | il dipendente (solo il proprio), A, HR | Campi del profilo; `password` (minimo 8 caratteri) viene salvata come hash; `status` e `managerId` (anche `null` per toglierlo) solo A e HR (per gli altri sono ignorati). La password di un altro utente la imposta solo un administrator (HR solo per chi non è administrator né HR). Il ruolo non è modificabile da qui. |
+| `PATCH /api/employees/{id}` | il dipendente (solo il proprio), A, HR | Campi del profilo; `password` (minimo 8 caratteri) viene salvata come hash; `status` e `managerId` (anche `null` per toglierlo) solo A e HR (per gli altri sono ignorati). La password di un altro utente la imposta solo un administrator (HR solo per chi non è administrator né HR). Il ruolo non è modificabile da qui. `preferredLanguage` deve essere una delle lingue selezionabili, altrimenti `400` con `code: language_not_enabled` (e `enabledLanguages`). |
 | `POST /api/employees/{id}/reset-password` | A (chiunque), HR (solo chi non è A né HR) | Imposta una password temporanea casuale e la restituisce una sola volta (`temporaryPassword`); toglie anche l'eventuale blocco di accesso. La persona dovrà scegliere la propria password al primo accesso (`mustChangePassword`). Serve quando non si può usare il recupero per email. |
 | `POST /api/employees/{id}/competencies` | il manager del dipendente, A, HR (non il dipendente stesso) | Crea o aggiorna la valutazione di una competenza (`competencyId`, `currentScore`, `targetScore`, `notes`). |
 | `GET /api/competencies` | A, HR | Quadro delle competenze. |
@@ -85,8 +85,8 @@ Per ciascuno: `GET` elenco, `POST` crea, `PATCH /{id}` modifica, `DELETE /{id}` 
 
 | Metodo e percorso | Chi | Descrizione |
 |---|---|---|
-| `GET /api/admin/settings` | pubblico (parziale) | Restituisce `settingsMap`. Senza sessione solo `default_language` e `organization_name` (servono alla pagina di login); con sessione tutte le impostazioni. Se la tabella è vuota inserisce i valori predefiniti. |
-| `PATCH /api/admin/settings` | A, HR | Corpo `{ key, value }`; entrambi obbligatori. Chiavi usate dall'interfaccia: `default_language`, `organization_name`, `default_plan_period`. |
+| `GET /api/admin/settings` | pubblico (parziale) | Restituisce `settingsMap`. Restituisce anche `enabledLanguages` (le lingue selezionabili, array di codici; tutte e cinque se l'impostazione manca). Senza sessione solo `default_language`, `enabled_languages` e `organization_name` (servono alla pagina di login); con sessione tutte le impostazioni. Se la tabella è vuota inserisce i valori predefiniti. |
+| `PATCH /api/admin/settings` | A, HR | Corpo `{ key, value }`, oppure `{ updates: [{ key, value }, ...] }` (massimo 20, controllate insieme: se una non è valida non si salva nulla). Chiavi usate dall'interfaccia: `default_language`, `enabled_languages` (codici separati da virgole, per esempio `it,en`), `organization_name`, `default_plan_period`. Le lingue sono controllate nel loro insieme: almeno una, solo codici `en es fr de it`, e `default_language` deve essere una delle selezionabili (`400` con `code`: `enabled_empty`, `enabled_invalid`, `default_invalid`, `default_not_enabled`). Regole in `src/lib/languages.ts`. |
 
 ## Registro delle attività
 
@@ -110,7 +110,7 @@ Sotto `/api/scim/v2`, **senza** cookie: `Authorization: Bearer <SCIM_TOKEN>` (40
 | `PATCH /Users/{id}` | `Operations` `add`/`replace`/`remove` (anche con la lettera maiuscola, con o senza `path`, booleani come stringa `"False"`, come li scrive Entra). |
 | `DELETE /Users/{id}` | **Disattiva** l'account (204), non lo cancella. |
 
-Attributi usati: `userName`, `externalId`, `displayName`, `name.*`, `title`, `phoneNumbers`, `preferredLanguage`, `active`, e dell'estensione enterprise `department` (nome o codice di un reparto esistente) e `manager.value` (id di un dipendente). Il ruolo non si imposta da qui. Gli altri attributi sono accettati e ignorati. Dettagli in [sso-scim.md](sso-scim.md).
+Attributi usati: `userName`, `externalId`, `displayName`, `name.*`, `title`, `phoneNumbers`, `preferredLanguage` (solo se è una lingua selezionabile, altrimenti resta com'è), `active`, e dell'estensione enterprise `department` (nome o codice di un reparto esistente) e `manager.value` (id di un dipendente). Il ruolo non si imposta da qui. Gli altri attributi sono accettati e ignorati. Dettagli in [sso-scim.md](sso-scim.md).
 
 ## Seed
 

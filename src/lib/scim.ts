@@ -1,4 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { loadLanguageSettings } from "@/lib/language-settings";
+import type { LanguageCode } from "@/lib/languages";
 import { NextRequest, NextResponse } from "next/server";
 import { and, eq, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
@@ -32,7 +34,6 @@ export const SCHEMA_ENTERPRISE = "urn:ietf:params:scim:schemas:extension:enterpr
 export const SCHEMA_LIST = "urn:ietf:params:scim:api:messages:2.0:ListResponse";
 export const SCHEMA_ERROR = "urn:ietf:params:scim:api:messages:2.0:Error";
 const SYSTEM_ACTOR = { id: null, name: "SCIM (identity provider)" };
-const LANGUAGES = ["it", "en", "es", "fr", "de"];
 
 type Env = Record<string, string | undefined>;
 
@@ -319,7 +320,8 @@ async function profileColumns(c: Changes, employeeId?: number): Promise<Columns>
   if (c.phone !== undefined) set.phone = c.phone;
   if (c.preferredLanguage !== undefined && c.preferredLanguage) {
     const lang = c.preferredLanguage.slice(0, 2).toLowerCase();
-    if (LANGUAGES.includes(lang)) set.preferredLanguage = lang;
+    // a language that is not selectable (or unknown) is left alone, like an unknown department
+    if ((await loadLanguageSettings()).enabled.includes(lang as LanguageCode)) set.preferredLanguage = lang;
   }
   if (c.department !== undefined) {
     if (c.department === null) set.departmentId = null;

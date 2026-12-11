@@ -6,12 +6,15 @@ import { Employee, SupportedLocale, RoleType } from "@/types";
 import { translations, TranslationDictionary } from "@/lib/i18n";
 import { DEMO_MODE } from "@/lib/demo";
 import { Theme, parseTheme, themeCookie } from "@/lib/theme";
+import { LANGUAGE_CODES, effectiveLanguage, parseEnabledLanguages } from "@/lib/languages";
 
 interface AppContextType {
   user: Employee | null;
   role: RoleType;
   locale: SupportedLocale;
   systemDefaultLanguage: SupportedLocale;
+  /** Languages the administrator made selectable (always includes the default language). */
+  enabledLanguages: SupportedLocale[];
   /** Company name set by administrators (Administration > Settings); empty until loaded. */
   organizationName: string;
   t: TranslationDictionary;
@@ -34,8 +37,11 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 export function AppProvider({ children, initialTheme = "system" }: { children: React.ReactNode; initialTheme?: Theme }) {
   const [theme, setThemeState] = useState<Theme>(parseTheme(initialTheme));
   const [user, setUser] = useState<Employee | null>(null);
-  const [locale, setLocaleState] = useState<SupportedLocale>("en");
+  const [chosenLocale, setLocaleState] = useState<SupportedLocale>("en");
   const [systemDefaultLanguage, setSystemDefaultLanguage] = useState<SupportedLocale>("en");
+  const [enabledLanguages, setEnabledLanguages] = useState<SupportedLocale[]>([...LANGUAGE_CODES]);
+  // What the person sees: their choice while it is selectable, otherwise the default language of the site.
+  const locale = effectiveLanguage(chosenLocale, enabledLanguages, systemDefaultLanguage);
   // The role always comes from the signed-in user (the server re-checks it on every request).
   const role: RoleType = (user?.role as RoleType) || "employee";
   const [organizationName, setOrganizationName] = useState<string>("");
@@ -48,6 +54,7 @@ export function AppProvider({ children, initialTheme = "system" }: { children: R
       if (res.ok) {
         const data = await res.json();
         setOrganizationName((data.settingsMap?.organization_name || "").trim());
+        setEnabledLanguages(parseEnabledLanguages(Array.isArray(data.enabledLanguages) ? data.enabledLanguages.join(",") : undefined));
         if (data.defaultLanguage && ["en", "es", "fr", "de", "it"].includes(data.defaultLanguage)) {
           setSystemDefaultLanguage(data.defaultLanguage as SupportedLocale);
           // If no personal preference is stored yet, fall back to system default language
@@ -98,6 +105,7 @@ export function AppProvider({ children, initialTheme = "system" }: { children: R
   }, []);
 
   const setLocale = (newLocale: SupportedLocale) => {
+    if (!enabledLanguages.includes(newLocale)) return; // a language the administrator switched off cannot be chosen
     setLocaleState(newLocale);
     try {
       localStorage.setItem("talentforge_locale", newLocale);
@@ -255,6 +263,7 @@ export function AppProvider({ children, initialTheme = "system" }: { children: R
         role,
         locale,
         systemDefaultLanguage,
+        enabledLanguages,
         organizationName,
         t,
         theme,
