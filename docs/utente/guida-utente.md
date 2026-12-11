@@ -84,7 +84,7 @@ Si apre in una finestra con quattro schede.
 
 ### "Obiettivi & Azioni 70-20-10"
 
-Gli obiettivi sono raggruppati nelle tre categorie del modello più una quarta, **"Autoapprendimento"**, fuori dalle percentuali 70-20-10: libri, film, link a video e podcast che la persona si impegna a leggere, guardare o ascoltare. Scegliendo "Autoapprendimento" nel modulo si indicano il **tipo di risorsa** (obbligatorio: libro, film, video o podcast), l'**autore, regista, canale o conduttore** e un **link** (facoltativi, solo indirizzi http/https); nell'elenco la risorsa compare sotto il titolo con il tasto **"Apri"** per il link. Le iniziative di autoapprendimento si segnano completate come le altre e contano nel progresso del piano. Nelle statistiche, sotto le tre schede 70-20-10, una riga ne riporta il numero e quante sono per tipo. Ogni obiettivo ha un quadratino a sinistra: cliccandolo lo stato passa da non iniziato a **in corso**, da in corso a **completato**, e da completato torna a in corso (se hai il permesso di aggiornare l'avanzamento). Il **progresso complessivo** e il **budget usato** si ricalcolano da soli.
+Gli obiettivi sono raggruppati nelle tre categorie del modello più una quarta, **"Autoapprendimento"**, fuori dalle percentuali 70-20-10: libri, film, link a video e podcast che la persona si impegna a leggere, guardare o ascoltare. Scegliendo "Autoapprendimento" nel modulo si possono indicare il **tipo di risorsa** (libro, film, video o podcast), l'**autore, regista, canale o conduttore** e un **link** (solo indirizzi http/https); sono tutti **facoltativi**, per esempio per dire solo "leggere qualcosa sulla leadership" e completare i dettagli dopo; nell'elenco la risorsa compare sotto il titolo con il tasto **"Apri"** per il link. Le iniziative di autoapprendimento si segnano completate come le altre e contano nel progresso del piano. Nelle statistiche, sotto le tre schede 70-20-10, una riga ne riporta il numero e quante sono per tipo. Ogni obiettivo ha un quadratino a sinistra: cliccandolo lo stato passa da non iniziato a **in corso**, da in corso a **completato**, e da completato torna a in corso (se hai il permesso di aggiornare l'avanzamento). Il **progresso complessivo** e il **budget usato** si ricalcolano da soli.
 
 Solo HR e amministratori possono aggiungere, modificare o eliminare obiettivi (**"Aggiungi Azione"**), definire criteri di successo e budget.
 
@@ -154,7 +154,7 @@ Ricordati di salvare le modifiche. Il ruolo e lo stato di impiego non si cambian
 
 La scheda **"Amministrazione"** raccoglie le tabelle di riferimento, in sottoschede:
 
-- **"Modelli di Carriera"** (blueprint) e **"Ruoli Obiettivo & Benchmark"**
+- **"Modelli di Carriera"** (blueprint): oltre alle tre categorie 70-20-10 un obiettivo può essere di **"Autoapprendimento"**, con tipo, autore/canale e link facoltativi; quando si crea un piano dal modello vengono copiati sull'obiettivo, e chi lo usa li può completare. E **"Ruoli Obiettivo & Benchmark"**
 - **"Matrice Competenze"**
 - **"Dipartimenti & Budget"**
 - **"Catalogo Formazione"**

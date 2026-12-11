@@ -84,6 +84,8 @@ export interface TranslationDictionary {
   resourceCreatorLabel: string;
   resourceUrlLabel: string;
   resourceOpen: string;
+  resourceNone: string;
+  blueprintSelfLearningHint: string;
   excelExport: string;
   excelImport: string;
   excelDialogCompetencies: string;
@@ -385,6 +387,8 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     resourceCreatorLabel: "Author / director / channel / host",
     resourceUrlLabel: "Link (video, podcast, page)",
     resourceOpen: "Open",
+    resourceNone: "Not specified",
+    blueprintSelfLearningHint: "Optional: the person or HR can fill in the details when the plan is used.",
     excelExport: "Export to Excel",
     excelImport: "Import from Excel",
     excelDialogCompetencies: "Import competencies from Excel",
@@ -676,6 +680,8 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     resourceCreatorLabel: "Autor / director / canal / presentador",
     resourceUrlLabel: "Enlace (vídeo, pódcast, página)",
     resourceOpen: "Abrir",
+    resourceNone: "Sin especificar",
+    blueprintSelfLearningHint: "Opcional: la persona o RR. HH. pueden completar los detalles al usar el plan.",
     excelExport: "Exportar a Excel",
     excelImport: "Importar desde Excel",
     excelDialogCompetencies: "Importar competencias desde Excel",
@@ -967,6 +973,8 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     resourceCreatorLabel: "Auteur / réalisateur / chaîne / animateur",
     resourceUrlLabel: "Lien (vidéo, podcast, page)",
     resourceOpen: "Ouvrir",
+    resourceNone: "Non précisé",
+    blueprintSelfLearningHint: "Facultatif : la personne ou les RH peuvent compléter les détails lors de l'utilisation du plan.",
     excelExport: "Exporter vers Excel",
     excelImport: "Importer depuis Excel",
     excelDialogCompetencies: "Importer des compétences depuis Excel",
@@ -1258,6 +1266,8 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     resourceCreatorLabel: "Autor / Regie / Kanal / Moderation",
     resourceUrlLabel: "Link (Video, Podcast, Seite)",
     resourceOpen: "Öffnen",
+    resourceNone: "Nicht angegeben",
+    blueprintSelfLearningHint: "Optional: Die Angaben können beim Einsatz des Plans ergänzt werden.",
     excelExport: "Nach Excel exportieren",
     excelImport: "Aus Excel importieren",
     excelDialogCompetencies: "Kompetenzen aus Excel importieren",
@@ -1549,6 +1559,8 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     resourceCreatorLabel: "Autore / regista / canale / conduttore",
     resourceUrlLabel: "Link (video, podcast, pagina)",
     resourceOpen: "Apri",
+    resourceNone: "Non specificato",
+    blueprintSelfLearningHint: "Facoltativo: i dettagli si possono completare quando il piano viene usato.",
     excelExport: "Esporta in Excel",
     excelImport: "Importa da Excel",
     excelDialogCompetencies: "Importa competenze da Excel",
