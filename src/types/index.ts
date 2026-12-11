@@ -129,7 +129,7 @@ export interface PlanGoal {
   id: number;
   planId: number;
   title: string;
-  frameworkCategory: "experiential_70" | "social_20" | "formal_10";
+  frameworkCategory: "experiential_70" | "social_20" | "formal_10" | "self_learning";
   description?: string | null;
   targetDate?: string | null;
   status: "not_started" | "in_progress" | "completed";
@@ -138,6 +138,10 @@ export interface PlanGoal {
   evidenceNotes?: string | null;
   estimatedHours: number;
   cost: number;
+  /** Self-learning only: what to read, watch or listen to. */
+  resourceType?: "book" | "film" | "video" | "podcast" | null;
+  resourceCreator?: string | null;
+  resourceUrl?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -284,6 +288,7 @@ export interface AnalyticsData {
     experiential: { total: number; completed: number };
     social: { total: number; completed: number };
     formal: { total: number; completed: number };
+    selfLearning: { total: number; completed: number; byType: Record<"book" | "film" | "video" | "podcast", number> };
   };
   statusCounts: {
     in_progress: number;

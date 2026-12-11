@@ -1,4 +1,5 @@
 import { logger } from "@/lib/logger";
+import { RESOURCE_TYPES, type ResourceType } from "@/lib/self-learning";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import {
@@ -77,6 +78,14 @@ export async function GET(req: NextRequest) {
       formal: {
         total: allGoals.filter((g) => g.frameworkCategory === "formal_10").length,
         completed: allGoals.filter((g) => g.frameworkCategory === "formal_10" && g.status === "completed").length,
+      },
+      // Outside the 70-20-10 shares: initiatives of the plans' self-learning kind, by type of resource.
+      selfLearning: {
+        total: allGoals.filter((g) => g.frameworkCategory === "self_learning").length,
+        completed: allGoals.filter((g) => g.frameworkCategory === "self_learning" && g.status === "completed").length,
+        byType: Object.fromEntries(
+          RESOURCE_TYPES.map((rt) => [rt, allGoals.filter((g) => g.frameworkCategory === "self_learning" && g.resourceType === rt).length])
+        ) as Record<ResourceType, number>,
       },
     };
 

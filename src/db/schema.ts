@@ -126,7 +126,7 @@ export const planGoals = mysqlTable("plan_goals", {
   id: int("id").primaryKey().autoincrement(),
   planId: int("plan_id").references(() => developmentPlans.id, { onDelete: "cascade" }).notNull(),
   title: text("title").notNull(),
-  frameworkCategory: text("framework_category").notNull(), // "experiential_70" | "social_20" | "formal_10"
+  frameworkCategory: text("framework_category").notNull(), // "experiential_70" | "social_20" | "formal_10" | "self_learning"
   description: text("description"),
   targetDate: text("target_date"),
   status: varchar("status", { length: 255 }).default("not_started").notNull(), // "not_started" | "in_progress" | "completed"
@@ -135,6 +135,11 @@ export const planGoals = mysqlTable("plan_goals", {
   evidenceNotes: text("evidence_notes"),
   estimatedHours: int("estimated_hours").default(10),
   cost: int("cost").default(0),
+  // Self-learning initiatives (frameworkCategory "self_learning"): what is to be read, watched or listened to.
+  // Null for every other category.
+  resourceType: varchar("resource_type", { length: 32 }), // "book" | "film" | "video" | "podcast"
+  resourceCreator: text("resource_creator"), // author, director, channel or host
+  resourceUrl: text("resource_url"), // link (video, podcast, page of the book...)
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

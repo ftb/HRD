@@ -72,6 +72,18 @@ export interface TranslationDictionary {
   planEndDate: string;
   planEndRequiredError: string;
   planEndsOn: string;
+  selfLearning: string;
+  selfLearningOption: string;
+  selfLearningHint: string;
+  selfLearningSummary: string;
+  resourceBook: string;
+  resourceFilm: string;
+  resourceVideo: string;
+  resourcePodcast: string;
+  resourceTypeLabel: string;
+  resourceCreatorLabel: string;
+  resourceUrlLabel: string;
+  resourceOpen: string;
   excelExport: string;
   excelImport: string;
   excelDialogCompetencies: string;
@@ -361,6 +373,18 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planEndDate: "Planned end date",
     planEndRequiredError: "The planned end date is required and cannot be before the start date.",
     planEndsOn: "Ends",
+    selfLearning: "Self-learning",
+    selfLearningOption: "Self-learning (book, film, video, podcast)",
+    selfLearningHint: "Books, films, videos and podcasts",
+    selfLearningSummary: "{total} initiatives, {done} completed",
+    resourceBook: "Book",
+    resourceFilm: "Film",
+    resourceVideo: "Video",
+    resourcePodcast: "Podcast",
+    resourceTypeLabel: "Type of resource",
+    resourceCreatorLabel: "Author / director / channel / host",
+    resourceUrlLabel: "Link (video, podcast, page)",
+    resourceOpen: "Open",
     excelExport: "Export to Excel",
     excelImport: "Import from Excel",
     excelDialogCompetencies: "Import competencies from Excel",
@@ -640,6 +664,18 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planEndDate: "Fecha de fin prevista",
     planEndRequiredError: "La fecha de fin prevista es obligatoria y no puede ser anterior a la de inicio.",
     planEndsOn: "Fin",
+    selfLearning: "Autoaprendizaje",
+    selfLearningOption: "Autoaprendizaje (libro, película, vídeo, pódcast)",
+    selfLearningHint: "Libros, películas, vídeos y pódcasts",
+    selfLearningSummary: "{total} iniciativas, {done} completadas",
+    resourceBook: "Libro",
+    resourceFilm: "Película",
+    resourceVideo: "Vídeo",
+    resourcePodcast: "Pódcast",
+    resourceTypeLabel: "Tipo de recurso",
+    resourceCreatorLabel: "Autor / director / canal / presentador",
+    resourceUrlLabel: "Enlace (vídeo, pódcast, página)",
+    resourceOpen: "Abrir",
     excelExport: "Exportar a Excel",
     excelImport: "Importar desde Excel",
     excelDialogCompetencies: "Importar competencias desde Excel",
@@ -919,6 +955,18 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planEndDate: "Date de fin prévue",
     planEndRequiredError: "La date de fin prévue est obligatoire et ne peut pas précéder la date de début.",
     planEndsOn: "Fin",
+    selfLearning: "Auto-apprentissage",
+    selfLearningOption: "Auto-apprentissage (livre, film, vidéo, podcast)",
+    selfLearningHint: "Livres, films, vidéos et podcasts",
+    selfLearningSummary: "{total} initiatives, {done} terminées",
+    resourceBook: "Livre",
+    resourceFilm: "Film",
+    resourceVideo: "Vidéo",
+    resourcePodcast: "Podcast",
+    resourceTypeLabel: "Type de ressource",
+    resourceCreatorLabel: "Auteur / réalisateur / chaîne / animateur",
+    resourceUrlLabel: "Lien (vidéo, podcast, page)",
+    resourceOpen: "Ouvrir",
     excelExport: "Exporter vers Excel",
     excelImport: "Importer depuis Excel",
     excelDialogCompetencies: "Importer des compétences depuis Excel",
@@ -1198,6 +1246,18 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planEndDate: "Geplantes Enddatum",
     planEndRequiredError: "Das geplante Enddatum ist erforderlich und darf nicht vor dem Startdatum liegen.",
     planEndsOn: "Ende",
+    selfLearning: "Selbstlernen",
+    selfLearningOption: "Selbstlernen (Buch, Film, Video, Podcast)",
+    selfLearningHint: "Bücher, Filme, Videos und Podcasts",
+    selfLearningSummary: "{total} Initiativen, {done} abgeschlossen",
+    resourceBook: "Buch",
+    resourceFilm: "Film",
+    resourceVideo: "Video",
+    resourcePodcast: "Podcast",
+    resourceTypeLabel: "Art der Ressource",
+    resourceCreatorLabel: "Autor / Regie / Kanal / Moderation",
+    resourceUrlLabel: "Link (Video, Podcast, Seite)",
+    resourceOpen: "Öffnen",
     excelExport: "Nach Excel exportieren",
     excelImport: "Aus Excel importieren",
     excelDialogCompetencies: "Kompetenzen aus Excel importieren",
@@ -1477,6 +1537,18 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planEndDate: "Data di fine prevista",
     planEndRequiredError: "La data di fine prevista è obbligatoria e non può precedere la data di inizio.",
     planEndsOn: "Fine",
+    selfLearning: "Autoapprendimento",
+    selfLearningOption: "Autoapprendimento (libro, film, video, podcast)",
+    selfLearningHint: "Libri, film, video e podcast",
+    selfLearningSummary: "{total} iniziative, {done} completate",
+    resourceBook: "Libro",
+    resourceFilm: "Film",
+    resourceVideo: "Video",
+    resourcePodcast: "Podcast",
+    resourceTypeLabel: "Tipo di risorsa",
+    resourceCreatorLabel: "Autore / regista / canale / conduttore",
+    resourceUrlLabel: "Link (video, podcast, pagina)",
+    resourceOpen: "Apri",
     excelExport: "Esporta in Excel",
     excelImport: "Importa da Excel",
     excelDialogCompetencies: "Importa competenze da Excel",

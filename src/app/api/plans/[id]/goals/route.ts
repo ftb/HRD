@@ -6,6 +6,7 @@ import { insertReturning } from "@/db/helpers";
 import { planGoals, developmentPlans } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
+import { GOAL_PROBLEM_MESSAGES, checkGoalResource } from "@/lib/self-learning";
 
 export async function POST(
   req: NextRequest,
@@ -41,10 +42,21 @@ export async function POST(
       return NextResponse.json({ error: "Goal title is required" }, { status: 400 });
     }
 
+    const checked = checkGoalResource({
+      frameworkCategory,
+      resourceType: body.resourceType,
+      resourceCreator: body.resourceCreator,
+      resourceUrl: body.resourceUrl,
+    });
+    if ("problem" in checked) {
+      return NextResponse.json({ error: GOAL_PROBLEM_MESSAGES[checked.problem], code: checked.problem }, { status: 400 });
+    }
+
     const newGoal = await insertReturning(planGoals, {
         planId,
         title,
         frameworkCategory,
+        ...checked.resource,
         description,
         targetDate: targetDate || null,
         status,

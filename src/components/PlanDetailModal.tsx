@@ -26,6 +26,10 @@ import {
   Lightbulb,
   Printer,
   Sparkles,
+  BookOpen,
+  Film,
+  Video,
+  Headphones,
 } from "lucide-react";
 
 interface PlanDetailModalProps {
@@ -49,13 +53,16 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"goals" | "competencies" | "reviews" | "vision">("goals");
-  const [goalFilter, setGoalFilter] = useState<"all" | "experiential_70" | "social_20" | "formal_10">("all");
+  const [goalFilter, setGoalFilter] = useState<"all" | "experiential_70" | "social_20" | "formal_10" | "self_learning">("all");
 
   // New goal modal state
   const [isAddingGoal, setIsAddingGoal] = useState<boolean>(false);
   const [goalForm, setGoalForm] = useState({
     title: "",
-    frameworkCategory: "experiential_70" as "experiential_70" | "social_20" | "formal_10",
+    frameworkCategory: "experiential_70" as "experiential_70" | "social_20" | "formal_10" | "self_learning",
+    resourceType: "book" as "book" | "film" | "video" | "podcast",
+    resourceCreator: "",
+    resourceUrl: "",
     description: "",
     targetDate: "",
     priority: "medium" as "low" | "medium" | "high",
@@ -210,6 +217,9 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
         setGoalForm({
           title: "",
           frameworkCategory: "experiential_70",
+          resourceType: "book",
+          resourceCreator: "",
+          resourceUrl: "",
           description: "",
           targetDate: "",
           priority: "medium",
@@ -310,6 +320,11 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
   const experientialGoals = goals.filter((g) => g.frameworkCategory === "experiential_70");
   const socialGoals = goals.filter((g) => g.frameworkCategory === "social_20");
   const formalGoals = goals.filter((g) => g.frameworkCategory === "formal_10");
+  const selfLearningGoals = goals.filter((g) => g.frameworkCategory === "self_learning");
+  const resourceLabel = (type?: string | null) =>
+    type === "book" ? t.resourceBook : type === "film" ? t.resourceFilm : type === "video" ? t.resourceVideo : type === "podcast" ? t.resourcePodcast : "";
+  const ResourceIcon = ({ type, className }: { type?: string | null; className?: string }) =>
+    type === "film" ? <Film className={className} /> : type === "video" ? <Video className={className} /> : type === "podcast" ? <Headphones className={className} /> : <BookOpen className={className} />;
 
   const pct = plan?.completionPercentage || 0;
   const budgetSpent = plan?.budgetSpent ?? plan?.calculatedBudgetSpent ?? 0;
@@ -566,6 +581,9 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                       <span className="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">
                         10% Formal: {formalGoals.length} goals
                       </span>
+                      <span data-testid="goals-count-self" className="px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300">
+                        {t.selfLearning}: {selfLearningGoals.length}
+                      </span>
                     </div>
                   </div>
 
@@ -613,6 +631,18 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                         }`}
                       >
                         10% Formal ({formalGoals.length})
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="goal-filter-self"
+                        onClick={() => setGoalFilter("self_learning")}
+                        className={`px-3 py-1 rounded-lg transition ${
+                          goalFilter === "self_learning"
+                            ? "bg-white dark:bg-gray-800 text-sky-700 dark:text-sky-300 shadow-xs font-semibold"
+                            : "text-slate-600"
+                        }`}
+                      >
+                        {t.selfLearning} ({selfLearningGoals.length})
                       </button>
                     </div>
 
@@ -672,8 +702,54 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                             <option value="experiential_70">70% Experiential (On-the-job project / assignment)</option>
                             <option value="social_20">20% Social / Exposure (Mentorship / coaching / shadowing)</option>
                             <option value="formal_10">10% Formal Learning (Course / certification / workshop)</option>
+                            <option value="self_learning">{t.selfLearningOption}</option>
                           </select>
                         </div>
+
+                        {goalForm.frameworkCategory === "self_learning" && (
+                          <div data-testid="self-learning-fields" className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-lg border border-sky-200 dark:border-sky-400/30 bg-sky-50/50 dark:bg-sky-500/5">
+                            <div>
+                              <label htmlFor="goal-resource-type" className="block font-medium text-slate-700 mb-1">{t.resourceTypeLabel} *</label>
+                              <select
+                                id="goal-resource-type"
+                                data-testid="goal-resource-type"
+                                value={goalForm.resourceType}
+                                onChange={(e) => setGoalForm({ ...goalForm, resourceType: e.target.value as "book" | "film" | "video" | "podcast" })}
+                                className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                              >
+                                <option value="book">{t.resourceBook}</option>
+                                <option value="film">{t.resourceFilm}</option>
+                                <option value="video">{t.resourceVideo}</option>
+                                <option value="podcast">{t.resourcePodcast}</option>
+                              </select>
+                            </div>
+                            <div>
+                              <label htmlFor="goal-resource-creator" className="block font-medium text-slate-700 mb-1">{t.resourceCreatorLabel}</label>
+                              <input
+                                id="goal-resource-creator"
+                                data-testid="goal-resource-creator"
+                                type="text"
+                                maxLength={300}
+                                value={goalForm.resourceCreator}
+                                onChange={(e) => setGoalForm({ ...goalForm, resourceCreator: e.target.value })}
+                                className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                              />
+                            </div>
+                            <div>
+                              <label htmlFor="goal-resource-url" className="block font-medium text-slate-700 mb-1">{t.resourceUrlLabel}</label>
+                              <input
+                                id="goal-resource-url"
+                                data-testid="goal-resource-url"
+                                type="url"
+                                maxLength={2000}
+                                placeholder="https://"
+                                value={goalForm.resourceUrl}
+                                onChange={(e) => setGoalForm({ ...goalForm, resourceUrl: e.target.value })}
+                                className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                              />
+                            </div>
+                          </div>
+                        )}
 
                         <div>
                           <label className="block font-medium text-slate-700 mb-1">Target Completion Date</label>
@@ -779,6 +855,13 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                               </span>
                             );
                           }
+                          if (cat === "self_learning") {
+                            return (
+                              <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300">
+                                {t.selfLearning}
+                              </span>
+                            );
+                          }
                           return (
                             <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">
                               10% Formal Learning
@@ -850,6 +933,25 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                                   >
                                     {goal.title}
                                   </h4>
+
+                                  {goal.frameworkCategory === "self_learning" && goal.resourceType && (
+                                    <div data-testid="goal-resource" className="flex items-center gap-1.5 flex-wrap text-xs text-slate-700">
+                                      <ResourceIcon type={goal.resourceType} className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
+                                      <span className="font-semibold">{resourceLabel(goal.resourceType)}</span>
+                                      {goal.resourceCreator && <span className="text-slate-500">· {goal.resourceCreator}</span>}
+                                      {goal.resourceUrl && (
+                                        <a
+                                          href={goal.resourceUrl}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          data-testid="goal-resource-link"
+                                          className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 hover:underline"
+                                        >
+                                          <ExternalLink className="w-3 h-3" /> {t.resourceOpen}
+                                        </a>
+                                      )}
+                                    </div>
+                                  )}
 
                                   {goal.description && (
                                     <p className="text-xs text-slate-600 leading-relaxed">{goal.description}</p>

@@ -1,4 +1,5 @@
 import { logger } from "@/lib/logger";
+import { GOAL_PROBLEM_MESSAGES, checkGoalResource } from "@/lib/self-learning";
 import { auditFromRequest, recordAudit } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
@@ -62,6 +63,9 @@ export async function PATCH(
       "evidenceNotes",
       "estimatedHours",
       "cost",
+      "resourceType",
+      "resourceCreator",
+      "resourceUrl",
     ];
 
     const updateData: Record<string, any> = {};
@@ -82,6 +86,21 @@ export async function PATCH(
     }
     if (updateData.status !== undefined && !["not_started", "in_progress", "completed"].includes(updateData.status)) {
       return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+    }
+
+    // Category and resource are checked as a whole, against what the initiative already has.
+    const touchesResource = ["frameworkCategory", "resourceType", "resourceCreator", "resourceUrl"].some((k) => updateData[k] !== undefined);
+    if (touchesResource) {
+      const checkedResource = checkGoalResource({
+        frameworkCategory: updateData.frameworkCategory ?? existing.frameworkCategory,
+        resourceType: updateData.resourceType !== undefined ? updateData.resourceType : existing.resourceType,
+        resourceCreator: updateData.resourceCreator !== undefined ? updateData.resourceCreator : existing.resourceCreator,
+        resourceUrl: updateData.resourceUrl !== undefined ? updateData.resourceUrl : existing.resourceUrl,
+      });
+      if ("problem" in checkedResource) {
+        return NextResponse.json({ error: GOAL_PROBLEM_MESSAGES[checkedResource.problem], code: checkedResource.problem }, { status: 400 });
+      }
+      Object.assign(updateData, checkedResource.resource);
     }
 
     await db

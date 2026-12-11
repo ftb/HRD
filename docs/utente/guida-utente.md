@@ -84,7 +84,7 @@ Si apre in una finestra con quattro schede.
 
 ### "Obiettivi & Azioni 70-20-10"
 
-Gli obiettivi sono raggruppati nelle tre categorie. Ogni obiettivo ha un quadratino a sinistra: cliccandolo lo stato passa da non iniziato a **in corso**, da in corso a **completato**, e da completato torna a in corso (se hai il permesso di aggiornare l'avanzamento). Il **progresso complessivo** e il **budget usato** si ricalcolano da soli.
+Gli obiettivi sono raggruppati nelle tre categorie del modello più una quarta, **"Autoapprendimento"**, fuori dalle percentuali 70-20-10: libri, film, link a video e podcast che la persona si impegna a leggere, guardare o ascoltare. Scegliendo "Autoapprendimento" nel modulo si indicano il **tipo di risorsa** (obbligatorio: libro, film, video o podcast), l'**autore, regista, canale o conduttore** e un **link** (facoltativi, solo indirizzi http/https); nell'elenco la risorsa compare sotto il titolo con il tasto **"Apri"** per il link. Le iniziative di autoapprendimento si segnano completate come le altre e contano nel progresso del piano. Nelle statistiche, sotto le tre schede 70-20-10, una riga ne riporta il numero e quante sono per tipo. Ogni obiettivo ha un quadratino a sinistra: cliccandolo lo stato passa da non iniziato a **in corso**, da in corso a **completato**, e da completato torna a in corso (se hai il permesso di aggiornare l'avanzamento). Il **progresso complessivo** e il **budget usato** si ricalcolano da soli.
 
 Solo HR e amministratori possono aggiungere, modificare o eliminare obiettivi (**"Aggiungi Azione"**), definire criteri di successo e budget.
 
