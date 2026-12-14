@@ -81,7 +81,7 @@ Ogni ora il server toglie le righe che non servono più: sessioni scadute (`sess
 
 ### Sbloccare un account o recuperare una password
 
-Un account bloccato (3 accessi falliti) si sblocca da solo dopo 1 ora. Per sbloccarlo subito, o se la password è stata dimenticata, HR o un administrator usano **"Reimposta password"** nella Rubrica del Personale: viene mostrata una password temporanea, una sola volta, e il blocco cade. Un HR director non può reimpostare la password di un administrator o di un altro HR: serve un administrator. In emergenza si può cancellare la riga in `login_throttle`.
+Un account bloccato (3 accessi falliti) si sblocca da solo dopo 1 ora. Per sbloccarlo subito, o se la password è stata dimenticata, HR o un administrator usano **"Reimposta password"** nella Rubrica del Personale: viene mostrata una password temporanea, una sola volta, e il blocco cade. Un HR non può reimpostare la password di un administrator o di un altro HR: serve un administrator. In emergenza si può cancellare la riga in `login_throttle`.
 
 ### Recupero password via email
 

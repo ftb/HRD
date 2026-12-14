@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
 
     if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
-        { error: "Forbidden: Only Administrator and HR Director can add target roles." },
+        { error: "Forbidden: Only Administrator and HR can add target roles." },
         { status: 403 }
       );
     }

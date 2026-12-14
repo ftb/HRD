@@ -155,7 +155,7 @@ export async function POST(req: NextRequest) {
     // RBAC: Only admin and hr can insert development plans
     if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
-        { error: "Forbidden: Only Administrator and HR Director can create development plans." },
+        { error: "Forbidden: Only Administrator and HR can create development plans." },
         { status: 403 }
       );
     }

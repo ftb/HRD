@@ -18,7 +18,7 @@ export async function PATCH(
 
     if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
-        { error: "Forbidden: Only Administrator and HR Director can modify target roles." },
+        { error: "Forbidden: Only Administrator and HR can modify target roles." },
         { status: 403 }
       );
     }
@@ -72,7 +72,7 @@ export async function DELETE(
 
     if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
-        { error: "Forbidden: Only Administrator and HR Director can delete target roles." },
+        { error: "Forbidden: Only Administrator and HR can delete target roles." },
         { status: 403 }
       );
     }

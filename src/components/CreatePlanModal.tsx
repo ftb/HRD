@@ -84,7 +84,7 @@ export function CreatePlanModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (role !== "administrator" && role !== "hr_director") {
-      setError(t.adminRestrictedNotice || "Only Administrator and HR Director can create development plans.");
+      setError(t.adminRestrictedNotice || "Only Administrator and HR can create development plans.");
       return;
     }
 

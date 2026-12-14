@@ -18,7 +18,7 @@ export async function PATCH(
 
     if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
-        { error: "Forbidden: Only Administrator and HR Director can modify training courses." },
+        { error: "Forbidden: Only Administrator and HR can modify training courses." },
         { status: 403 }
       );
     }
@@ -77,7 +77,7 @@ export async function DELETE(
 
     if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
-        { error: "Forbidden: Only Administrator and HR Director can delete training courses." },
+        { error: "Forbidden: Only Administrator and HR can delete training courses." },
         { status: 403 }
       );
     }

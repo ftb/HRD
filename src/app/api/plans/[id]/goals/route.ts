@@ -33,7 +33,7 @@ export async function POST(
     // RBAC: only admin and hr can insert development plan goals
     if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
-        { error: "Forbidden: Only Administrator and HR Director can add development plan milestones." },
+        { error: "Forbidden: Only Administrator and HR can add development plan milestones." },
         { status: 403 }
       );
     }

@@ -295,7 +295,7 @@ export default function HRDevelopmentPlansPage() {
                   />
                 </div>
 
-                {/* Department Dropdown (in HR Director or Administrator view) */}
+                {/* Department Dropdown (in HR or Administrator view) */}
                 {(role === "hr_director" || role === "administrator") && (
                   <div className="flex items-center gap-1.5">
                     <span className="text-slate-500 font-medium">{t.deptFilter}</span>

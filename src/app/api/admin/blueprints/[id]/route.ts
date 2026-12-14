@@ -19,7 +19,7 @@ export async function PATCH(
 
     if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
-        { error: "Forbidden: Only Administrator and HR Director can modify career blueprints." },
+        { error: "Forbidden: Only Administrator and HR can modify career blueprints." },
         { status: 403 }
       );
     }
@@ -102,7 +102,7 @@ export async function DELETE(
 
     if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
-        { error: "Forbidden: Only Administrator and HR Director can delete career blueprints." },
+        { error: "Forbidden: Only Administrator and HR can delete career blueprints." },
         { status: 403 }
       );
     }

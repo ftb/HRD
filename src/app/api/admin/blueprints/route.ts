@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
 
     if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
-        { error: "Forbidden: Only Administrator and HR Director can create career blueprints." },
+        { error: "Forbidden: Only Administrator and HR can create career blueprints." },
         { status: 403 }
       );
     }
