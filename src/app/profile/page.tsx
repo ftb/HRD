@@ -789,7 +789,7 @@ export default function UserProfilePage() {
             </div>
 
             {/* Navigation Tabs */}
-            <div className="flex items-center gap-2 bg-slate-200/80 p-1 rounded-2xl max-w-xl text-xs font-semibold overflow-x-auto">
+            <div data-testid="profile-tabs" className="flex w-fit max-w-full flex-wrap items-center gap-1 bg-slate-200/80 p-1 rounded-2xl text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setActiveTab("cv")}
