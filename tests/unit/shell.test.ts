@@ -3,7 +3,7 @@ import { parseSectionTab, SECTION_TABS, usesSidebarShell } from "@/lib/shell";
 
 describe("layout by role", () => {
   it("HR and administrators get the side navigation, everyone else the navigation bar", () => {
-    expect(usesSidebarShell("hr_director")).toBe(true);
+    expect(usesSidebarShell("hr")).toBe(true);
     expect(usesSidebarShell("administrator")).toBe(true);
     for (const role of ["employee", "manager", null, undefined] as const) expect(usesSidebarShell(role)).toBe(false);
   });

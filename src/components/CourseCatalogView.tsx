@@ -185,7 +185,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
               <CheckCircle2 className="w-3.5 h-3.5" /> {successToast}
             </span>
           )}
-          {(role === "administrator" || role === "hr_director") && (
+          {(role === "administrator" || role === "hr") && (
             <ExcelCatalogActions
               kind="courses"
               onImported={(message) => {
@@ -195,7 +195,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
               }}
             />
           )}
-          {(role === "administrator" || role === "hr_director") && (
+          {(role === "administrator" || role === "hr") && (
             <button
               type="button"
               onClick={() => setIsCreatingCourse(true)}

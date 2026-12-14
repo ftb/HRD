@@ -7,7 +7,7 @@ import type { RoleType } from "@/types";
  * - HR directors and administrators: fixed side navigation + top bar (src/components/SidebarLayout.tsx), light only.
  */
 export function usesSidebarShell(role: RoleType | null | undefined): boolean {
-  return role === "administrator" || role === "hr_director";
+  return role === "administrator" || role === "hr";
 }
 
 /** Sections of the home page reachable from the side navigation (the page reads `?tab=` to open one). */

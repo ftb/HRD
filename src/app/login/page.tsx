@@ -85,7 +85,7 @@ export default function LoginPage() {
       description: "Master administrative authority across career blueprints, target benchmark tiers, system defaults, and global access.",
     },
     {
-      roleName: t.hrDirectorRole,
+      roleName: t.hrRole,
       name: "Elena Rostova",
       title: "Director of People & Talent",
       department: "People & Talent (HR)",

@@ -45,7 +45,7 @@ export function EmployeeDirectoryView({
   onEmployeeCreated,
 }: EmployeeDirectoryViewProps) {
   const { t, role } = useApp();
-  const canManage = role === "administrator" || role === "hr_director";
+  const canManage = role === "administrator" || role === "hr";
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedDeptId, setSelectedDeptId] = useState<string>("all");
   const [selectedCvEmployee, setSelectedCvEmployee] = useState<Employee | null>(null);

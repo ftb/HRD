@@ -750,8 +750,8 @@ export default function UserProfilePage() {
                   <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
                     {user?.role === "administrator"
                       ? t.administratorRole
-                      : user?.role === "hr_director"
-                      ? t.hrDirectorRole
+                      : user?.role === "hr"
+                      ? t.hrRole
                       : user?.role === "manager"
                       ? t.managerRole
                       : t.employeeRole}

@@ -29,7 +29,7 @@ CREATE TABLE `employees` (
   `name` VARCHAR(255) NOT NULL,
   `email` VARCHAR(255) NOT NULL UNIQUE,
   `password` VARCHAR(255) NOT NULL,
-  `role` VARCHAR(50) NOT NULL DEFAULT 'employee', -- 'administrator', 'hr_director', 'manager', 'employee'
+  `role` VARCHAR(50) NOT NULL DEFAULT 'employee', -- 'administrator', 'hr', 'manager', 'employee'
   `preferred_language` VARCHAR(10) NOT NULL DEFAULT 'it', -- 'it', 'en', 'es', 'fr', 'de'
   `department_id` BIGINT UNSIGNED NULL,
   `title` VARCHAR(255) NOT NULL,
@@ -263,7 +263,7 @@ INSERT INTO `employees` (`id`, `name`, `email`, `password`, `role`, `preferred_l
 '[{"id":"lang-mv-1","language":"English","proficiency":"Native"}]',
 'active'),
 
-(5, 'Elena Rostova', 'elena.rostova@company.internal', '$2y$12$e6J7QG1H5Dk/5j8Z1F1KweO6G2J6L8H0K1M3N5P7R9T1V3X5Z7B9C', 'hr_director', 'it', 3, 'Director of People & Talent', 'Director', NULL, 'Jonathan Bell (Chief People Officer)', 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=256&h=256&q=80', '+1 (415) 555-0144', 'San Francisco, CA (Headquarters)', 'https://linkedin.com/in/elenarostova-hr', NULL, 'https://talentforge.enterprise/people', 'Spearheading talent development programs, onboarding excellence, and internal leadership coaching initiatives across the organization.',
+(5, 'Elena Rostova', 'elena.rostova@company.internal', '$2y$12$e6J7QG1H5Dk/5j8Z1F1KweO6G2J6L8H0K1M3N5P7R9T1V3X5Z7B9C', 'hr', 'it', 3, 'Director of People & Talent', 'Director', NULL, 'Jonathan Bell (Chief People Officer)', 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=256&h=256&q=80', '+1 (415) 555-0144', 'San Francisco, CA (Headquarters)', 'https://linkedin.com/in/elenarostova-hr', NULL, 'https://talentforge.enterprise/people', 'Spearheading talent development programs, onboarding excellence, and internal leadership coaching initiatives across the organization.',
 '[{"id":"exp-er-1","title":"Director of People & Talent","company":"TalentForge Enterprise","location":"San Francisco, CA","period":"Apr 2022 - Present","current":true,"description":"Leading organization capability architecture, 70-20-10 learning frameworks, and succession planning.","achievements":["Designed enterprise Individual Development Plan program reaching 94% adoption","Boosted employee retention by 16%"]}]',
 '[{"id":"edu-er-1","degree":"M.S. in Industrial & Labor Relations","institution":"Cornell University","year":"2015 - 2017","gradeHonors":"Summa Cum Laude"}]',
 '[{"id":"cert-er-1","name":"SHRM Senior Certified Professional (SHRM-SCP)","issuer":"SHRM","issueDate":"2023","credentialId":"SHRM-SCP-9812"}]',

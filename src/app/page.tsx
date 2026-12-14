@@ -69,7 +69,7 @@ export default function HRDevelopmentPlansPage() {
   const fetchDataCore = async () => {
     try {
       // Departments and the staff list are for HR and administrators; others only get their plans.
-      const privileged = role === "administrator" || role === "hr_director";
+      const privileged = role === "administrator" || role === "hr";
       const [plansRes, deptsRes, empsRes] = await Promise.all([
         fetch("/api/plans"),
         privileged ? fetch("/api/departments") : Promise.resolve(null),
@@ -100,9 +100,9 @@ export default function HRDevelopmentPlansPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [role]);
 
-  // Only administrator and hr_director have the other sections (analytics, matrix, catalog, directory, admin)
+  // Only administrator and hr have the other sections (analytics, matrix, catalog, directory, admin)
   const currentTab =
-    selectedTab !== "plans" && role !== "administrator" && role !== "hr_director" ? "plans" : selectedTab;
+    selectedTab !== "plans" && role !== "administrator" && role !== "hr" ? "plans" : selectedTab;
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -296,7 +296,7 @@ export default function HRDevelopmentPlansPage() {
                 </div>
 
                 {/* Department Dropdown (in HR or Administrator view) */}
-                {(role === "hr_director" || role === "administrator") && (
+                {(role === "hr" || role === "administrator") && (
                   <div className="flex items-center gap-1.5">
                     <span className="text-slate-500 font-medium">{t.deptFilter}</span>
                     <select
@@ -383,7 +383,7 @@ export default function HRDevelopmentPlansPage() {
                   >
                     {t.resetFilters}
                   </button>
-                  {(role === "administrator" || role === "hr_director") && (
+                  {(role === "administrator" || role === "hr") && (
                     <button
                       type="button"
                       onClick={() => setIsCreatePlanOpen(true)}
@@ -527,9 +527,9 @@ export default function HRDevelopmentPlansPage() {
           />
         )}
 
-        {/* TAB 6: ADMINISTRATION SECTION - Restricted exclusively to administrator and hr_director roles */}
+        {/* TAB 6: ADMINISTRATION SECTION - Restricted exclusively to administrator and hr roles */}
         {currentTab === "admin" && (
-          (role === "administrator" || role === "hr_director") ? (
+          (role === "administrator" || role === "hr") ? (
             <AdministrationView
               departments={departments}
               onDataChanged={() => {

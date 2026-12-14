@@ -15,7 +15,7 @@ export interface TranslationDictionary {
   loadingDataBtn: string;
   // Personas
   administratorRole: string;
-  hrDirectorRole: string;
+  hrRole: string;
   managerRole: string;
   employeeRole: string;
   simulatedPersonaNotice: string;
@@ -328,7 +328,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     demoDataBtn: "Load Demo Data",
     loadingDataBtn: "Loading Data...",
     administratorRole: "Administrator",
-    hrDirectorRole: "HR",
+    hrRole: "HR",
     managerRole: "Manager",
     employeeRole: "My Plan",
     simulatedPersonaNotice: "Active Persona Session",
@@ -627,7 +627,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     demoDataBtn: "Cargar Datos Demo",
     loadingDataBtn: "Cargando Datos...",
     administratorRole: "Administrador",
-    hrDirectorRole: "RRHH",
+    hrRole: "RRHH",
     managerRole: "Líder / Manager",
     employeeRole: "Mi Plan",
     simulatedPersonaNotice: "Sesión de Usuario Activa",
@@ -926,7 +926,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     demoDataBtn: "Charger Données Démo",
     loadingDataBtn: "Chargement...",
     administratorRole: "Administrateur",
-    hrDirectorRole: "RH",
+    hrRole: "RH",
     managerRole: "Manager",
     employeeRole: "Mon Plan",
     simulatedPersonaNotice: "Session Utilisateur Active",
@@ -1225,7 +1225,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     demoDataBtn: "Demodaten Laden",
     loadingDataBtn: "Lade Daten...",
     administratorRole: "Administrator",
-    hrDirectorRole: "HR",
+    hrRole: "HR",
     managerRole: "Führungskraft",
     employeeRole: "Mein Plan",
     simulatedPersonaNotice: "Aktive Benutzersitzung",
@@ -1524,7 +1524,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     demoDataBtn: "Carica Dati Demo",
     loadingDataBtn: "Caricamento Dati...",
     administratorRole: "Amministratore",
-    hrDirectorRole: "HR",
+    hrRole: "HR",
     managerRole: "Manager",
     employeeRole: "Il Mio Piano",
     simulatedPersonaNotice: "Sessione Utente Attiva",

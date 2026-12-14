@@ -47,7 +47,7 @@ export function canManageEmployee(session: SessionData, emp: EmployeeRef): boole
 export function canSetPasswordOf(session: SessionData, target: { id: number; role: string }): boolean {
   if (target.id === session.uid) return true;
   if (session.role === "administrator") return true;
-  return session.role === "hr_director" && !isPrivilegedRole(target.role);
+  return session.role === "hr" && !isPrivilegedRole(target.role);
 }
 
 /** Display label for a manager, stored next to manager_id so lists do not need a join. */

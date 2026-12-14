@@ -43,7 +43,7 @@ Sono stringhe libere nel database; il codice usa questi valori.
 
 | Campo | Valori |
 |---|---|
-| `employees.role` | `employee`, `manager`, `hr_director`, `administrator` |
+| `employees.role` | `employee`, `manager`, `hr`, `administrator`. Il valore `hr` si chiamava `hr_director`: la migrazione `0004` aggiorna le righe esistenti (con più istanze, applicatela prima di avviare il codice nuovo, perché il codice nuovo non riconosce più il vecchio valore) |
 | `employees.preferred_language` | `it`, `en`, `es`, `fr`, `de` |
 | `employees.status` | `active`, `on_leave` |
 | `development_plans.status` | `draft`, `in_progress`, `under_review`, `completed`, `needs_attention`. Un piano creato dall'API nasce `draft` e passa a `in_progress` quando `employee_signoff` e `manager_signoff` sono entrambi veri (solo se la richiesta non imposta già lo `status`). Il valore predefinito della colonna resta `in_progress`, usato dai dati di esempio. Le firme sono definitive: una volta vere non tornano false e le loro date (`*_signed_at`) non cambiano. Le firme già presenti prima della migrazione `0002` non hanno data. |

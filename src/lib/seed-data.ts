@@ -630,7 +630,7 @@ async function runSeed() {
         name: "Elena Rostova",
         email: "elena.rostova@company.internal",
         password: demoPasswordHash,
-        role: "hr_director",
+        role: "hr",
         departmentId: hrId,
         title: "Director of People & Talent",
         level: "Director",

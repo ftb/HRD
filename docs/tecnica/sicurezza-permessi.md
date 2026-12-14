@@ -17,7 +17,7 @@
 |---|---|
 | `employee` | Dipendente: vede e fa avanzare il proprio piano. |
 | `manager` | Come employee per il proprio piano; in più segue i piani dei propri dipendenti. |
-| `hr_director` | Vede e gestisce tutto. |
+| `hr` | Vede e gestisce tutto. |
 | `administrator` | Vede e gestisce tutto; è l'unico che può rilanciare il seed su un database con dati. |
 
 HR e administrator sono detti **privilegiati** (`isPrivilegedRole`).

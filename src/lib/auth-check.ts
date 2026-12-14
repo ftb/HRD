@@ -5,7 +5,7 @@ import { employees } from "@/db/schema";
 import { clearSessionCookie, readSession, SessionData } from "@/lib/session";
 import { findActiveSession } from "@/lib/sessions";
 
-const PRIVILEGED_ROLES = ["administrator", "hr_director"];
+const PRIVILEGED_ROLES = ["administrator", "hr"];
 
 export function isPrivilegedRole(role: string | undefined | null): boolean {
   return !!role && PRIVILEGED_ROLES.includes(role);
@@ -64,14 +64,14 @@ export async function requireSession(
   return { session: { ...cookie, sessionId, role: user.role, mustChangePassword: user.mustChangePassword } };
 }
 
-/** Deny by default: true only for a signed-in user who is currently an administrator or hr_director. */
+/** Deny by default: true only for a signed-in user who is currently an administrator or hr. */
 export async function isAuthorizedAdminOrHr(req: NextRequest): Promise<boolean> {
   const auth = await requireSession(req);
   return "session" in auth && isPrivilegedRole(auth.session.role);
 }
 
 /**
- * Like requireSession, but also demands an administrator or hr_director (403 otherwise).
+ * Like requireSession, but also demands an administrator or hr (403 otherwise).
  * For endpoints behind the sections only HR and administrators can open: analytics, competency
  * matrix, course catalog, staff directory and administration.
  */
