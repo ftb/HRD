@@ -49,7 +49,7 @@ interface AdministrationViewProps {
 
 export function AdministrationView({ departments: initialDepts, onDataChanged }: AdministrationViewProps) {
   const { t, role, refreshSystemSettings } = useApp();
-  const canManage = role === "administrator" || role === "hr_director";
+  const canManage = role === "administrator" || role === "hr";
 
   const [activeSubTab, setActiveSubTab] = useState<"blueprints" | "targets" | "competencies" | "departments" | "courses" | "settings" | "audit">("blueprints");
   const [searchQuery, setSearchQuery] = useState<string>("");

@@ -72,7 +72,7 @@ describe("planPermissions", () => {
     expect(p.canAddReview).toBe(false);
   });
 
-  it.each(["hr_director", "administrator"])("%s: everything on any plan", (role) => {
+  it.each(["hr", "administrator"])("%s: everything on any plan", (role) => {
     const all = {
       canView: true,
       canUpdateProgress: true,

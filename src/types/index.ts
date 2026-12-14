@@ -13,7 +13,7 @@ export interface Department {
   updatedAt?: string;
 }
 
-export type RoleType = "administrator" | "hr_director" | "manager" | "employee";
+export type RoleType = "administrator" | "hr" | "manager" | "employee";
 export type SupportedLocale = "en" | "es" | "fr" | "de" | "it";
 
 export interface WorkExperienceItem {

@@ -9,9 +9,9 @@ const s = (uid: number, role: string) => ({ uid, role, exp: 9_999_999_999, sid: 
 const emp = { id: 1, managerId: 2 };
 
 describe("isPrivilegedRole", () => {
-  it("is true only for administrator and hr_director", () => {
+  it("is true only for administrator and hr", () => {
     expect(isPrivilegedRole("administrator")).toBe(true);
-    expect(isPrivilegedRole("hr_director")).toBe(true);
+    expect(isPrivilegedRole("hr")).toBe(true);
     expect(isPrivilegedRole("manager")).toBe(false);
     expect(isPrivilegedRole("employee")).toBe(false);
     expect(isPrivilegedRole("")).toBe(false);
@@ -50,7 +50,7 @@ describe("canSeeSensitive / canManageEmployee", () => {
     expect(canManageEmployee(s(2, "manager"), emp)).toBe(true);
   });
   it("administrators and HR can see and manage", () => {
-    for (const role of ["administrator", "hr_director"]) {
+    for (const role of ["administrator", "hr"]) {
       expect(canSeeSensitive(s(99, role), emp)).toBe(true);
       expect(canManageEmployee(s(99, role), emp)).toBe(true);
     }

@@ -33,7 +33,7 @@ Le regole stanno in `src/lib/plan-permissions.ts`; il server le applica campo pe
 |---|---|---|
 | employee | solo il proprio piano | livello di avanzamento degli obiettivi e propria firma |
 | manager | il proprio piano e quelli dei propri employee | sul piano dei propri employee: avanzamento, firma manager, stato del piano, review |
-| hr_director | tutti | tutto (incluse struttura del piano, obiettivi, budget, firme) |
+| hr | tutti | tutto (incluse struttura del piano, obiettivi, budget, firme) |
 | administrator | tutti | tutto |
 
 ## Documentazione

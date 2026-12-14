@@ -4,7 +4,7 @@ Tutti gli endpoint sono sotto `/api`, rispondono in JSON e usano il cookie di se
 
 Codici usati: `200` ok, `201` creato, `400` richiesta non valida, `401` non autenticato, `403` non autorizzato, `404` non trovato, `409` seed già in corso, `429` troppi accessi falliti, `500` errore interno.
 
-Legenda dei ruoli: **A** = administrator, **HR** = hr_director, **M** = manager, **E** = employee. "Privilegiati" = A e HR.
+Legenda dei ruoli: **A** = administrator, **HR** = hr, **M** = manager, **E** = employee. "Privilegiati" = A e HR.
 
 ## Autenticazione
 

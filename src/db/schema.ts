@@ -33,7 +33,7 @@ export const employees = mysqlTable("employees", {
   deactivatedAt: bigint("deactivated_at", { mode: "number" }), // epoch ms
   // The identifier the identity provider uses for this person (SCIM externalId); with Entra ID it is the object id.
   scimExternalId: varchar("scim_external_id", { length: 255 }).unique(),
-  role: varchar("role", { length: 255 }).default("employee").notNull(), // administrator, hr_director, manager, employee
+  role: varchar("role", { length: 255 }).default("employee").notNull(), // administrator, hr, manager, employee
   preferredLanguage: varchar("preferred_language", { length: 255 }).default("it").notNull(), // it, en, es, fr, de
   departmentId: int("department_id").references(() => departments.id, { onDelete: "cascade" }),
   title: text("title").notNull(),

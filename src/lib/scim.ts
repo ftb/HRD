@@ -20,7 +20,7 @@ import { revokeAllSessions } from "@/lib/sessions";
  * What the identity provider does and does not decide:
  *  - it decides who has an account, their name, email, job title, phone, language, department and manager line
  *    and whether the account is active;
- *  - it never decides the role (administrator, hr_director, manager, employee): every account it creates is an
+ *  - it never decides the role (administrator, hr, manager, employee): every account it creates is an
  *    `employee`, and HR changes roles in the app;
  *  - it never deletes: DELETE (and active=false) switches the account off - no sign-in, sessions ended - and keeps
  *    the plans, reviews and history that belong to the person.

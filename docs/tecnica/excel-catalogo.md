@@ -1,6 +1,6 @@
 # Excel: esportazione e importazione dei cataloghi
 
-Il catalogo delle competenze e quello dei corsi di formazione si esportano e si importano come file Excel (`.xlsx`). Funzione riservata ad **administrator** e **hr_director**.
+Il catalogo delle competenze e quello dei corsi di formazione si esportano e si importano come file Excel (`.xlsx`). Funzione riservata ad **administrator** e **hr**.
 
 ## Dove sta il codice
 

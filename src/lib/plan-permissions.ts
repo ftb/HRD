@@ -9,7 +9,7 @@ import type { PlanPermissions } from "@/types";
  *  - employee: sees only their own plan; may update goal progress and sign as the employee
  *  - manager:  sees their own plan (as an employee) and the plans of their direct reports; on a
  *              report's plan may update progress, sign as the manager, change the status and add reviews
- *  - hr_director / administrator: see and change everything
+ *  - hr / administrator: see and change everything
  *
  * The API enforces these flags and returns them with each plan so the UI shows matching buttons.
  */

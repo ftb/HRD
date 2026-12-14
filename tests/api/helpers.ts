@@ -5,7 +5,7 @@ export const PASSWORD = process.env.TEST_PASSWORD ?? "password123";
 /** Demo accounts created by the seed (src/lib/seed-data.ts). */
 export const USERS = {
   admin: "admin@company.internal", // administrator
-  hr: "elena.rostova@company.internal", // hr_director
+  hr: "elena.rostova@company.internal", // hr
   sarah: "sarah.jenkins@company.internal", // manager, manages Alex
   marcus: "marcus.vance@company.internal", // manager, manages Priya
   alex: "alex.rivera@company.internal", // employee, reports to Sarah

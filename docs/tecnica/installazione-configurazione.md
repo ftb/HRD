@@ -105,7 +105,7 @@ Password: `password123` (o il valore di `SEED_DEMO_PASSWORD`).
 | Email | Ruolo | Note |
 |---|---|---|
 | `admin@company.internal` | administrator | Sophia Thorne |
-| `elena.rostova@company.internal` | hr_director | |
+| `elena.rostova@company.internal` | hr | |
 | `sarah.jenkins@company.internal` | manager | manager di Alex Rivera |
 | `marcus.vance@company.internal` | manager | manager di Priya Patel |
 | `alex.rivera@company.internal` | employee | manager: Sarah Jenkins |
