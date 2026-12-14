@@ -36,6 +36,7 @@ interface EmployeeDirectoryViewProps {
 
 import { useApp } from "@/context/AppContext";
 import { SessionsPanel } from "@/components/SessionsPanel";
+import PotentialAssessmentPanel from "@/components/PotentialAssessmentPanel";
 
 export function EmployeeDirectoryView({
   employees,
@@ -313,6 +314,7 @@ export function EmployeeDirectoryView({
                   <button
                     type="button"
                     onClick={() => setSelectedCvEmployee(emp)}
+                    data-testid={`cv-${emp.id}`}
                     className="flex items-center gap-1 font-semibold text-slate-600 hover:text-indigo-600 dark:hover:text-indigo-400 transition p-1 cursor-pointer"
                     title="View Complete Curriculum Vitae"
                   >
@@ -599,6 +601,8 @@ export function EmployeeDirectoryView({
                   )}
                 </div>
               </div>
+
+              <PotentialAssessmentPanel key={selectedCvEmployee.id} employeeId={selectedCvEmployee.id} canEdit={canManage} />
 
               {/* Bio / Summary */}
               {selectedCvEmployee.bio && (

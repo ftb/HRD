@@ -7,6 +7,7 @@ import {
   boolean,
   bigint,
   uniqueIndex,
+  customType,
 } from "drizzle-orm/mysql-core";
 import { relations } from "drizzle-orm";
 
@@ -319,3 +320,24 @@ export const employeeCompetenciesRelations = relations(employeeCompetencies, ({ 
     references: [competencies.id],
   }),
 }));
+
+// 16. Potential assessment: one PDF or Word document per person (the file itself, so that every app instance sees it)
+const longblob = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType() {
+    return "longblob";
+  },
+});
+
+export const potentialAssessments = mysqlTable("potential_assessments", {
+  id: int("id").primaryKey().autoincrement(),
+  employeeId: int("employee_id")
+    .notNull()
+    .unique()
+    .references(() => employees.id, { onDelete: "cascade" }),
+  fileName: varchar("file_name", { length: 255 }).notNull(),
+  mimeType: varchar("mime_type", { length: 100 }).notNull(),
+  size: int("size").notNull(), // bytes
+  content: longblob("content").notNull(),
+  uploadedBy: int("uploaded_by"), // employee id of whoever attached it
+  uploadedAt: timestamp("uploaded_at").defaultNow().notNull(),
+});

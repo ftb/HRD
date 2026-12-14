@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { SessionsPanel } from "@/components/SessionsPanel";
+import PotentialAssessmentPanel from "@/components/PotentialAssessmentPanel";
 import AppFrame from "@/components/AppFrame";
 import PageHeader from "@/components/PageHeader";
 import ThemeScope from "@/components/ThemeScope";
@@ -872,6 +873,8 @@ export default function UserProfilePage() {
                     </button>
                   </div>
                 </div>
+
+                {user && <PotentialAssessmentPanel employeeId={user.id} canEdit />}
 
                 {/* 1. Work Experience Section */}
                 <div className="bg-white dark:bg-gray-800 rounded-3xl border border-slate-200 shadow-xs p-6 space-y-4">

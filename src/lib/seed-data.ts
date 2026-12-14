@@ -66,6 +66,7 @@ export const SEED_WIPE_TABLES = [
   "sessions",
   "password_reset_tokens",
   "sso_identities",
+  "potential_assessments",
 ] as const;
 
 /** Demo data: a signature given `days` after the plan's start date, at 09:00 UTC. */
