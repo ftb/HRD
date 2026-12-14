@@ -286,6 +286,20 @@ export interface TranslationDictionary {
   cvTab: string;
   cvSectionTitle: string;
   cvSectionDesc: string;
+  potentialTitle: string;
+  potentialDesc: string;
+  potentialNone: string;
+  potentialUploadBtn: string;
+  potentialReplaceBtn: string;
+  potentialDownloadBtn: string;
+  potentialRemoveBtn: string;
+  potentialRemoveConfirm: string;
+  potentialUploadedOn: string;
+  potentialBadType: string;
+  potentialTooBig: string;
+  potentialSaved: string;
+  potentialRemoved: string;
+  potentialError: string;
   workExperienceTitle: string;
   educationTitle: string;
   certificationsTitle: string;
@@ -587,6 +601,20 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     cvTab: "Curriculum Vitae (CV)",
     cvSectionTitle: "Professional Curriculum Vitae",
     cvSectionDesc: "Complete career history, education, certified credentials, skills matrix, and professional links.",
+    potentialTitle: "Potential assessment",
+    potentialDesc: "Attach the potential assessment as a PDF or Word document (.pdf, .doc, .docx), up to 5 MB. A new file replaces the previous one.",
+    potentialNone: "No document attached yet.",
+    potentialUploadBtn: "Attach file",
+    potentialReplaceBtn: "Replace file",
+    potentialDownloadBtn: "Download",
+    potentialRemoveBtn: "Remove",
+    potentialRemoveConfirm: "Remove the potential assessment?",
+    potentialUploadedOn: "Attached on",
+    potentialBadType: "Only PDF and Word documents (.pdf, .doc, .docx) are accepted.",
+    potentialTooBig: "The file is larger than 5 MB.",
+    potentialSaved: "Potential assessment saved.",
+    potentialRemoved: "Potential assessment removed.",
+    potentialError: "The operation failed. Try again.",
     workExperienceTitle: "Work Experience",
     educationTitle: "Education & Qualifications",
     certificationsTitle: "Certifications & Credentials",
@@ -886,6 +914,20 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     cvTab: "Currículum Vítae (CV)",
     cvSectionTitle: "Currículum Profesional",
     cvSectionDesc: "Historial laboral completo, formación académica, certificaciones acreditadas, matriz de habilidades y enlaces profesionales.",
+    potentialTitle: "Evaluación del potencial",
+    potentialDesc: "Adjunte la evaluación del potencial como documento PDF o Word (.pdf, .doc, .docx), de hasta 5 MB. Un archivo nuevo sustituye al anterior.",
+    potentialNone: "Todavía no hay ningún documento adjunto.",
+    potentialUploadBtn: "Adjuntar archivo",
+    potentialReplaceBtn: "Sustituir archivo",
+    potentialDownloadBtn: "Descargar",
+    potentialRemoveBtn: "Eliminar",
+    potentialRemoveConfirm: "¿Eliminar la evaluación del potencial?",
+    potentialUploadedOn: "Adjuntado el",
+    potentialBadType: "Solo se admiten documentos PDF y Word (.pdf, .doc, .docx).",
+    potentialTooBig: "El archivo supera los 5 MB.",
+    potentialSaved: "Evaluación del potencial guardada.",
+    potentialRemoved: "Evaluación del potencial eliminada.",
+    potentialError: "La operación ha fallado. Inténtelo de nuevo.",
     workExperienceTitle: "Experiencia Laboral",
     educationTitle: "Educación y Formación",
     certificationsTitle: "Certificaciones y Credenciales",
@@ -1185,6 +1227,20 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     cvTab: "Curriculum Vitae (CV)",
     cvSectionTitle: "Curriculum Vitae Professionnel",
     cvSectionDesc: "Parcours professionnel complet, diplômes, certifications officielles, compétences clés et liens professionnels.",
+    potentialTitle: "Évaluation du potentiel",
+    potentialDesc: "Joignez l'évaluation du potentiel au format PDF ou Word (.pdf, .doc, .docx), jusqu'à 5 Mo. Un nouveau fichier remplace le précédent.",
+    potentialNone: "Aucun document joint pour le moment.",
+    potentialUploadBtn: "Joindre un fichier",
+    potentialReplaceBtn: "Remplacer le fichier",
+    potentialDownloadBtn: "Télécharger",
+    potentialRemoveBtn: "Supprimer",
+    potentialRemoveConfirm: "Supprimer l'évaluation du potentiel ?",
+    potentialUploadedOn: "Joint le",
+    potentialBadType: "Seuls les documents PDF et Word (.pdf, .doc, .docx) sont acceptés.",
+    potentialTooBig: "Le fichier dépasse 5 Mo.",
+    potentialSaved: "Évaluation du potentiel enregistrée.",
+    potentialRemoved: "Évaluation du potentiel supprimée.",
+    potentialError: "L'opération a échoué. Réessayez.",
     workExperienceTitle: "Expérience Professionnelle",
     educationTitle: "Formation & Diplômes",
     certificationsTitle: "Certifications & Habilitations",
@@ -1484,6 +1540,20 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     cvTab: "Lebenslauf (CV)",
     cvSectionTitle: "Professioneller Lebenslauf",
     cvSectionDesc: "Vollständiger beruflicher Werdegang, Ausbildung, Zertifizierungen, Kernkompetenzen und Weblinks.",
+    potentialTitle: "Potenzialbeurteilung",
+    potentialDesc: "Hängen Sie die Potenzialbeurteilung als PDF- oder Word-Dokument (.pdf, .doc, .docx) an, bis 5 MB. Eine neue Datei ersetzt die vorherige.",
+    potentialNone: "Noch kein Dokument angehängt.",
+    potentialUploadBtn: "Datei anhängen",
+    potentialReplaceBtn: "Datei ersetzen",
+    potentialDownloadBtn: "Herunterladen",
+    potentialRemoveBtn: "Entfernen",
+    potentialRemoveConfirm: "Potenzialbeurteilung entfernen?",
+    potentialUploadedOn: "Angehängt am",
+    potentialBadType: "Es werden nur PDF- und Word-Dokumente (.pdf, .doc, .docx) akzeptiert.",
+    potentialTooBig: "Die Datei ist größer als 5 MB.",
+    potentialSaved: "Potenzialbeurteilung gespeichert.",
+    potentialRemoved: "Potenzialbeurteilung entfernt.",
+    potentialError: "Der Vorgang ist fehlgeschlagen. Bitte erneut versuchen.",
     workExperienceTitle: "Berufserfahrung",
     educationTitle: "Ausbildung & Studium",
     certificationsTitle: "Zertifikate & Abschlüsse",
@@ -1783,6 +1853,20 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     cvTab: "Curriculum Vitae (CV)",
     cvSectionTitle: "Curriculum Vitae Professionale",
     cvSectionDesc: "Esperienza lavorativa completa, percorso accademico, certificazioni, competenze chiave e collegamenti professionali.",
+    potentialTitle: "Valutazione del potenziale",
+    potentialDesc: "Allega la valutazione del potenziale come documento PDF o Word (.pdf, .doc, .docx), fino a 5 MB. Un nuovo file sostituisce il precedente.",
+    potentialNone: "Nessun documento allegato.",
+    potentialUploadBtn: "Allega file",
+    potentialReplaceBtn: "Sostituisci file",
+    potentialDownloadBtn: "Scarica",
+    potentialRemoveBtn: "Rimuovi",
+    potentialRemoveConfirm: "Rimuovere la valutazione del potenziale?",
+    potentialUploadedOn: "Allegato il",
+    potentialBadType: "Sono accettati solo documenti PDF e Word (.pdf, .doc, .docx).",
+    potentialTooBig: "Il file supera i 5 MB.",
+    potentialSaved: "Valutazione del potenziale salvata.",
+    potentialRemoved: "Valutazione del potenziale rimossa.",
+    potentialError: "Operazione non riuscita. Riprova.",
     workExperienceTitle: "Esperienza Lavorativa",
     educationTitle: "Istruzione e Formazione",
     certificationsTitle: "Certificazioni & Qualifiche",

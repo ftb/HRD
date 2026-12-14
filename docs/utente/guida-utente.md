@@ -113,7 +113,7 @@ Dal menu del nome scegli **"Il Mio Profilo"**. Il logo riporta all'elenco dei pi
 
 | Scheda | Contenuto |
 |---|---|
-| **"Curriculum Vitae (CV)"** | Esperienza lavorativa, istruzione, certificazioni, competenze, lingue, contatti. C'è un'anteprima e la stampa/salvataggio del CV. |
+| **"Curriculum Vitae (CV)"** | Esperienza lavorativa, istruzione, certificazioni, competenze, lingue, contatti. C'è un'anteprima e la stampa/salvataggio del CV. In alto trovi **"Valutazione del potenziale"**: puoi allegare un documento **PDF o Word** (`.pdf`, `.doc`, `.docx`, fino a 5 MB), scaricarlo, sostituirlo o rimuoverlo. C'è un solo file per persona: uno nuovo sostituisce il precedente. Lo vedono e lo scaricano anche il tuo manager diretto, HR e gli amministratori (dalla **"Rubrica del Personale"**, con **"View CV"**); HR e amministratori possono anche sostituirlo o rimuoverlo. |
 | **"Informazioni Profilo"** | Nome, ruolo, biografia, telefono, sede. |
 | **"Lingua & Regione"** | Lingua personale dell'interfaccia (italiano, inglese, spagnolo, francese, tedesco). Ha la precedenza sulla lingua predefinita aziendale. Compaiono solo le **lingue selezionabili** scelte dall'amministrazione. |
 | **"Security"** | Cambio della password (almeno 8 caratteri) e **"Dove hai effettuato l'accesso"**: l'elenco dei browser e dispositivi in cui sei connesso. |

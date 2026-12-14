@@ -58,6 +58,9 @@ Anche il cambio password (proprio: restano solo le sessioni in uso; altrui o res
 
 | Metodo e percorso | Chi | Descrizione |
 |---|---|---|
+| `GET /api/employees/{id}/potential-assessment` | la persona, il suo manager diretto, A, HR (altri 403) | Scarica la valutazione del potenziale come allegato (`Content-Disposition: attachment`, tipo deciso dal server, `Cache-Control: private, no-store`); 404 se non c'è. Con `?info=1` restituisce solo `{ file: { fileName, mimeType, size, uploadedAt, uploadedBy } \| null }`. |
+| `POST /api/employees/{id}/potential-assessment` | la persona, A, HR (manager e altri 403) | Allega o sostituisce il file: `multipart/form-data`, campo `file`. Solo PDF, `.doc` e `.docx` fino a 5 MB: il tipo si riconosce dal contenuto e deve corrispondere all'estensione. Errori: `file_missing` e `file_type_not_allowed` e `file_empty` (400), `file_too_large` (413). Scrive `potential_assessment.upload` nel registro di audit (nome e dimensione, mai il contenuto). |
+| `DELETE /api/employees/{id}/potential-assessment` | come il POST | Rimuove il file (404 se non c'è). Audit `potential_assessment.delete`. |
 | `GET /api/employees` | A, HR | Rubrica completa. |
 | `POST /api/employees` | A, HR | Inserisce un dipendente. Il manager si indica con `managerId` (id di un dipendente esistente); `managerName` è accettato solo come etichetta per un manager esterno al sistema e non dà alcun accesso. Senza `password` ne genera una temporanea, restituita una sola volta (`temporaryPassword`). |
 | `GET /api/employees/{id}` | il dipendente, il suo manager, A, HR | Profilo completo con competenze e piani. Per gli altri: 403. |
