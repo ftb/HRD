@@ -18,7 +18,7 @@ export async function PATCH(
 
     if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
-        { error: "Forbidden: Only Administrator and HR Director can modify competencies." },
+        { error: "Forbidden: Only Administrator and HR can modify competencies." },
         { status: 403 }
       );
     }
@@ -58,7 +58,7 @@ export async function DELETE(
 
     if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
-        { error: "Forbidden: Only Administrator and HR Director can delete competencies." },
+        { error: "Forbidden: Only Administrator and HR can delete competencies." },
         { status: 403 }
       );
     }

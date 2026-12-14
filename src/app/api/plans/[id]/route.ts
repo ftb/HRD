@@ -289,7 +289,7 @@ export async function DELETE(
 
     if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
-        { error: "Forbidden: Only Administrator and HR Director can delete development plans." },
+        { error: "Forbidden: Only Administrator and HR can delete development plans." },
         { status: 403 }
       );
     }

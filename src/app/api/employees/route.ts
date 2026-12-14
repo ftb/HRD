@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
     const auth = await requirePrivileged(req);
     if ("response" in auth) {
       return NextResponse.json(
-        { error: "Forbidden: Only Administrator and HR Director can onboard team members." },
+        { error: "Forbidden: Only Administrator and HR can onboard team members." },
         { status: 403 }
       );
     }

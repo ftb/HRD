@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
 
     if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
-        { error: "Forbidden: Only Administrator and HR Director can add training courses." },
+        { error: "Forbidden: Only Administrator and HR can add training courses." },
         { status: 403 }
       );
     }

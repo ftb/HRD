@@ -20,8 +20,8 @@ Il piano ha un ruolo obiettivo, un budget di formazione, un mentore, una visione
 |---|---|---|
 | **Dipendente** | Solo il proprio piano | Aggiornare l'avanzamento degli obiettivi e apporre la propria firma |
 | **Manager** | Il proprio piano e quelli dei propri dipendenti (il legame è quello impostato da HR come "Manager Diretto") | Sul proprio piano come un dipendente; sui piani dei dipendenti: avanzamento, firma manager, stato del piano, check-in |
-| **Direttore HR** | Tutti i piani e le sezioni di analisi e amministrazione | Tutto: creare e modificare piani, obiettivi, budget, firme, anagrafiche, cataloghi |
-| **Amministratore** | Come il Direttore HR | Come il Direttore HR; inoltre può ricaricare i dati demo |
+| **HR** | Tutti i piani e le sezioni di analisi e amministrazione | Tutto: creare e modificare piani, obiettivi, budget, firme, anagrafiche, cataloghi |
+| **Amministratore** | Come HR | Come HR; inoltre può ricaricare i dati demo |
 
 I pulsanti che non puoi usare non compaiono oppure sono disattivati. Se un'operazione non è consentita, anche il server la rifiuta.
 
@@ -148,7 +148,7 @@ Ricordati di salvare le modifiche. Il ruolo e lo stato di impiego non si cambian
 - **"70-20-10 & Analitica Risorse Umane"**: piani attivi, avanzamento medio, budget formazione usato, competenza più richiesta, distribuzione 70-20-10. Sotto gli indicatori ci sono i **Piani in Bozza** (ancora in attesa delle firme di dipendente e responsabile) e i **Piani in Ritardo**: piani in corso (non bozze né completati) la cui data di fine prevista è già passata (ogni piano ha una data di fine, che si può cambiare ma non togliere: **Visione Strategica → Modifica**); il giorno previsto stesso non è ancora ritardo, e un piano senza data di fine non è mai in ritardo. L'elenco mostra i primi 8, dal più in ritardo, con persona, reparto, giorni di ritardo, data prevista e avanzamento.
 - **"Matrice delle Competenze"**: livelli per persona e competenza e divari rispetto agli obiettivi; **"Valuta Dipendente"** registra punteggio attuale e obiettivo.
 - **"Catalogo Formazione"**: corsi e certificazioni; **"Aggiungi Corso"** per inserirne di nuovi, **"Assegna al Piano"** per collegarli a un piano.
-- **"Rubrica del Personale"**: anagrafica del personale. **"Aggiungi Membro"** inserisce un dipendente: il **"Manager Diretto"** si sceglie da un elenco di persone già presenti, perché è questo legame a dare al manager l'accesso al piano; scrivere un nome a mano non basterebbe. Su ogni scheda, **"Reimposta password"** genera una password temporanea (mostrata una sola volta) per chi non può usare "Password dimenticata?" o è bloccato: al primo accesso la persona dovrà sceglierne una propria. Lo stesso vale per un nuovo dipendente appena inserito; un Direttore HR può farlo per dipendenti e manager, per Direttori HR e amministratori serve un amministratore. Il pulsante **"Sessioni"** mostra dove la persona è connessa: si può terminare una sessione o usare **"Disconnetti ovunque"** (stessa regola del reset password); la persona viene disconnessa subito.
+- **"Rubrica del Personale"**: anagrafica del personale. **"Aggiungi Membro"** inserisce un dipendente: il **"Manager Diretto"** si sceglie da un elenco di persone già presenti, perché è questo legame a dare al manager l'accesso al piano; scrivere un nome a mano non basterebbe. Su ogni scheda, **"Reimposta password"** genera una password temporanea (mostrata una sola volta) per chi non può usare "Password dimenticata?" o è bloccato: al primo accesso la persona dovrà sceglierne una propria. Lo stesso vale per un nuovo dipendente appena inserito; HR può farlo per dipendenti e manager, per HR e amministratori serve un amministratore. Il pulsante **"Sessioni"** mostra dove la persona è connessa: si può terminare una sessione o usare **"Disconnetti ovunque"** (stessa regola del reset password); la persona viene disconnessa subito.
 
 ### Amministrazione
 

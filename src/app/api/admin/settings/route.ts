@@ -105,7 +105,7 @@ export async function PATCH(req: NextRequest) {
 
     if (!(await isAuthorizedAdminOrHr(req))) {
       return NextResponse.json(
-        { error: "Forbidden: Only Administrator and HR Director can update system settings." },
+        { error: "Forbidden: Only Administrator and HR can update system settings." },
         { status: 403 }
       );
     }
