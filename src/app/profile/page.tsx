@@ -840,7 +840,7 @@ export default function UserProfilePage() {
                 }`}
               >
                 <Lock className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                <span>Security</span>
+                <span>{t.securityTab}</span>
               </button>
             </div>
 
