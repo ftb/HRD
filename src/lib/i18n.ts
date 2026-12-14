@@ -273,6 +273,7 @@ export interface TranslationDictionary {
   profileTitle: string;
   profileSubtitle: string;
   personalInfoTab: string;
+  securityTab: string;
   preferencesTab: string;
   languagePreferenceHeading: string;
   languagePreferenceSubheading: string;
@@ -574,6 +575,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     profileTitle: "My Profile & Preferences",
     profileSubtitle: "Manage your personal profile, credentials, and interface language.",
     personalInfoTab: "Profile Information",
+    securityTab: "Security",
     preferencesTab: "Language & Regional Settings",
     languagePreferenceHeading: "Personal Interface Language",
     languagePreferenceSubheading: "Choose your preferred language for the TalentForge workspace. This setting overrides the organization default.",
@@ -872,6 +874,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     profileTitle: "Mi Perfil y Preferencias",
     profileSubtitle: "Administre sus datos personales, credenciales e idioma de interfaz.",
     personalInfoTab: "Información de Perfil",
+    securityTab: "Seguridad",
     preferencesTab: "Idioma y Región",
     languagePreferenceHeading: "Idioma de la Interfaz Personal",
     languagePreferenceSubheading: "Seleccione su idioma preferido para TalentForge. Esta opción tiene prioridad sobre el idioma predeterminado de la empresa.",
@@ -1170,6 +1173,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     profileTitle: "Mon Profil & Préférences",
     profileSubtitle: "Gérez vos informations personnelles, mot de passe et langue d'affichage.",
     personalInfoTab: "Informations du Profil",
+    securityTab: "Sécurité",
     preferencesTab: "Langue & Paramètres Régionaux",
     languagePreferenceHeading: "Langue d'Interface Personnelle",
     languagePreferenceSubheading: "Choisissez votre langue d'affichage préférée. Ce paramètre remplace la langue par défaut de l'entreprise.",
@@ -1468,6 +1472,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     profileTitle: "Mein Profil & Einstellungen",
     profileSubtitle: "Verwalten Sie Ihre persönlichen Profildaten, Zugangsdaten und die Benutzeroberflächensprache.",
     personalInfoTab: "Profilinformationen",
+    securityTab: "Sicherheit",
     preferencesTab: "Sprache & Regionaleinstellungen",
     languagePreferenceHeading: "Persönliche Oberflächensprache",
     languagePreferenceSubheading: "Wählen Sie Ihre bevorzugte Sprache für TalentForge. Diese Einstellung überschreibt die Unternehmensvorgabe.",
@@ -1766,6 +1771,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     profileTitle: "Il Mio Profilo & Preferenze",
     profileSubtitle: "Gestisci i tuoi dati personali, le credenziali e la lingua dell'interfaccia.",
     personalInfoTab: "Informazioni Profilo",
+    securityTab: "Sicurezza",
     preferencesTab: "Lingua & Regione",
     languagePreferenceHeading: "Lingua Personale dell'Interfaccia",
     languagePreferenceSubheading: "Scegli la tua lingua preferita per TalentForge. Questa impostazione ha la priorità sulla lingua predefinita aziendale.",
