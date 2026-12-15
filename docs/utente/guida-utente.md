@@ -119,6 +119,29 @@ La **campanella** in alto a destra raccoglie gli avvisi sui piani; il numero ros
 
 Gli avvisi di scadenza e di check-in vanno al dipendente e al suo manager; non arrivano per piani in bozza o completati né a persone disattivate. Gli avvisi di data sono controllati ogni tre ore, quelli di firma e di avvio subito. Per non ricevere le email togli la spunta **"Ricevi le notifiche anche via email"** in **"Il mio profilo"** → **"Lingua & Regione"**: nell'app gli avvisi restano.
 
+## Talenti
+
+La voce **"Talenti"** (menu laterale per HR e amministratori, barra in alto per i manager) raccoglie la gestione dei talenti. Le valutazioni sono **riservate**: la persona valutata non le vede. HR e amministratori lavorano su tutti; un manager vede e valuta solo i propri collaboratori diretti.
+
+### Valutare una persona
+
+Un clic sul nome di una persona apre la valutazione (la stessa si trova anche nella scheda CV della Rubrica del Personale, sotto la valutazione del potenziale). Si indicano, da **Basso** a **Alto**, la **prestazione**, il **potenziale**, il **rischio di uscita** e l'**impatto della perdita**, più eventuali note. Ogni valore è facoltativo; basta uno. Accanto ai valori compare il **documento di valutazione del potenziale** allegato al profilo (PDF o Word): si può scaricare e leggere mentre si valuta, e i valori inseriti qui lo affiancano senza sostituirlo.
+
+### Matrice 9-box
+
+Prestazione sull'asse orizzontale e potenziale su quello verticale: la persona va nella casella che corrisponde ai due valori (Stella, Futuro leader, Enigma, Alta prestazione, Pilastro del team, Dilemma, Professionista affidabile, Efficace, Da sostenere). Chi non ha ancora prestazione e potenziale è nell'elenco **"Ancora da valutare"**. Si può filtrare per dipartimento.
+
+### Rischio di perdita
+
+L'elenco ordina le persone dalla più preoccupante: **rischio di uscita per impatto della perdita**. Il rischio è **alto** da 6 su 9 in su (per esempio rischio alto e impatto medio), **medio** da 3 a 5, **basso** altrimenti; se l'impatto non è indicato vale come medio.
+
+### Bacini di talento e piani di successione (da attivare)
+
+Sono due funzioni facoltative, **spente all'inizio**: HR e amministratori le accendono in **Amministrazione** → **"Impostazioni Sistema"** → **"Gestione dei talenti"** (e poi **Salva**). Da spente le schede non compaiono; i dati inseriti restano e riappaiono se si riaccendono. 9-box e rischio di perdita sono sempre disponibili.
+
+- **Bacini di talento**: gruppi con un nome (per esempio "Giovani ad alto potenziale") a cui si aggiungono e tolgono persone; per ognuna si vedono la casella della 9-box e il rischio.
+- **Successione**: si definiscono i **ruoli chiave** con reparto e titolare, e per ognuno i **successori** con la preparazione (**Pronto ora**, **Tra 1-2 anni**, **Tra 3+ anni**). Il ruolo è **Coperto** se qualcuno è pronto ora, **Nessuno pronto** se i successori sono più lontani, **Senza successore** se non ce ne sono; un avviso segnala i ruoli il cui titolare ha un rischio di uscita alto.
+
 ## Il mio profilo
 
 Dal menu del nome scegli **"Il Mio Profilo"**. Il logo riporta all'elenco dei piani; **"Torna alla Dashboard"** fa lo stesso.
@@ -170,7 +193,7 @@ La scheda **"Amministrazione"** raccoglie le tabelle di riferimento, in sottosch
 - **"Matrice Competenze"**
 - **"Dipartimenti & Budget"**
 - **"Catalogo Formazione"**
-- **"Impostazioni Sistema"**: il **preavviso di scadenza** (giorni prima della data di fine, da 1 a 60, predefinito 14) e i **giorni senza check-in** dopo i quali un piano in corso è in ritardo (da 7 a 90, predefinito 30) per le notifiche; lingua predefinita aziendale e **lingue selezionabili** (ogni scheda lingua ha la casella "Selezionabile"; un clic sulla scheda la rende predefinita, e la lingua predefinita è sempre selezionabile; ne serve almeno una; con una sola lingua il selettore sparisce dalla pagina di accesso e dal profilo; chi aveva scelto una lingua poi disattivata vede la lingua predefinita), **nome dell'organizzazione** (mostrato nell'intestazione e nella pagina di accesso) e periodo predefinito dei piani.
+- **"Impostazioni Sistema"**: gli interruttori di **bacini di talento** e **piani di successione** (vedere "Talenti"), il **preavviso di scadenza** (giorni prima della data di fine, da 1 a 60, predefinito 14) e i **giorni senza check-in** dopo i quali un piano in corso è in ritardo (da 7 a 90, predefinito 30) per le notifiche; lingua predefinita aziendale e **lingue selezionabili** (ogni scheda lingua ha la casella "Selezionabile"; un clic sulla scheda la rende predefinita, e la lingua predefinita è sempre selezionabile; ne serve almeno una; con una sola lingua il selettore sparisce dalla pagina di accesso e dal profilo; chi aveva scelto una lingua poi disattivata vede la lingua predefinita), **nome dell'organizzazione** (mostrato nell'intestazione e nella pagina di accesso) e periodo predefinito dei piani.
 - **"Registro Attività"**: chi ha cambiato cosa e quando (piani, obiettivi, check-in, persone, tabelle, impostazioni, accessi riusciti, falliti e bloccati). Le password non vengono mai registrate. Si possono caricare le voci più vecchie con **"Carica altri"**. Le voci con più di 3 mesi vengono salvate in un file sul server e tolte dall'elenco: per consultarle chiedere a chi gestisce il server.
 
 In ogni tabella ci sono i comandi **"Modifica"** ed **"Elimina"**; l'eliminazione chiede conferma e non è annullabile.

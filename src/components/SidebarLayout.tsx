@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BarChart3, BookOpen, Compass, Layers, Menu as MenuIcon, PlusCircle, Settings, Users, X } from "lucide-react";
+import { BarChart3, BookOpen, Compass, Layers, LayoutGrid, Menu as MenuIcon, PlusCircle, Settings, Users, X } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { SECTION_TABS, type SectionTab } from "@/lib/shell";
 import type { NavbarProps } from "./Navbar";
@@ -15,6 +15,7 @@ type Item = { id: string; label: string; icon: typeof Compass; href: string; cou
 
 const SECTION_ICONS: Record<SectionTab, typeof Compass> = {
   analytics: BarChart3,
+  talent: LayoutGrid,
   competencies: Layers,
   catalog: BookOpen,
   employees: Users,
@@ -93,6 +94,7 @@ export default function SidebarLayout({
   const plansItem: Item = { id: "plans", label: t.plansTab, icon: Compass, href: "/", count: totalPlansCount };
   const sectionLabel: Record<SectionTab, string> = {
     analytics: t.analyticsTab,
+    talent: t.talentTab,
     competencies: t.competenciesTab,
     catalog: t.catalogTab,
     employees: t.employeesTab,

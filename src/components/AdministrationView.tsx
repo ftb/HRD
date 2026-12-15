@@ -70,6 +70,8 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
   const [adminDefaultPeriod, setAdminDefaultPeriod] = useState<string>("Annual 2026");
   const [adminDueSoonDays, setAdminDueSoonDays] = useState<string>("14");
   const [adminCheckInDays, setAdminCheckInDays] = useState<string>("30");
+  const [adminTalentPools, setAdminTalentPools] = useState<boolean>(false);
+  const [adminSuccession, setAdminSuccession] = useState<boolean>(false);
   const [isSavingSettings, setIsSavingSettings] = useState<boolean>(false);
 
   // Modals & form states
@@ -200,6 +202,8 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
           if (stData.settingsMap.default_plan_period) setAdminDefaultPeriod(stData.settingsMap.default_plan_period);
           if (stData.settingsMap.notify_due_soon_days) setAdminDueSoonDays(stData.settingsMap.notify_due_soon_days);
           if (stData.settingsMap.notify_checkin_days) setAdminCheckInDays(stData.settingsMap.notify_checkin_days);
+          setAdminTalentPools(stData.settingsMap.feature_talent_pools === "true");
+          setAdminSuccession(stData.settingsMap.feature_succession === "true");
         }
       }
     } catch (e) {
@@ -221,6 +225,8 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
         { key: "default_plan_period", value: adminDefaultPeriod },
         { key: "notify_due_soon_days", value: adminDueSoonDays },
         { key: "notify_checkin_days", value: adminCheckInDays },
+        { key: "feature_talent_pools", value: String(adminTalentPools) },
+        { key: "feature_succession", value: String(adminSuccession) },
       ];
       const response = await fetch("/api/admin/settings", {
         method: "PATCH",
@@ -1350,6 +1356,40 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                   />
                 </div>
               </div>
+            </div>
+
+            {/* Talent management: optional parts */}
+            <div className="pt-4 border-t border-slate-100 space-y-3 text-xs">
+              <div>
+                <h4 className="font-bold text-slate-900 text-sm">{t.talentFeaturesTitle}</h4>
+                <p className="text-slate-500 mt-0.5">{t.talentFeaturesDesc}</p>
+              </div>
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  data-testid="admin-feature-pools"
+                  checked={adminTalentPools}
+                  onChange={(e) => setAdminTalentPools(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-slate-300"
+                />
+                <span>
+                  <span className="block font-semibold text-slate-700">{t.talentFeaturePools}</span>
+                  <span className="text-slate-500">{t.talentFeaturePoolsDesc}</span>
+                </span>
+              </label>
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  data-testid="admin-feature-succession"
+                  checked={adminSuccession}
+                  onChange={(e) => setAdminSuccession(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-slate-300"
+                />
+                <span>
+                  <span className="block font-semibold text-slate-700">{t.talentFeatureSucc}</span>
+                  <span className="text-slate-500">{t.talentFeatureSuccDesc}</span>
+                </span>
+              </label>
             </div>
 
             <div className="pt-3 border-t border-slate-100 flex items-center justify-between">

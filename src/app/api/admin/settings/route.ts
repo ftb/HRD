@@ -14,6 +14,8 @@ import {
   parseEnabledLanguages,
 } from "@/lib/languages";
 import { CHECKIN_DAYS, DUE_SOON_DAYS } from "@/lib/notification-rules";
+import { FEATURE_POOLS_KEY, FEATURE_SUCCESSION_KEY } from "@/lib/talent-rules";
+
 
 
 const DEFAULT_SETTINGS = [
@@ -36,6 +38,16 @@ const DEFAULT_SETTINGS = [
     key: CHECKIN_DAYS.key,
     value: String(CHECKIN_DAYS.default),
     description: "Days without a check-in after which a running plan's people are notified (again after each further period)",
+  },
+  {
+    key: FEATURE_POOLS_KEY,
+    value: "false",
+    description: "Talent pools: named groups of people to develop together (true or false)",
+  },
+  {
+    key: FEATURE_SUCCESSION_KEY,
+    value: "false",
+    description: "Succession planning for key roles (true or false)",
   },
   {
     key: "organization_name",
@@ -68,8 +80,9 @@ export async function GET(req: NextRequest) {
       settings = await db.select().from(systemSettings);
     }
 
-    // Same for the notification thresholds.
-    const missing = DEFAULT_SETTINGS.filter((d) => ([DUE_SOON_DAYS.key, CHECKIN_DAYS.key] as string[]).includes(d.key) && !settings.some((s) => s.key === d.key));
+    // Same for the notification thresholds and the switches of the optional talent features (off).
+    const added: string[] = [DUE_SOON_DAYS.key, CHECKIN_DAYS.key, FEATURE_POOLS_KEY, FEATURE_SUCCESSION_KEY];
+    const missing = DEFAULT_SETTINGS.filter((d) => added.includes(d.key) && !settings.some((s) => s.key === d.key));
     if (missing.length > 0) {
       await db.insert(systemSettings).values(missing);
       settings = await db.select().from(systemSettings);
@@ -153,6 +166,14 @@ export async function PATCH(req: NextRequest) {
           { error: `${spec.key} must be a whole number from ${spec.min} to ${spec.max}`, code: "notification_setting_invalid" },
           { status: 400 }
         );
+      }
+    }
+
+    // The switches of the optional features are exactly "true" or "false".
+    for (const key of [FEATURE_POOLS_KEY, FEATURE_SUCCESSION_KEY]) {
+      const v = sent.get(key);
+      if (v !== undefined && v !== "true" && v !== "false") {
+        return NextResponse.json({ error: `${key} must be "true" or "false"`, code: "feature_setting_invalid" }, { status: 400 });
       }
     }
 

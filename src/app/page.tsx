@@ -7,7 +7,7 @@ import { useApp } from "@/context/AppContext";
 import AppFrame from "@/components/AppFrame";
 import PageHeader from "@/components/PageHeader";
 import ThemeScope from "@/components/ThemeScope";
-import { parseSectionTab, usesSidebarShell } from "@/lib/shell";
+import { canOpenSection, parseSectionTab, usesSidebarShell } from "@/lib/shell";
 import { PlanCard } from "@/components/PlanCard";
 import { PlanDetailModal } from "@/components/PlanDetailModal";
 import { CreatePlanModal } from "@/components/CreatePlanModal";
@@ -15,6 +15,7 @@ import { AnalyticsView } from "@/components/AnalyticsView";
 import { CompetencyMatrixView } from "@/components/CompetencyMatrixView";
 import { CourseCatalogView } from "@/components/CourseCatalogView";
 import { EmployeeDirectoryView } from "@/components/EmployeeDirectoryView";
+import TalentView from "@/components/TalentView";
 import { AdministrationView } from "@/components/AdministrationView";
 import {
   Compass,
@@ -112,9 +113,9 @@ export default function HRDevelopmentPlansPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [role]);
 
-  // Only administrator and hr have the other sections (analytics, matrix, catalog, directory, admin)
-  const currentTab =
-    selectedTab !== "plans" && role !== "administrator" && role !== "hr" ? "plans" : selectedTab;
+  // Only administrator and hr have the other sections (analytics, talent, matrix, catalog, directory, admin);
+  // a manager has the talent section for their team.
+  const currentTab = canOpenSection(role, selectedTab) ? selectedTab : "plans";
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -508,6 +509,9 @@ export default function HRDevelopmentPlansPage() {
 
         {/* TAB 2: 70-20-10 & EXECUTIVE ANALYTICS */}
         {currentTab === "analytics" && <AnalyticsView />}
+
+        {/* TALENT: 9-box, retention risk, pools and succession (managers: their team) */}
+        {currentTab === "talent" && <TalentView departments={departments} />}
 
         {/* TAB 3: SKILLS & COMPETENCY MATRIX */}
         {currentTab === "competencies" && <CompetencyMatrixView employees={employees} />}

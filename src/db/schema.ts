@@ -366,3 +366,70 @@ export const notifications = mysqlTable(
     index("notifications_employee_created").on(t.employeeId, t.createdAt),
   ]
 );
+
+// 18. Talent ratings of one person (9-box and flight risk). One row per person; changes are traced in the audit log.
+// Every scale is 1-3 and may be empty: the person is in the 9-box when performance and potential are both set.
+export const talentAssessments = mysqlTable("talent_assessments", {
+  id: int("id").primaryKey().autoincrement(),
+  employeeId: int("employee_id")
+    .notNull()
+    .unique()
+    .references(() => employees.id, { onDelete: "cascade" }),
+  performance: int("performance"), // 1 low, 2 medium, 3 high
+  potential: int("potential"), // 1 low, 2 medium, 3 high
+  flightRisk: int("flight_risk"), // how likely the person is to leave: 1 low, 2 medium, 3 high
+  lossImpact: int("loss_impact"), // how much leaving would hurt: 1 low, 2 medium, 3 high
+  notes: text("notes"),
+  updatedBy: int("updated_by"), // employee id of whoever rated last
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// 19. Talent pools (optional feature): named groups of people to develop together.
+export const talentPools = mysqlTable("talent_pools", {
+  id: int("id").primaryKey().autoincrement(),
+  name: varchar("name", { length: 150 }).notNull().unique(),
+  description: text("description"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const talentPoolMembers = mysqlTable(
+  "talent_pool_members",
+  {
+    id: int("id").primaryKey().autoincrement(),
+    poolId: int("pool_id")
+      .notNull()
+      .references(() => talentPools.id, { onDelete: "cascade" }),
+    employeeId: int("employee_id")
+      .notNull()
+      .references(() => employees.id, { onDelete: "cascade" }),
+    addedAt: timestamp("added_at").defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("talent_pool_members_unique").on(t.poolId, t.employeeId)]
+);
+
+// 20. Key roles and their successors (optional feature: succession planning).
+export const keyRoles = mysqlTable("key_roles", {
+  id: int("id").primaryKey().autoincrement(),
+  title: varchar("title", { length: 200 }).notNull(),
+  departmentId: int("department_id").references(() => departments.id, { onDelete: "set null" }),
+  description: text("description"),
+  incumbentId: int("incumbent_id").references(() => employees.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const successionCandidates = mysqlTable(
+  "succession_candidates",
+  {
+    id: int("id").primaryKey().autoincrement(),
+    roleId: int("role_id")
+      .notNull()
+      .references(() => keyRoles.id, { onDelete: "cascade" }),
+    employeeId: int("employee_id")
+      .notNull()
+      .references(() => employees.id, { onDelete: "cascade" }),
+    readiness: varchar("readiness", { length: 20 }).notNull(), // ready_now | 1_2_years | 3_plus_years
+    notes: text("notes"),
+    addedAt: timestamp("added_at").defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("succession_candidates_unique").on(t.roleId, t.employeeId)]
+);

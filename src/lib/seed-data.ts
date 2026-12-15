@@ -11,6 +11,7 @@ import {
   careerBlueprints,
   targetRoles,
   systemSettings,
+  talentAssessments,
 } from "@/db/schema";
 import { sql, eq } from "drizzle-orm";
 import { hashPassword } from "@/lib/password";
@@ -68,6 +69,11 @@ export const SEED_WIPE_TABLES = [
   "sso_identities",
   "potential_assessments",
   "notifications",
+  "talent_pool_members",
+  "talent_pools",
+  "succession_candidates",
+  "key_roles",
+  "talent_assessments",
 ] as const;
 
 /** Demo data: a signature given `days` after the plan's start date, at 09:00 UTC. */
@@ -1690,6 +1696,16 @@ async function runSeed() {
       value: "Annual 2026",
       description: "Default planning cycle period",
     },
+  ]);
+
+  // 12. Demo talent ratings (9-box and flight risk) set by the people who know the team
+  await db.insert(talentAssessments).values([
+    { employeeId: alex.id, performance: 3, potential: 3, flightRisk: 2, lossImpact: 3, notes: "Delivers above expectations and is ready for more scope.", updatedBy: sarah.id },
+    { employeeId: priya.id, performance: 3, potential: 2, flightRisk: 3, lossImpact: 3, notes: "Key knowledge holder; has had outside offers.", updatedBy: elena.id },
+    { employeeId: david.id, performance: 2, potential: 2, flightRisk: 1, lossImpact: 2, updatedBy: elena.id },
+    { employeeId: sofia.id, performance: 1, potential: 3, flightRisk: 2, lossImpact: 1, notes: "High potential, still finding the right role.", updatedBy: elena.id },
+    { employeeId: jordan.id, performance: 2, potential: 1, flightRisk: 1, lossImpact: 1, updatedBy: elena.id },
+    { employeeId: marcus.id, performance: 3, potential: 3, flightRisk: 1, lossImpact: 3, updatedBy: elena.id },
   ]);
 
   return { success: true };
