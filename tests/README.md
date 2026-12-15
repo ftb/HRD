@@ -67,6 +67,8 @@ Variabili:
 
 `tests/api/analytics-late-draft.test.ts` e `tests/unit/plan-lateness.test.ts` provano i conteggi dei piani in bozza e in ritardo delle statistiche; `tests/e2e/stats-late-draft.spec.ts` la pagina. `tests/unit/plan-dates.test.ts`, la sezione "a plan always has a planned end date" di `tests/api/plans.test.ts` e `tests/e2e/plan-end-date.spec.ts` provano che la data di fine prevista è obbligatoria.
 
+`tests/unit/notification-rules.test.ts`, `tests/api/notifications.test.ts` e `tests/e2e/notifications.spec.ts` provano le notifiche sui piani: regole di scadenza e check-in, testi nelle cinque lingue, firme e avvio, deduplica, campanella, preferenza email e soglie.
+
 `tests/unit/potential-assessment.test.ts`, `tests/api/potential-assessment.test.ts` e `tests/e2e/potential-assessment.spec.ts` provano l'allegato della valutazione del potenziale (formati, controllo del contenuto, permessi, sostituzione, audit); i file di prova sono in `tests/fixtures/documents.ts`.
 
 `tests/unit/self-learning.test.ts`, `tests/api/self-learning.test.ts` e `tests/e2e/self-learning.spec.ts` provano le iniziative di autoapprendimento (libri, film, video, podcast), anche nei modelli di piano (`tests/e2e/blueprint-self-learning.spec.ts`), dove i dati della risorsa sono facoltativi.

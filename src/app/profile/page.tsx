@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { SessionsPanel } from "@/components/SessionsPanel";
 import PotentialAssessmentPanel from "@/components/PotentialAssessmentPanel";
+import NotificationEmailToggle from "@/components/NotificationEmailToggle";
 import AppFrame from "@/components/AppFrame";
 import PageHeader from "@/components/PageHeader";
 import ThemeScope from "@/components/ThemeScope";
@@ -1457,6 +1458,8 @@ export default function UserProfilePage() {
                     );
                   })}
                 </div>
+
+                {user && <NotificationEmailToggle employeeId={user.id} />}
               </div>
             )}
 

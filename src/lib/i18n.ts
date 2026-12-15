@@ -300,6 +300,25 @@ export interface TranslationDictionary {
   potentialSaved: string;
   potentialRemoved: string;
   potentialError: string;
+  notifBell: string;
+  notifEmpty: string;
+  notifMarkAll: string;
+  notifOpenPlan: string;
+  notifSign_requested: string;
+  notifSign_waiting: string;
+  notifPlan_started: string;
+  notifPlan_due_soon: string;
+  notifPlan_overdue: string;
+  notifCheckin_late: string;
+  notifMailHello: string;
+  notifMailOpen: string;
+  notifMailFooter: string;
+  notifPrefEmail: string;
+  notifPrefEmailHint: string;
+  notifSettingsTitle: string;
+  notifSettingsHint: string;
+  notifDueSoonDays: string;
+  notifCheckInDays: string;
   workExperienceTitle: string;
   educationTitle: string;
   certificationsTitle: string;
@@ -615,6 +634,25 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     potentialSaved: "Potential assessment saved.",
     potentialRemoved: "Potential assessment removed.",
     potentialError: "The operation failed. Try again.",
+    notifBell: "Notifications",
+    notifEmpty: "No notifications.",
+    notifMarkAll: "Mark all as read",
+    notifOpenPlan: "Open the plan",
+    notifSign_requested: "The plan “{plan}” is waiting for your signature.",
+    notifSign_waiting: "{name} has signed the plan “{plan}”: your signature is missing.",
+    notifPlan_started: "The plan “{plan}” has started: both signatures are in.",
+    notifPlan_due_soon: "The plan “{plan}” is due on {date}.",
+    notifPlan_overdue: "The plan “{plan}” was due on {date}.",
+    notifCheckin_late: "The plan “{plan}” has had no check-in for {days} days.",
+    notifMailHello: "Hello {name},",
+    notifMailOpen: "Open the plan:",
+    notifMailFooter: "You receive this email because email notifications are on in your profile (Language & Region).",
+    notifPrefEmail: "Also send notifications by email",
+    notifPrefEmailHint: "Notifications always appear in the app (the bell). Switch this off if you do not want the email copy.",
+    notifSettingsTitle: "Notifications",
+    notifSettingsHint: "When the plans trigger a reminder. The notifications for signatures and for a plan that starts are sent at once.",
+    notifDueSoonDays: "Warning before the end date (days)",
+    notifCheckInDays: "Check-in late after (days without a check-in)",
     workExperienceTitle: "Work Experience",
     educationTitle: "Education & Qualifications",
     certificationsTitle: "Certifications & Credentials",
@@ -928,6 +966,25 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     potentialSaved: "Evaluación del potencial guardada.",
     potentialRemoved: "Evaluación del potencial eliminada.",
     potentialError: "La operación ha fallado. Inténtelo de nuevo.",
+    notifBell: "Notificaciones",
+    notifEmpty: "No hay notificaciones.",
+    notifMarkAll: "Marcar todas como leídas",
+    notifOpenPlan: "Abrir el plan",
+    notifSign_requested: "El plan «{plan}» espera tu firma.",
+    notifSign_waiting: "{name} ha firmado el plan «{plan}»: falta tu firma.",
+    notifPlan_started: "El plan «{plan}» ha comenzado: están las dos firmas.",
+    notifPlan_due_soon: "El plan «{plan}» vence el {date}.",
+    notifPlan_overdue: "El plan «{plan}» venció el {date}.",
+    notifCheckin_late: "El plan «{plan}» lleva {days} días sin check-in.",
+    notifMailHello: "Hola {name},",
+    notifMailOpen: "Abrir el plan:",
+    notifMailFooter: "Recibes este correo porque las notificaciones por correo están activadas en tu perfil (Idioma y región).",
+    notifPrefEmail: "Enviar también las notificaciones por correo",
+    notifPrefEmailHint: "Las notificaciones aparecen siempre en la aplicación (la campana). Desactívalo si no quieres la copia por correo.",
+    notifSettingsTitle: "Notificaciones",
+    notifSettingsHint: "Cuándo generan un aviso los planes. Las notificaciones de firmas y de inicio del plan se envían al momento.",
+    notifDueSoonDays: "Aviso antes de la fecha de fin (días)",
+    notifCheckInDays: "Check-in atrasado tras (días sin check-in)",
     workExperienceTitle: "Experiencia Laboral",
     educationTitle: "Educación y Formación",
     certificationsTitle: "Certificaciones y Credenciales",
@@ -1241,6 +1298,25 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     potentialSaved: "Évaluation du potentiel enregistrée.",
     potentialRemoved: "Évaluation du potentiel supprimée.",
     potentialError: "L'opération a échoué. Réessayez.",
+    notifBell: "Notifications",
+    notifEmpty: "Aucune notification.",
+    notifMarkAll: "Tout marquer comme lu",
+    notifOpenPlan: "Ouvrir le plan",
+    notifSign_requested: "Le plan « {plan} » attend votre signature.",
+    notifSign_waiting: "{name} a signé le plan « {plan} » : votre signature manque.",
+    notifPlan_started: "Le plan « {plan} » a démarré : les deux signatures sont là.",
+    notifPlan_due_soon: "Le plan « {plan} » arrive à échéance le {date}.",
+    notifPlan_overdue: "Le plan « {plan} » est arrivé à échéance le {date}.",
+    notifCheckin_late: "Le plan « {plan} » n'a pas de point d'étape depuis {days} jours.",
+    notifMailHello: "Bonjour {name},",
+    notifMailOpen: "Ouvrir le plan :",
+    notifMailFooter: "Vous recevez cet e-mail parce que les notifications par e-mail sont activées dans votre profil (Langue et région).",
+    notifPrefEmail: "Envoyer aussi les notifications par e-mail",
+    notifPrefEmailHint: "Les notifications apparaissent toujours dans l'application (la cloche). Désactivez cette option si vous ne voulez pas la copie par e-mail.",
+    notifSettingsTitle: "Notifications",
+    notifSettingsHint: "Quand les plans déclenchent un rappel. Les notifications de signature et de démarrage d'un plan sont envoyées tout de suite.",
+    notifDueSoonDays: "Préavis avant la date de fin (jours)",
+    notifCheckInDays: "Point d'étape en retard après (jours sans point d'étape)",
     workExperienceTitle: "Expérience Professionnelle",
     educationTitle: "Formation & Diplômes",
     certificationsTitle: "Certifications & Habilitations",
@@ -1554,6 +1630,25 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     potentialSaved: "Potenzialbeurteilung gespeichert.",
     potentialRemoved: "Potenzialbeurteilung entfernt.",
     potentialError: "Der Vorgang ist fehlgeschlagen. Bitte erneut versuchen.",
+    notifBell: "Benachrichtigungen",
+    notifEmpty: "Keine Benachrichtigungen.",
+    notifMarkAll: "Alle als gelesen markieren",
+    notifOpenPlan: "Plan öffnen",
+    notifSign_requested: "Der Plan „{plan}“ wartet auf Ihre Unterschrift.",
+    notifSign_waiting: "{name} hat den Plan „{plan}“ unterschrieben: Ihre Unterschrift fehlt.",
+    notifPlan_started: "Der Plan „{plan}“ hat begonnen: beide Unterschriften liegen vor.",
+    notifPlan_due_soon: "Der Plan „{plan}“ endet am {date}.",
+    notifPlan_overdue: "Der Plan „{plan}“ endete am {date}.",
+    notifCheckin_late: "Für den Plan „{plan}“ gab es seit {days} Tagen keinen Check-in.",
+    notifMailHello: "Hallo {name},",
+    notifMailOpen: "Plan öffnen:",
+    notifMailFooter: "Sie erhalten diese E-Mail, weil E-Mail-Benachrichtigungen in Ihrem Profil aktiviert sind (Sprache & Region).",
+    notifPrefEmail: "Benachrichtigungen auch per E-Mail senden",
+    notifPrefEmailHint: "Benachrichtigungen erscheinen immer in der App (die Glocke). Schalten Sie dies aus, wenn Sie die E-Mail-Kopie nicht möchten.",
+    notifSettingsTitle: "Benachrichtigungen",
+    notifSettingsHint: "Wann Pläne eine Erinnerung auslösen. Benachrichtigungen zu Unterschriften und zum Start eines Plans werden sofort gesendet.",
+    notifDueSoonDays: "Vorwarnung vor dem Enddatum (Tage)",
+    notifCheckInDays: "Check-in überfällig nach (Tage ohne Check-in)",
     workExperienceTitle: "Berufserfahrung",
     educationTitle: "Ausbildung & Studium",
     certificationsTitle: "Zertifikate & Abschlüsse",
@@ -1867,6 +1962,25 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     potentialSaved: "Valutazione del potenziale salvata.",
     potentialRemoved: "Valutazione del potenziale rimossa.",
     potentialError: "Operazione non riuscita. Riprova.",
+    notifBell: "Notifiche",
+    notifEmpty: "Nessuna notifica.",
+    notifMarkAll: "Segna tutte come lette",
+    notifOpenPlan: "Apri il piano",
+    notifSign_requested: "Il piano «{plan}» attende la tua firma.",
+    notifSign_waiting: "{name} ha firmato il piano «{plan}»: manca la tua firma.",
+    notifPlan_started: "Il piano «{plan}» è partito: ci sono entrambe le firme.",
+    notifPlan_due_soon: "Il piano «{plan}» scade il {date}.",
+    notifPlan_overdue: "Il piano «{plan}» è scaduto il {date}.",
+    notifCheckin_late: "Il piano «{plan}» non ha un check-in da {days} giorni.",
+    notifMailHello: "Ciao {name},",
+    notifMailOpen: "Apri il piano:",
+    notifMailFooter: "Ricevi questa email perché le notifiche via email sono attive nel tuo profilo (Lingua & Regione).",
+    notifPrefEmail: "Ricevi le notifiche anche via email",
+    notifPrefEmailHint: "Le notifiche compaiono sempre nell'app (la campanella). Disattiva se non vuoi la copia via email.",
+    notifSettingsTitle: "Notifiche",
+    notifSettingsHint: "Quando i piani generano un promemoria. Le notifiche di firma e di avvio del piano partono subito.",
+    notifDueSoonDays: "Preavviso prima della data di fine (giorni)",
+    notifCheckInDays: "Check-in in ritardo dopo (giorni senza check-in)",
     workExperienceTitle: "Esperienza Lavorativa",
     educationTitle: "Istruzione e Formazione",
     certificationsTitle: "Certificazioni & Qualifiche",

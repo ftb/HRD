@@ -8,6 +8,7 @@ import { RoleType } from "@/types";
 import { Compass, Menu as MenuIcon, X, UserCircle } from "lucide-react";
 import BrandMark from "./shell/BrandMark";
 import UserMenu from "./shell/UserMenu";
+import NotificationBell from "./NotificationBell";
 import ThemeChoice from "./shell/ThemeChoice";
 import { Avatar, roleLabel } from "./shell/user-bits";
 
@@ -136,7 +137,10 @@ export function Navbar({ currentTab, onSelectTab, totalPlansCount = 0 }: NavbarP
 
           <div className="hidden items-center gap-3 lg:flex">
             {user ? (
-              <UserMenu onSignOut={handleLogout} showName onDark />
+              <>
+                <NotificationBell onDark />
+                <UserMenu onSignOut={handleLogout} showName onDark />
+              </>
             ) : (
               <Link
                 href="/login"
@@ -147,7 +151,8 @@ export function Navbar({ currentTab, onSelectTab, totalPlansCount = 0 }: NavbarP
             )}
           </div>
 
-          <div className="-mr-2 flex lg:hidden">
+          <div className="-mr-2 flex items-center gap-1 lg:hidden">
+            {user && <NotificationBell onDark />}
             <button
               type="button"
               data-testid="nav-mobile-toggle"

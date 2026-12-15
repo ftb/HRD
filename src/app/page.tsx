@@ -57,7 +57,19 @@ export default function HRDevelopmentPlansPage() {
   const [viewLayout, setViewLayout] = useState<"grid" | "table">("grid");
 
   // Modals
-  const [selectedPlanId, setSelectedPlanId] = useState<number | null>(null);
+  // A plan can be opened from the address (?plan=12, used by the links in notifications and emails) or by the bell.
+  const [selectedPlanId, setSelectedPlanId] = useState<number | null>(() => {
+    const n = Number(searchParams.get("plan"));
+    return Number.isInteger(n) && n > 0 ? n : null;
+  });
+  useEffect(() => {
+    const open = (e: Event) => {
+      const id = Number((e as CustomEvent).detail);
+      if (Number.isInteger(id) && id > 0) setSelectedPlanId(id);
+    };
+    window.addEventListener("hrd:open-plan", open);
+    return () => window.removeEventListener("hrd:open-plan", open);
+  }, []);
   const [isCreatePlanOpen, setIsCreatePlanOpen] = useState<boolean>(false);
 
   // Load all initial data
