@@ -71,6 +71,8 @@ Variabili:
 
 `tests/unit/potential-assessment.test.ts`, `tests/api/potential-assessment.test.ts` e `tests/e2e/potential-assessment.spec.ts` provano l'allegato della valutazione del potenziale (formati, controllo del contenuto, permessi, sostituzione, audit); i file di prova sono in `tests/fixtures/documents.ts`.
 
+`tests/unit/talent-rules.test.ts`, `tests/api/talent.test.ts` e `tests/e2e/talent.spec.ts` provano i talenti: scale e posizione nella 9-box, punteggio di rischio, permessi (HR e amministratori tutto, manager solo il team, la persona mai), interruttori di bacini e successione (404 da spenti, dati conservati), bacini, ruoli chiave e successori, e la schermata (valutazione, matrice, elenco del rischio, impostazioni). `tests/unit/shell.test.ts` prova anche quali sezioni apre ogni ruolo.
+
 `tests/unit/self-learning.test.ts`, `tests/api/self-learning.test.ts` e `tests/e2e/self-learning.spec.ts` provano le iniziative di autoapprendimento (libri, film, video, podcast), anche nei modelli di piano (`tests/e2e/blueprint-self-learning.spec.ts`), dove i dati della risorsa sono facoltativi.
 `tests/unit/languages.test.ts`, `tests/api/languages.test.ts` e `tests/e2e/languages.spec.ts` provano le lingue selezionabili scelte dall'amministrazione.
 

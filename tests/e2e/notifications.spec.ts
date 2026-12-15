@@ -74,6 +74,8 @@ test("the email copy can be switched off in the profile", async ({ page }) => {
 test("the administration changes the reminder thresholds", async ({ page }) => {
   await signIn(page, USERS.admin);
   await page.goto("/?tab=admin");
+  // the form is filled from the stored settings when the page has loaded them: typing earlier would be overwritten
+  await page.waitForLoadState("networkidle");
   await page.getByTestId("admin-subtab-settings").click();
   await page.getByTestId("admin-due-soon-days").fill("21");
   await page.getByTestId("admin-checkin-days").fill("40");

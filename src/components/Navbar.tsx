@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { RoleType } from "@/types";
-import { Compass, Menu as MenuIcon, X, UserCircle } from "lucide-react";
+import { Compass, LayoutGrid, Menu as MenuIcon, X, UserCircle } from "lucide-react";
 import BrandMark from "./shell/BrandMark";
 import UserMenu from "./shell/UserMenu";
 import NotificationBell from "./NotificationBell";
@@ -69,6 +69,8 @@ export function Navbar({ currentTab, onSelectTab, totalPlansCount = 0 }: NavbarP
         <span className="ml-2 rounded-full bg-white/10 px-1.5 text-xs font-semibold text-white">{totalPlansCount}</span>
       ),
     },
+    // A manager also has the talent section (9-box and retention risk of the team).
+    ...(role === "manager" ? [{ id: "talent", label: t.talentTab, icon: LayoutGrid, href: "/?tab=talent" } satisfies Item] : []),
     { id: "profile", label: t.profileTitle, icon: UserCircle, href: "/profile" },
   ];
 
@@ -100,9 +102,14 @@ export function Navbar({ currentTab, onSelectTab, totalPlansCount = 0 }: NavbarP
         key={item.id}
         {...common}
         href={item.href}
-        onClick={() => {
+        onClick={(e) => {
           setMobileOpen(false);
           if (item.id === "plans") onSelectTab?.("plans");
+          // On the home page the talent section opens in place; with a modifier key the browser opens a new tab as usual.
+          if (item.id === "talent" && onSelectTab && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+            e.preventDefault();
+            onSelectTab("talent");
+          }
         }}
       >
         {content}

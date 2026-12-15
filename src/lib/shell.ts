@@ -11,9 +11,19 @@ export function usesSidebarShell(role: RoleType | null | undefined): boolean {
 }
 
 /** Sections of the home page reachable from the side navigation (the page reads `?tab=` to open one). */
-export const SECTION_TABS = ["analytics", "competencies", "catalog", "employees", "admin"] as const;
+export const SECTION_TABS = ["analytics", "talent", "competencies", "catalog", "employees", "admin"] as const;
 export type SectionTab = (typeof SECTION_TABS)[number];
 
 export function parseSectionTab(value: unknown): SectionTab | null {
   return typeof value === "string" && (SECTION_TABS as readonly string[]).includes(value) ? (value as SectionTab) : null;
+}
+
+/**
+ * Whether a role may have a section on screen. HR and administrators have all of them; a manager only has "talent"
+ * (the 9-box and retention risk of their team); anyone else only the plans.
+ */
+export function canOpenSection(role: RoleType | null | undefined, tab: string): boolean {
+  if (tab === "plans") return true;
+  if (usesSidebarShell(role)) return true;
+  return role === "manager" && tab === "talent";
 }

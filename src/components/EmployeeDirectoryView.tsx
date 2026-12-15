@@ -37,6 +37,7 @@ interface EmployeeDirectoryViewProps {
 import { useApp } from "@/context/AppContext";
 import { SessionsPanel } from "@/components/SessionsPanel";
 import PotentialAssessmentPanel from "@/components/PotentialAssessmentPanel";
+import TalentRatingPanel from "@/components/TalentRatingPanel";
 
 export function EmployeeDirectoryView({
   employees,
@@ -603,6 +604,8 @@ export function EmployeeDirectoryView({
               </div>
 
               <PotentialAssessmentPanel key={selectedCvEmployee.id} employeeId={selectedCvEmployee.id} canEdit={canManage} />
+
+              {canManage && <TalentRatingPanel key={`talent-${selectedCvEmployee.id}`} employeeId={selectedCvEmployee.id} />}
 
               {/* Bio / Summary */}
               {selectedCvEmployee.bio && (
