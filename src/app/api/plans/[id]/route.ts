@@ -1,4 +1,5 @@
 import { logger } from "@/lib/logger";
+import { notifyPlanEvent } from "@/lib/notifications";
 import { auditFromRequest, recordAudit } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
@@ -263,6 +264,19 @@ export async function PATCH(
     }
 
     const updated = await updateReturning(developmentPlans, planId, updateData);
+
+    // Notify: one who signs tells the other, and a draft that starts tells both.
+    const signedNow = (["employee", "manager"] as const).filter(
+      (by) => updateData[`${by}SignedAt`] !== undefined
+    );
+    if (planRow.status === "draft" && updateData.status === "in_progress") {
+      notifyPlanEvent(planId, { type: "started" });
+    } else {
+      for (const by of signedNow) {
+        const otherSigned = by === "employee" ? planRow.managerSignoff : planRow.employeeSignoff;
+        notifyPlanEvent(planId, { type: "signed", by, otherAlreadySigned: Boolean(otherSigned) });
+      }
+    }
 
     const { updatedAt: _u, ...changes } = updateData;
     await recordAudit(session, "plan.update", "plan", planId, {

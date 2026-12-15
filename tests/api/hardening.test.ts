@@ -132,6 +132,7 @@ describe.skipIf(!DATABASE_URL)("cleanup of expired rows", () => {
     await conn.query("DELETE FROM sessions");
     await conn.query("DELETE FROM password_reset_tokens");
     await conn.query("DELETE FROM login_throttle");
+    await conn.query("DELETE FROM notifications");
     const ins = (table: string, cols: string, rows: unknown[][]) =>
       conn.query(`INSERT INTO ${table} (${cols}) VALUES ?`, [rows]);
 
@@ -150,8 +151,19 @@ describe.skipIf(!DATABASE_URL)("cleanup of expired rows", () => {
       ["k-locked", 3, NOW - HOUR / 2, NOW + HOUR / 2], // still locked
     ]);
 
+    // Notifications: a read one is kept 90 days, any one a year.
+    const DAY = 24 * HOUR;
+    await ins("notifications", "employee_id, kind, dedupe_key, created_at, read_at", [
+      [1, "plan_started", "n-read-old", new Date(NOW - 120 * DAY), new Date(NOW - 100 * DAY)], // read long ago: goes
+      [1, "plan_started", "n-read-recent", new Date(NOW - 120 * DAY), new Date(NOW - 10 * DAY)], // read lately: stays
+      [1, "plan_started", "n-unread-recent", new Date(NOW - 30 * DAY), null], // unread: stays
+      [1, "plan_started", "n-unread-ancient", new Date(NOW - 400 * DAY), null], // over a year: goes
+    ]);
+
     const r = await cleanupExpired(NOW);
-    expect(r).toEqual({ sessions: 1, resetTokens: 1, throttle: 2 });
+    expect(r).toEqual({ sessions: 1, resetTokens: 1, throttle: 2, notifications: 2 });
+    const kept = ((await conn.query("SELECT dedupe_key FROM notifications ORDER BY dedupe_key"))[0] as any[]).map((x) => x.dedupe_key);
+    expect(kept).toEqual(["n-read-recent", "n-unread-recent"]);
     expect(await count("SELECT COUNT(*) AS n FROM sessions WHERE token_hash = 's-active'")).toBe(1);
     expect(await count("SELECT COUNT(*) AS n FROM sessions WHERE token_hash = 's-expired'")).toBe(0);
     expect(await count("SELECT COUNT(*) AS n FROM password_reset_tokens WHERE token_hash = 't-valid'")).toBe(1);
@@ -159,7 +171,7 @@ describe.skipIf(!DATABASE_URL)("cleanup of expired rows", () => {
     expect(left).toEqual(["k-locked", "k-recent"]);
 
     // nothing left to do the second time
-    expect(await cleanupExpired(NOW)).toEqual({ sessions: 0, resetTokens: 0, throttle: 0 });
+    expect(await cleanupExpired(NOW)).toEqual({ sessions: 0, resetTokens: 0, throttle: 0, notifications: 0 });
   });
 
   it("works through more rows than one batch", async () => {

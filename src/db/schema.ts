@@ -7,6 +7,7 @@ import {
   boolean,
   bigint,
   uniqueIndex,
+  index,
   customType,
 } from "drizzle-orm/mysql-core";
 import { relations } from "drizzle-orm";
@@ -36,6 +37,7 @@ export const employees = mysqlTable("employees", {
   scimExternalId: varchar("scim_external_id", { length: 255 }).unique(),
   role: varchar("role", { length: 255 }).default("employee").notNull(), // administrator, hr, manager, employee
   preferredLanguage: varchar("preferred_language", { length: 255 }).default("it").notNull(), // it, en, es, fr, de
+  notifyEmail: boolean("notify_email").default(true).notNull(), // also send the notifications by email (they are always in the app)
   departmentId: int("department_id").references(() => departments.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
   level: varchar("level", { length: 255 }).default("Mid-Level").notNull(), // Junior, Mid-Level, Senior, Lead, Manager, Director
@@ -341,3 +343,26 @@ export const potentialAssessments = mysqlTable("potential_assessments", {
   uploadedBy: int("uploaded_by"), // employee id of whoever attached it
   uploadedAt: timestamp("uploaded_at").defaultNow().notNull(),
 });
+
+// 17. Notifications for the person (the bell in the app, and an email unless they switched it off).
+// (employee_id, dedupe_key) is unique: whatever instance or run notices an event first creates the row, the others find it there.
+export const notifications = mysqlTable(
+  "notifications",
+  {
+    id: int("id").primaryKey().autoincrement(),
+    employeeId: int("employee_id")
+      .notNull()
+      .references(() => employees.id, { onDelete: "cascade" }),
+    kind: varchar("kind", { length: 40 }).notNull(), // sign_requested | sign_waiting | plan_started | plan_due_soon | plan_overdue | checkin_late
+    planId: int("plan_id").references(() => developmentPlans.id, { onDelete: "cascade" }),
+    dedupeKey: varchar("dedupe_key", { length: 160 }).notNull(),
+    params: text("params"), // JSON: what the text needs (plan title, date, days, name)
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    readAt: timestamp("read_at"),
+    emailStatus: varchar("email_status", { length: 16 }), // null = not tried yet, sent | failed | skipped
+  },
+  (t) => [
+    uniqueIndex("notifications_employee_dedupe").on(t.employeeId, t.dedupeKey),
+    index("notifications_employee_created").on(t.employeeId, t.createdAt),
+  ]
+);

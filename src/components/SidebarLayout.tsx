@@ -9,6 +9,7 @@ import { SECTION_TABS, type SectionTab } from "@/lib/shell";
 import type { NavbarProps } from "./Navbar";
 import BrandMark from "./shell/BrandMark";
 import UserMenu from "./shell/UserMenu";
+import NotificationBell from "./NotificationBell";
 
 type Item = { id: string; label: string; icon: typeof Compass; href: string; count?: number };
 
@@ -253,6 +254,7 @@ export default function SidebarLayout({
                   <span className="sr-only sm:hidden">{t.newPlanBtn}</span>
                 </button>
               )}
+              {user && <NotificationBell />}
               <div aria-hidden="true" className="hidden lg:block lg:h-6 lg:w-px lg:bg-slate-900/10" />
               {user ? (
                 <UserMenu onSignOut={handleLogout} className="relative" showName />

@@ -1,4 +1,5 @@
 import { logger } from "@/lib/logger";
+import { notifyPlanEvent } from "@/lib/notifications";
 import { PLAN_DATES_MESSAGES, planDatesProblem } from "@/lib/plan-dates";
 import { GOAL_PROBLEM_MESSAGES, checkBlueprintGoals } from "@/lib/self-learning";
 import { auditFromRequest, recordAudit } from "@/lib/audit";
@@ -225,6 +226,7 @@ export async function POST(req: NextRequest) {
     }
 
     await auditFromRequest(req, "plan.create", "plan", newPlan.id, { employeeId: newPlan.employeeId, title: newPlan.title });
+    notifyPlanEvent(newPlan.id, { type: "created" });
     return NextResponse.json(newPlan, { status: 201 });
   } catch (error: unknown) {
     logger.error("Error creating plan", error);

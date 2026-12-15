@@ -13,6 +13,7 @@ import {
   languageSettingsProblem,
   parseEnabledLanguages,
 } from "@/lib/languages";
+import { CHECKIN_DAYS, DUE_SOON_DAYS } from "@/lib/notification-rules";
 
 
 const DEFAULT_SETTINGS = [
@@ -25,6 +26,16 @@ const DEFAULT_SETTINGS = [
     key: "enabled_languages",
     value: "it,en,es,fr,de",
     description: "Languages people can choose (codes separated by commas); the default language is always one of them",
+  },
+  {
+    key: DUE_SOON_DAYS.key,
+    value: String(DUE_SOON_DAYS.default),
+    description: "Days before the planned end date at which a plan's people are notified",
+  },
+  {
+    key: CHECKIN_DAYS.key,
+    value: String(CHECKIN_DAYS.default),
+    description: "Days without a check-in after which a running plan's people are notified (again after each further period)",
   },
   {
     key: "organization_name",
@@ -54,6 +65,13 @@ export async function GET(req: NextRequest) {
     if (!settings.some((s) => s.key === ENABLED_LANGUAGES_KEY)) {
       const row = DEFAULT_SETTINGS.find((d) => d.key === ENABLED_LANGUAGES_KEY)!;
       await db.insert(systemSettings).values(row);
+      settings = await db.select().from(systemSettings);
+    }
+
+    // Same for the notification thresholds.
+    const missing = DEFAULT_SETTINGS.filter((d) => ([DUE_SOON_DAYS.key, CHECKIN_DAYS.key] as string[]).includes(d.key) && !settings.some((s) => s.key === d.key));
+    if (missing.length > 0) {
+      await db.insert(systemSettings).values(missing);
       settings = await db.select().from(systemSettings);
     }
 
@@ -124,6 +142,17 @@ export async function PATCH(req: NextRequest) {
       const problem = languageSettingsProblem(enabledRaw, defaultLanguage);
       if (problem) {
         return NextResponse.json({ error: LANGUAGE_SETTINGS_MESSAGES[problem], code: problem }, { status: 400 });
+      }
+    }
+
+    // Notification thresholds are whole numbers within a range.
+    for (const spec of [DUE_SOON_DAYS, CHECKIN_DAYS]) {
+      const v = sent.get(spec.key);
+      if (v !== undefined && !(Number.isInteger(Number(v)) && Number(v) >= spec.min && Number(v) <= spec.max)) {
+        return NextResponse.json(
+          { error: `${spec.key} must be a whole number from ${spec.min} to ${spec.max}`, code: "notification_setting_invalid" },
+          { status: 400 }
+        );
       }
     }
 

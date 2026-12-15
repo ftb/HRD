@@ -68,6 +68,8 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
   const [adminEnabledLangs, setAdminEnabledLangs] = useState<string[]>([...LANGUAGE_CODES]);
   const [adminOrgName, setAdminOrgName] = useState<string>("TalentForge Enterprise");
   const [adminDefaultPeriod, setAdminDefaultPeriod] = useState<string>("Annual 2026");
+  const [adminDueSoonDays, setAdminDueSoonDays] = useState<string>("14");
+  const [adminCheckInDays, setAdminCheckInDays] = useState<string>("30");
   const [isSavingSettings, setIsSavingSettings] = useState<boolean>(false);
 
   // Modals & form states
@@ -196,6 +198,8 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
           setAdminEnabledLangs(parseEnabledLanguages(stData.settingsMap.enabled_languages));
           if (stData.settingsMap.organization_name) setAdminOrgName(stData.settingsMap.organization_name);
           if (stData.settingsMap.default_plan_period) setAdminDefaultPeriod(stData.settingsMap.default_plan_period);
+          if (stData.settingsMap.notify_due_soon_days) setAdminDueSoonDays(stData.settingsMap.notify_due_soon_days);
+          if (stData.settingsMap.notify_checkin_days) setAdminCheckInDays(stData.settingsMap.notify_checkin_days);
         }
       }
     } catch (e) {
@@ -215,6 +219,8 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
         { key: "enabled_languages", value: serializeEnabledLanguages(adminEnabledLangs as LanguageCode[]), description: "Languages people can choose (codes separated by commas)" },
         { key: "organization_name", value: adminOrgName.trim() },
         { key: "default_plan_period", value: adminDefaultPeriod },
+        { key: "notify_due_soon_days", value: adminDueSoonDays },
+        { key: "notify_checkin_days", value: adminCheckInDays },
       ];
       const response = await fetch("/api/admin/settings", {
         method: "PATCH",
@@ -1299,6 +1305,50 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                   onChange={(e) => setAdminDefaultPeriod(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-medium"
                 />
+              </div>
+            </div>
+
+            {/* Notifications */}
+            <div className="pt-4 border-t border-slate-100 space-y-3 text-xs">
+              <div>
+                <h4 className="font-bold text-slate-900 text-sm">{t.notifSettingsTitle}</h4>
+                <p className="text-slate-500 mt-0.5">{t.notifSettingsHint}</p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1.5" htmlFor="admin-due-soon-days">
+                    {t.notifDueSoonDays}
+                  </label>
+                  <input
+                    id="admin-due-soon-days"
+                    data-testid="admin-due-soon-days"
+                    type="number"
+                    min={1}
+                    max={60}
+                    step={1}
+                    required
+                    value={adminDueSoonDays}
+                    onChange={(e) => setAdminDueSoonDays(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1.5" htmlFor="admin-checkin-days">
+                    {t.notifCheckInDays}
+                  </label>
+                  <input
+                    id="admin-checkin-days"
+                    data-testid="admin-checkin-days"
+                    type="number"
+                    min={7}
+                    max={90}
+                    step={1}
+                    required
+                    value={adminCheckInDays}
+                    onChange={(e) => setAdminCheckInDays(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-medium"
+                  />
+                </div>
               </div>
             </div>
 

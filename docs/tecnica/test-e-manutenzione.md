@@ -75,9 +75,18 @@ Ogni giorno (la prima volta 2 minuti dopo l'avvio dell'app) il server prende le 
 - **Traccia**: ogni archiviazione aggiunge una voce `audit.archive` (quante, fino a quando, quali file) nel registro.
 - Il registro a schermo mostra solo ciò che è ancora nella tabella; per le voci più vecchie bisogna aprire i file.
 
+### Notifiche sui piani
+
+Le notifiche di firma richiesta, firma mancante e piano avviato nascono subito, nella richiesta che le provoca (in secondo piano: un errore non fa fallire la richiesta ed è scritto nel log). Quelle sulle date (`plan_due_soon`, `plan_overdue`, `checkin_late`) le trova una scansione che parte da `src/instrumentation.ts` 4-10 minuti dopo l'avvio e poi **ogni 3 ore**, con un blocco su MariaDB (`GET_LOCK('hrd_notifications')`): con più istanze ne lavora una sola. La chiave unica (`employee_id`, `dedupe_key`) rende sicuro ripetere la scansione: scadenza vicina e scaduto una sola volta per data di fine (se la data cambia, si rinotifica), check-in in ritardo una volta ogni periodo (`notify_checkin_days`).
+
+- **Primo avvio dopo l'aggiornamento**: i piani già scaduti o senza check-in da tempo generano subito le loro notifiche (e le email, se `SMTP_URL` è impostato): è voluto, ma avvisa chi gestisce la posta.
+- **Email**: una per notifica, nella lingua della persona, solo se `employees.notify_email` è vero. Se l'invio fallisce la notifica resta nell'app, con `email_status = 'failed'` e l'errore nel log (non c'è un nuovo tentativo). In produzione serve `SMTP_URL`; senza, tutte falliscono.
+- **Subito**: `POST /api/admin/notifications/scan` (amministratori e HR) esegue la scansione senza aspettare.
+- **Controllare**: `SELECT kind, email_status, COUNT(*) FROM notifications GROUP BY kind, email_status;`. Le persone disattivate (SCIM) non ricevono nulla.
+
 ### Pulizia periodica delle righe scadute
 
-Ogni ora il server toglie le righe che non servono più: sessioni scadute (`sessions`), link di reimpostazione scaduti (`password_reset_tokens`) e contatori di login il cui blocco o la cui finestra di un'ora è finita (`login_throttle`; stessa regola per cui il contatore si azzera, quindi non cambia nessun comportamento). Lavora a blocchi di 5000 righe, con un blocco su MariaDB (`GET_LOCK('hrd_maintenance')`) perché con più istanze ne lavori una sola. Se fallisce, scrive l'errore nel log e riprova all'ora dopo; le righe scadute non danno comunque accesso. Per eseguirla subito basta riavviare l'app (parte dopo 3-8 minuti) o cancellare a mano con le stesse condizioni.
+Ogni ora il server toglie le righe che non servono più: sessioni scadute (`sessions`), link di reimpostazione scaduti (`password_reset_tokens`) notifiche (lette da più di 90 giorni, tutte dopo un anno) e contatori di login il cui blocco o la cui finestra di un'ora è finita (`login_throttle`; stessa regola per cui il contatore si azzera, quindi non cambia nessun comportamento). Lavora a blocchi di 5000 righe, con un blocco su MariaDB (`GET_LOCK('hrd_maintenance')`) perché con più istanze ne lavori una sola. Se fallisce, scrive l'errore nel log e riprova all'ora dopo; le righe scadute non danno comunque accesso. Per eseguirla subito basta riavviare l'app (parte dopo 3-8 minuti) o cancellare a mano con le stesse condizioni.
 
 ### Sbloccare un account o recuperare una password
 

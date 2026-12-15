@@ -131,6 +131,7 @@ export async function PATCH(
       "bio",
       "title",
       "preferredLanguage",
+      "notifyEmail",
       "password",
       "avatarUrl",
       "status",
@@ -189,6 +190,11 @@ export async function PATCH(
         typeof body[key] === "object"
       ) {
         updateData[key] = JSON.stringify(body[key]);
+      } else if (key === "notifyEmail") {
+        if (typeof body.notifyEmail !== "boolean") {
+          return NextResponse.json({ error: "notifyEmail must be true or false" }, { status: 400 });
+        }
+        updateData.notifyEmail = body.notifyEmail;
       } else if (key === "preferredLanguage") {
         const { enabled } = await loadLanguageSettings();
         if (typeof body.preferredLanguage !== "string" || !enabled.includes(body.preferredLanguage as LanguageCode)) {

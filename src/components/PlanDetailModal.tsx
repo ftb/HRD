@@ -359,7 +359,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                   </span>
                 )}
               </div>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
+              <h2 data-testid="plan-detail-title" className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
                 {plan?.title || "Development Plan"}
               </h2>
               <div className="flex items-center gap-2 text-sm text-indigo-200 mt-1">

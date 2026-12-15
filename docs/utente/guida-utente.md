@@ -107,6 +107,18 @@ Testo di visione e punti di forza. Solo HR e amministratori possono modificarli 
 - **Stato del piano**: lo cambiano il manager del dipendente, HR e amministratori. Un piano nuovo è in **Bozza** e passa da solo a **In Corso** quando le due firme ci sono.
 - **"Stampa / PDF"**: apre la stampa del piano, utilizzabile anche per salvarlo in PDF.
 
+### Notifiche
+
+La **campanella** in alto a destra raccoglie gli avvisi sui piani; il numero rosso indica quelli non letti. Un clic su un avviso lo segna come letto e apre il piano; **"Segna tutte come lette"** li azzera. Arrivano anche **via email**, nella tua lingua, con il link al piano. Ti avvisano quando:
+
+- **c'è da firmare**: il piano è stato creato e attende la tua firma (dipendente e manager), oppure l'altra persona ha già firmato e manca la tua;
+- **il piano parte**: ci sono entrambe le firme;
+- **la scadenza si avvicina**: la data di fine prevista è entro 14 giorni (il numero lo sceglie l'amministrazione);
+- **il piano è scaduto**: la data di fine è passata e il piano non è completato;
+- **un check-in è in ritardo**: un piano in corso non ha un check-in da 30 giorni (conta dall'ultimo check-in o, se non c'è, dall'inizio). Se continua, l'avviso torna dopo altri 30 giorni.
+
+Gli avvisi di scadenza e di check-in vanno al dipendente e al suo manager; non arrivano per piani in bozza o completati né a persone disattivate. Gli avvisi di data sono controllati ogni tre ore, quelli di firma e di avvio subito. Per non ricevere le email togli la spunta **"Ricevi le notifiche anche via email"** in **"Il mio profilo"** → **"Lingua & Regione"**: nell'app gli avvisi restano.
+
 ## Il mio profilo
 
 Dal menu del nome scegli **"Il Mio Profilo"**. Il logo riporta all'elenco dei piani; **"Torna alla Dashboard"** fa lo stesso.
@@ -158,7 +170,7 @@ La scheda **"Amministrazione"** raccoglie le tabelle di riferimento, in sottosch
 - **"Matrice Competenze"**
 - **"Dipartimenti & Budget"**
 - **"Catalogo Formazione"**
-- **"Impostazioni Sistema"**: lingua predefinita aziendale e **lingue selezionabili** (ogni scheda lingua ha la casella "Selezionabile"; un clic sulla scheda la rende predefinita, e la lingua predefinita è sempre selezionabile; ne serve almeno una; con una sola lingua il selettore sparisce dalla pagina di accesso e dal profilo; chi aveva scelto una lingua poi disattivata vede la lingua predefinita), **nome dell'organizzazione** (mostrato nell'intestazione e nella pagina di accesso) e periodo predefinito dei piani.
+- **"Impostazioni Sistema"**: il **preavviso di scadenza** (giorni prima della data di fine, da 1 a 60, predefinito 14) e i **giorni senza check-in** dopo i quali un piano in corso è in ritardo (da 7 a 90, predefinito 30) per le notifiche; lingua predefinita aziendale e **lingue selezionabili** (ogni scheda lingua ha la casella "Selezionabile"; un clic sulla scheda la rende predefinita, e la lingua predefinita è sempre selezionabile; ne serve almeno una; con una sola lingua il selettore sparisce dalla pagina di accesso e dal profilo; chi aveva scelto una lingua poi disattivata vede la lingua predefinita), **nome dell'organizzazione** (mostrato nell'intestazione e nella pagina di accesso) e periodo predefinito dei piani.
 - **"Registro Attività"**: chi ha cambiato cosa e quando (piani, obiettivi, check-in, persone, tabelle, impostazioni, accessi riusciti, falliti e bloccati). Le password non vengono mai registrate. Si possono caricare le voci più vecchie con **"Carica altri"**. Le voci con più di 3 mesi vengono salvate in un file sul server e tolte dall'elenco: per consultarle chiedere a chi gestisce il server.
 
 In ogni tabella ci sono i comandi **"Modifica"** ed **"Elimina"**; l'eliminazione chiede conferma e non è annullabile.
