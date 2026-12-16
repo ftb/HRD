@@ -37,6 +37,8 @@ TEST_BASE_URL=http://localhost:3100 npm run test:e2e
 
 ### Accesso con Microsoft e SCIM
 
+Le suite normali presuppongono l'app avviata **senza** `SCIM_TOKEN` e `AUTH_MODE` (nemmeno in `.env` o `.env.local`). Se `SCIM_TOKEN` c'è, il test «SCIM does not exist» in `sso-off.test.ts` si salta con un messaggio che lo spiega, invece di fallire con 401.
+
 I test di SSO e SCIM girano contro un provider finto che parte da solo (porta `TEST_IDP_PORT`, default 4010) e richiedono che l'app sia avviata puntando a lui. Due avvii, uno per modalità (riavviare l'app tra l'uno e l'altro: tiene le chiavi del provider in memoria):
 
 ```bash
