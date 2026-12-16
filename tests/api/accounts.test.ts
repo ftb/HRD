@@ -150,12 +150,14 @@ describe("audit log", () => {
 
   it("records who changed a plan, with the new status but no free text", async () => {
     const planId = await planIdOfEmployee(admin, ids.alex);
-    expect((await sarah.patch(`/api/plans/${planId}`, { status: "needs_attention" })).status).toBe(200);
+    expect((await sarah.patch(`/api/plans/${planId}`, { status: "completed" })).status).toBe(200);
+    expect((await hr.patch(`/api/plans/${planId}`, { status: "in_progress" })).status).toBe(200);
     expect((await hr.patch(`/api/plans/${planId}`, { status: "under_review" })).status).toBe(200);
     expect((await hr.patch(`/api/plans/${planId}`, { title: "A secret new title" })).status).toBe(200);
+    expect((await hr.patch(`/api/plans/${planId}`, { status: "in_progress" })).status).toBe(200);
 
     const { body } = await admin.get("/api/admin/audit?entity=plan&limit=20");
-    const status = body.entries.find((e: any) => e.action === "plan.update" && e.details?.status === "needs_attention");
+    const status = body.entries.find((e: any) => e.action === "plan.update" && e.details?.status === "completed");
     expect(status.actorName).toBe("Sarah Jenkins");
     expect(status.entityId).toBe(planId);
     const title = body.entries.find((e: any) => e.action === "plan.update" && e.details?.fields?.includes("title"));

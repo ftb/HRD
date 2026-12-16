@@ -300,6 +300,8 @@ export interface TranslationDictionary {
   potentialSaved: string;
   potentialRemoved: string;
   potentialError: string;
+  planReviewReopenFirst: string;
+  planReopen: string;
   planReviewLocked: string;
   planReviewActive: string;
   planReviewRequired: string;
@@ -734,6 +736,8 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     potentialSaved: "Potential assessment saved.",
     potentialRemoved: "Potential assessment removed.",
     potentialError: "The operation failed. Try again.",
+    planReviewReopenFirst: "This plan is closed or stopped. To modify it, bring it back in progress first, then put it under review.",
+    planReopen: "Bring back in progress",
     planReviewLocked: "This plan is under review: only HR and administrators can change it. You can read it, nothing else.",
     planReviewActive: "Under review: you can modify the plan. When you are done, end the review so the people involved can work on it again.",
     planReviewRequired: "This plan has started. To modify it, put it under review first.",
@@ -1166,6 +1170,8 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     potentialSaved: "Evaluación del potencial guardada.",
     potentialRemoved: "Evaluación del potencial eliminada.",
     potentialError: "La operación ha fallado. Inténtelo de nuevo.",
+    planReviewReopenFirst: "Este plan está cerrado o detenido. Para modificarlo, vuélvalo a poner en curso y luego en revisión.",
+    planReopen: "Volver a poner en curso",
     planReviewLocked: "Este plan está en revisión: solo RR. HH. y los administradores pueden modificarlo. Puede leerlo, nada más.",
     planReviewActive: "En revisión: puede modificar el plan. Al terminar, finalice la revisión para que las personas implicadas puedan volver a trabajar en él.",
     planReviewRequired: "Este plan ya ha comenzado. Para modificarlo, póngalo primero en revisión.",
@@ -1598,6 +1604,8 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     potentialSaved: "Évaluation du potentiel enregistrée.",
     potentialRemoved: "Évaluation du potentiel supprimée.",
     potentialError: "L'opération a échoué. Réessayez.",
+    planReviewReopenFirst: "Ce plan est clos ou arrêté. Pour le modifier, remettez-le d'abord en cours, puis en révision.",
+    planReopen: "Remettre en cours",
     planReviewLocked: "Ce plan est en révision : seuls les RH et les administrateurs peuvent le modifier. Vous pouvez le consulter, rien de plus.",
     planReviewActive: "En révision : vous pouvez modifier le plan. Une fois terminé, clôturez la révision pour que les personnes concernées puissent retravailler dessus.",
     planReviewRequired: "Ce plan a démarré. Pour le modifier, mettez-le d'abord en révision.",
@@ -2030,6 +2038,8 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     potentialSaved: "Potenzialbeurteilung gespeichert.",
     potentialRemoved: "Potenzialbeurteilung entfernt.",
     potentialError: "Der Vorgang ist fehlgeschlagen. Bitte erneut versuchen.",
+    planReviewReopenFirst: "Dieser Plan ist abgeschlossen oder gestoppt. Um ihn zu ändern, setzen Sie ihn zuerst wieder in Bearbeitung und dann in Überprüfung.",
+    planReopen: "Wieder in Bearbeitung setzen",
     planReviewLocked: "Dieser Plan ist in Überprüfung: Nur HR und Administratoren können ihn ändern. Sie können ihn nur lesen.",
     planReviewActive: "In Überprüfung: Sie können den Plan ändern. Beenden Sie danach die Überprüfung, damit die Beteiligten wieder damit arbeiten können.",
     planReviewRequired: "Dieser Plan hat begonnen. Um ihn zu ändern, setzen Sie ihn zuerst in Überprüfung.",
@@ -2462,6 +2472,8 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     potentialSaved: "Valutazione del potenziale salvata.",
     potentialRemoved: "Valutazione del potenziale rimossa.",
     potentialError: "Operazione non riuscita. Riprova.",
+    planReviewReopenFirst: "Il piano è chiuso. Per modificarlo, riportalo prima in corso, poi mettilo in revisione.",
+    planReopen: "Riporta in corso",
     planReviewLocked: "Il piano è in revisione: solo HR e amministratori possono modificarlo. Puoi solo leggerlo.",
     planReviewActive: "In revisione: puoi modificare il piano. Quando hai finito, termina la revisione perché le persone coinvolte possano tornare a lavorarci.",
     planReviewRequired: "Il piano è avviato. Per modificarlo, mettilo prima in revisione.",

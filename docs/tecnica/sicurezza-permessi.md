@@ -42,9 +42,21 @@ Definita in `src/lib/plan-permissions.ts` (`planPermissions(sessione, proprietar
 
 Per HR e amministratori un piano **avviato** (`in_progress`, `needs_attention`, `completed`) non si modifica: va prima messo in `under_review`. Finché non lo è, `canEditPlan` è falso e `needsReviewToEdit` vero. Le API rispondono a loro **409** con `code: plan_review_required` (e non 403, perché dopo quel passo sarebbero autorizzati) per ogni modifica del piano: campi di `PATCH /api/plans/{id}` diversi da stato e firme, `POST /api/plans/{id}/goals`, `PATCH /api/goals/{id}` su campi diversi da `status`, `DELETE /api/goals/{id}`. Restano sempre aperti a loro avanzamento degli obiettivi, check-in, firme e cambio di stato.
 
+### Sequenza degli stati (`src/lib/plan-status.ts`)
+
+| Da | A | Chi |
+|---|---|---|
+| `draft` | `in_progress` | chi può cambiare lo stato (manager del dipendente, HR, amministratori); parte anche da sola con le due firme |
+| `in_progress` | `completed` (chiuso) | manager del dipendente, HR, amministratori |
+| `in_progress` | `under_review` | solo HR e amministratori |
+| `under_review` | `in_progress` | solo HR e amministratori |
+| `completed` | `in_progress` | solo HR e amministratori |
+
+Ogni altro passaggio non esiste: `PATCH /api/plans/{id}` risponde **409** `invalid_status_transition` (per esempio da bozza a chiuso, da revisione a chiuso, da chiuso a revisione, qualunque ritorno in bozza). Un passaggio che esiste ma non è per chi lo chiede (un manager che mette in revisione o riapre un piano chiuso) è **403** `status_change_forbidden`. Un valore che non è uno stato è **400** `invalid_status`; ripetere lo stato attuale non è un errore. Lo stato `needs_attention` ("Richiede Attenzione") non si può più scegliere; un piano che ancora lo ha può solo tornare `in_progress`. Per modificare un piano chiuso HR lo riporta prima in corso e poi lo mette in revisione. La richiesta è respinta per intero, senza scrivere nulla, se contiene anche un solo passaggio non valido.
+
 ### Stato "in revisione" (`under_review`)
 
-- Lo mettono **solo HR e amministratori** (un manager che prova a impostarlo riceve 403; il resto degli stati resta suo, come prima).
+- Lo mettono **solo HR e amministratori** (un manager che prova a impostarlo riceve 403).
 - In revisione **employee e manager possono solo vedere il piano**: `canUpdateProgress`, `canSignAs*`, `canChangeStatus`, `canAddReview` e `canEditPlan` sono tutti falsi (`underReview: true`), quindi ogni modifica, check-in, firma o cambio di stato è respinto con 403, compreso quello che riporterebbe il piano in corso. A uscire dalla revisione è solo HR o un amministratore.
 - HR e amministratori in revisione possono tutto, anche modificare il piano (`canEditPlan`). Non c'è uno stato "di prima" memorizzato: terminare la revisione dall'interfaccia riporta il piano a `in_progress`, e dal selettore di stato si può scegliere un altro stato.
 - Un piano in `draft` si modifica liberamente come prima.

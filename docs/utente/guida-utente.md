@@ -75,7 +75,7 @@ La pagina iniziale mostra una scheda per ogni piano che puoi vedere, con titolo,
 
 - **Cerca** per titolo, collaboratore o ruolo.
 - Filtra per **dipartimento** e per **stato**; **"Ripristina Filtri"** li azzera.
-- Gli stati sono: **Bozza**, **In Corso**, **In Revisione** (piano bloccato per chi non è HR o amministratore, perché HR lo sta modificando), **Completato**, **Richiede Attenzione**.
+- Gli stati sono: **Bozza**, **In Corso**, **In Revisione** (piano bloccato per chi non è HR o amministratore, perché HR lo sta modificando) e **Completato**. (**Richiede Attenzione** compare solo nei piani che lo avevano già.)
 - Clicca una scheda (o **"Visualizza Tabella di Marcia"**) per aprire il dettaglio.
 
 ## Il dettaglio del piano
@@ -104,7 +104,7 @@ Testo di visione e punti di forza. Solo HR e amministratori possono modificarli 
 
 - **"Firma Dipendente"**: la può apporre il dipendente stesso (o HR/amministratore). Il programma chiede una conferma, perché **una firma è definitiva**: una volta messa non si può togliere, da nessuno, e accanto compare la **data** (per esempio "Firmato il 10/12/2026"). Anche nelle schede dei piani la firma riporta la data.
 - **"Approvazione Manager"**: la può apporre il manager del dipendente (o HR/amministratore). Un manager non può firmare come manager il proprio piano.
-- **Stato del piano**: lo cambiano il manager del dipendente, HR e amministratori. Un piano nuovo è in **Bozza** e passa da solo a **In Corso** quando le due firme ci sono. Lo stato **In Revisione** lo mettono solo HR e amministratori (vedere sotto).
+- **Stato del piano**: lo cambiano il manager del dipendente, HR e amministratori, seguendo questa sequenza: dalla **Bozza** si va solo a **In Corso** (succede da solo quando le due firme ci sono); da **In Corso** si va a **Completato** (chiuso) oppure a **In Revisione**; da **In Revisione** si torna solo a **In Corso**; da **Completato** si torna solo a **In Corso**. Mettere un piano **In Revisione** e riaprire un piano **Completato** possono farlo solo HR e amministratori, non i manager. Il selettore mostra solo i passaggi possibili. Lo stato "Richiede Attenzione" non si sceglie più (un piano che lo ha ancora può solo tornare In Corso).
 - **"Stampa / PDF"**: apre la stampa del piano, utilizzabile anche per salvarlo in PDF.
 
 ### Notifiche
@@ -174,7 +174,7 @@ Ricordati di salvare le modifiche. Il ruolo e lo stato di impiego non si cambian
 
 #### Modificare un piano già avviato: la revisione
 
-Un piano avviato (in corso, completato o che richiede attenzione) non si modifica direttamente. HR e amministratori lo mettono prima **In Revisione**: nel dettaglio compare un avviso con il pulsante **"Metti in revisione"** (o lo stato si sceglie dal selettore). In revisione possono cambiare titolo, budget, visione, date, obiettivi e il resto, anche aggiungere corsi dal catalogo; quando hanno finito premono **"Termina revisione"** e il piano torna **In Corso** (o scelgono un altro stato dal selettore). Le firme già messe restano.
+Un piano avviato non si modifica direttamente. HR e amministratori lo mettono prima **In Revisione**: nel dettaglio compare un avviso con il pulsante **"Metti in revisione"** (o lo stato si sceglie dal selettore). Un piano **Completato** va prima riportato **In Corso** (pulsante **"Riporta in corso"**) e poi messo in revisione. In revisione possono cambiare titolo, budget, visione, date, obiettivi e il resto, anche aggiungere corsi dal catalogo; quando hanno finito premono **"Termina revisione"** e il piano torna **In Corso** (dalla revisione non si va altrove). Le firme già messe restano.
 
 Mentre il piano è **In Revisione**, il dipendente e il suo manager possono solo **leggerlo**: non possono aggiornare gli obiettivi, aggiungere check-in, firmare né cambiare lo stato, e un avviso in cima al piano lo spiega. Un manager non può mettere un piano in revisione. Le bozze si modificano liberamente, senza revisione.
 

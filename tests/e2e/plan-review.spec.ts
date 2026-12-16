@@ -75,7 +75,7 @@ test("under review the employee and the manager see the notice and can do nothin
   }
 });
 
-test("a manager cannot choose the review state, and the course catalog offers only plans that can be modified", async ({ page }) => {
+test("a manager is offered only the steps he can make, and the course catalog offers only plans that can be modified", async ({ page }) => {
   const title = `Catalogo ${Date.now()}`;
   const id = await createDraftPlan(page, title);
   try {
@@ -84,9 +84,11 @@ test("a manager cannot choose the review state, and the course catalog offers on
     await signIn(page, USERS.sarah);
     await page.request.patch(`/api/plans/${id}`, { data: { managerSignoff: true } });
     await openPlan(page, title);
-    await expect(page.getByTestId("plan-status-select")).toBeEnabled();
-    await expect(page.getByTestId("plan-status-select").locator('option[value="under_review"]')).toBeDisabled();
-    await expect(page.getByTestId("plan-status-select").locator('option[value="completed"]')).toBeEnabled();
+    // the manager is offered the current status and the closing one, not the review
+    const options = page.getByTestId("plan-status-select").locator("option");
+    await expect(options).toHaveCount(2);
+    await expect(options.nth(0)).toHaveAttribute("value", "in_progress");
+    await expect(options.nth(1)).toHaveAttribute("value", "completed");
 
     // HR: the catalog lists the plan only once it is under review
     await signIn(page, USERS.hr);
@@ -99,6 +101,38 @@ test("a manager cannot choose the review state, and the course catalog offers on
     await expect(page.getByTestId("catalog-review-hint")).toBeVisible();
     expect((await page.request.patch(`/api/plans/${id}`, { data: { status: "under_review" } })).status()).toBe(200);
     expect((await listed()).some((o) => o.includes(title))).toBe(true);
+  } finally {
+    await deletePlan(page, id);
+  }
+});
+
+test("a closed plan is reopened by HR, not by the manager; the status choices follow the sequence", async ({ page }) => {
+  const title = `Chiuso ${Date.now()}`;
+  const id = await createDraftPlan(page, title);
+  try {
+    await signIn(page, USERS.alex);
+    await page.request.patch(`/api/plans/${id}`, { data: { employeeSignoff: true } });
+    await signIn(page, USERS.sarah);
+    await page.request.patch(`/api/plans/${id}`, { data: { managerSignoff: true } });
+
+    // the manager closes the plan from the selector; then has nothing to choose
+    await openPlan(page, title);
+    await page.getByTestId("plan-status-select").selectOption("completed");
+    await expect.poll(async () => (await (await page.request.get(`/api/plans/${id}`)).json()).status).toBe("completed");
+    await openPlan(page, title);
+    await expect(page.getByTestId("plan-status-select")).toBeDisabled();
+    await expect(page.getByTestId("plan-reopen")).toHaveCount(0);
+
+    // HR: from a closed plan only "in progress"; the banner offers to reopen it
+    await signIn(page, USERS.hr);
+    await openPlan(page, title);
+    await expect(page.getByTestId("plan-status-select").locator("option")).toHaveCount(2);
+    await expect(page.getByTestId("plan-review-start")).toHaveCount(0);
+    await page.getByTestId("plan-reopen").click();
+    await expect.poll(async () => (await (await page.request.get(`/api/plans/${id}`)).json()).status).toBe("in_progress");
+    // now in progress: the selector offers completed and under review
+    await expect(page.getByTestId("plan-status-select").locator("option")).toHaveCount(3);
+    await expect(page.getByTestId("plan-review-start")).toBeVisible();
   } finally {
     await deletePlan(page, id);
   }

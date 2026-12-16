@@ -202,10 +202,12 @@ describe("manager on a direct report's plan", () => {
   });
 
   it("can change the plan status, but cannot put it under review (HR and administrators do that)", async () => {
-    expect((await sarah.patch(`/api/plans/${alexPlan}`, { status: "needs_attention" })).status).toBe(200);
-    expect((await sarah.get(`/api/plans/${alexPlan}`)).body.status).toBe("needs_attention");
     expect((await sarah.patch(`/api/plans/${alexPlan}`, { status: "under_review" })).status).toBe(403);
-    expect((await sarah.patch(`/api/plans/${alexPlan}`, { status: "in_progress" })).status).toBe(200);
+    expect((await sarah.patch(`/api/plans/${alexPlan}`, { status: "completed" })).status).toBe(200);
+    expect((await sarah.get(`/api/plans/${alexPlan}`)).body.status).toBe("completed");
+    // a closed plan is reopened by HR and administrators only
+    expect((await sarah.patch(`/api/plans/${alexPlan}`, { status: "in_progress" })).status).toBe(403);
+    expect((await hr.patch(`/api/plans/${alexPlan}`, { status: "in_progress" })).status).toBe(200);
   });
 
   it("can update goal progress", async () => {
@@ -405,11 +407,13 @@ describe("a new plan starts when the employee and the manager have signed", () =
     }
   });
 
-  it("respects a status set explicitly together with the signatures", async () => {
+  it("respects a status set explicitly together with the signatures, as long as it is a step a draft can make", async () => {
     const id = await create();
     try {
-      expect((await hr.patch(`/api/plans/${id}`, { status: "under_review", managerSignoff: true, employeeSignoff: true })).status).toBe(200);
-      expect(await status(id)).toBe("under_review");
+      expect((await hr.patch(`/api/plans/${id}`, { status: "under_review", managerSignoff: true, employeeSignoff: true })).status).toBe(409);
+      expect(await status(id)).toBe("draft"); // nothing was written
+      expect((await hr.patch(`/api/plans/${id}`, { status: "in_progress", managerSignoff: true, employeeSignoff: true })).status).toBe(200);
+      expect(await status(id)).toBe("in_progress");
     } finally {
       await hr.delete(`/api/plans/${id}`);
     }
@@ -504,13 +508,11 @@ describe("a started plan is modified only under review", () => {
     }
   });
 
-  it("applies to a plan that is completed or needs attention as well, and not to a draft", async () => {
+  it("applies to a completed plan as well, and not to a draft", async () => {
     const id = await create();
     try {
-      for (const status of ["needs_attention", "completed"]) {
-        expect((await hr.patch(`/api/plans/${id}`, { status })).status).toBe(200);
-        expect((await hr.patch(`/api/plans/${id}`, { title: "Nope" })).status).toBe(409);
-      }
+      expect((await hr.patch(`/api/plans/${id}`, { status: "completed" })).status).toBe(200);
+      expect((await hr.patch(`/api/plans/${id}`, { title: "Nope" })).status).toBe(409);
     } finally {
       await hr.delete(`/api/plans/${id}`);
     }
@@ -582,6 +584,91 @@ describe("a started plan is modified only under review", () => {
       await hr.patch(`/api/plans/${id}`, { status: "under_review" });
       const log = (await admin.get("/api/admin/audit?limit=20")).body.entries;
       expect(log.some((e: any) => e.action === "plan.update" && e.entityId === id && e.details?.status === "under_review")).toBe(true);
+    } finally {
+      await hr.delete(`/api/plans/${id}`);
+    }
+  });
+});
+
+describe("the sequence of the statuses", () => {
+  const create = async () => {
+    const res = await hr.post("/api/plans", {
+      employeeId: await employeeIdByEmail(admin, USERS.alex),
+      title: "Sequence test",
+      targetRole: "Lead",
+      targetCompletionDate: "2027-12-31",
+    });
+    expect(res.status).toBe(201);
+    return res.body.id as number;
+  };
+  const statusOf = async (id: number) => (await admin.get(`/api/plans/${id}`)).body.status as string;
+  const set = (c: Client, id: number, status: string) => c.patch(`/api/plans/${id}`, { status });
+
+  it("a draft goes only to in progress", async () => {
+    const id = await create();
+    try {
+      for (const bad of ["completed", "under_review", "needs_attention"]) {
+        const res = await set(hr, id, bad);
+        expect(res.status).toBe(409);
+        expect(res.body.code).toBe("invalid_status_transition");
+      }
+      expect(await statusOf(id)).toBe("draft");
+      expect((await set(sarah, id, "in_progress")).status).toBe(200);
+    } finally {
+      await hr.delete(`/api/plans/${id}`);
+    }
+  });
+
+  it("an in-progress plan goes to completed (also by the manager) or under review (HR and administrators only), not back to draft", async () => {
+    const id = await create();
+    try {
+      await set(hr, id, "in_progress");
+      expect((await set(hr, id, "draft")).status).toBe(409);
+      expect((await set(admin, id, "needs_attention")).status).toBe(409);
+      expect((await set(sarah, id, "under_review")).status).toBe(403);
+      expect((await set(admin, id, "under_review")).status).toBe(200);
+      expect((await set(hr, id, "in_progress")).status).toBe(200);
+      expect((await set(sarah, id, "completed")).status).toBe(200);
+    } finally {
+      await hr.delete(`/api/plans/${id}`);
+    }
+  });
+
+  it("under review goes only back to in progress, by HR and administrators", async () => {
+    const id = await create();
+    try {
+      await set(hr, id, "in_progress");
+      await set(hr, id, "under_review");
+      for (const bad of ["draft", "completed", "needs_attention"]) expect((await set(admin, id, bad)).status).toBe(409);
+      expect((await set(sarah, id, "in_progress")).status).toBe(403);
+      expect(await statusOf(id)).toBe("under_review");
+      expect((await set(admin, id, "in_progress")).status).toBe(200);
+    } finally {
+      await hr.delete(`/api/plans/${id}`);
+    }
+  });
+
+  it("a completed plan is brought back to in progress by HR and administrators only, and goes nowhere else", async () => {
+    const id = await create();
+    try {
+      await set(hr, id, "in_progress");
+      await set(hr, id, "completed");
+      expect((await set(sarah, id, "in_progress")).status).toBe(403);
+      for (const bad of ["draft", "under_review", "needs_attention"]) expect((await set(admin, id, bad)).status).toBe(409);
+      expect(await statusOf(id)).toBe("completed");
+      expect((await set(hr, id, "in_progress")).status).toBe(200);
+    } finally {
+      await hr.delete(`/api/plans/${id}`);
+    }
+  });
+
+  it("refuses a status that does not exist, and the same status is not an error", async () => {
+    const id = await create();
+    try {
+      for (const bad of ["closed", "", 3, null]) {
+        expect((await hr.patch(`/api/plans/${id}`, { status: bad })).status).toBe(400);
+      }
+      expect((await set(hr, id, "draft")).status).toBe(200);
     } finally {
       await hr.delete(`/api/plans/${id}`);
     }

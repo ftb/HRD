@@ -9,6 +9,7 @@ let alexPlan: number, priyaPlan: number;
 const stats = async (c: Client = admin) => (await c.get("/api/analytics")).body;
 // The plan itself (dates) is changed only while it is under review: put it there, then apply the change (which sets the final status).
 const patch = async (id: number, body: object) => {
+  await admin.patch(`/api/plans/${id}`, { status: "in_progress" }); // a closed plan is reopened first
   await admin.patch(`/api/plans/${id}`, { status: "under_review" });
   return admin.patch(`/api/plans/${id}`, body);
 };
@@ -37,16 +38,30 @@ describe("plans in draft and behind schedule", () => {
 
   it("a draft plan counts as draft and is never late; a completed one is never late", async () => {
     const before = await stats();
-    await patch(alexPlan, { status: "draft", startDate: "2019-01-01", targetCompletionDate: "2020-01-01" });
-    const afterDraft = await stats();
-    expect(afterDraft.draftPlans).toBe(before.draftPlans + 1);
-    expect(afterDraft.overduePlans).toBe(before.overduePlans - 1);
-    expect(afterDraft.statusCounts.draft).toBe(afterDraft.draftPlans);
+    // a draft with an end date already past (a plan only becomes late once it has started)
+    const created = await admin.post("/api/plans", {
+      employeeId: await employeeIdByEmail(admin, USERS.david),
+      title: "Late draft",
+      targetRole: "Lead",
+      startDate: "2019-01-01",
+      targetCompletionDate: "2020-01-01",
+    });
+    expect(created.status).toBe(201);
+    try {
+      const afterDraft = await stats();
+      expect(afterDraft.draftPlans).toBe(before.draftPlans + 1);
+      expect(afterDraft.overduePlans).toBe(before.overduePlans);
+      expect(afterDraft.statusCounts.draft).toBe(afterDraft.draftPlans);
+    } finally {
+      await admin.delete(`/api/plans/${created.body.id}`);
+    }
 
-    await patch(alexPlan, { status: "completed" });
+    // a running late plan that is closed is not late any more
+    expect((await admin.patch(`/api/plans/${alexPlan}`, { status: "in_progress" })).status).toBe(200);
+    const late = await stats();
+    expect((await admin.patch(`/api/plans/${alexPlan}`, { status: "completed" })).status).toBe(200);
     const afterDone = await stats();
-    expect(afterDone.draftPlans).toBe(before.draftPlans);
-    expect(afterDone.overduePlans).toBe(before.overduePlans - 1);
+    expect(afterDone.overduePlans).toBe(late.overduePlans - 1);
   });
 
   it("a plan with a future end date is not late", async () => {
