@@ -41,6 +41,7 @@ interface PlanDetailModalProps {
 import { useApp } from "@/context/AppContext";
 import { formatPlanDate, formatSignedDate } from "@/lib/dates";
 import { allowedNextStatuses } from "@/lib/plan-status";
+import { ratingLabel } from "@/components/rating-labels";
 
 async function requestPlan(planId: number) {
   const res = await fetch(`/api/plans/${planId}`);
@@ -1216,10 +1217,10 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                             onChange={(e) => setReviewForm({ ...reviewForm, overallRating: e.target.value })}
                             className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
                           >
-                            <option value="Exceeding Expectations">Exceeding Expectations</option>
-                            <option value="On Track">On Track</option>
-                            <option value="Needs Attention">Needs Attention</option>
-                            <option value="Blocked">Blocked</option>
+                            <option value="Exceeding Expectations">{t.ratingExceeding}</option>
+                            <option value="On Track">{t.ratingOnTrack}</option>
+                            <option value="Needs Attention">{t.ratingNeedsAttention}</option>
+                            <option value="Blocked">{t.ratingBlocked}</option>
                           </select>
                         </div>
 
@@ -1311,7 +1312,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                                   : "bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-400/30"
                               }`}
                             >
-                              {rev.overallRating}
+                              {ratingLabel(t, rev.overallRating)}
                             </span>
                           </div>
 

@@ -310,6 +310,27 @@ export interface TranslationDictionary {
   planReviewEnd: string;
   planReviewCatalogHint: string;
   planReviewNoPlans: string;
+  analyticsDeptOverview: string;
+  analyticsDeptsTracked: string;
+  analyticsColDepartment: string;
+  analyticsColTeamSize: string;
+  analyticsColActivePlans: string;
+  analyticsColBudget: string;
+  analyticsColCompletion: string;
+  analyticsMembers: string;
+  analyticsSkillGaps: string;
+  analyticsScale: string;
+  analyticsSkillGapsIntro: string;
+  analyticsGap: string;
+  analyticsCurrent: string;
+  analyticsTarget: string;
+  analyticsFeedTitle: string;
+  analyticsFeedSubtitle: string;
+  analyticsReviewer: string;
+  ratingExceeding: string;
+  ratingOnTrack: string;
+  ratingNeedsAttention: string;
+  ratingBlocked: string;
   talentTab: string;
   talentTitle: string;
   talentSubtitle: string;
@@ -747,6 +768,27 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planReviewEnd: "End review",
     planReviewCatalogHint: "Only drafts and plans under review are listed: a started plan has to be put under review before courses can be added.",
     planReviewNoPlans: "No plan can be modified right now.",
+    analyticsDeptOverview: "Department Development Overview",
+    analyticsDeptsTracked: "{count} departments tracked",
+    analyticsColDepartment: "Department",
+    analyticsColTeamSize: "Team size",
+    analyticsColActivePlans: "Active plans",
+    analyticsColBudget: "Budget spent / allocated",
+    analyticsColCompletion: "Avg. completion",
+    analyticsMembers: "{count} members",
+    analyticsSkillGaps: "Key skill gaps",
+    analyticsScale: "Scale 1 - 5",
+    analyticsSkillGapsIntro: "Competencies where target role expectations exceed current evaluated capabilities the most:",
+    analyticsGap: "-{gap} gap",
+    analyticsCurrent: "Current",
+    analyticsTarget: "Target",
+    analyticsFeedTitle: "Recent check-in feedback",
+    analyticsFeedSubtitle: "Pulse of manager coaching and 1-on-1 milestone reviews",
+    analyticsReviewer: "Reviewer",
+    ratingExceeding: "Exceeding expectations",
+    ratingOnTrack: "On track",
+    ratingNeedsAttention: "Needs attention",
+    ratingBlocked: "Blocked",
     talentTab: "Talent",
     talentTitle: "Talent management",
     talentSubtitle: "Performance and potential, retention risk, talent pools and succession for key roles.",
@@ -1182,6 +1224,27 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planReviewEnd: "Finalizar revisión",
     planReviewCatalogHint: "Solo se muestran borradores y planes en revisión: un plan iniciado debe ponerse en revisión antes de añadir cursos.",
     planReviewNoPlans: "Ningún plan puede modificarse ahora.",
+    analyticsDeptOverview: "Resumen de desarrollo por departamento",
+    analyticsDeptsTracked: "{count} departamentos analizados",
+    analyticsColDepartment: "Departamento",
+    analyticsColTeamSize: "Tamaño del equipo",
+    analyticsColActivePlans: "Planes activos",
+    analyticsColBudget: "Presupuesto gastado / asignado",
+    analyticsColCompletion: "Finalización media",
+    analyticsMembers: "{count} miembros",
+    analyticsSkillGaps: "Brechas de competencias clave",
+    analyticsScale: "Escala 1 - 5",
+    analyticsSkillGapsIntro: "Competencias en las que las expectativas del puesto objetivo superan más las capacidades evaluadas actualmente:",
+    analyticsGap: "-{gap} de brecha",
+    analyticsCurrent: "Actual",
+    analyticsTarget: "Objetivo",
+    analyticsFeedTitle: "Comentarios recientes de los check-ins",
+    analyticsFeedSubtitle: "Pulso del coaching de los managers y de las revisiones 1 a 1",
+    analyticsReviewer: "Evaluador",
+    ratingExceeding: "Supera las expectativas",
+    ratingOnTrack: "En camino",
+    ratingNeedsAttention: "Requiere atención",
+    ratingBlocked: "Bloqueado",
     talentTab: "Talento",
     talentTitle: "Gestión del talento",
     talentSubtitle: "Desempeño y potencial, riesgo de fuga, bolsas de talento y sucesión en puestos clave.",
@@ -1617,6 +1680,27 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planReviewEnd: "Clôturer la révision",
     planReviewCatalogHint: "Seuls les brouillons et les plans en révision sont proposés : un plan démarré doit d'abord être mis en révision pour y ajouter des cours.",
     planReviewNoPlans: "Aucun plan ne peut être modifié pour le moment.",
+    analyticsDeptOverview: "Aperçu du développement par département",
+    analyticsDeptsTracked: "{count} départements suivis",
+    analyticsColDepartment: "Département",
+    analyticsColTeamSize: "Taille de l'équipe",
+    analyticsColActivePlans: "Plans actifs",
+    analyticsColBudget: "Budget dépensé / alloué",
+    analyticsColCompletion: "Achèvement moyen",
+    analyticsMembers: "{count} membres",
+    analyticsSkillGaps: "Principaux écarts de compétences",
+    analyticsScale: "Échelle 1 - 5",
+    analyticsSkillGapsIntro: "Compétences pour lesquelles les attentes du poste visé dépassent le plus les capacités actuellement évaluées :",
+    analyticsGap: "-{gap} d'écart",
+    analyticsCurrent: "Actuel",
+    analyticsTarget: "Cible",
+    analyticsFeedTitle: "Retours récents des check-ins",
+    analyticsFeedSubtitle: "Pouls du coaching des managers et des revues individuelles",
+    analyticsReviewer: "Évaluateur",
+    ratingExceeding: "Dépasse les attentes",
+    ratingOnTrack: "Dans les temps",
+    ratingNeedsAttention: "Demande de l'attention",
+    ratingBlocked: "Bloqué",
     talentTab: "Talents",
     talentTitle: "Gestion des talents",
     talentSubtitle: "Performance et potentiel, risque de départ, viviers de talents et succession aux postes clés.",
@@ -2052,6 +2136,27 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planReviewEnd: "Überprüfung beenden",
     planReviewCatalogHint: "Es werden nur Entwürfe und Pläne in Überprüfung angezeigt: Ein begonnener Plan muss zuerst in Überprüfung gesetzt werden, bevor Kurse hinzugefügt werden können.",
     planReviewNoPlans: "Derzeit kann kein Plan geändert werden.",
+    analyticsDeptOverview: "Entwicklungsübersicht nach Abteilung",
+    analyticsDeptsTracked: "{count} Abteilungen erfasst",
+    analyticsColDepartment: "Abteilung",
+    analyticsColTeamSize: "Teamgröße",
+    analyticsColActivePlans: "Aktive Pläne",
+    analyticsColBudget: "Budget verbraucht / zugewiesen",
+    analyticsColCompletion: "Ø Abschluss",
+    analyticsMembers: "{count} Mitglieder",
+    analyticsSkillGaps: "Wichtigste Kompetenzlücken",
+    analyticsScale: "Skala 1 - 5",
+    analyticsSkillGapsIntro: "Kompetenzen, bei denen die Erwartungen der Zielrolle die aktuell bewerteten Fähigkeiten am stärksten übersteigen:",
+    analyticsGap: "-{gap} Lücke",
+    analyticsCurrent: "Aktuell",
+    analyticsTarget: "Ziel",
+    analyticsFeedTitle: "Aktuelles Check-in-Feedback",
+    analyticsFeedSubtitle: "Überblick über Coaching durch Führungskräfte und 1:1-Meilensteingespräche",
+    analyticsReviewer: "Bewerter",
+    ratingExceeding: "Übertrifft die Erwartungen",
+    ratingOnTrack: "Im Plan",
+    ratingNeedsAttention: "Braucht Aufmerksamkeit",
+    ratingBlocked: "Blockiert",
     talentTab: "Talente",
     talentTitle: "Talentmanagement",
     talentSubtitle: "Leistung und Potenzial, Abwanderungsrisiko, Talentpools und Nachfolge für Schlüsselrollen.",
@@ -2487,6 +2592,27 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planReviewEnd: "Termina revisione",
     planReviewCatalogHint: "Sono elencati solo bozze e piani in revisione: un piano avviato va messo in revisione prima di aggiungere corsi.",
     planReviewNoPlans: "Nessun piano è modificabile in questo momento.",
+    analyticsDeptOverview: "Panoramica dello sviluppo per dipartimento",
+    analyticsDeptsTracked: "{count} dipartimenti monitorati",
+    analyticsColDepartment: "Dipartimento",
+    analyticsColTeamSize: "Dimensione del team",
+    analyticsColActivePlans: "Piani attivi",
+    analyticsColBudget: "Budget speso / assegnato",
+    analyticsColCompletion: "Completamento medio",
+    analyticsMembers: "{count} persone",
+    analyticsSkillGaps: "Principali gap di competenze",
+    analyticsScale: "Scala 1 - 5",
+    analyticsSkillGapsIntro: "Competenze in cui le attese del ruolo obiettivo superano di più le capacità valutate oggi:",
+    analyticsGap: "-{gap} di gap",
+    analyticsCurrent: "Attuale",
+    analyticsTarget: "Obiettivo",
+    analyticsFeedTitle: "Feedback recenti dei check-in",
+    analyticsFeedSubtitle: "Il polso del coaching dei manager e delle revisioni individuali",
+    analyticsReviewer: "Valutatore",
+    ratingExceeding: "Supera le aspettative",
+    ratingOnTrack: "In linea",
+    ratingNeedsAttention: "Richiede attenzione",
+    ratingBlocked: "Bloccato",
     talentTab: "Talenti",
     talentTitle: "Gestione dei talenti",
     talentSubtitle: "Prestazione e potenziale, rischio di perdita, bacini di talento e successione per i ruoli chiave.",
