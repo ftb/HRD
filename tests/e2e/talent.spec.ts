@@ -127,8 +127,9 @@ test("a manager sees only the team and no optional parts; an employee has no tal
 test("pools and succession appear when switched on in the settings, and work", async ({ page }) => {
   await setFeatures(page, false, false);
   await signIn(page, USERS.admin);
-  await page.goto("/");
-  await page.getByTestId("nav-tab-admin").click();
+  await page.goto("/?tab=admin");
+  // the form is filled from the stored settings when the page has loaded them: ticking earlier would be overwritten
+  await page.waitForLoadState("networkidle");
   await page.getByTestId("admin-subtab-settings").click();
   await page.getByTestId("admin-feature-pools").check();
   await page.getByTestId("admin-feature-succession").check();
