@@ -129,7 +129,7 @@ Un clic sul nome di una persona apre la valutazione (la stessa si trova anche ne
 
 ### Matrice 9-box
 
-Prestazione sull'asse orizzontale e potenziale su quello verticale: la persona va nella casella che corrisponde ai due valori (Stella, Futuro leader, Enigma, Alta prestazione, Pilastro del team, Dilemma, Professionista affidabile, Efficace, Da sostenere). Chi non ha ancora prestazione e potenziale è nell'elenco **"Ancora da valutare"**. Si può filtrare per dipartimento.
+Prestazione sull'asse orizzontale e potenziale su quello verticale: la persona va nella casella che corrisponde ai due valori (Stella, Futuro leader, Enigma, Alta prestazione, Pilastro del team, Dilemma, Professionista affidabile, Efficace, Da sostenere). Ogni casella mostra in evidenza **il numero di persone**; se è maggiore di zero si può cliccare: si apre una finestra con i nominativi, e cliccando un nome si apre la scheda della persona (valutazione e posizione), da chiudere per tornare all'elenco. Chi non ha ancora prestazione e potenziale è nell'elenco **"Ancora da valutare"**. Si può filtrare per dipartimento.
 
 ### Rischio di perdita
 

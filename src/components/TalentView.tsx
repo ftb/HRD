@@ -81,6 +81,44 @@ function RatingDialog({ person, onClose, onChanged }: { person: TalentPerson; on
   );
 }
 
+/** The people of one 9-box quadrant, each a link to the person's dialog. Closing the dialog returns to this list. */
+function BoxMembersDialog({ boxKey, members, onClose, onOpen }: { boxKey: BoxKey; members: TalentPerson[]; onClose: () => void; onOpen: (p: TalentPerson) => void }) {
+  const { t } = useApp();
+  return (
+    <div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={boxLabel(t, boxKey)}
+        data-testid="ninebox-members-dialog"
+        className="flex max-h-[85vh] w-full max-w-md flex-col gap-3 rounded-3xl bg-slate-50 p-5 dark:bg-gray-900"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">{boxLabel(t, boxKey)}</h3>
+            <p className="text-xs text-slate-500">{t.talentBoxPeople.replace("{n}", String(members.length))}</p>
+          </div>
+          <button
+            type="button"
+            data-testid="ninebox-members-close"
+            aria-label={t.excelClose}
+            onClick={onClose}
+            className="rounded-full p-1.5 text-slate-500 hover:bg-slate-200 dark:hover:bg-white/10"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="space-y-1.5 overflow-y-auto">
+          {members.map((m) => (
+            <PersonChip key={m.id} person={m} onOpen={onOpen} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function TalentView({ departments }: { departments: Department[] }) {
   const { t } = useApp();
   const [data, setData] = useState<{ scope: "all" | "team"; features: TalentFeaturesState; people: TalentPerson[] } | null>(null);
@@ -89,6 +127,7 @@ export default function TalentView({ departments }: { departments: Department[] 
   const [sub, setSub] = useState<SubTab>("ninebox");
   const [department, setDepartment] = useState("");
   const [editing, setEditing] = useState<TalentPerson | null>(null);
+  const [openBox, setOpenBox] = useState<BoxKey | null>(null);
 
   useEffect(() => {
     let current = true;
@@ -176,14 +215,23 @@ export default function TalentView({ departments }: { departments: Department[] 
                   const key = `${p}${f}` as BoxKey;
                   const members = inBox(key);
                   return (
-                    <div key={key} data-testid={`ninebox-${key}`} className={`min-h-28 space-y-1.5 rounded-2xl border p-2 ${BOX_TONE[key]}`}>
-                      <div className="flex items-baseline justify-between gap-1">
-                        <p className="text-[11px] font-bold text-slate-600 dark:text-slate-300">{boxLabel(t, key)}</p>
-                        <span className="text-[10px] text-slate-400">{members.length}</span>
-                      </div>
-                      {members.map((m) => (
-                        <PersonChip key={m.id} person={m} onOpen={setEditing} />
-                      ))}
+                    <div key={key} data-testid={`ninebox-${key}`} className={`flex min-h-28 flex-col justify-between gap-2 rounded-2xl border p-2.5 ${BOX_TONE[key]}`}>
+                      <p className="text-[11px] font-bold leading-tight text-slate-600 dark:text-slate-300">{boxLabel(t, key)}</p>
+                      {members.length > 0 ? (
+                        <button
+                          type="button"
+                          data-testid={`ninebox-count-${key}`}
+                          aria-label={t.talentBoxShow.replace("{box}", boxLabel(t, key))}
+                          onClick={() => setOpenBox(key)}
+                          className="self-end rounded-xl bg-white px-3 py-1 text-2xl font-extrabold leading-none text-indigo-700 shadow-xs ring-1 ring-slate-200 transition hover:bg-indigo-50 hover:ring-indigo-300 dark:bg-gray-800 dark:text-indigo-300 dark:ring-white/10 dark:hover:bg-gray-700"
+                        >
+                          {members.length}
+                        </button>
+                      ) : (
+                        <span data-testid={`ninebox-count-${key}`} className="self-end px-3 py-1 text-2xl font-extrabold leading-none text-slate-300 dark:text-slate-600">
+                          0
+                        </span>
+                      )}
                     </div>
                   );
                 })
@@ -246,6 +294,10 @@ export default function TalentView({ departments }: { departments: Department[] 
 
       {active === "pools" && <TalentPoolsView people={data.people} onRate={setEditing} />}
       {active === "succession" && <TalentSuccessionView people={data.people} departments={departments} onRate={setEditing} />}
+
+      {openBox && (
+        <BoxMembersDialog boxKey={openBox} members={inBox(openBox)} onClose={() => setOpenBox(null)} onOpen={setEditing} />
+      )}
 
       {editing && (
         <RatingDialog

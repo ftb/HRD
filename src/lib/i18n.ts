@@ -330,6 +330,8 @@ export interface TranslationDictionary {
   talentAxisPerformance: string;
   talentToAssess: string;
   talentNobody: string;
+  talentBoxShow: string;
+  talentBoxPeople: string;
   talentLoading: string;
   talentLoadError: string;
   talentRate: string;
@@ -757,6 +759,8 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     talentAxisPerformance: "Performance →",
     talentToAssess: "Still to rate (performance and potential)",
     talentNobody: "Nobody here yet.",
+    talentBoxShow: "Show the people in {box}",
+    talentBoxPeople: "People in this box: {n}",
     talentLoading: "Loading talent data…",
     talentLoadError: "Talent data could not be loaded.",
     talentRate: "Rate",
@@ -1182,6 +1186,8 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     talentAxisPerformance: "Desempeño →",
     talentToAssess: "Por valorar (desempeño y potencial)",
     talentNobody: "Nadie por ahora.",
+    talentBoxShow: "Mostrar las personas en {box}",
+    talentBoxPeople: "Personas en este cuadrante: {n}",
     talentLoading: "Cargando datos de talento…",
     talentLoadError: "No se pudieron cargar los datos de talento.",
     talentRate: "Valorar",
@@ -1607,6 +1613,8 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     talentAxisPerformance: "Performance →",
     talentToAssess: "À évaluer (performance et potentiel)",
     talentNobody: "Personne pour l'instant.",
+    talentBoxShow: "Afficher les personnes dans {box}",
+    talentBoxPeople: "Personnes dans cette case : {n}",
     talentLoading: "Chargement des données…",
     talentLoadError: "Les données n'ont pas pu être chargées.",
     talentRate: "Évaluer",
@@ -2032,6 +2040,8 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     talentAxisPerformance: "Leistung →",
     talentToAssess: "Noch zu bewerten (Leistung und Potenzial)",
     talentNobody: "Noch niemand.",
+    talentBoxShow: "Personen in {box} anzeigen",
+    talentBoxPeople: "Personen in diesem Feld: {n}",
     talentLoading: "Talentdaten werden geladen …",
     talentLoadError: "Die Talentdaten konnten nicht geladen werden.",
     talentRate: "Bewerten",
@@ -2457,6 +2467,8 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     talentAxisPerformance: "Prestazione →",
     talentToAssess: "Ancora da valutare (prestazione e potenziale)",
     talentNobody: "Nessuno per ora.",
+    talentBoxShow: "Mostra le persone in {box}",
+    talentBoxPeople: "Persone in questo quadrante: {n}",
     talentLoading: "Caricamento dei dati…",
     talentLoadError: "Impossibile caricare i dati.",
     talentRate: "Valuta",
