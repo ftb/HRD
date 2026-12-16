@@ -509,7 +509,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
             )}
 
             {/* Started plans are modified by HR and administrators only while they are under review */}
-            {perms && (perms.underReview || perms.needsReviewToEdit) && (
+            {perms && (perms.underReview || perms.needsReviewToEdit || perms.closed) && (
               <div
                 data-testid="plan-review-banner"
                 className={`mx-6 mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs ${
@@ -518,7 +518,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                     : "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-300"
                 }`}
               >
-                <span>{perms.needsReviewToEdit ? (plan.status === "in_progress" ? t.planReviewRequired : t.planReviewReopenFirst) : perms.canEditPlan ? t.planReviewActive : t.planReviewLocked}</span>
+                <span>{perms.needsReviewToEdit ? (plan.status === "in_progress" ? t.planReviewRequired : t.planReviewReopenFirst) : perms.canEditPlan ? t.planReviewActive : perms.underReview ? t.planReviewLocked : t.planClosedReadOnly}</span>
                 {perms.needsReviewToEdit && plan.status === "in_progress" && (
                   <button
                     type="button"

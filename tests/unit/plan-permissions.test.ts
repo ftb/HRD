@@ -20,6 +20,7 @@ const NONE = {
   canAddReview: false,
   canEditPlan: false,
   underReview: false,
+  closed: false,
   needsReviewToEdit: false,
 };
 
@@ -84,6 +85,7 @@ describe("planPermissions", () => {
       canAddReview: true,
       canEditPlan: false, // a started plan has to be put under review before it is modified
       underReview: false,
+      closed: false,
       needsReviewToEdit: true,
     };
     expect(planPermissions(session(99, role), employee10, "in_progress")).toEqual(all);
@@ -115,6 +117,7 @@ describe("planPermissions", () => {
       canAddReview: true,
       canEditPlan: true,
       underReview: true,
+      closed: false,
       needsReviewToEdit: false,
     });
   });
@@ -127,6 +130,28 @@ describe("planPermissions", () => {
     expect(planPermissions(session(20, "manager"), { id: 20, managerId: 30 }, "under_review")).toEqual(seeOnly);
     // and still nothing for someone who may not see it
     expect(planPermissions(session(11, "employee"), employee10, "under_review")).toEqual({ ...NONE, underReview: true });
+  });
+
+  it("a completed (closed) plan: employee and manager can only read it; HR and administrators keep their rights but cannot edit it", () => {
+    const readOnly = { ...NONE, canView: true, closed: true };
+    expect(planPermissions(session(10, "employee"), employee10, "completed")).toEqual(readOnly);
+    expect(planPermissions(session(20, "manager"), employee10, "completed")).toEqual(readOnly);
+    expect(planPermissions(session(20, "manager"), { id: 20, managerId: 30 }, "completed")).toEqual(readOnly);
+    expect(planPermissions(session(11, "employee"), employee10, "completed")).toEqual({ ...NONE, closed: true });
+    for (const role of ["hr", "administrator"]) {
+      expect(planPermissions(session(99, role), employee10, "completed")).toEqual({
+        canView: true,
+        canUpdateProgress: true,
+        canSignAsEmployee: true,
+        canSignAsManager: true,
+        canChangeStatus: true,
+        canAddReview: true,
+        canEditPlan: false,
+        underReview: false,
+        closed: true,
+        needsReviewToEdit: true,
+      });
+    }
   });
 
   it("only administrators and HR can edit plan structure", () => {

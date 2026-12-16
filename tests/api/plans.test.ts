@@ -87,6 +87,7 @@ describe("permission flags returned to the UI", () => {
       canAddReview: false,
       canEditPlan: false,
       underReview: false,
+      closed: false,
       needsReviewToEdit: false,
     });
   });
@@ -101,6 +102,7 @@ describe("permission flags returned to the UI", () => {
       canAddReview: true,
       canEditPlan: false,
       underReview: false,
+      closed: false,
       needsReviewToEdit: false,
     });
   });
@@ -116,6 +118,7 @@ describe("permission flags returned to the UI", () => {
         canAddReview: true,
         canEditPlan: false,
         underReview: false,
+        closed: false,
         needsReviewToEdit: true,
       });
     }
@@ -556,6 +559,7 @@ describe("a started plan is modified only under review", () => {
           canAddReview: false,
           canEditPlan: false,
           underReview: true,
+          closed: false,
           needsReviewToEdit: false,
         });
         expect((await c.patch(`/api/goals/${goal}`, { status: "completed" })).status).toBe(403);
@@ -669,6 +673,54 @@ describe("the sequence of the statuses", () => {
         expect((await hr.patch(`/api/plans/${id}`, { status: bad })).status).toBe(400);
       }
       expect((await set(hr, id, "draft")).status).toBe(200);
+    } finally {
+      await hr.delete(`/api/plans/${id}`);
+    }
+  });
+});
+
+describe("a completed (closed) plan is read-only for the employee and the manager", () => {
+  it("they can look at it and do nothing else; HR reopens it and they can work again", async () => {
+    const res = await hr.post("/api/plans", {
+      employeeId: await employeeIdByEmail(admin, USERS.alex),
+      title: "Closed plan test",
+      targetRole: "Lead",
+      targetCompletionDate: "2027-12-31",
+      goals: [{ title: "First goal" }],
+    });
+    const id = res.body.id as number;
+    try {
+      const goal = (await admin.get(`/api/plans/${id}`)).body.goals[0].id as number;
+      await hr.patch(`/api/plans/${id}`, { status: "in_progress" });
+      expect((await sarah.patch(`/api/plans/${id}`, { status: "completed" })).status).toBe(200);
+      for (const c of [alex, sarah]) {
+        const seen = await c.get(`/api/plans/${id}`);
+        expect(seen.status).toBe(200);
+        expect(seen.body.permissions).toEqual({
+          canView: true,
+          canUpdateProgress: false,
+          canSignAsEmployee: false,
+          canSignAsManager: false,
+          canChangeStatus: false,
+          canAddReview: false,
+          canEditPlan: false,
+          underReview: false,
+          closed: true,
+          needsReviewToEdit: false,
+        });
+        expect((await c.patch(`/api/goals/${goal}`, { status: "completed" })).status).toBe(403);
+        expect((await c.post(`/api/plans/${id}/reviews`, review)).status).toBe(403);
+        expect((await c.patch(`/api/plans/${id}`, { status: "in_progress" })).status).toBe(403);
+        expect((await c.patch(`/api/plans/${id}`, { employeeSignoff: true })).status).toBe(403);
+        expect((await c.patch(`/api/plans/${id}`, { managerSignoff: true })).status).toBe(403);
+      }
+      expect((await marcus.get(`/api/plans/${id}`)).status).toBe(403);
+      expect((await alex.get<any[]>("/api/plans")).body.find((p) => p.id === id).permissions.closed).toBe(true);
+      // HR and administrators still reach it, and reopening gives it back
+      expect((await hr.patch(`/api/goals/${goal}`, { status: "in_progress" })).status).toBe(200);
+      expect((await hr.patch(`/api/plans/${id}`, { status: "in_progress" })).status).toBe(200);
+      expect((await alex.patch(`/api/goals/${goal}`, { status: "completed" })).status).toBe(200);
+      expect((await sarah.post(`/api/plans/${id}/reviews`, review)).status).toBe(201);
     } finally {
       await hr.delete(`/api/plans/${id}`);
     }

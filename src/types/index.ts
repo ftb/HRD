@@ -178,6 +178,8 @@ export interface PlanPermissions {
   canEditPlan: boolean;
   /** The plan is under review: only HR and administrators can act on it. */
   underReview: boolean;
+  /** The plan is completed (closed): employee and manager can only read it; HR and administrators can reopen it. */
+  closed: boolean;
   /** HR or an administrator who could edit the plan once it is put under review (it has started). */
   needsReviewToEdit: boolean;
 }

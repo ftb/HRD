@@ -300,6 +300,7 @@ export interface TranslationDictionary {
   potentialSaved: string;
   potentialRemoved: string;
   potentialError: string;
+  planClosedReadOnly: string;
   planReviewReopenFirst: string;
   planReopen: string;
   planReviewLocked: string;
@@ -736,6 +737,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     potentialSaved: "Potential assessment saved.",
     potentialRemoved: "Potential assessment removed.",
     potentialError: "The operation failed. Try again.",
+    planClosedReadOnly: "This plan is closed: you can read it, nothing else. Only HR and administrators can reopen it.",
     planReviewReopenFirst: "This plan is closed or stopped. To modify it, bring it back in progress first, then put it under review.",
     planReopen: "Bring back in progress",
     planReviewLocked: "This plan is under review: only HR and administrators can change it. You can read it, nothing else.",
@@ -1170,6 +1172,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     potentialSaved: "Evaluación del potencial guardada.",
     potentialRemoved: "Evaluación del potencial eliminada.",
     potentialError: "La operación ha fallado. Inténtelo de nuevo.",
+    planClosedReadOnly: "Este plan está cerrado: puede leerlo, nada más. Solo RR. HH. y los administradores pueden reabrirlo.",
     planReviewReopenFirst: "Este plan está cerrado o detenido. Para modificarlo, vuélvalo a poner en curso y luego en revisión.",
     planReopen: "Volver a poner en curso",
     planReviewLocked: "Este plan está en revisión: solo RR. HH. y los administradores pueden modificarlo. Puede leerlo, nada más.",
@@ -1604,6 +1607,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     potentialSaved: "Évaluation du potentiel enregistrée.",
     potentialRemoved: "Évaluation du potentiel supprimée.",
     potentialError: "L'opération a échoué. Réessayez.",
+    planClosedReadOnly: "Ce plan est clos : vous pouvez le consulter, rien de plus. Seuls les RH et les administrateurs peuvent le rouvrir.",
     planReviewReopenFirst: "Ce plan est clos ou arrêté. Pour le modifier, remettez-le d'abord en cours, puis en révision.",
     planReopen: "Remettre en cours",
     planReviewLocked: "Ce plan est en révision : seuls les RH et les administrateurs peuvent le modifier. Vous pouvez le consulter, rien de plus.",
@@ -2038,6 +2042,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     potentialSaved: "Potenzialbeurteilung gespeichert.",
     potentialRemoved: "Potenzialbeurteilung entfernt.",
     potentialError: "Der Vorgang ist fehlgeschlagen. Bitte erneut versuchen.",
+    planClosedReadOnly: "Dieser Plan ist abgeschlossen: Sie können ihn nur lesen. Nur HR und Administratoren können ihn wieder öffnen.",
     planReviewReopenFirst: "Dieser Plan ist abgeschlossen oder gestoppt. Um ihn zu ändern, setzen Sie ihn zuerst wieder in Bearbeitung und dann in Überprüfung.",
     planReopen: "Wieder in Bearbeitung setzen",
     planReviewLocked: "Dieser Plan ist in Überprüfung: Nur HR und Administratoren können ihn ändern. Sie können ihn nur lesen.",
@@ -2472,6 +2477,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     potentialSaved: "Valutazione del potenziale salvata.",
     potentialRemoved: "Valutazione del potenziale rimossa.",
     potentialError: "Operazione non riuscita. Riprova.",
+    planClosedReadOnly: "Il piano è chiuso: puoi solo leggerlo. Solo HR e amministratori possono riaprirlo.",
     planReviewReopenFirst: "Il piano è chiuso. Per modificarlo, riportalo prima in corso, poi mettilo in revisione.",
     planReopen: "Riporta in corso",
     planReviewLocked: "Il piano è in revisione: solo HR e amministratori possono modificarlo. Puoi solo leggerlo.",

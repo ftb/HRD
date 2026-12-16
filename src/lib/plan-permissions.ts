@@ -18,7 +18,7 @@ export const PLAN_REVIEW_REQUIRED_MESSAGE =
  *              it under review) and add reviews
  *  - hr / administrator: see and change everything; they change the plan itself (fields, goals) only
  *              while it is a draft or under review, so a started plan has to be put under review first
- *  - under review: employee and manager can only see the plan; nothing else
+ *  - under review, or completed (closed): employee and manager can only see the plan; nothing else
  *
  * The API enforces these flags and returns them with each plan so the UI shows matching buttons.
  */
@@ -34,8 +34,11 @@ export function planPermissions(
   const underReview = status === "under_review";
   const editableStatus = (EDITABLE_PLAN_STATUSES as readonly string[]).includes(status);
 
-  // While the plan is under review only HR and administrators can act on it.
-  const open = privileged || !underReview;
+  const closed = status === "completed";
+
+  // While the plan is under review or closed only HR and administrators can act on it
+  // (a closed plan is reopened by them, see plan-status.ts).
+  const open = privileged || !(underReview || closed);
 
   return {
     canView,
@@ -46,6 +49,7 @@ export function planPermissions(
     canAddReview: open && (privileged || isReportingManager),
     canEditPlan: privileged && editableStatus,
     underReview,
+    closed,
     needsReviewToEdit: privileged && !editableStatus,
   };
 }
