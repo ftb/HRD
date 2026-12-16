@@ -300,6 +300,16 @@ export interface TranslationDictionary {
   potentialSaved: string;
   potentialRemoved: string;
   potentialError: string;
+  planClosedReadOnly: string;
+  planReviewReopenFirst: string;
+  planReopen: string;
+  planReviewLocked: string;
+  planReviewActive: string;
+  planReviewRequired: string;
+  planReviewStart: string;
+  planReviewEnd: string;
+  planReviewCatalogHint: string;
+  planReviewNoPlans: string;
   analyticsDeptOverview: string;
   analyticsDeptsTracked: string;
   analyticsColDepartment: string;
@@ -748,6 +758,16 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     potentialSaved: "Potential assessment saved.",
     potentialRemoved: "Potential assessment removed.",
     potentialError: "The operation failed. Try again.",
+    planClosedReadOnly: "This plan is closed: you can read it, nothing else. Only HR and administrators can reopen it.",
+    planReviewReopenFirst: "This plan is closed or stopped. To modify it, bring it back in progress first, then put it under review.",
+    planReopen: "Bring back in progress",
+    planReviewLocked: "This plan is under review: only HR and administrators can change it. You can read it, nothing else.",
+    planReviewActive: "Under review: you can modify the plan. When you are done, end the review so the people involved can work on it again.",
+    planReviewRequired: "This plan has started. To modify it, put it under review first.",
+    planReviewStart: "Put under review",
+    planReviewEnd: "End review",
+    planReviewCatalogHint: "Only drafts and plans under review are listed: a started plan has to be put under review before courses can be added.",
+    planReviewNoPlans: "No plan can be modified right now.",
     analyticsDeptOverview: "Department Development Overview",
     analyticsDeptsTracked: "{count} departments tracked",
     analyticsColDepartment: "Department",
@@ -1194,6 +1214,16 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     potentialSaved: "Evaluación del potencial guardada.",
     potentialRemoved: "Evaluación del potencial eliminada.",
     potentialError: "La operación ha fallado. Inténtelo de nuevo.",
+    planClosedReadOnly: "Este plan está cerrado: puede leerlo, nada más. Solo RR. HH. y los administradores pueden reabrirlo.",
+    planReviewReopenFirst: "Este plan está cerrado o detenido. Para modificarlo, vuélvalo a poner en curso y luego en revisión.",
+    planReopen: "Volver a poner en curso",
+    planReviewLocked: "Este plan está en revisión: solo RR. HH. y los administradores pueden modificarlo. Puede leerlo, nada más.",
+    planReviewActive: "En revisión: puede modificar el plan. Al terminar, finalice la revisión para que las personas implicadas puedan volver a trabajar en él.",
+    planReviewRequired: "Este plan ya ha comenzado. Para modificarlo, póngalo primero en revisión.",
+    planReviewStart: "Poner en revisión",
+    planReviewEnd: "Finalizar revisión",
+    planReviewCatalogHint: "Solo se muestran borradores y planes en revisión: un plan iniciado debe ponerse en revisión antes de añadir cursos.",
+    planReviewNoPlans: "Ningún plan puede modificarse ahora.",
     analyticsDeptOverview: "Resumen de desarrollo por departamento",
     analyticsDeptsTracked: "{count} departamentos analizados",
     analyticsColDepartment: "Departamento",
@@ -1640,6 +1670,16 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     potentialSaved: "Évaluation du potentiel enregistrée.",
     potentialRemoved: "Évaluation du potentiel supprimée.",
     potentialError: "L'opération a échoué. Réessayez.",
+    planClosedReadOnly: "Ce plan est clos : vous pouvez le consulter, rien de plus. Seuls les RH et les administrateurs peuvent le rouvrir.",
+    planReviewReopenFirst: "Ce plan est clos ou arrêté. Pour le modifier, remettez-le d'abord en cours, puis en révision.",
+    planReopen: "Remettre en cours",
+    planReviewLocked: "Ce plan est en révision : seuls les RH et les administrateurs peuvent le modifier. Vous pouvez le consulter, rien de plus.",
+    planReviewActive: "En révision : vous pouvez modifier le plan. Une fois terminé, clôturez la révision pour que les personnes concernées puissent retravailler dessus.",
+    planReviewRequired: "Ce plan a démarré. Pour le modifier, mettez-le d'abord en révision.",
+    planReviewStart: "Mettre en révision",
+    planReviewEnd: "Clôturer la révision",
+    planReviewCatalogHint: "Seuls les brouillons et les plans en révision sont proposés : un plan démarré doit d'abord être mis en révision pour y ajouter des cours.",
+    planReviewNoPlans: "Aucun plan ne peut être modifié pour le moment.",
     analyticsDeptOverview: "Aperçu du développement par département",
     analyticsDeptsTracked: "{count} départements suivis",
     analyticsColDepartment: "Département",
@@ -2086,6 +2126,16 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     potentialSaved: "Potenzialbeurteilung gespeichert.",
     potentialRemoved: "Potenzialbeurteilung entfernt.",
     potentialError: "Der Vorgang ist fehlgeschlagen. Bitte erneut versuchen.",
+    planClosedReadOnly: "Dieser Plan ist abgeschlossen: Sie können ihn nur lesen. Nur HR und Administratoren können ihn wieder öffnen.",
+    planReviewReopenFirst: "Dieser Plan ist abgeschlossen oder gestoppt. Um ihn zu ändern, setzen Sie ihn zuerst wieder in Bearbeitung und dann in Überprüfung.",
+    planReopen: "Wieder in Bearbeitung setzen",
+    planReviewLocked: "Dieser Plan ist in Überprüfung: Nur HR und Administratoren können ihn ändern. Sie können ihn nur lesen.",
+    planReviewActive: "In Überprüfung: Sie können den Plan ändern. Beenden Sie danach die Überprüfung, damit die Beteiligten wieder damit arbeiten können.",
+    planReviewRequired: "Dieser Plan hat begonnen. Um ihn zu ändern, setzen Sie ihn zuerst in Überprüfung.",
+    planReviewStart: "In Überprüfung setzen",
+    planReviewEnd: "Überprüfung beenden",
+    planReviewCatalogHint: "Es werden nur Entwürfe und Pläne in Überprüfung angezeigt: Ein begonnener Plan muss zuerst in Überprüfung gesetzt werden, bevor Kurse hinzugefügt werden können.",
+    planReviewNoPlans: "Derzeit kann kein Plan geändert werden.",
     analyticsDeptOverview: "Entwicklungsübersicht nach Abteilung",
     analyticsDeptsTracked: "{count} Abteilungen erfasst",
     analyticsColDepartment: "Abteilung",
@@ -2532,6 +2582,16 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     potentialSaved: "Valutazione del potenziale salvata.",
     potentialRemoved: "Valutazione del potenziale rimossa.",
     potentialError: "Operazione non riuscita. Riprova.",
+    planClosedReadOnly: "Il piano è chiuso: puoi solo leggerlo. Solo HR e amministratori possono riaprirlo.",
+    planReviewReopenFirst: "Il piano è chiuso. Per modificarlo, riportalo prima in corso, poi mettilo in revisione.",
+    planReopen: "Riporta in corso",
+    planReviewLocked: "Il piano è in revisione: solo HR e amministratori possono modificarlo. Puoi solo leggerlo.",
+    planReviewActive: "In revisione: puoi modificare il piano. Quando hai finito, termina la revisione perché le persone coinvolte possano tornare a lavorarci.",
+    planReviewRequired: "Il piano è avviato. Per modificarlo, mettilo prima in revisione.",
+    planReviewStart: "Metti in revisione",
+    planReviewEnd: "Termina revisione",
+    planReviewCatalogHint: "Sono elencati solo bozze e piani in revisione: un piano avviato va messo in revisione prima di aggiungere corsi.",
+    planReviewNoPlans: "Nessun piano è modificabile in questo momento.",
     analyticsDeptOverview: "Panoramica dello sviluppo per dipartimento",
     analyticsDeptsTracked: "{count} dipartimenti monitorati",
     analyticsColDepartment: "Dipartimento",

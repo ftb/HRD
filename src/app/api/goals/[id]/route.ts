@@ -7,7 +7,7 @@ import { planGoals, developmentPlans } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { requireSession } from "@/lib/auth-check";
 import { getEmployeeRef } from "@/lib/employee-fields";
-import { planPermissions } from "@/lib/plan-permissions";
+import { PLAN_REVIEW_REQUIRED_MESSAGE, planPermissions } from "@/lib/plan-permissions";
 import type { PlanPermissions } from "@/types";
 import { SessionData } from "@/lib/session";
 
@@ -24,11 +24,11 @@ async function authorizeGoal(
     return { response: NextResponse.json({ error: "Goal not found" }, { status: 404 }) };
   }
   const [plan] = await db
-    .select({ employeeId: developmentPlans.employeeId })
+    .select({ employeeId: developmentPlans.employeeId, status: developmentPlans.status })
     .from(developmentPlans)
     .where(eq(developmentPlans.id, existing.planId));
   const owner = plan ? await getEmployeeRef(plan.employeeId) : null;
-  const perms = owner ? planPermissions(session, owner) : null;
+  const perms = owner && plan ? planPermissions(session, owner, plan.status) : null;
   if (!perms || !perms.canView) {
     return { response: NextResponse.json({ error: "Forbidden" }, { status: 403 }) };
   }
@@ -78,6 +78,9 @@ export async function PATCH(
     // The progress level (status) can be changed by anyone who can see the plan; every other
     // goal field is part of the plan itself and is limited to administrators and HR.
     const needsEdit = Object.keys(updateData).some((k) => k !== "status");
+    if (needsEdit && perms.needsReviewToEdit) {
+      return NextResponse.json({ error: PLAN_REVIEW_REQUIRED_MESSAGE, code: "plan_review_required" }, { status: 409 });
+    }
     if (needsEdit && !perms.canEditPlan) {
       return NextResponse.json({ error: "Forbidden: you can only update the progress of a goal." }, { status: 403 });
     }
@@ -154,6 +157,9 @@ export async function DELETE(
     const checked = await authorizeGoal(auth.session, goalId);
     if ("response" in checked) return checked.response;
     const { existing, perms } = checked;
+    if (perms.needsReviewToEdit) {
+      return NextResponse.json({ error: PLAN_REVIEW_REQUIRED_MESSAGE, code: "plan_review_required" }, { status: 409 });
+    }
     if (!perms.canEditPlan) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }

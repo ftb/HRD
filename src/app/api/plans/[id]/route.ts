@@ -14,10 +14,11 @@ import {
   competencies,
 } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
-import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
+import { isAuthorizedAdminOrHr, isPrivilegedRole, requireSession } from "@/lib/auth-check";
 import { getEmployeeRef } from "@/lib/employee-fields";
-import { planPermissions } from "@/lib/plan-permissions";
+import { PLAN_REVIEW_REQUIRED_MESSAGE, planPermissions } from "@/lib/plan-permissions";
 import { PLAN_DATES_MESSAGES, planDatesProblem } from "@/lib/plan-dates";
+import { INVALID_TRANSITION_MESSAGE, isPlanStatus, statusTransition } from "@/lib/plan-status";
 
 const ALLOWED_PLAN_FIELDS = [
   "title",
@@ -101,7 +102,7 @@ export async function GET(
 
     // Visible to the plan's employee, their manager, administrators and HR only.
     const owner = { id: plan.employeeId, managerId: plan.employeeManagerId };
-    const permissions = planPermissions(session, owner);
+    const permissions = planPermissions(session, owner, plan.status);
     if (!permissions.canView) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
@@ -193,7 +194,7 @@ export async function PATCH(
     }
 
     const owner = await getEmployeeRef(planRow.employeeId);
-    const perms = owner ? planPermissions(session, owner) : null;
+    const perms = owner ? planPermissions(session, owner, planRow.status) : null;
     if (!perms || !perms.canView) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
@@ -208,6 +209,17 @@ export async function PATCH(
       if (field === "employeeSignoff") return "canSignAsEmployee";
       return "canEditPlan";
     };
+    if (body.status !== undefined && !isPlanStatus(body.status)) {
+      return NextResponse.json({ error: "Invalid status", code: "invalid_status" }, { status: 400 });
+    }
+    // HR and administrators may change the plan itself only in a draft or under review: a started plan has to be put
+    // under review first (a clear answer, not a bare 403, because they would be allowed after that step).
+    if (
+      perms.needsReviewToEdit &&
+      Object.keys(body).some((f) => ALLOWED_PLAN_FIELDS.includes(f) && body[f] !== undefined && requiredFor(f) === "canEditPlan")
+    ) {
+      return NextResponse.json({ error: PLAN_REVIEW_REQUIRED_MESSAGE, code: "plan_review_required" }, { status: 409 });
+    }
     const denied = Object.keys(body).filter(
       (field) => ALLOWED_PLAN_FIELDS.includes(field) && body[field] !== undefined && !perms[requiredFor(field)]
     );
@@ -216,6 +228,21 @@ export async function PATCH(
         { error: `Forbidden: you cannot change ${denied.join(", ")} on this plan.` },
         { status: 403 }
       );
+    }
+
+    // The statuses follow one another in a fixed order (src/lib/plan-status.ts); some steps are for HR and
+    // administrators only (under review, and reopening a completed plan).
+    if (body.status !== undefined) {
+      const step = statusTransition(planRow.status, body.status, isPrivilegedRole(session.role));
+      if (step === "forbidden") {
+        return NextResponse.json(
+          { error: "Forbidden: only HR and administrators can make this status change.", code: "status_change_forbidden" },
+          { status: 403 }
+        );
+      }
+      if (step === "invalid") {
+        return NextResponse.json({ error: INVALID_TRANSITION_MESSAGE, code: "invalid_status_transition" }, { status: 409 });
+      }
     }
 
     // Signatures are final: a given signature cannot be withdrawn (not even by HR or an administrator).

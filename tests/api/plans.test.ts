@@ -17,6 +17,16 @@ let admin: Client, hr: Client, sarah: Client, marcus: Client, alex: Client, priy
 
 const review = { feedback: "Good progress", overallRating: "On Track" };
 
+/** A started plan is modified by HR and administrators only while it is under review: put it there, run `fn`, end the review. */
+async function whileUnderReview(c: Client, plan: number, fn: () => Promise<void>) {
+  expect((await c.patch(`/api/plans/${plan}`, { status: "under_review" })).status).toBe(200);
+  try {
+    await fn();
+  } finally {
+    expect((await c.patch(`/api/plans/${plan}`, { status: "in_progress" })).status).toBe(200);
+  }
+}
+
 beforeAll(async () => {
   await reseed();
   [admin, hr, sarah, marcus, alex, priya] = await Promise.all(
@@ -76,6 +86,9 @@ describe("permission flags returned to the UI", () => {
       canChangeStatus: false,
       canAddReview: false,
       canEditPlan: false,
+      underReview: false,
+      closed: false,
+      needsReviewToEdit: false,
     });
   });
 
@@ -88,12 +101,26 @@ describe("permission flags returned to the UI", () => {
       canChangeStatus: true,
       canAddReview: true,
       canEditPlan: false,
+      underReview: false,
+      closed: false,
+      needsReviewToEdit: false,
     });
   });
 
-  it("HR and administrator", async () => {
+  it("HR and administrator: everything, but the plan itself only once a started plan is under review", async () => {
     for (const c of [hr, admin]) {
-      expect(Object.values(await flags(c, priyaPlan)).every((v) => v === true)).toBe(true);
+      expect(await flags(c, priyaPlan)).toEqual({
+        canView: true,
+        canUpdateProgress: true,
+        canSignAsEmployee: true,
+        canSignAsManager: true,
+        canChangeStatus: true,
+        canAddReview: true,
+        canEditPlan: false,
+        underReview: false,
+        closed: false,
+        needsReviewToEdit: true,
+      });
     }
   });
 
@@ -177,9 +204,13 @@ describe("manager on a direct report's plan", () => {
     expect((await sarah.patch(`/api/plans/${alexPlan}`, { employeeSignoff: false })).status).toBe(403);
   });
 
-  it("can change the plan status", async () => {
-    expect((await sarah.patch(`/api/plans/${alexPlan}`, { status: "under_review" })).status).toBe(200);
-    expect((await sarah.get(`/api/plans/${alexPlan}`)).body.status).toBe("under_review");
+  it("can change the plan status, but cannot put it under review (HR and administrators do that)", async () => {
+    expect((await sarah.patch(`/api/plans/${alexPlan}`, { status: "under_review" })).status).toBe(403);
+    expect((await sarah.patch(`/api/plans/${alexPlan}`, { status: "completed" })).status).toBe(200);
+    expect((await sarah.get(`/api/plans/${alexPlan}`)).body.status).toBe("completed");
+    // a closed plan is reopened by HR and administrators only
+    expect((await sarah.patch(`/api/plans/${alexPlan}`, { status: "in_progress" })).status).toBe(403);
+    expect((await hr.patch(`/api/plans/${alexPlan}`, { status: "in_progress" })).status).toBe(200);
   });
 
   it("can update goal progress", async () => {
@@ -217,7 +248,9 @@ describe.each([
 ])("%s", (_label, who) => {
   it("can change every part of any plan", async () => {
     const c = who();
-    expect((await c.patch(`/api/plans/${priyaPlan}`, { title: "Edited", budgetAllocated: 5000 })).status).toBe(200);
+    await whileUnderReview(c, priyaPlan, async () => {
+      expect((await c.patch(`/api/plans/${priyaPlan}`, { title: "Edited", budgetAllocated: 5000 })).status).toBe(200);
+    });
     expect((await c.patch(`/api/plans/${priyaPlan}`, { status: "in_progress", managerSignoff: true, employeeSignoff: true })).status).toBe(200);
     const plan = (await c.get(`/api/plans/${priyaPlan}`)).body;
     expect(plan.title).toBe("Edited");
@@ -226,11 +259,14 @@ describe.each([
 
   it("can manage goals and add reviews", async () => {
     const c = who();
-    const added = await c.post(`/api/plans/${priyaPlan}/goals`, { title: "Brand new goal", cost: 100 });
-    expect(added.status).toBe(201);
-    expect((await c.patch(`/api/goals/${added.body.id}`, { title: "Renamed goal", status: "in_progress" })).status).toBe(200);
-    expect((await c.post(`/api/plans/${priyaPlan}/reviews`, review)).status).toBe(201);
-    expect((await c.delete(`/api/goals/${added.body.id}`)).status).toBe(200);
+    expect((await c.post(`/api/plans/${priyaPlan}/reviews`, review)).status).toBe(201); // check-ins are open on a started plan
+    await whileUnderReview(c, priyaPlan, async () => {
+      const added = await c.post(`/api/plans/${priyaPlan}/goals`, { title: "Brand new goal", cost: 100 });
+      expect(added.status).toBe(201);
+      expect((await c.patch(`/api/goals/${added.body.id}`, { title: "Renamed goal", status: "in_progress" })).status).toBe(200);
+      expect((await c.post(`/api/plans/${priyaPlan}/reviews`, review)).status).toBe(201);
+      expect((await c.delete(`/api/goals/${added.body.id}`)).status).toBe(200);
+    });
   });
 
   it("can create and delete a plan", async () => {
@@ -265,10 +301,12 @@ describe("input handling", () => {
   });
 
   it("ignores unknown fields instead of writing them", async () => {
-    const res = await admin.patch(`/api/plans/${priyaPlan}`, { title: "Known", id: 12345, employeeId: 1, hacked: true });
-    expect(res.status).toBe(200);
-    const plan = (await admin.get(`/api/plans/${priyaPlan}`)).body;
-    expect(plan.employeeId).not.toBe(1);
+    await whileUnderReview(admin, priyaPlan, async () => {
+      const res = await admin.patch(`/api/plans/${priyaPlan}`, { title: "Known", id: 12345, employeeId: 1, hacked: true });
+      expect(res.status).toBe(200);
+      const plan = (await admin.get(`/api/plans/${priyaPlan}`)).body;
+      expect(plan.employeeId).not.toBe(1);
+    });
   });
 });
 
@@ -350,15 +388,17 @@ describe("a new plan starts when the employee and the manager have signed", () =
     }
   });
 
-  it("an HR director can still edit a plan that is already running", async () => {
+  it("an HR director can edit a plan that is already running once it is under review", async () => {
     const id = await create();
     try {
       await alex.patch(`/api/plans/${id}`, { employeeSignoff: true });
       await sarah.patch(`/api/plans/${id}`, { managerSignoff: true });
       expect(await status(id)).toBe("in_progress");
+      expect((await hr.patch(`/api/plans/${id}`, { status: "under_review" })).status).toBe(200);
       expect((await hr.patch(`/api/plans/${id}`, { title: "Edited while running", budgetAllocated: 4200, careerVision: "New vision" })).status).toBe(200);
       const goal = await hr.post(`/api/plans/${id}/goals`, { title: "Added while running" });
       expect(goal.status).toBe(201);
+      expect((await hr.patch(`/api/plans/${id}`, { status: "in_progress" })).status).toBe(200);
       const plan = (await admin.get(`/api/plans/${id}`)).body;
       expect(plan.title).toBe("Edited while running");
       expect(plan.budgetAllocated).toBe(4200);
@@ -370,11 +410,13 @@ describe("a new plan starts when the employee and the manager have signed", () =
     }
   });
 
-  it("respects a status set explicitly together with the signatures", async () => {
+  it("respects a status set explicitly together with the signatures, as long as it is a step a draft can make", async () => {
     const id = await create();
     try {
-      expect((await hr.patch(`/api/plans/${id}`, { status: "under_review", managerSignoff: true, employeeSignoff: true })).status).toBe(200);
-      expect(await status(id)).toBe("under_review");
+      expect((await hr.patch(`/api/plans/${id}`, { status: "under_review", managerSignoff: true, employeeSignoff: true })).status).toBe(409);
+      expect(await status(id)).toBe("draft"); // nothing was written
+      expect((await hr.patch(`/api/plans/${id}`, { status: "in_progress", managerSignoff: true, employeeSignoff: true })).status).toBe(200);
+      expect(await status(id)).toBe("in_progress");
     } finally {
       await hr.delete(`/api/plans/${id}`);
     }
@@ -423,5 +465,264 @@ describe("a plan always has a planned end date", () => {
 
   it("is still the HR/administrator who sets it: others get 403 before any check", async () => {
     expect((await alex.patch(`/api/plans/${alexPlan}`, { targetCompletionDate: "" })).status).toBe(403);
+  });
+});
+
+describe("a started plan is modified only under review", () => {
+  const create = async () => {
+    const res = await hr.post("/api/plans", {
+      employeeId: await employeeIdByEmail(admin, USERS.alex),
+      title: "Review rule test",
+      targetRole: "Lead",
+      targetCompletionDate: "2027-12-31",
+      goals: [{ title: "First goal" }],
+    });
+    expect(res.status).toBe(201);
+    const id = res.body.id as number;
+    await alex.patch(`/api/plans/${id}`, { employeeSignoff: true });
+    await sarah.patch(`/api/plans/${id}`, { managerSignoff: true });
+    return id;
+  };
+  const detail = async (id: number) => (await admin.get(`/api/plans/${id}`)).body;
+  const goalOf = async (id: number) => (await detail(id)).goals[0].id as number;
+
+  it("HR and administrators get 409 plan_review_required when they modify a started plan, on every way of doing it", async () => {
+    const id = await create();
+    try {
+      const goal = await goalOf(id);
+      for (const c of [hr, admin]) {
+        for (const res of [
+          await c.patch(`/api/plans/${id}`, { title: "Nope" }),
+          await c.patch(`/api/plans/${id}`, { targetCompletionDate: "2028-01-01" }),
+          await c.post(`/api/plans/${id}/goals`, { title: "Nope" }),
+          await c.patch(`/api/goals/${goal}`, { title: "Nope" }),
+          await c.delete(`/api/goals/${goal}`),
+        ]) {
+          expect(res.status).toBe(409);
+          expect(res.body.code).toBe("plan_review_required");
+        }
+      }
+      expect((await detail(id)).title).toBe("Review rule test");
+      // what stays open on a started plan: progress, check-ins, status
+      expect((await hr.patch(`/api/goals/${goal}`, { status: "in_progress" })).status).toBe(200);
+      expect((await hr.post(`/api/plans/${id}/reviews`, review)).status).toBe(201);
+    } finally {
+      await hr.delete(`/api/plans/${id}`);
+    }
+  });
+
+  it("applies to a completed plan as well, and not to a draft", async () => {
+    const id = await create();
+    try {
+      expect((await hr.patch(`/api/plans/${id}`, { status: "completed" })).status).toBe(200);
+      expect((await hr.patch(`/api/plans/${id}`, { title: "Nope" })).status).toBe(409);
+    } finally {
+      await hr.delete(`/api/plans/${id}`);
+    }
+    const draft = await hr.post("/api/plans", { employeeId: await employeeIdByEmail(admin, USERS.david), title: "Draft", targetRole: "Lead", targetCompletionDate: "2027-12-31" });
+    try {
+      expect(draft.body.status).toBe("draft");
+      expect((await hr.patch(`/api/plans/${draft.body.id}`, { title: "Draft edited" })).status).toBe(200);
+      expect((await hr.post(`/api/plans/${draft.body.id}/goals`, { title: "Added to a draft" })).status).toBe(201);
+    } finally {
+      await hr.delete(`/api/plans/${draft.body.id}`);
+    }
+  });
+
+  it("only HR and administrators put a plan under review", async () => {
+    const id = await create();
+    try {
+      expect((await sarah.patch(`/api/plans/${id}`, { status: "under_review" })).status).toBe(403);
+      expect((await alex.patch(`/api/plans/${id}`, { status: "under_review" })).status).toBe(403);
+      expect((await detail(id)).status).toBe("in_progress");
+      expect((await admin.patch(`/api/plans/${id}`, { status: "under_review" })).status).toBe(200);
+      expect((await detail(id)).permissions).toMatchObject({ underReview: true, canEditPlan: true, needsReviewToEdit: false });
+    } finally {
+      await hr.delete(`/api/plans/${id}`);
+    }
+  });
+
+  it("under review the employee and the manager can only look: nothing else works", async () => {
+    const id = await create();
+    try {
+      const goal = await goalOf(id);
+      expect((await hr.patch(`/api/plans/${id}`, { status: "under_review" })).status).toBe(200);
+      for (const c of [alex, sarah]) {
+        const seen = await c.get(`/api/plans/${id}`);
+        expect(seen.status).toBe(200);
+        expect(seen.body.permissions).toEqual({
+          canView: true,
+          canUpdateProgress: false,
+          canSignAsEmployee: false,
+          canSignAsManager: false,
+          canChangeStatus: false,
+          canAddReview: false,
+          canEditPlan: false,
+          underReview: true,
+          closed: false,
+          needsReviewToEdit: false,
+        });
+        expect((await c.patch(`/api/goals/${goal}`, { status: "completed" })).status).toBe(403);
+        expect((await c.post(`/api/plans/${id}/reviews`, review)).status).toBe(403);
+        expect((await c.patch(`/api/plans/${id}`, { status: "in_progress" })).status).toBe(403);
+        expect((await c.patch(`/api/plans/${id}`, { status: "completed" })).status).toBe(403);
+        expect((await c.patch(`/api/plans/${id}`, { title: "x" })).status).toBe(403);
+      }
+      // the list carries the same flags
+      expect((await alex.get<any[]>("/api/plans")).body.find((p) => p.id === id).permissions.canUpdateProgress).toBe(false);
+      // other people still see nothing
+      expect((await marcus.get(`/api/plans/${id}`)).status).toBe(403);
+      // HR can do all of it, and ending the review gives the plan back
+      expect((await hr.patch(`/api/goals/${goal}`, { status: "completed" })).status).toBe(200);
+      expect((await hr.patch(`/api/plans/${id}`, { status: "in_progress" })).status).toBe(200);
+      expect((await alex.patch(`/api/goals/${goal}`, { status: "in_progress" })).status).toBe(200);
+      expect((await sarah.post(`/api/plans/${id}/reviews`, review)).status).toBe(201);
+    } finally {
+      await hr.delete(`/api/plans/${id}`);
+    }
+  });
+
+  it("the change of status is in the audit log", async () => {
+    const id = await create();
+    try {
+      await hr.patch(`/api/plans/${id}`, { status: "under_review" });
+      const log = (await admin.get("/api/admin/audit?limit=20")).body.entries;
+      expect(log.some((e: any) => e.action === "plan.update" && e.entityId === id && e.details?.status === "under_review")).toBe(true);
+    } finally {
+      await hr.delete(`/api/plans/${id}`);
+    }
+  });
+});
+
+describe("the sequence of the statuses", () => {
+  const create = async () => {
+    const res = await hr.post("/api/plans", {
+      employeeId: await employeeIdByEmail(admin, USERS.alex),
+      title: "Sequence test",
+      targetRole: "Lead",
+      targetCompletionDate: "2027-12-31",
+    });
+    expect(res.status).toBe(201);
+    return res.body.id as number;
+  };
+  const statusOf = async (id: number) => (await admin.get(`/api/plans/${id}`)).body.status as string;
+  const set = (c: Client, id: number, status: string) => c.patch(`/api/plans/${id}`, { status });
+
+  it("a draft goes only to in progress", async () => {
+    const id = await create();
+    try {
+      for (const bad of ["completed", "under_review", "needs_attention"]) {
+        const res = await set(hr, id, bad);
+        expect(res.status).toBe(409);
+        expect(res.body.code).toBe("invalid_status_transition");
+      }
+      expect(await statusOf(id)).toBe("draft");
+      expect((await set(sarah, id, "in_progress")).status).toBe(200);
+    } finally {
+      await hr.delete(`/api/plans/${id}`);
+    }
+  });
+
+  it("an in-progress plan goes to completed (also by the manager) or under review (HR and administrators only), not back to draft", async () => {
+    const id = await create();
+    try {
+      await set(hr, id, "in_progress");
+      expect((await set(hr, id, "draft")).status).toBe(409);
+      expect((await set(admin, id, "needs_attention")).status).toBe(409);
+      expect((await set(sarah, id, "under_review")).status).toBe(403);
+      expect((await set(admin, id, "under_review")).status).toBe(200);
+      expect((await set(hr, id, "in_progress")).status).toBe(200);
+      expect((await set(sarah, id, "completed")).status).toBe(200);
+    } finally {
+      await hr.delete(`/api/plans/${id}`);
+    }
+  });
+
+  it("under review goes only back to in progress, by HR and administrators", async () => {
+    const id = await create();
+    try {
+      await set(hr, id, "in_progress");
+      await set(hr, id, "under_review");
+      for (const bad of ["draft", "completed", "needs_attention"]) expect((await set(admin, id, bad)).status).toBe(409);
+      expect((await set(sarah, id, "in_progress")).status).toBe(403);
+      expect(await statusOf(id)).toBe("under_review");
+      expect((await set(admin, id, "in_progress")).status).toBe(200);
+    } finally {
+      await hr.delete(`/api/plans/${id}`);
+    }
+  });
+
+  it("a completed plan is brought back to in progress by HR and administrators only, and goes nowhere else", async () => {
+    const id = await create();
+    try {
+      await set(hr, id, "in_progress");
+      await set(hr, id, "completed");
+      expect((await set(sarah, id, "in_progress")).status).toBe(403);
+      for (const bad of ["draft", "under_review", "needs_attention"]) expect((await set(admin, id, bad)).status).toBe(409);
+      expect(await statusOf(id)).toBe("completed");
+      expect((await set(hr, id, "in_progress")).status).toBe(200);
+    } finally {
+      await hr.delete(`/api/plans/${id}`);
+    }
+  });
+
+  it("refuses a status that does not exist, and the same status is not an error", async () => {
+    const id = await create();
+    try {
+      for (const bad of ["closed", "", 3, null]) {
+        expect((await hr.patch(`/api/plans/${id}`, { status: bad })).status).toBe(400);
+      }
+      expect((await set(hr, id, "draft")).status).toBe(200);
+    } finally {
+      await hr.delete(`/api/plans/${id}`);
+    }
+  });
+});
+
+describe("a completed (closed) plan is read-only for the employee and the manager", () => {
+  it("they can look at it and do nothing else; HR reopens it and they can work again", async () => {
+    const res = await hr.post("/api/plans", {
+      employeeId: await employeeIdByEmail(admin, USERS.alex),
+      title: "Closed plan test",
+      targetRole: "Lead",
+      targetCompletionDate: "2027-12-31",
+      goals: [{ title: "First goal" }],
+    });
+    const id = res.body.id as number;
+    try {
+      const goal = (await admin.get(`/api/plans/${id}`)).body.goals[0].id as number;
+      await hr.patch(`/api/plans/${id}`, { status: "in_progress" });
+      expect((await sarah.patch(`/api/plans/${id}`, { status: "completed" })).status).toBe(200);
+      for (const c of [alex, sarah]) {
+        const seen = await c.get(`/api/plans/${id}`);
+        expect(seen.status).toBe(200);
+        expect(seen.body.permissions).toEqual({
+          canView: true,
+          canUpdateProgress: false,
+          canSignAsEmployee: false,
+          canSignAsManager: false,
+          canChangeStatus: false,
+          canAddReview: false,
+          canEditPlan: false,
+          underReview: false,
+          closed: true,
+          needsReviewToEdit: false,
+        });
+        expect((await c.patch(`/api/goals/${goal}`, { status: "completed" })).status).toBe(403);
+        expect((await c.post(`/api/plans/${id}/reviews`, review)).status).toBe(403);
+        expect((await c.patch(`/api/plans/${id}`, { status: "in_progress" })).status).toBe(403);
+        expect((await c.patch(`/api/plans/${id}`, { employeeSignoff: true })).status).toBe(403);
+        expect((await c.patch(`/api/plans/${id}`, { managerSignoff: true })).status).toBe(403);
+      }
+      expect((await marcus.get(`/api/plans/${id}`)).status).toBe(403);
+      expect((await alex.get<any[]>("/api/plans")).body.find((p) => p.id === id).permissions.closed).toBe(true);
+      // HR and administrators still reach it, and reopening gives it back
+      expect((await hr.patch(`/api/goals/${goal}`, { status: "in_progress" })).status).toBe(200);
+      expect((await hr.patch(`/api/plans/${id}`, { status: "in_progress" })).status).toBe(200);
+      expect((await alex.patch(`/api/goals/${goal}`, { status: "completed" })).status).toBe(200);
+      expect((await sarah.post(`/api/plans/${id}/reviews`, review)).status).toBe(201);
+    } finally {
+      await hr.delete(`/api/plans/${id}`);
+    }
   });
 });

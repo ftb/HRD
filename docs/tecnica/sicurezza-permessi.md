@@ -28,7 +28,7 @@ Un utente è manager di un dipendente solo se ha ruolo `manager` **e** il suo `i
 
 ## Matrice dei permessi sui piani
 
-Definita in `src/lib/plan-permissions.ts`, usata dalle API e restituita come `permissions` con ogni piano.
+Definita in `src/lib/plan-permissions.ts` (`planPermissions(sessione, proprietario, stato)`: dipende anche dallo **stato** del piano), usata dalle API e restituita come `permissions` con ogni piano. La tabella vale per un piano **in corso**; le regole dello stato `under_review` seguono.
 
 | Permesso | employee (proprio piano) | manager (propri dipendenti) | HR / administrator |
 |---|---|---|---|
@@ -38,7 +38,28 @@ Definita in `src/lib/plan-permissions.ts`, usata dalle API e restituita come `pe
 | `canSignAsManager` | no | sì | sì |
 | `canChangeStatus` (stato del piano) | no | sì | sì |
 | `canAddReview` | no | sì | sì |
-| `canEditPlan` (titolo, ruolo obiettivo, budget, visione, punti di forza, date, mentore; aggiungere, modificare ed eliminare obiettivi) | no | no | sì |
+| `canEditPlan` (titolo, ruolo obiettivo, budget, visione, punti di forza, date, mentore; aggiungere, modificare ed eliminare obiettivi) | no | no | solo se il piano è `draft` o `under_review` |
+
+Per HR e amministratori un piano **avviato** (`in_progress`, `needs_attention`, `completed`) non si modifica: va prima messo in `under_review`. Finché non lo è, `canEditPlan` è falso e `needsReviewToEdit` vero. Le API rispondono a loro **409** con `code: plan_review_required` (e non 403, perché dopo quel passo sarebbero autorizzati) per ogni modifica del piano: campi di `PATCH /api/plans/{id}` diversi da stato e firme, `POST /api/plans/{id}/goals`, `PATCH /api/goals/{id}` su campi diversi da `status`, `DELETE /api/goals/{id}`. Restano sempre aperti a loro avanzamento degli obiettivi, check-in, firme e cambio di stato.
+
+### Sequenza degli stati (`src/lib/plan-status.ts`)
+
+| Da | A | Chi |
+|---|---|---|
+| `draft` | `in_progress` | chi può cambiare lo stato (manager del dipendente, HR, amministratori); parte anche da sola con le due firme |
+| `in_progress` | `completed` (chiuso) | manager del dipendente, HR, amministratori |
+| `in_progress` | `under_review` | solo HR e amministratori |
+| `under_review` | `in_progress` | solo HR e amministratori |
+| `completed` | `in_progress` | solo HR e amministratori |
+
+Ogni altro passaggio non esiste: `PATCH /api/plans/{id}` risponde **409** `invalid_status_transition` (per esempio da bozza a chiuso, da revisione a chiuso, da chiuso a revisione, qualunque ritorno in bozza). Un passaggio che esiste ma non è per chi lo chiede (un manager che mette in revisione o riapre un piano chiuso) è **403** `status_change_forbidden`. Un valore che non è uno stato è **400** `invalid_status`; ripetere lo stato attuale non è un errore. Lo stato `needs_attention` ("Richiede Attenzione") non si può più scegliere; un piano che ancora lo ha può solo tornare `in_progress`. Un piano chiuso è in **sola lettura** per dipendente e manager (come in revisione: 403 su avanzamento, check-in, firme e stato; `permissions.closed` è `true`); HR e amministratori mantengono i loro diritti. Per modificare un piano chiuso HR lo riporta prima in corso e poi lo mette in revisione. La richiesta è respinta per intero, senza scrivere nulla, se contiene anche un solo passaggio non valido.
+
+### Stato "in revisione" (`under_review`)
+
+- Lo mettono **solo HR e amministratori** (un manager che prova a impostarlo riceve 403).
+- In revisione **employee e manager possono solo vedere il piano**: `canUpdateProgress`, `canSignAs*`, `canChangeStatus`, `canAddReview` e `canEditPlan` sono tutti falsi (`underReview: true`), quindi ogni modifica, check-in, firma o cambio di stato è respinto con 403, compreso quello che riporterebbe il piano in corso. A uscire dalla revisione è solo HR o un amministratore.
+- HR e amministratori in revisione possono tutto, anche modificare il piano (`canEditPlan`). Non c'è uno stato "di prima" memorizzato: terminare la revisione dall'interfaccia riporta il piano a `in_progress`, e dal selettore di stato si può scegliere un altro stato.
+- Un piano in `draft` si modifica liberamente come prima.
 
 Un manager sul **proprio** piano agisce come employee (non firma come manager di sé stesso). Chi non è né il proprietario, né il suo manager, né privilegiato non ha alcun permesso (`canView: false`, quindi 403).
 
@@ -53,7 +74,7 @@ Un manager sul **proprio** piano agisce come employee (non firma come manager di
 
 Se nella richiesta c'è anche un solo campo non consentito, l'intera richiesta è respinta con 403 e nulla viene scritto. I campi sconosciuti vengono ignorati.
 
-Le due firme fanno partire il piano: da `draft`, quando entrambe sono presenti, `PATCH /api/plans/{id}` imposta da solo `status: in_progress` (a meno che la stessa richiesta non specifichi lo stato). Nessun permesso aggiuntivo: chi firma ha già `canSignAsEmployee` o `canSignAsManager`. Le firme sono definitive: ritirarne una risponde 409 a tutti, HR e amministratori compresi (dopo il controllo dei permessi, quindi chi non può firmare riceve 403). Ogni firma registra la propria data; HR e amministratori possono modificare un piano in corso in ogni campo (`canEditPlan`).
+Le due firme fanno partire il piano: da `draft`, quando entrambe sono presenti, `PATCH /api/plans/{id}` imposta da solo `status: in_progress` (a meno che la stessa richiesta non specifichi lo stato). Nessun permesso aggiuntivo: chi firma ha già `canSignAsEmployee` o `canSignAsManager`. Le firme sono definitive: ritirarne una risponde 409 a tutti, HR e amministratori compresi (dopo il controllo dei permessi, quindi chi non può firmare riceve 403). Ogni firma registra la propria data; HR e amministratori modificano un piano avviato in ogni campo solo dopo averlo messo in revisione (vedere sopra).
 
 Sugli obiettivi (`PATCH /api/goals/{id}`): `status` richiede `canUpdateProgress` e deve essere uno di `not_started`, `in_progress`, `completed` (altrimenti 400); ogni altro campo richiede `canEditPlan`.
 

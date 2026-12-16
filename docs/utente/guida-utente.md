@@ -75,7 +75,7 @@ La pagina iniziale mostra una scheda per ogni piano che puoi vedere, con titolo,
 
 - **Cerca** per titolo, collaboratore o ruolo.
 - Filtra per **dipartimento** e per **stato**; **"Ripristina Filtri"** li azzera.
-- Gli stati sono: **Bozza**, **In Corso**, **In Revisione**, **Completato**, **Richiede Attenzione**.
+- Gli stati sono: **Bozza**, **In Corso**, **In Revisione** (piano bloccato per chi non è HR o amministratore, perché HR lo sta modificando) e **Completato** (piano chiuso: dipendente e manager possono solo guardarlo; HR e amministratori possono riaprirlo). (**Richiede Attenzione** compare solo nei piani che lo avevano già.)
 - Clicca una scheda (o **"Visualizza Tabella di Marcia"**) per aprire il dettaglio.
 
 ## Il dettaglio del piano
@@ -104,7 +104,7 @@ Testo di visione e punti di forza. Solo HR e amministratori possono modificarli 
 
 - **"Firma Dipendente"**: la può apporre il dipendente stesso (o HR/amministratore). Il programma chiede una conferma, perché **una firma è definitiva**: una volta messa non si può togliere, da nessuno, e accanto compare la **data** (per esempio "Firmato il 10/12/2026"). Anche nelle schede dei piani la firma riporta la data.
 - **"Approvazione Manager"**: la può apporre il manager del dipendente (o HR/amministratore). Un manager non può firmare come manager il proprio piano.
-- **Stato del piano**: lo cambiano il manager del dipendente, HR e amministratori. Un piano nuovo è in **Bozza** e passa da solo a **In Corso** quando le due firme ci sono.
+- **Stato del piano**: lo cambiano il manager del dipendente, HR e amministratori, seguendo questa sequenza: dalla **Bozza** si va solo a **In Corso** (succede da solo quando le due firme ci sono); da **In Corso** si va a **Completato** (chiuso) oppure a **In Revisione**; da **In Revisione** si torna solo a **In Corso**; da **Completato** si torna solo a **In Corso**. Mettere un piano **In Revisione** e riaprire un piano **Completato** possono farlo solo HR e amministratori, non i manager. Il selettore mostra solo i passaggi possibili. Lo stato "Richiede Attenzione" non si sceglie più (un piano che lo ha ancora può solo tornare In Corso).
 - **"Stampa / PDF"**: apre la stampa del piano, utilizzabile anche per salvarlo in PDF.
 
 ### Notifiche
@@ -170,7 +170,13 @@ Ricordati di salvare le modifiche. Il ruolo e lo stato di impiego non si cambian
 1. Clicca **"Nuovo Piano"**.
 2. Scegli il dipendente, il ruolo obiettivo, il titolo e la **data di fine prevista** (obbligatori; la data di inizio è proposta a oggi e non può essere dopo la fine); aggiungi se vuoi periodo di valutazione, priorità, visione di carriera, punti di forza, aree di crescita, budget approvato e mentore.
 3. Salva: il piano compare nell'elenco in stato **Bozza**, con le due firme in sospeso. La persona lo vede subito nel proprio elenco.
-4. Quando la persona (**"Firma Dipendente"**) e il suo manager (**"Approvazione Manager"**) hanno firmato, in qualsiasi ordine, il piano passa da solo a **In Corso** e inizia. Finché manca una firma resta in bozza. HR e amministratori possono firmare al posto di entrambi o cambiare lo stato a mano. HR e amministratori possono modificare un piano anche quando è già in corso (titolo, budget, visione, obiettivi e il resto), non solo l'avanzamento; le firme già messe restano.
+4. Quando la persona (**"Firma Dipendente"**) e il suo manager (**"Approvazione Manager"**) hanno firmato, in qualsiasi ordine, il piano passa da solo a **In Corso** e inizia. Finché manca una firma resta in bozza. HR e amministratori possono firmare al posto di entrambi o cambiare lo stato a mano. 
+
+#### Modificare un piano già avviato: la revisione
+
+Un piano avviato non si modifica direttamente. HR e amministratori lo mettono prima **In Revisione**: nel dettaglio compare un avviso con il pulsante **"Metti in revisione"** (o lo stato si sceglie dal selettore). Un piano **Completato** va prima riportato **In Corso** (pulsante **"Riporta in corso"**) e poi messo in revisione. In revisione possono cambiare titolo, budget, visione, date, obiettivi e il resto, anche aggiungere corsi dal catalogo; quando hanno finito premono **"Termina revisione"** e il piano torna **In Corso** (dalla revisione non si va altrove). Le firme già messe restano.
+
+Mentre il piano è **In Revisione**, il dipendente e il suo manager possono solo **leggerlo**: non possono aggiornare gli obiettivi, aggiungere check-in, firmare né cambiare lo stato, e un avviso in cima al piano lo spiega. Un manager non può mettere un piano in revisione. Le bozze si modificano liberamente, senza revisione.
 
 ### Analisi, competenze, catalogo, rubrica
 
@@ -182,7 +188,7 @@ Ricordati di salvare le modifiche. Il ruolo e lo stato di impiego non si cambian
 
 - **"70-20-10 & Analitica Risorse Umane"**: piani attivi, avanzamento medio, budget formazione usato, competenza più richiesta, distribuzione 70-20-10. Sotto gli indicatori ci sono i **Piani in Bozza** (ancora in attesa delle firme di dipendente e responsabile) e i **Piani in Ritardo**: piani in corso (non bozze né completati) la cui data di fine prevista è già passata (ogni piano ha una data di fine, che si può cambiare ma non togliere: **Visione Strategica → Modifica**); il giorno previsto stesso non è ancora ritardo, e un piano senza data di fine non è mai in ritardo. L'elenco mostra i primi 8, dal più in ritardo, con persona, reparto, giorni di ritardo, data prevista e avanzamento.
 - **"Matrice delle Competenze"**: livelli per persona e competenza e divari rispetto agli obiettivi; **"Valuta Dipendente"** registra punteggio attuale e obiettivo.
-- **"Catalogo Formazione"**: corsi e certificazioni; **"Aggiungi Corso"** per inserirne di nuovi, **"Assegna al Piano"** per collegarli a un piano.
+- **"Catalogo Formazione"**: corsi e certificazioni; **"Aggiungi Corso"** per inserirne di nuovi, **"Assegna al Piano"** per collegarli a un piano (nell'elenco compaiono solo bozze e piani in revisione: un piano avviato va prima messo in revisione).
 - **"Rubrica del Personale"**: anagrafica del personale. **"Aggiungi Membro"** inserisce un dipendente: il **"Manager Diretto"** si sceglie da un elenco di persone già presenti, perché è questo legame a dare al manager l'accesso al piano; scrivere un nome a mano non basterebbe. Su ogni scheda, **"Reimposta password"** genera una password temporanea (mostrata una sola volta) per chi non può usare "Password dimenticata?" o è bloccato: al primo accesso la persona dovrà sceglierne una propria. Lo stesso vale per un nuovo dipendente appena inserito; HR può farlo per dipendenti e manager, per HR e amministratori serve un amministratore. Il pulsante **"Sessioni"** mostra dove la persona è connessa: si può terminare una sessione o usare **"Disconnetti ovunque"** (stessa regola del reset password); la persona viene disconnessa subito.
 
 ### Amministrazione

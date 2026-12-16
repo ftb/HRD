@@ -26,7 +26,7 @@ export async function POST(
     }
 
     const [plan] = await db
-      .select({ employeeId: developmentPlans.employeeId })
+      .select({ employeeId: developmentPlans.employeeId, status: developmentPlans.status })
       .from(developmentPlans)
       .where(eq(developmentPlans.id, planId));
     if (!plan) {
@@ -35,7 +35,7 @@ export async function POST(
 
     // Reviews may be added by the employee's manager, administrators and HR.
     const owner = await getEmployeeRef(plan.employeeId);
-    if (!owner || !planPermissions(session, owner).canAddReview) {
+    if (!owner || !planPermissions(session, owner, plan.status).canAddReview) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
