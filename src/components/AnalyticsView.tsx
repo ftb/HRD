@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { AnalyticsData } from "@/types";
 import { useApp } from "@/context/AppContext";
 import { formatPlanDate } from "@/lib/dates";
+import { ratingLabel } from "@/components/rating-labels";
 import {
   BarChart3,
   TrendingUp,
@@ -357,19 +358,19 @@ export function AnalyticsView() {
         {/* Department Breakdown Table (2 cols) */}
         <div className="lg:col-span-2 bg-white dark:bg-gray-800 rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="font-bold text-slate-900 text-base">Department Development Overview</h3>
-            <span className="text-xs text-slate-500">6 Departments Tracked</span>
+            <h3 className="font-bold text-slate-900 text-base">{t.analyticsDeptOverview}</h3>
+            <span className="text-xs text-slate-500">{t.analyticsDeptsTracked.replace("{count}", String(departmentBreakdown.length))}</span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-500 font-semibold">
-                  <th className="pb-3">Department</th>
-                  <th className="pb-3">Team Size</th>
-                  <th className="pb-3">Active Plans</th>
-                  <th className="pb-3">Budget Spent / Allocated</th>
-                  <th className="pb-3 text-right">Avg. Completion</th>
+                  <th className="pb-3">{t.analyticsColDepartment}</th>
+                  <th className="pb-3">{t.analyticsColTeamSize}</th>
+                  <th className="pb-3">{t.analyticsColActivePlans}</th>
+                  <th className="pb-3">{t.analyticsColBudget}</th>
+                  <th className="pb-3 text-right">{t.analyticsColCompletion}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -381,7 +382,7 @@ export function AnalyticsView() {
                         {dept.code}
                       </span>
                     </td>
-                    <td className="py-3 text-slate-600">{dept.headcount} members</td>
+                    <td className="py-3 text-slate-600">{t.analyticsMembers.replace("{count}", String(dept.headcount))}</td>
                     <td className="py-3">
                       <span className="font-bold text-indigo-700 dark:text-indigo-300">{dept.plansCount}</span>
                     </td>
@@ -409,11 +410,11 @@ export function AnalyticsView() {
         {/* Top Skill Gaps (1 col) */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="font-bold text-slate-900 text-base">Key Skill Gaps</h3>
-            <span className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold">Scale 1 - 5</span>
+            <h3 className="font-bold text-slate-900 text-base">{t.analyticsSkillGaps}</h3>
+            <span className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold">{t.analyticsScale}</span>
           </div>
           <p className="text-xs text-slate-500">
-            Competencies where target role expectations exceed current evaluated capabilities the most:
+            {t.analyticsSkillGapsIntro}
           </p>
 
           <div className="space-y-4">
@@ -427,13 +428,13 @@ export function AnalyticsView() {
                     <h5 className="font-bold text-slate-900 leading-tight">{gap.name}</h5>
                   </div>
                   <span className="text-xs font-black text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 px-2 py-0.5 rounded shrink-0">
-                    -{gap.gap} gap
+                    {t.analyticsGap.replace("{gap}", String(gap.gap))}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between text-slate-500 text-[11px]">
-                  <span>Current: <strong>{gap.avgCurrent}</strong></span>
-                  <span>Target: <strong>{gap.avgTarget}</strong></span>
+                  <span>{t.analyticsCurrent}: <strong>{gap.avgCurrent}</strong></span>
+                  <span>{t.analyticsTarget}: <strong>{gap.avgTarget}</strong></span>
                 </div>
 
                 <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden relative">
@@ -456,29 +457,32 @@ export function AnalyticsView() {
       <div className="bg-white dark:bg-gray-800 rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="font-bold text-slate-900 text-base">Recent Check-in Feedback Stream</h3>
-            <p className="text-xs text-slate-500">Real-time pulse of manager coaching and 1-on-1 milestone reviews</p>
+            <h3 className="font-bold text-slate-900 text-base">{t.analyticsFeedTitle}</h3>
+            <p className="text-xs text-slate-500">{t.analyticsFeedSubtitle}</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {recentReviews.slice(0, 3).map((review) => (
             <div key={review.id} className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2 text-xs">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h5 className="font-bold text-slate-900">{review.employeeName}</h5>
+              <div className="space-y-1.5">
+                <div className="min-w-0">
+                  <h5 className="font-bold text-slate-900 truncate">{review.employeeName}</h5>
                   <span className="text-slate-500 text-[11px] truncate block">
-                    Reviewer: {review.reviewerName} ({review.reviewerRole})
+                    {t.analyticsReviewer}: {review.reviewerName} ({review.reviewerRole})
                   </span>
                 </div>
                 <span
-                  className={`px-2 py-0.5 rounded text-[10px] font-bold shrink-0 ${
+                  data-testid="feed-rating"
+                  className={`inline-block max-w-full px-2 py-0.5 rounded text-[10px] font-bold break-words ${
                     review.overallRating === "Exceeding Expectations"
                       ? "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300"
+                      : review.overallRating === "Needs Attention" || review.overallRating === "Blocked"
+                      ? "bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-300"
                       : "bg-blue-100 dark:bg-blue-500/20 text-blue-800 dark:text-blue-300"
                   }`}
                 >
-                  {review.overallRating}
+                  {ratingLabel(t, review.overallRating)}
                 </span>
               </div>
 
@@ -488,7 +492,7 @@ export function AnalyticsView() {
 
               <div className="text-[11px] text-slate-400 flex items-center gap-1 pt-1">
                 <Calendar className="w-3 h-3" />
-                <span>{review.reviewDate}</span>
+                <span>{formatPlanDate(review.reviewDate, locale)}</span>
               </div>
             </div>
           ))}
