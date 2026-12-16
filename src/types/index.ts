@@ -174,8 +174,12 @@ export interface PlanPermissions {
   /** Change the plan status (draft, in progress, under review, ...). */
   canChangeStatus: boolean;
   canAddReview: boolean;
-  /** Plan fields, budget, vision, adding/editing/deleting goals. */
+  /** Plan fields, budget, vision, adding/editing/deleting goals: HR and administrators, while the plan is a draft or under review. */
   canEditPlan: boolean;
+  /** The plan is under review: only HR and administrators can act on it. */
+  underReview: boolean;
+  /** HR or an administrator who could edit the plan once it is put under review (it has started). */
+  needsReviewToEdit: boolean;
 }
 
 export interface DevelopmentPlan {

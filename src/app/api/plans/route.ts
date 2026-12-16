@@ -89,10 +89,11 @@ export async function GET(req: NextRequest) {
 
     // Plans are visible to their employee, the employee's manager, administrators and HR only.
     const visible = rows.flatMap((r) => {
-      const permissions = planPermissions(session, {
-        id: r.employeeId,
-        managerId: r.employeeManagerId,
-      });
+      const permissions = planPermissions(
+        session,
+        { id: r.employeeId, managerId: r.employeeManagerId },
+        r.status
+      );
       if (!permissions.canView) return [];
       const { employeeManagerId: _mid, ...plan } = r;
       return [{ ...plan, permissions }];

@@ -300,6 +300,13 @@ export interface TranslationDictionary {
   potentialSaved: string;
   potentialRemoved: string;
   potentialError: string;
+  planReviewLocked: string;
+  planReviewActive: string;
+  planReviewRequired: string;
+  planReviewStart: string;
+  planReviewEnd: string;
+  planReviewCatalogHint: string;
+  planReviewNoPlans: string;
   talentTab: string;
   talentTitle: string;
   talentSubtitle: string;
@@ -727,6 +734,13 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     potentialSaved: "Potential assessment saved.",
     potentialRemoved: "Potential assessment removed.",
     potentialError: "The operation failed. Try again.",
+    planReviewLocked: "This plan is under review: only HR and administrators can change it. You can read it, nothing else.",
+    planReviewActive: "Under review: you can modify the plan. When you are done, end the review so the people involved can work on it again.",
+    planReviewRequired: "This plan has started. To modify it, put it under review first.",
+    planReviewStart: "Put under review",
+    planReviewEnd: "End review",
+    planReviewCatalogHint: "Only drafts and plans under review are listed: a started plan has to be put under review before courses can be added.",
+    planReviewNoPlans: "No plan can be modified right now.",
     talentTab: "Talent",
     talentTitle: "Talent management",
     talentSubtitle: "Performance and potential, retention risk, talent pools and succession for key roles.",
@@ -1152,6 +1166,13 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     potentialSaved: "Evaluación del potencial guardada.",
     potentialRemoved: "Evaluación del potencial eliminada.",
     potentialError: "La operación ha fallado. Inténtelo de nuevo.",
+    planReviewLocked: "Este plan está en revisión: solo RR. HH. y los administradores pueden modificarlo. Puede leerlo, nada más.",
+    planReviewActive: "En revisión: puede modificar el plan. Al terminar, finalice la revisión para que las personas implicadas puedan volver a trabajar en él.",
+    planReviewRequired: "Este plan ya ha comenzado. Para modificarlo, póngalo primero en revisión.",
+    planReviewStart: "Poner en revisión",
+    planReviewEnd: "Finalizar revisión",
+    planReviewCatalogHint: "Solo se muestran borradores y planes en revisión: un plan iniciado debe ponerse en revisión antes de añadir cursos.",
+    planReviewNoPlans: "Ningún plan puede modificarse ahora.",
     talentTab: "Talento",
     talentTitle: "Gestión del talento",
     talentSubtitle: "Desempeño y potencial, riesgo de fuga, bolsas de talento y sucesión en puestos clave.",
@@ -1577,6 +1598,13 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     potentialSaved: "Évaluation du potentiel enregistrée.",
     potentialRemoved: "Évaluation du potentiel supprimée.",
     potentialError: "L'opération a échoué. Réessayez.",
+    planReviewLocked: "Ce plan est en révision : seuls les RH et les administrateurs peuvent le modifier. Vous pouvez le consulter, rien de plus.",
+    planReviewActive: "En révision : vous pouvez modifier le plan. Une fois terminé, clôturez la révision pour que les personnes concernées puissent retravailler dessus.",
+    planReviewRequired: "Ce plan a démarré. Pour le modifier, mettez-le d'abord en révision.",
+    planReviewStart: "Mettre en révision",
+    planReviewEnd: "Clôturer la révision",
+    planReviewCatalogHint: "Seuls les brouillons et les plans en révision sont proposés : un plan démarré doit d'abord être mis en révision pour y ajouter des cours.",
+    planReviewNoPlans: "Aucun plan ne peut être modifié pour le moment.",
     talentTab: "Talents",
     talentTitle: "Gestion des talents",
     talentSubtitle: "Performance et potentiel, risque de départ, viviers de talents et succession aux postes clés.",
@@ -2002,6 +2030,13 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     potentialSaved: "Potenzialbeurteilung gespeichert.",
     potentialRemoved: "Potenzialbeurteilung entfernt.",
     potentialError: "Der Vorgang ist fehlgeschlagen. Bitte erneut versuchen.",
+    planReviewLocked: "Dieser Plan ist in Überprüfung: Nur HR und Administratoren können ihn ändern. Sie können ihn nur lesen.",
+    planReviewActive: "In Überprüfung: Sie können den Plan ändern. Beenden Sie danach die Überprüfung, damit die Beteiligten wieder damit arbeiten können.",
+    planReviewRequired: "Dieser Plan hat begonnen. Um ihn zu ändern, setzen Sie ihn zuerst in Überprüfung.",
+    planReviewStart: "In Überprüfung setzen",
+    planReviewEnd: "Überprüfung beenden",
+    planReviewCatalogHint: "Es werden nur Entwürfe und Pläne in Überprüfung angezeigt: Ein begonnener Plan muss zuerst in Überprüfung gesetzt werden, bevor Kurse hinzugefügt werden können.",
+    planReviewNoPlans: "Derzeit kann kein Plan geändert werden.",
     talentTab: "Talente",
     talentTitle: "Talentmanagement",
     talentSubtitle: "Leistung und Potenzial, Abwanderungsrisiko, Talentpools und Nachfolge für Schlüsselrollen.",
@@ -2427,6 +2462,13 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     potentialSaved: "Valutazione del potenziale salvata.",
     potentialRemoved: "Valutazione del potenziale rimossa.",
     potentialError: "Operazione non riuscita. Riprova.",
+    planReviewLocked: "Il piano è in revisione: solo HR e amministratori possono modificarlo. Puoi solo leggerlo.",
+    planReviewActive: "In revisione: puoi modificare il piano. Quando hai finito, termina la revisione perché le persone coinvolte possano tornare a lavorarci.",
+    planReviewRequired: "Il piano è avviato. Per modificarlo, mettilo prima in revisione.",
+    planReviewStart: "Metti in revisione",
+    planReviewEnd: "Termina revisione",
+    planReviewCatalogHint: "Sono elencati solo bozze e piani in revisione: un piano avviato va messo in revisione prima di aggiungere corsi.",
+    planReviewNoPlans: "Nessun piano è modificabile in questo momento.",
     talentTab: "Talenti",
     talentTitle: "Gestione dei talenti",
     talentSubtitle: "Prestazione e potenziale, rischio di perdita, bacini di talento e successione per i ruoli chiave.",

@@ -48,7 +48,7 @@ async function requestPlan(planId: number) {
 }
 
 export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailModalProps) {
-  const { t, locale } = useApp();
+  const { t, locale, role } = useApp();
   const [plan, setPlan] = useState<DevelopmentPlan | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -446,6 +446,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
               <div className="flex items-center gap-2 border-l border-slate-200 pl-4">
                 <span className="text-slate-500 font-medium">{t.statusFilter}</span>
                 <select
+                  data-testid="plan-status-select"
                   value={plan.status}
                   onChange={(e) => handleUpdatePlanField({ status: e.target.value as any })}
                   disabled={!canChangeStatus}
@@ -453,7 +454,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                 >
                   <option value="draft">{t.statusDraft}</option>
                   <option value="in_progress">{t.statusInProgress}</option>
-                  <option value="under_review">{t.statusUnderReview}</option>
+                  <option value="under_review" disabled={role !== "administrator" && role !== "hr"}>{t.statusUnderReview}</option>
                   <option value="completed">{t.statusCompleted}</option>
                   <option value="needs_attention">{t.statusNeedsAttention}</option>
                 </select>
@@ -496,6 +497,40 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
             </div>
             {plan.status === "draft" && (
               <p data-testid="draft-hint" className="px-6 pb-2 text-xs text-slate-500">{t.draftStartsOnSignatures}</p>
+            )}
+
+            {/* Started plans are modified by HR and administrators only while they are under review */}
+            {perms && (perms.underReview || perms.needsReviewToEdit) && (
+              <div
+                data-testid="plan-review-banner"
+                className={`mx-6 mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs ${
+                  perms.needsReviewToEdit
+                    ? "border-slate-200 bg-slate-50 text-slate-600"
+                    : "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-300"
+                }`}
+              >
+                <span>{perms.needsReviewToEdit ? t.planReviewRequired : perms.canEditPlan ? t.planReviewActive : t.planReviewLocked}</span>
+                {perms.needsReviewToEdit && plan.status !== "draft" && (
+                  <button
+                    type="button"
+                    data-testid="plan-review-start"
+                    onClick={() => handleUpdatePlanField({ status: "under_review" })}
+                    className="shrink-0 rounded-lg border border-indigo-200 bg-white px-2.5 py-1 font-semibold text-indigo-700 hover:bg-indigo-50 cursor-pointer"
+                  >
+                    {t.planReviewStart}
+                  </button>
+                )}
+                {perms.underReview && perms.canChangeStatus && (
+                  <button
+                    type="button"
+                    data-testid="plan-review-end"
+                    onClick={() => handleUpdatePlanField({ status: "in_progress" })}
+                    className="shrink-0 rounded-lg border border-amber-300 bg-white px-2.5 py-1 font-semibold text-amber-800 hover:bg-amber-100 cursor-pointer"
+                  >
+                    {t.planReviewEnd}
+                  </button>
+                )}
+              </div>
             )}
 
             {/* Tab Navigation */}

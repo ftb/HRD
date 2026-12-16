@@ -77,9 +77,12 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
     fetchCoursesCore();
   }, []);
 
+  // Courses are added to the plan itself: only drafts and plans under review can take them.
+  const editablePlans = plans.filter((p) => p.permissions?.canEditPlan);
+
   const handleOpenAssign = (course: TrainingCourse) => {
     setSelectedCourse(course);
-    if (plans.length > 0) setSelectedPlanId(String(plans[0].id));
+    setSelectedPlanId(editablePlans.length > 0 ? String(editablePlans[0].id) : "");
     setIsAssigning(true);
   };
 
@@ -307,6 +310,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
 
                 <button
                   type="button"
+                  data-testid="course-assign"
                   onClick={() => handleOpenAssign(course)}
                   className="w-full py-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold text-xs border border-indigo-200 dark:border-indigo-400/30 transition flex items-center justify-center gap-1.5"
                 >
@@ -343,16 +347,20 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
                 <label className="block font-medium text-slate-700 mb-1">Select Employee Plan *</label>
                 <select
                   required
+                  data-testid="assign-plan-select"
                   value={selectedPlanId}
                   onChange={(e) => setSelectedPlanId(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900"
                 >
-                  {plans.map((p) => (
+                  {editablePlans.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.employeeName} — {p.title}
                     </option>
                   ))}
                 </select>
+                <p data-testid="catalog-review-hint" className="mt-1 text-[11px] text-slate-500">
+                  {editablePlans.length === 0 ? t.planReviewNoPlans : t.planReviewCatalogHint}
+                </p>
               </div>
 
               <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
@@ -365,7 +373,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
                 </button>
                 <button
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || editablePlans.length === 0}
                   className="px-4 py-1.5 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 disabled:opacity-50"
                 >
                   {isSubmitting ? "Adding..." : "Confirm & Attach to Plan"}

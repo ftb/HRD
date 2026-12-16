@@ -7,7 +7,11 @@ let admin: Client, hr: Client, alex: Client;
 let alexPlan: number, priyaPlan: number;
 
 const stats = async (c: Client = admin) => (await c.get("/api/analytics")).body;
-const patch = (id: number, body: object) => admin.patch(`/api/plans/${id}`, body);
+// The plan itself (dates) is changed only while it is under review: put it there, then apply the change (which sets the final status).
+const patch = async (id: number, body: object) => {
+  await admin.patch(`/api/plans/${id}`, { status: "under_review" });
+  return admin.patch(`/api/plans/${id}`, body);
+};
 
 beforeAll(async () => {
   await reseed();

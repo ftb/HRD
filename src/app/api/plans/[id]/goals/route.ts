@@ -6,6 +6,7 @@ import { insertReturning } from "@/db/helpers";
 import { planGoals, developmentPlans } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
+import { EDITABLE_PLAN_STATUSES, PLAN_REVIEW_REQUIRED_MESSAGE } from "@/lib/plan-permissions";
 import { GOAL_PROBLEM_MESSAGES, checkGoalResource } from "@/lib/self-learning";
 
 export async function POST(
@@ -40,6 +41,13 @@ export async function POST(
 
     if (!title) {
       return NextResponse.json({ error: "Goal title is required" }, { status: 400 });
+    }
+
+    // Goals are part of the plan itself: a started plan has to be put under review first.
+    const [plan] = Number.isNaN(planId) ? [] : await db.select({ status: developmentPlans.status }).from(developmentPlans).where(eq(developmentPlans.id, planId));
+    if (!plan) return NextResponse.json({ error: "Plan not found" }, { status: 404 });
+    if (!(EDITABLE_PLAN_STATUSES as readonly string[]).includes(plan.status)) {
+      return NextResponse.json({ error: PLAN_REVIEW_REQUIRED_MESSAGE, code: "plan_review_required" }, { status: 409 });
     }
 
     const checked = checkGoalResource({
