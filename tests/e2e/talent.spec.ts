@@ -50,8 +50,24 @@ test("HR rates a person in the 9-box and finds them in the right box and in the 
   await page.getByTestId("talent-dialog-close").click();
 
   // top right box
-  await expect(page.getByTestId("ninebox-33").getByTestId(`talent-person-${davidId}`)).toBeVisible();
+  // the quadrant shows only the number; the names are in the modal
+  await expect(page.getByTestId("ninebox-33").getByTestId(`talent-person-${davidId}`)).toHaveCount(0);
+  await expect(page.getByTestId("ninebox-count-33")).toBeVisible();
   await expect(page.getByTestId("talent-unrated").getByTestId(`talent-person-${davidId}`)).toHaveCount(0);
+  // an empty quadrant shows 0 and is not a button
+  await expect(page.getByTestId("ninebox-count-11")).toHaveText("0");
+  await expect(page.getByTestId("ninebox-count-11")).not.toHaveAttribute("type", "button");
+  await page.getByTestId("ninebox-count-33").click();
+  const members = page.getByTestId("ninebox-members-dialog");
+  await expect(members).toBeVisible();
+  await expect(members.getByTestId(`talent-person-${davidId}`)).toBeVisible();
+  // the name opens the person's dialog; closing it returns to the list; the list closes on its own button
+  await members.getByTestId(`talent-person-${davidId}`).click();
+  await expect(page.getByTestId("talent-dialog")).toBeVisible();
+  await page.getByTestId("talent-dialog-close").click();
+  await expect(members).toBeVisible();
+  await page.getByTestId("ninebox-members-close").click();
+  await expect(members).toHaveCount(0);
 
   // first in the retention list
   await page.getByTestId("talent-subtab-risk").click();
@@ -61,7 +77,8 @@ test("HR rates a person in the 9-box and finds them in the right box and in the 
   // still there after a reload
   await page.reload();
   await page.getByTestId("nav-tab-talent").click();
-  await expect(page.getByTestId("ninebox-33").getByTestId(`talent-person-${davidId}`)).toBeVisible();
+  await page.getByTestId("ninebox-count-33").click();
+  await expect(page.getByTestId("ninebox-members-dialog").getByTestId(`talent-person-${davidId}`)).toBeVisible();
   await page.request.delete(`/api/employees/${davidId}/talent`);
 });
 
