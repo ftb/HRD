@@ -19,7 +19,17 @@ suite("single sign-on and SCIM turned off (default)", () => {
     expect(cb.headers.get("location")).toMatch(/sso_error=not_configured$/);
   });
 
-  it("SCIM does not exist: 404 even with a bearer token", async () => {
+  it("SCIM does not exist: 404 even with a bearer token", async (ctx) => {
+    // The app answers 401 (not 404) when it was started with a SCIM_TOKEN: then SCIM is on and this test, which is about
+    // the default configuration, cannot say anything. Skip with the reason instead of failing for the wrong cause.
+    const probe = await new Client().get("/api/scim/v2/Users");
+    if (probe.status === 401) {
+      ctx.skip(
+        "the app was started with a SCIM_TOKEN (check the environment, .env and .env.local): SCIM is on, so this default-configuration test does not apply. " +
+          "Restart the app without SCIM_TOKEN to run it, or run the SSO and SCIM files with TEST_SSO=1 (see tests/README.md)."
+      );
+    }
+    expect(probe.status).toBe(404);
     const c = new Client();
     c.setHeader("authorization", "Bearer " + "z".repeat(40));
     expect((await c.get("/api/scim/v2/Users")).status).toBe(404);
