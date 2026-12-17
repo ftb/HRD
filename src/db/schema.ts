@@ -496,3 +496,21 @@ export const oneToOnePrivateNotes = mysqlTable(
   },
   (t) => [uniqueIndex("one_to_one_private_author_uq").on(t.meetingId, t.authorId)]
 );
+
+// Recognitions (kudos): a thank-you from one person to another. The giver chooses who sees it: everyone on the company
+// board ("public") or only the recipient, their manager, HR and administrators ("restricted").
+export const recognitions = mysqlTable(
+  "recognitions",
+  {
+    id: int("id").primaryKey().autoincrement(),
+    recipientId: int("recipient_id")
+      .notNull()
+      .references(() => employees.id, { onDelete: "cascade" }),
+    giverId: int("giver_id").references(() => employees.id, { onDelete: "set null" }),
+    message: text("message").notNull(),
+    value: varchar("value", { length: 32 }), // teamwork, innovation, ... (optional)
+    visibility: varchar("visibility", { length: 16 }).notNull(), // public | restricted
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("recognitions_recipient_idx").on(t.recipientId, t.createdAt), index("recognitions_visibility_idx").on(t.visibility, t.id), index("recognitions_giver_idx").on(t.giverId, t.createdAt)]
+);

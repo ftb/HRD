@@ -83,6 +83,19 @@ Note degli incontri uno-a-uno tra una persona e il suo manager. Regole in `src/l
 
 Manager è solo chi ha il ruolo `manager` ed è il `manager_id` della persona. Il registro delle attività (`one_to_one.create/update/delete`) non contiene mai il testo delle note.
 
+### Riconoscimenti
+
+Ringraziamenti tra colleghi. Regole in `src/lib/recognitions.ts`.
+
+| Metodo e percorso | Chi | Descrizione |
+|---|---|---|
+| `GET /api/recognitions?scope=` | autenticato | `board` (predefinito: i riconoscimenti pubblici dell'azienda), `received` o `given` (quelli di chi chiede, anche riservati), `person` con `employeeId` (quelli ricevuti da quella persona che chi chiede può vedere). Dal più recente; `before` (id) e `limit` (max 100) per scorrere, `nextBefore` nella risposta. Ogni voce ha `canDelete`. |
+| `POST /api/recognitions` | autenticato | `recipientId` (un collega attivo, non se stessi), `message` (max 1000), `value` facoltativo (`teamwork`, `innovation`, `customer`, `ownership`, `learning`, `leadership`) e `visibility` **obbligatoria**: `public` (bacheca) o `restricted`. Errori `400` con `code`; al ventunesimo nelle 24 ore `429` `daily_limit`. |
+| `DELETE /api/recognitions/{id}` | chi l'ha dato, HR, A | Un riconoscimento riservato che chi chiede non può vedere risponde 404; il destinatario non lo elimina (403). |
+| `GET /api/recognitions/people?q=` | autenticato | Colleghi attivi per nome (almeno 2 lettere, 20 al massimo, mai se stessi): solo `id`, `name`, `title`. |
+
+Il registro delle attività (`recognition.create/delete`) non contiene il messaggio.
+
 ## Persone e competenze
 
 | Metodo e percorso | Chi | Descrizione |

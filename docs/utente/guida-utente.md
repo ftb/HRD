@@ -156,6 +156,15 @@ La voce **"Incontri 1:1"** del menu raccoglie le note degli incontri uno-a-uno t
 - **Eliminare:** chi ha creato l'incontro, HR e amministratori; l'incontro sparisce con tutte le note.
 - Un manager sceglie uno dei suoi collaboratori diretti; HR e amministratori cercano una persona per nome; chi non è manager vede i propri incontri.
 
+## Riconoscimenti
+
+La voce **"Riconoscimenti"** del menu serve a ringraziare un collega. Cerca la persona per nome, scegli un **valore** (facoltativo: lavoro di squadra, innovazione, attenzione al cliente, responsabilità, apprendimento, leadership), scrivi il messaggio e **scegli chi lo vede**, ogni volta:
+
+- **Bacheca aziendale:** lo vedono tutti.
+- **Solo la persona, il suo manager e HR:** non compare in bacheca; lo vedono anche amministratori e chi l'ha dato.
+
+Le schede **Bacheca aziendale**, **Ricevuti** e **Dati** elencano i riconoscimenti, dal più recente. Chi l'ha dato, HR e amministratori possono eliminarlo. Si possono dare al massimo 20 riconoscimenti ogni 24 ore.
+
 ## Il mio profilo
 
 Dal menu del nome scegli **"Il Mio Profilo"**. Il logo riporta all'elenco dei piani; **"Torna alla Dashboard"** fa lo stesso.
