@@ -6,6 +6,7 @@ import {
   timestamp,
   boolean,
   bigint,
+  double,
   uniqueIndex,
   index,
   customType,
@@ -125,6 +126,29 @@ export const developmentPlans = mysqlTable("development_plans", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+// 6b. OKR of a plan: objectives with measurable key results (start, current and target value).
+// The goals of the plan can point at a key result (plan_goals.key_result_id): what they achieve moves it forward.
+export const planObjectives = mysqlTable("plan_objectives", {
+  id: int("id").primaryKey().autoincrement(),
+  planId: int("plan_id").references(() => developmentPlans.id, { onDelete: "cascade" }).notNull(),
+  title: text("title").notNull(),
+  description: text("description"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const planKeyResults = mysqlTable("plan_key_results", {
+  id: int("id").primaryKey().autoincrement(),
+  objectiveId: int("objective_id").references(() => planObjectives.id, { onDelete: "cascade" }).notNull(),
+  title: text("title").notNull(),
+  unit: varchar("unit", { length: 32 }).default("").notNull(), // "%", "clienti", "ore"... (free label, may be empty)
+  startValue: double("start_value").default(0).notNull(),
+  targetValue: double("target_value").notNull(),
+  currentValue: double("current_value").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // 7. Plan Goals Table (70% Experiential, 20% Social, 10% Formal)
 export const planGoals = mysqlTable("plan_goals", {
   id: int("id").primaryKey().autoincrement(),
@@ -144,6 +168,8 @@ export const planGoals = mysqlTable("plan_goals", {
   resourceType: varchar("resource_type", { length: 32 }), // "book" | "film" | "video" | "podcast"
   resourceCreator: text("resource_creator"), // author, director, channel or host
   resourceUrl: text("resource_url"), // link (video, podcast, page of the book...)
+  // The key result this goal contributes to (see plan_key_results); null when it is not tied to one.
+  keyResultId: int("key_result_id").references(() => planKeyResults.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

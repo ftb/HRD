@@ -80,13 +80,17 @@ La pagina iniziale mostra una scheda per ogni piano che puoi vedere, con titolo,
 
 ## Il dettaglio del piano
 
-Si apre in una finestra con quattro schede.
+Si apre in una finestra con cinque schede.
 
 ### "Obiettivi & Azioni 70-20-10"
 
 Gli obiettivi sono raggruppati nelle tre categorie del modello più una quarta, **"Autoapprendimento"**, fuori dalle percentuali 70-20-10: libri, film, link a video e podcast che la persona si impegna a leggere, guardare o ascoltare. Scegliendo "Autoapprendimento" nel modulo si possono indicare il **tipo di risorsa** (libro, film, video o podcast), l'**autore, regista, canale o conduttore** e un **link** (solo indirizzi http/https); sono tutti **facoltativi**, per esempio per dire solo "leggere qualcosa sulla leadership" e completare i dettagli dopo; nell'elenco la risorsa compare sotto il titolo con il tasto **"Apri"** per il link. Le iniziative di autoapprendimento si segnano completate come le altre e contano nel progresso del piano. Nelle statistiche, sotto le tre schede 70-20-10, una riga ne riporta il numero e quante sono per tipo. Ogni obiettivo ha un quadratino a sinistra: cliccandolo lo stato passa da non iniziato a **in corso**, da in corso a **completato**, e da completato torna a in corso (se hai il permesso di aggiornare l'avanzamento). Il **progresso complessivo** e il **budget usato** si ricalcolano da soli.
 
 Solo HR e amministratori possono aggiungere, modificare o eliminare obiettivi (**"Aggiungi Azione"**), definire criteri di successo e budget.
+
+### "OKR"
+
+Gli **obiettivi (OKR)** della persona per il periodo del piano, ciascuno con i suoi **risultati chiave**: una misura con valore di **partenza**, **attuale** e **traguardo** (per esempio da 0 a 10 servizi migrati; il traguardo può anche essere più basso della partenza, per ridurre qualcosa). Il progresso di ogni risultato, di ogni obiettivo (media dei suoi risultati) e del piano è mostrato con una barra. HR e amministratori creano e modificano obiettivi e risultati (su un piano avviato dopo averlo messo in revisione); **la persona e il suo manager aggiornano il valore attuale** scrivendolo nel campo e premendo Invio. Nel modulo di una nuova azione, se il piano ha risultati chiave, si può **collegare l'azione a un risultato**: il collegamento compare come etichetta accanto all'azione.
 
 ### "Allineamento Competenze"
 

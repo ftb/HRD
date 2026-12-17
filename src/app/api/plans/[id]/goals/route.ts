@@ -8,6 +8,7 @@ import { eq } from "drizzle-orm";
 import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
 import { EDITABLE_PLAN_STATUSES, PLAN_REVIEW_REQUIRED_MESSAGE } from "@/lib/plan-permissions";
 import { GOAL_PROBLEM_MESSAGES, checkGoalResource } from "@/lib/self-learning";
+import { checkGoalKeyResult } from "@/lib/okr-access";
 
 export async function POST(
   req: NextRequest,
@@ -60,11 +61,19 @@ export async function POST(
       return NextResponse.json({ error: GOAL_PROBLEM_MESSAGES[checked.problem], code: checked.problem }, { status: 400 });
     }
 
+    let keyResultId: number | null = null;
+    if (body.keyResultId !== undefined) {
+      const link = await checkGoalKeyResult(body.keyResultId, planId);
+      if (!link.ok) return NextResponse.json({ error: link.error, code: "key_result_invalid" }, { status: 400 });
+      keyResultId = link.keyResultId;
+    }
+
     const newGoal = await insertReturning(planGoals, {
         planId,
         title,
         frameworkCategory,
         ...checked.resource,
+        keyResultId,
         description,
         targetDate: targetDate || null,
         status,

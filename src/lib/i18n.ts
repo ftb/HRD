@@ -519,6 +519,28 @@ export interface TranslationDictionary {
   notifDigestMore: string;
   notifDigestHour: string;
   notifDigestHourHint: string;
+  okrTab: string;
+  okrTitle: string;
+  okrIntro: string;
+  okrLoadError: string;
+  okrSaveError: string;
+  okrEmpty: string;
+  okrAddObjective: string;
+  okrObjectiveTitle: string;
+  okrObjectiveDescription: string;
+  okrKeyResultTitle: string;
+  okrAddKeyResult: string;
+  okrUnit: string;
+  okrStart: string;
+  okrTarget: string;
+  okrCurrent: string;
+  okrOverallProgress: string;
+  okrSave: string;
+  okrCancel: string;
+  okrDelete: string;
+  okrDeleteObjectiveConfirm: string;
+  okrGoalLinkLabel: string;
+  okrGoalNoLink: string;
   workExperienceTitle: string;
   educationTitle: string;
   certificationsTitle: string;
@@ -1053,6 +1075,28 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     notifDigestMore: "…and {n} more in the app",
     notifDigestHour: "Summaries sent from (hour of the day)",
     notifDigestHourHint: "Daily every day, weekly on Monday; time zone of the server (Europe/Rome by default).",
+    okrTab: "OKR",
+    okrTitle: "Objectives and key results (OKR)",
+    okrIntro: "Measurable objectives of this plan. Each key result runs from a start value to a target; the current value moves its progress. Actions of the plan can be tied to a key result.",
+    okrLoadError: "Could not load the OKR.",
+    okrSaveError: "Could not save. Check the values.",
+    okrEmpty: "No objectives yet.",
+    okrAddObjective: "Add objective",
+    okrObjectiveTitle: "Objective",
+    okrObjectiveDescription: "Description",
+    okrKeyResultTitle: "Key result",
+    okrAddKeyResult: "Add key result",
+    okrUnit: "Unit (for example %, clients, hours)",
+    okrStart: "Start value",
+    okrTarget: "Target",
+    okrCurrent: "Now",
+    okrOverallProgress: "Progress of the OKR",
+    okrSave: "Save",
+    okrCancel: "Cancel",
+    okrDelete: "Delete",
+    okrDeleteObjectiveConfirm: "Delete this objective and its key results? The actions tied to them stay in the plan.",
+    okrGoalLinkLabel: "Key result it contributes to (OKR)",
+    okrGoalNoLink: "No link",
     workExperienceTitle: "Work Experience",
     educationTitle: "Education & Qualifications",
     certificationsTitle: "Certifications & Credentials",
@@ -1585,6 +1629,28 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     notifDigestMore: "…y {n} más en la aplicación",
     notifDigestHour: "Los resúmenes se envían desde (hora del día)",
     notifDigestHourHint: "Diario cada día, semanal el lunes; zona horaria del servidor (Europe/Rome por defecto).",
+    okrTab: "OKR",
+    okrTitle: "Objetivos y resultados clave (OKR)",
+    okrIntro: "Objetivos medibles de este plan. Cada resultado clave va de un valor inicial a una meta; el valor actual mueve su avance. Las acciones del plan pueden vincularse a un resultado clave.",
+    okrLoadError: "No se pudieron cargar los OKR.",
+    okrSaveError: "No se pudo guardar. Revisa los valores.",
+    okrEmpty: "Aún no hay objetivos.",
+    okrAddObjective: "Añadir objetivo",
+    okrObjectiveTitle: "Objetivo",
+    okrObjectiveDescription: "Descripción",
+    okrKeyResultTitle: "Resultado clave",
+    okrAddKeyResult: "Añadir resultado clave",
+    okrUnit: "Unidad (por ejemplo %, clientes, horas)",
+    okrStart: "Valor inicial",
+    okrTarget: "Meta",
+    okrCurrent: "Ahora",
+    okrOverallProgress: "Avance de los OKR",
+    okrSave: "Guardar",
+    okrCancel: "Cancelar",
+    okrDelete: "Eliminar",
+    okrDeleteObjectiveConfirm: "¿Eliminar este objetivo y sus resultados clave? Las acciones vinculadas permanecen en el plan.",
+    okrGoalLinkLabel: "Resultado clave al que contribuye (OKR)",
+    okrGoalNoLink: "Sin vínculo",
     workExperienceTitle: "Experiencia Laboral",
     educationTitle: "Educación y Formación",
     certificationsTitle: "Certificaciones y Credenciales",
@@ -2117,6 +2183,28 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     notifDigestMore: "…et {n} autres dans l'application",
     notifDigestHour: "Récapitulatifs envoyés à partir de (heure)",
     notifDigestHourHint: "Quotidien chaque jour, hebdomadaire le lundi ; fuseau horaire du serveur (Europe/Rome par défaut).",
+    okrTab: "OKR",
+    okrTitle: "Objectifs et résultats clés (OKR)",
+    okrIntro: "Objectifs mesurables de ce plan. Chaque résultat clé va d'une valeur de départ à une cible ; la valeur actuelle fait avancer sa progression. Les actions du plan peuvent être liées à un résultat clé.",
+    okrLoadError: "Impossible de charger les OKR.",
+    okrSaveError: "Enregistrement impossible. Vérifiez les valeurs.",
+    okrEmpty: "Aucun objectif pour l'instant.",
+    okrAddObjective: "Ajouter un objectif",
+    okrObjectiveTitle: "Objectif",
+    okrObjectiveDescription: "Description",
+    okrKeyResultTitle: "Résultat clé",
+    okrAddKeyResult: "Ajouter un résultat clé",
+    okrUnit: "Unité (par exemple %, clients, heures)",
+    okrStart: "Valeur de départ",
+    okrTarget: "Cible",
+    okrCurrent: "Actuel",
+    okrOverallProgress: "Progression des OKR",
+    okrSave: "Enregistrer",
+    okrCancel: "Annuler",
+    okrDelete: "Supprimer",
+    okrDeleteObjectiveConfirm: "Supprimer cet objectif et ses résultats clés ? Les actions liées restent dans le plan.",
+    okrGoalLinkLabel: "Résultat clé auquel elle contribue (OKR)",
+    okrGoalNoLink: "Aucun lien",
     workExperienceTitle: "Expérience Professionnelle",
     educationTitle: "Formation & Diplômes",
     certificationsTitle: "Certifications & Habilitations",
@@ -2649,6 +2737,28 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     notifDigestMore: "…und {n} weitere in der App",
     notifDigestHour: "Zusammenfassungen werden ab (Uhrzeit) gesendet",
     notifDigestHourHint: "Täglich jeden Tag, wöchentlich am Montag; Zeitzone des Servers (standardmäßig Europe/Rome).",
+    okrTab: "OKR",
+    okrTitle: "Ziele und Schlüsselergebnisse (OKR)",
+    okrIntro: "Messbare Ziele dieses Plans. Jedes Schlüsselergebnis läuft von einem Startwert zu einem Zielwert; der aktuelle Wert bestimmt den Fortschritt. Maßnahmen des Plans können einem Schlüsselergebnis zugeordnet werden.",
+    okrLoadError: "Die OKR konnten nicht geladen werden.",
+    okrSaveError: "Speichern nicht möglich. Werte prüfen.",
+    okrEmpty: "Noch keine Ziele.",
+    okrAddObjective: "Ziel hinzufügen",
+    okrObjectiveTitle: "Ziel",
+    okrObjectiveDescription: "Beschreibung",
+    okrKeyResultTitle: "Schlüsselergebnis",
+    okrAddKeyResult: "Schlüsselergebnis hinzufügen",
+    okrUnit: "Einheit (z. B. %, Kunden, Stunden)",
+    okrStart: "Startwert",
+    okrTarget: "Zielwert",
+    okrCurrent: "Aktuell",
+    okrOverallProgress: "Fortschritt der OKR",
+    okrSave: "Speichern",
+    okrCancel: "Abbrechen",
+    okrDelete: "Löschen",
+    okrDeleteObjectiveConfirm: "Dieses Ziel und seine Schlüsselergebnisse löschen? Die zugeordneten Maßnahmen bleiben im Plan.",
+    okrGoalLinkLabel: "Schlüsselergebnis, zu dem sie beiträgt (OKR)",
+    okrGoalNoLink: "Keine Zuordnung",
     workExperienceTitle: "Berufserfahrung",
     educationTitle: "Ausbildung & Studium",
     certificationsTitle: "Zertifikate & Abschlüsse",
@@ -3181,6 +3291,28 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     notifDigestMore: "…e altre {n} nell'app",
     notifDigestHour: "Riepiloghi inviati dalle (ora del giorno)",
     notifDigestHourHint: "Giornaliero ogni giorno, settimanale il lunedì; fuso orario del server (Europe/Rome per impostazione predefinita).",
+    okrTab: "OKR",
+    okrTitle: "Obiettivi e risultati chiave (OKR)",
+    okrIntro: "Obiettivi misurabili di questo piano. Ogni risultato chiave va da un valore iniziale a un target; il valore attuale ne muove l'avanzamento. Le azioni del piano si possono collegare a un risultato chiave.",
+    okrLoadError: "Impossibile caricare gli OKR.",
+    okrSaveError: "Impossibile salvare. Controlla i valori.",
+    okrEmpty: "Nessun obiettivo per ora.",
+    okrAddObjective: "Aggiungi obiettivo",
+    okrObjectiveTitle: "Obiettivo",
+    okrObjectiveDescription: "Descrizione",
+    okrKeyResultTitle: "Risultato chiave",
+    okrAddKeyResult: "Aggiungi risultato chiave",
+    okrUnit: "Unità (per esempio %, clienti, ore)",
+    okrStart: "Valore iniziale",
+    okrTarget: "Target",
+    okrCurrent: "Attuale",
+    okrOverallProgress: "Avanzamento degli OKR",
+    okrSave: "Salva",
+    okrCancel: "Annulla",
+    okrDelete: "Elimina",
+    okrDeleteObjectiveConfirm: "Eliminare questo obiettivo e i suoi risultati chiave? Le azioni collegate restano nel piano.",
+    okrGoalLinkLabel: "Risultato chiave a cui contribuisce (OKR)",
+    okrGoalNoLink: "Nessun collegamento",
     workExperienceTitle: "Esperienza Lavorativa",
     educationTitle: "Istruzione e Formazione",
     certificationsTitle: "Certificazioni & Qualifiche",
