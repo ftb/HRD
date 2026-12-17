@@ -10,6 +10,7 @@ import { getEmployeeRef } from "@/lib/employee-fields";
 import { PLAN_REVIEW_REQUIRED_MESSAGE, planPermissions } from "@/lib/plan-permissions";
 import type { PlanPermissions } from "@/types";
 import { SessionData } from "@/lib/session";
+import { checkGoalKeyResult } from "@/lib/okr-access";
 
 /** Resolves the goal and the caller's permissions on its plan; returns a response when the plan is not visible. */
 async function authorizeGoal(
@@ -66,6 +67,7 @@ export async function PATCH(
       "resourceType",
       "resourceCreator",
       "resourceUrl",
+      "keyResultId",
     ];
 
     const updateData: Record<string, any> = {};
@@ -89,6 +91,12 @@ export async function PATCH(
     }
     if (updateData.status !== undefined && !["not_started", "in_progress", "completed"].includes(updateData.status)) {
       return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+    }
+
+    if (updateData.keyResultId !== undefined) {
+      const link = await checkGoalKeyResult(updateData.keyResultId, existing.planId);
+      if (!link.ok) return NextResponse.json({ error: link.error, code: "key_result_invalid" }, { status: 400 });
+      updateData.keyResultId = link.keyResultId;
     }
 
     // Category and resource are checked as a whole, against what the initiative already has.

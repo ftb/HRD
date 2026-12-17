@@ -54,6 +54,21 @@ Anche il cambio password (proprio: restano solo le sessioni in uso; altrui o res
 | `PATCH /api/goals/{id}` | chi può vedere il piano | `status` (`not_started`, `in_progress`, `completed`) per tutti; ogni altro campo (anche `frameworkCategory`, `resourceType`, `resourceCreator`, `resourceUrl`, controllati insieme come in `POST`; cambiando categoria la risorsa si azzera) solo A e HR. Ricalcola percentuale e spesa del piano. |
 | `DELETE /api/goals/{id}` | A, HR | Elimina l'obiettivo e ricalcola il piano. |
 
+### OKR del piano
+
+Ogni piano può avere obiettivi (OKR) con risultati chiave misurabili. Regole in `src/lib/okr.ts` e `src/lib/okr-access.ts`.
+
+| Metodo e percorso | Chi | Descrizione |
+|---|---|---|
+| `GET /api/plans/{id}/okrs` | chi può vedere il piano | Obiettivi con i risultati chiave (`startValue`, `targetValue`, `currentValue`, `unit`) e il progresso 0-100 di ciascuno, dell'obiettivo (media dei suoi risultati) e del piano (media degli obiettivi). `canEdit` e `canUpdateValues` dicono cosa può fare chi chiede. |
+| `POST /api/plans/{id}/okrs` | A, HR | Crea un obiettivo (`title`, `description`), con fino a 20 `keyResults`. |
+| `PATCH /api/okrs/{id}`, `DELETE /api/okrs/{id}` | A, HR | Modifica o elimina l'obiettivo (i risultati chiave seguono in cascata; le azioni collegate restano, senza collegamento). |
+| `POST /api/okrs/{id}/key-results` | A, HR | Aggiunge un risultato chiave (massimo 20 per obiettivo): `title` (max 200) e `targetValue` obbligatori, `unit` (max 32), `startValue` (predefinito 0), `currentValue` (predefinito l'inizio); inizio e traguardo devono differire. |
+| `PATCH /api/key-results/{id}` | struttura: A, HR; `currentValue`: chi può aggiornare l'avanzamento | Un corpo vuoto dà `400`. |
+| `DELETE /api/key-results/{id}` | A, HR | Elimina il risultato chiave. |
+
+La struttura (titoli, valori di partenza e traguardo, eliminazioni) segue la regola del piano: su un piano avviato solo in revisione (`409 plan_review_required`), e su un piano in revisione o completato manager e dipendente hanno solo la lettura. Il valore attuale lo aggiorna chi può aggiornare l'avanzamento. Le azioni si collegano a un risultato chiave con `keyResultId` in `POST /api/plans/{id}/goals` e `PATCH /api/goals/{id}` (`null` per scollegare; un risultato di un altro piano dà `400` `key_result_invalid`). Azioni di audit: `okr.create/update/delete`, `okr.key_result.create/update/delete`.
+
 ## Persone e competenze
 
 | Metodo e percorso | Chi | Descrizione |

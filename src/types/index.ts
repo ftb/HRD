@@ -142,6 +142,8 @@ export interface PlanGoal {
   resourceType?: "book" | "film" | "video" | "podcast" | null;
   resourceCreator?: string | null;
   resourceUrl?: string | null;
+  /** The key result (OKR) this goal contributes to; null when none. */
+  keyResultId?: number | null;
   createdAt?: string;
   updatedAt?: string;
 }

@@ -78,6 +78,10 @@ Le due firme fanno partire il piano: da `draft`, quando entrambe sono presenti, 
 
 Sugli obiettivi (`PATCH /api/goals/{id}`): `status` richiede `canUpdateProgress` e deve essere uno di `not_started`, `in_progress`, `completed` (altrimenti 400); ogni altro campo richiede `canEditPlan`.
 
+## OKR del piano
+
+Leggere gli OKR è consentito a chi può vedere il piano. Creare, modificare o eliminare obiettivi e risultati chiave, e collegare un'azione a un risultato, spetta ad amministratori e HR con la stessa regola del piano (su un piano avviato solo in revisione, `409 plan_review_required`; manager e dipendente hanno solo la lettura in revisione e a piano completato). Il valore attuale di un risultato lo aggiorna chi può aggiornare l'avanzamento del piano. Un risultato chiave si può collegare solo a un'azione dello stesso piano.
+
 ## Sezioni riservate a HR e administrator
 
 Analisi, matrice delle competenze (`/api/competencies`), catalogo corsi, dipartimenti, rubrica del personale e tabelle di amministrazione sono leggibili e modificabili solo da HR e administrator (`requirePrivileged` per le letture, `isAuthorizedAdminOrHr` per le scritture). Gli altri ricevono 403. L'interfaccia nasconde queste sezioni agli altri ruoli, ma la protezione è nel server.

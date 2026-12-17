@@ -87,3 +87,5 @@ Variabili:
 I test usano gli account del seed (`src/lib/seed-data.ts`): Alex (employee, risponde a Sarah), Sarah (manager), Priya (employee, risponde a Marcus), Marcus (manager), Elena (HR), admin. Se cambi il seed, aggiorna `tests/api/helpers.ts`.
 
 I file API girano uno dopo l'altro e ricaricano i dati demo all'inizio, quindi si possono rilanciare quante volte vuoi.
+
+`tests/unit/okr.test.ts` (calcolo del progresso, controllo dei campi), `tests/api/okr.test.ts` (permessi, validazione, progresso, collegamento delle azioni, piano avviato, in revisione e chiuso) e `tests/e2e/okr.spec.ts` provano gli OKR del piano.

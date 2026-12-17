@@ -1,5 +1,6 @@
 "use client";
 
+import PlanOkrPanel from "@/components/PlanOkrPanel";
 import React, { useState } from "react";
 import { DevelopmentPlan, PlanGoal, PlanReview, EmployeeCompetency } from "@/types";
 import {
@@ -11,6 +12,7 @@ import {
   UserCheck,
   Award,
   Layers,
+  Target,
   Plus,
   Trash2,
   FileText,
@@ -61,7 +63,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
   const [plan, setPlan] = useState<DevelopmentPlan | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"goals" | "competencies" | "reviews" | "vision">("goals");
+  const [activeTab, setActiveTab] = useState<"goals" | "competencies" | "reviews" | "vision" | "okr">("goals");
   const [goalFilter, setGoalFilter] = useState<"all" | "experiential_70" | "social_20" | "formal_10" | "self_learning">("all");
 
   // New goal modal state
@@ -78,7 +80,25 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
     successCriteria: "",
     estimatedHours: 15,
     cost: 0,
+    keyResultId: "",
   });
+
+  // OKR of the plan: version bumps when they change, the key results are the choices of the goal form and its chips
+  const [okrVersion, setOkrVersion] = useState<number>(0);
+  const [krOptions, setKrOptions] = useState<{ id: number; title: string; objective: string }[]>([]);
+  React.useEffect(() => {
+    if (!planId) return;
+    let current = true;
+    fetch(`/api/plans/${planId}/okrs`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (current && json) setKrOptions(json.objectives.flatMap((o: any) => o.keyResults.map((k: any) => ({ id: k.id, title: k.title, objective: o.title }))));
+      })
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [planId, okrVersion]);
 
   // New review modal state
   const [isAddingReview, setIsAddingReview] = useState<boolean>(false);
@@ -219,7 +239,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
       const res = await fetch(`/api/plans/${planId}/goals`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(goalForm),
+        body: JSON.stringify({ ...goalForm, keyResultId: goalForm.keyResultId ? Number(goalForm.keyResultId) : undefined }),
       });
       if (res.ok) {
         setIsAddingGoal(false);
@@ -235,6 +255,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
           successCriteria: "",
           estimatedHours: 15,
           cost: 0,
+          keyResultId: "",
         });
         await fetchPlanDetail();
         onPlanUpdated();
@@ -607,10 +628,29 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                 <Briefcase className="w-4 h-4" />
                 <span>{t.modalVisionTab}</span>
               </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab("okr")}
+                data-testid="tab-okr"
+                className={`py-3 flex items-center gap-2 border-b-2 transition ${
+                  activeTab === "okr"
+                    ? "border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold"
+                    : "border-transparent text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                <Target className="w-4 h-4" />
+                <span>
+                  {t.okrTab}
+                  {krOptions.length > 0 ? ` (${krOptions.length})` : ""}
+                </span>
+              </button>
             </div>
 
             {/* Modal Body / Tab Contents */}
             <div className="p-6 overflow-y-auto grow space-y-6">
+              {activeTab === "okr" && <PlanOkrPanel planId={planId} version={okrVersion} onChanged={() => setOkrVersion((v) => v + 1)} />}
+
               {/* TAB 1: 70-20-10 Goals */}
               {activeTab === "goals" && (
                 <div className="space-y-6">
@@ -804,6 +844,26 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                                 className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
                               />
                             </div>
+                          </div>
+                        )}
+
+                        {krOptions.length > 0 && (
+                          <div className="sm:col-span-2">
+                            <label htmlFor="goal-key-result" className="block font-medium text-slate-700 mb-1">{t.okrGoalLinkLabel}</label>
+                            <select
+                              id="goal-key-result"
+                              data-testid="goal-key-result"
+                              value={goalForm.keyResultId}
+                              onChange={(e) => setGoalForm({ ...goalForm, keyResultId: e.target.value })}
+                              className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                            >
+                              <option value="">{t.okrGoalNoLink}</option>
+                              {krOptions.map((k) => (
+                                <option key={k.id} value={k.id}>
+                                  {k.objective} › {k.title}
+                                </option>
+                              ))}
+                            </select>
                           </div>
                         )}
 
@@ -1007,6 +1067,12 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                                         </a>
                                       )}
                                     </div>
+                                  )}
+
+                                  {goal.keyResultId != null && krOptions.some((k) => k.id === goal.keyResultId) && (
+                                    <p data-testid="goal-okr-chip" className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
+                                      <Target className="w-3 h-3" /> OKR · {krOptions.find((k) => k.id === goal.keyResultId)?.title}
+                                    </p>
                                   )}
 
                                   {goal.description && (
