@@ -10,6 +10,7 @@ import {
 import React, { useState, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
 import { AuditLogView } from "@/components/AuditLogView";
+import { SsoStatusPanel } from "@/components/SsoStatusPanel";
 import {
   CareerBlueprint,
   TargetRole,
@@ -40,6 +41,7 @@ import {
   RefreshCw,
   Globe,
   ScrollText,
+  KeyRound,
 } from "lucide-react";
 
 interface AdministrationViewProps {
@@ -51,7 +53,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
   const { t, role, refreshSystemSettings } = useApp();
   const canManage = role === "administrator" || role === "hr";
 
-  const [activeSubTab, setActiveSubTab] = useState<"blueprints" | "targets" | "competencies" | "departments" | "courses" | "settings" | "audit">("blueprints");
+  const [activeSubTab, setActiveSubTab] = useState<"blueprints" | "targets" | "competencies" | "departments" | "courses" | "settings" | "sso" | "audit">("blueprints");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [notification, setNotification] = useState<{ message: string; type: "success" | "error" } | null>(null);
 
@@ -844,6 +846,21 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
           <button
             type="button"
+            data-testid="admin-subtab-sso"
+            onClick={() => {
+              setActiveSubTab("sso");
+              setSearchQuery("");
+            }}
+            className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 ${
+              activeSubTab === "sso" ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-xs font-bold" : "text-slate-600"
+            }`}
+          >
+            <KeyRound className="w-3.5 h-3.5" />
+            <span>{t.ssoSubTab}</span>
+          </button>
+
+          <button
+            type="button"
             data-testid="admin-subtab-audit"
             onClick={() => {
               setActiveSubTab("audit");
@@ -1199,6 +1216,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
       )}
 
       {/* --- SECTION 6: SYSTEM SETTINGS & DEFAULT LANGUAGE --- */}
+      {activeSubTab === "sso" && <SsoStatusPanel />}
       {activeSubTab === "audit" && <AuditLogView />}
 
       {activeSubTab === "settings" && (

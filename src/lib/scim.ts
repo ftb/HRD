@@ -11,6 +11,7 @@ import { appBaseUrl } from "@/lib/mail";
 import { hashPassword } from "@/lib/password";
 import { resolveManager } from "@/lib/employee-fields";
 import { recordAudit } from "@/lib/audit";
+import { touchScimContact } from "@/lib/scim-contact";
 import { revokeAllSessions } from "@/lib/sessions";
 
 /**
@@ -74,7 +75,10 @@ export async function scimAuthenticate(req: NextRequest): Promise<NextResponse |
   const ip = getClientIp(req.headers);
   if (ip && (await lockRemainingSecondsFor("scim-ip", ip)) > 0) return scimError(429, "Too many requests with a wrong token");
 
-  if (bearerMatches(req.headers.get("authorization"), tokens)) return null;
+  if (bearerMatches(req.headers.get("authorization"), tokens)) {
+    await touchScimContact(); // for the status page: when the provider last called (a write at most once a minute)
+    return null;
+  }
 
   if (ip) {
     const r = await registerEventFor("scim-ip", ip, SCIM_IP_POLICY);
