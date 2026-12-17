@@ -89,3 +89,5 @@ I test usano gli account del seed (`src/lib/seed-data.ts`): Alex (employee, risp
 I file API girano uno dopo l'altro e ricaricano i dati demo all'inizio, quindi si possono rilanciare quante volte vuoi.
 
 `tests/unit/okr.test.ts` (calcolo del progresso, controllo dei campi), `tests/api/okr.test.ts` (permessi, validazione, progresso, collegamento delle azioni, piano avviato, in revisione e chiuso) e `tests/e2e/okr.spec.ts` provano gli OKR del piano.
+
+`tests/unit/one-to-one.test.ts` (chi ha una parte, controlli dei campi), `tests/api/one-to-one.test.ts` (permessi, note private mai viste da altri, audit senza testo, validazione, eliminazione) e `tests/e2e/one-to-one.spec.ts` (pagina per manager, persona e HR) provano gli incontri 1:1.

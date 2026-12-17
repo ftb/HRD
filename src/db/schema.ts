@@ -460,3 +460,39 @@ export const successionCandidates = mysqlTable(
   },
   (t) => [uniqueIndex("succession_candidates_unique").on(t.roleId, t.employeeId)]
 );
+
+// 1:1 meetings between a person and their manager. Readable by the person, their manager, HR and administrators.
+export const oneToOneMeetings = mysqlTable(
+  "one_to_one_meetings",
+  {
+    id: int("id").primaryKey().autoincrement(),
+    employeeId: int("employee_id")
+      .notNull()
+      .references(() => employees.id, { onDelete: "cascade" }),
+    heldOn: varchar("held_on", { length: 10 }).notNull(), // day, YYYY-MM-DD
+    topic: varchar("topic", { length: 200 }).notNull(),
+    notes: text("notes"), // shared notes
+    nextSteps: text("next_steps"),
+    createdBy: int("created_by").references(() => employees.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => [index("one_to_one_employee_idx").on(t.employeeId, t.heldOn)]
+);
+
+// A participant's private note on a meeting: only its author ever reads it, not even HR or administrators.
+export const oneToOnePrivateNotes = mysqlTable(
+  "one_to_one_private_notes",
+  {
+    id: int("id").primaryKey().autoincrement(),
+    meetingId: int("meeting_id")
+      .notNull()
+      .references(() => oneToOneMeetings.id, { onDelete: "cascade" }),
+    authorId: int("author_id")
+      .notNull()
+      .references(() => employees.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("one_to_one_private_author_uq").on(t.meetingId, t.authorId)]
+);

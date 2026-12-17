@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BarChart3, BookOpen, Compass, Layers, LayoutGrid, Menu as MenuIcon, PlusCircle, Settings, Users, X } from "lucide-react";
+import { BarChart3, BookOpen, Compass, Layers, LayoutGrid, Menu as MenuIcon, MessagesSquare, PlusCircle, Settings, Users, X } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { SECTION_TABS, type SectionTab } from "@/lib/shell";
 import type { NavbarProps } from "./Navbar";
@@ -106,8 +106,10 @@ export default function SidebarLayout({
     icon: SECTION_ICONS[id],
     href: `/?tab=${id}`,
   }));
+  // Not a section of the home page: a page of its own, reached with a plain link.
+  const oneToOneItem: Item = { id: "one-to-one", label: t.oneToOneTitle, icon: MessagesSquare, href: "/one-to-one" };
   const currentLabel =
-    currentTab === "profile" ? t.profileTitle : [plansItem, ...sections].find((i) => i.id === currentTab)?.label ?? t.plansTab;
+    currentTab === "profile" ? t.profileTitle : [plansItem, ...sections, oneToOneItem].find((i) => i.id === currentTab)?.label ?? t.plansTab;
 
   // The side navigation exists twice (fixed one, drawer): the drawer's ids get the `m-` prefix so they stay unique.
   const testId = (id: string, size: "desktop" | "mobile") => {
@@ -117,6 +119,7 @@ export default function SidebarLayout({
 
   const go = (id: string, size: "desktop" | "mobile") => (e: MouseEvent) => {
     if (size === "mobile") closeDrawer(false);
+    if (id === "one-to-one") return;
     // On the home page the items change section in place; with a modifier key the browser opens a new tab as usual.
     if (onSelectTab && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
       e.preventDefault();
@@ -170,7 +173,7 @@ export default function SidebarLayout({
           <li>
             <div className="text-xs/6 font-semibold text-gray-400">{t.managementSection}</div>
             <ul role="list" className="-mx-2 mt-2 space-y-1">
-              {sections.map((item) => renderItem(item, size))}
+              {[...sections, oneToOneItem].map((item) => renderItem(item, size))}
             </ul>
           </li>
         </ul>
