@@ -14,6 +14,7 @@ import {
   parseEnabledLanguages,
 } from "@/lib/languages";
 import { CHECKIN_DAYS, DUE_SOON_DAYS } from "@/lib/notification-rules";
+import { DIGEST_HOUR } from "@/lib/digest-rules";
 import { FEATURE_POOLS_KEY, FEATURE_SUCCESSION_KEY } from "@/lib/talent-rules";
 
 
@@ -38,6 +39,11 @@ const DEFAULT_SETTINGS = [
     key: CHECKIN_DAYS.key,
     value: String(CHECKIN_DAYS.default),
     description: "Days without a check-in after which a running plan's people are notified (again after each further period)",
+  },
+  {
+    key: DIGEST_HOUR.key,
+    value: String(DIGEST_HOUR.default),
+    description: "Hour of the day (0-23) from which the daily and weekly summary emails are sent",
   },
   {
     key: FEATURE_POOLS_KEY,
@@ -81,7 +87,7 @@ export async function GET(req: NextRequest) {
     }
 
     // Same for the notification thresholds and the switches of the optional talent features (off).
-    const added: string[] = [DUE_SOON_DAYS.key, CHECKIN_DAYS.key, FEATURE_POOLS_KEY, FEATURE_SUCCESSION_KEY];
+    const added: string[] = [DUE_SOON_DAYS.key, CHECKIN_DAYS.key, DIGEST_HOUR.key, FEATURE_POOLS_KEY, FEATURE_SUCCESSION_KEY];
     const missing = DEFAULT_SETTINGS.filter((d) => added.includes(d.key) && !settings.some((s) => s.key === d.key));
     if (missing.length > 0) {
       await db.insert(systemSettings).values(missing);
@@ -159,9 +165,9 @@ export async function PATCH(req: NextRequest) {
     }
 
     // Notification thresholds are whole numbers within a range.
-    for (const spec of [DUE_SOON_DAYS, CHECKIN_DAYS]) {
+    for (const spec of [DUE_SOON_DAYS, CHECKIN_DAYS, DIGEST_HOUR]) {
       const v = sent.get(spec.key);
-      if (v !== undefined && !(Number.isInteger(Number(v)) && Number(v) >= spec.min && Number(v) <= spec.max)) {
+      if (v !== undefined && !(v.trim() !== "" && Number.isInteger(Number(v)) && Number(v) >= spec.min && Number(v) <= spec.max)) {
         return NextResponse.json(
           { error: `${spec.key} must be a whole number from ${spec.min} to ${spec.max}`, code: "notification_setting_invalid" },
           { status: 400 }

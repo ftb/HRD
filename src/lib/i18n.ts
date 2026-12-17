@@ -445,6 +445,17 @@ export interface TranslationDictionary {
   notifSettingsHint: string;
   notifDueSoonDays: string;
   notifCheckInDays: string;
+  notifPrefMode: string;
+  notifPrefModeImmediate: string;
+  notifPrefModeDaily: string;
+  notifPrefModeWeekly: string;
+  notifPrefModeHint: string;
+  notifDigestSubjectDaily: string;
+  notifDigestSubjectWeekly: string;
+  notifDigestIntro: string;
+  notifDigestMore: string;
+  notifDigestHour: string;
+  notifDigestHourHint: string;
   workExperienceTitle: string;
   educationTitle: string;
   certificationsTitle: string;
@@ -905,6 +916,17 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     notifSettingsHint: "When the plans trigger a reminder. The notifications for signatures and for a plan that starts are sent at once.",
     notifDueSoonDays: "Warning before the end date (days)",
     notifCheckInDays: "Check-in late after (days without a check-in)",
+    notifPrefMode: "How the emails arrive",
+    notifPrefModeImmediate: "One email for each notification, right away",
+    notifPrefModeDaily: "One summary a day",
+    notifPrefModeWeekly: "One summary a week (Monday)",
+    notifPrefModeHint: "Summaries list what is still unread; what you already read in the app is left out.",
+    notifDigestSubjectDaily: "Your daily summary: {n} notifications",
+    notifDigestSubjectWeekly: "Your weekly summary: {n} notifications",
+    notifDigestIntro: "What still needs your attention:",
+    notifDigestMore: "…and {n} more in the app",
+    notifDigestHour: "Summaries sent from (hour of the day)",
+    notifDigestHourHint: "Daily every day, weekly on Monday; time zone of the server (Europe/Rome by default).",
     workExperienceTitle: "Work Experience",
     educationTitle: "Education & Qualifications",
     certificationsTitle: "Certifications & Credentials",
@@ -1363,6 +1385,17 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     notifSettingsHint: "Cuándo generan un aviso los planes. Las notificaciones de firmas y de inicio del plan se envían al momento.",
     notifDueSoonDays: "Aviso antes de la fecha de fin (días)",
     notifCheckInDays: "Check-in atrasado tras (días sin check-in)",
+    notifPrefMode: "Cómo llegan los correos",
+    notifPrefModeImmediate: "Un correo por cada notificación, enseguida",
+    notifPrefModeDaily: "Un resumen al día",
+    notifPrefModeWeekly: "Un resumen a la semana (lunes)",
+    notifPrefModeHint: "Los resúmenes incluyen lo que aún no has leído; lo que ya leíste en la aplicación no aparece.",
+    notifDigestSubjectDaily: "Tu resumen diario: {n} notificaciones",
+    notifDigestSubjectWeekly: "Tu resumen semanal: {n} notificaciones",
+    notifDigestIntro: "Lo que aún requiere tu atención:",
+    notifDigestMore: "…y {n} más en la aplicación",
+    notifDigestHour: "Los resúmenes se envían desde (hora del día)",
+    notifDigestHourHint: "Diario cada día, semanal el lunes; zona horaria del servidor (Europe/Rome por defecto).",
     workExperienceTitle: "Experiencia Laboral",
     educationTitle: "Educación y Formación",
     certificationsTitle: "Certificaciones y Credenciales",
@@ -1821,6 +1854,17 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     notifSettingsHint: "Quand les plans déclenchent un rappel. Les notifications de signature et de démarrage d'un plan sont envoyées tout de suite.",
     notifDueSoonDays: "Préavis avant la date de fin (jours)",
     notifCheckInDays: "Point d'étape en retard après (jours sans point d'étape)",
+    notifPrefMode: "Comment arrivent les e-mails",
+    notifPrefModeImmediate: "Un e-mail par notification, tout de suite",
+    notifPrefModeDaily: "Un récapitulatif par jour",
+    notifPrefModeWeekly: "Un récapitulatif par semaine (lundi)",
+    notifPrefModeHint: "Les récapitulatifs listent ce qui n'est pas encore lu ; ce que vous avez déjà lu dans l'application n'y figure pas.",
+    notifDigestSubjectDaily: "Votre récapitulatif du jour : {n} notifications",
+    notifDigestSubjectWeekly: "Votre récapitulatif de la semaine : {n} notifications",
+    notifDigestIntro: "Ce qui demande encore votre attention :",
+    notifDigestMore: "…et {n} autres dans l'application",
+    notifDigestHour: "Récapitulatifs envoyés à partir de (heure)",
+    notifDigestHourHint: "Quotidien chaque jour, hebdomadaire le lundi ; fuseau horaire du serveur (Europe/Rome par défaut).",
     workExperienceTitle: "Expérience Professionnelle",
     educationTitle: "Formation & Diplômes",
     certificationsTitle: "Certifications & Habilitations",
@@ -2279,6 +2323,17 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     notifSettingsHint: "Wann Pläne eine Erinnerung auslösen. Benachrichtigungen zu Unterschriften und zum Start eines Plans werden sofort gesendet.",
     notifDueSoonDays: "Vorwarnung vor dem Enddatum (Tage)",
     notifCheckInDays: "Check-in überfällig nach (Tage ohne Check-in)",
+    notifPrefMode: "Wie die E-Mails ankommen",
+    notifPrefModeImmediate: "Eine E-Mail pro Benachrichtigung, sofort",
+    notifPrefModeDaily: "Eine Zusammenfassung pro Tag",
+    notifPrefModeWeekly: "Eine Zusammenfassung pro Woche (Montag)",
+    notifPrefModeHint: "Die Zusammenfassungen listen, was noch ungelesen ist; was Sie schon in der App gelesen haben, fehlt darin.",
+    notifDigestSubjectDaily: "Ihre Tageszusammenfassung: {n} Benachrichtigungen",
+    notifDigestSubjectWeekly: "Ihre Wochenzusammenfassung: {n} Benachrichtigungen",
+    notifDigestIntro: "Was noch Ihre Aufmerksamkeit braucht:",
+    notifDigestMore: "…und {n} weitere in der App",
+    notifDigestHour: "Zusammenfassungen werden ab (Uhrzeit) gesendet",
+    notifDigestHourHint: "Täglich jeden Tag, wöchentlich am Montag; Zeitzone des Servers (standardmäßig Europe/Rome).",
     workExperienceTitle: "Berufserfahrung",
     educationTitle: "Ausbildung & Studium",
     certificationsTitle: "Zertifikate & Abschlüsse",
@@ -2737,6 +2792,17 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     notifSettingsHint: "Quando i piani generano un promemoria. Le notifiche di firma e di avvio del piano partono subito.",
     notifDueSoonDays: "Preavviso prima della data di fine (giorni)",
     notifCheckInDays: "Check-in in ritardo dopo (giorni senza check-in)",
+    notifPrefMode: "Come arrivano le email",
+    notifPrefModeImmediate: "Una email per ogni notifica, subito",
+    notifPrefModeDaily: "Un riepilogo al giorno",
+    notifPrefModeWeekly: "Un riepilogo a settimana (lunedì)",
+    notifPrefModeHint: "I riepiloghi elencano ciò che non hai ancora letto; ciò che hai già letto nell'app non compare.",
+    notifDigestSubjectDaily: "Il tuo riepilogo giornaliero: {n} notifiche",
+    notifDigestSubjectWeekly: "Il tuo riepilogo settimanale: {n} notifiche",
+    notifDigestIntro: "Ciò che richiede ancora la tua attenzione:",
+    notifDigestMore: "…e altre {n} nell'app",
+    notifDigestHour: "Riepiloghi inviati dalle (ora del giorno)",
+    notifDigestHourHint: "Giornaliero ogni giorno, settimanale il lunedì; fuso orario del server (Europe/Rome per impostazione predefinita).",
     workExperienceTitle: "Esperienza Lavorativa",
     educationTitle: "Istruzione e Formazione",
     certificationsTitle: "Certificazioni & Qualifiche",

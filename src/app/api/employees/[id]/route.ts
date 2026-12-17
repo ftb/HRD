@@ -23,6 +23,7 @@ import { passwordAllowedFor } from "@/lib/auth-mode";
 import { recordAudit } from "@/lib/audit";
 import { revokeAllSessions } from "@/lib/sessions";
 import { clearThrottle } from "@/lib/login-throttle";
+import { isEmailMode } from "@/lib/digest-rules";
 
 export async function GET(
   req: NextRequest,
@@ -132,6 +133,7 @@ export async function PATCH(
       "title",
       "preferredLanguage",
       "notifyEmail",
+      "notifyEmailMode",
       "password",
       "avatarUrl",
       "status",
@@ -195,6 +197,11 @@ export async function PATCH(
           return NextResponse.json({ error: "notifyEmail must be true or false" }, { status: 400 });
         }
         updateData.notifyEmail = body.notifyEmail;
+      } else if (key === "notifyEmailMode") {
+        if (!isEmailMode(body.notifyEmailMode)) {
+          return NextResponse.json({ error: "notifyEmailMode must be immediate, daily or weekly" }, { status: 400 });
+        }
+        updateData.notifyEmailMode = body.notifyEmailMode;
       } else if (key === "preferredLanguage") {
         const { enabled } = await loadLanguageSettings();
         if (typeof body.preferredLanguage !== "string" || !enabled.includes(body.preferredLanguage as LanguageCode)) {
