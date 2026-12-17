@@ -38,6 +38,7 @@ export const employees = mysqlTable("employees", {
   role: varchar("role", { length: 255 }).default("employee").notNull(), // administrator, hr, manager, employee
   preferredLanguage: varchar("preferred_language", { length: 255 }).default("it").notNull(), // it, en, es, fr, de
   notifyEmail: boolean("notify_email").default(true).notNull(), // also send the notifications by email (they are always in the app)
+  notifyEmailMode: varchar("notify_email_mode", { length: 12 }).default("immediate").notNull(), // how the email copy arrives: immediate | daily | weekly (see src/lib/digest-rules.ts)
   departmentId: int("department_id").references(() => departments.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
   level: varchar("level", { length: 255 }).default("Mid-Level").notNull(), // Junior, Mid-Level, Senior, Lead, Manager, Director

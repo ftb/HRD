@@ -117,7 +117,7 @@ La **campanella** in alto a destra raccoglie gli avvisi sui piani; il numero ros
 - **il piano è scaduto**: la data di fine è passata e il piano non è completato;
 - **un check-in è in ritardo**: un piano in corso non ha un check-in da 30 giorni (conta dall'ultimo check-in o, se non c'è, dall'inizio). Se continua, l'avviso torna dopo altri 30 giorni.
 
-Gli avvisi di scadenza e di check-in vanno al dipendente e al suo manager; non arrivano per piani in bozza o completati né a persone disattivate. Gli avvisi di data sono controllati ogni tre ore, quelli di firma e di avvio subito. Per non ricevere le email togli la spunta **"Ricevi le notifiche anche via email"** in **"Il mio profilo"** → **"Lingua & Regione"**: nell'app gli avvisi restano.
+Gli avvisi di scadenza e di check-in vanno al dipendente e al suo manager; non arrivano per piani in bozza o completati né a persone disattivate. Gli avvisi di data sono controllati ogni tre ore, quelli di firma e di avvio subito. Per non ricevere le email togli la spunta **"Ricevi le notifiche anche via email"** in **"Il mio profilo"** → **"Lingua & Regione"**: nell'app gli avvisi restano. Con la spunta si sceglie **come** arrivano: **una email per ogni notifica, subito** (predefinito), **un riepilogo al giorno** o **un riepilogo a settimana (lunedì)**. Il riepilogo è una sola email con ciò che non hai ancora letto, e ciò che hai già letto nell'app non compare. L'amministratore imposta da che ora partono i riepiloghi (predefinita le 8, ora di Roma) in **Amministrazione** → **"Impostazioni Sistema"**.
 
 ## Talenti
 

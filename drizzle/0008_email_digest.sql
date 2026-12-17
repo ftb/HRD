@@ -1,0 +1,1 @@
+ALTER TABLE `employees` ADD `notify_email_mode` varchar(12) DEFAULT 'immediate' NOT NULL;

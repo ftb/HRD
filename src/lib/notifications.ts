@@ -32,7 +32,7 @@ export interface NewNotification {
   params: NotificationParams;
 }
 
-type Person = { id: number; name: string; email: string; preferredLanguage: string; notifyEmail: boolean };
+type Person = { id: number; name: string; email: string; preferredLanguage: string; notifyEmail: boolean; notifyEmailMode: string };
 
 function mailFor(person: Person, n: NewNotification) {
   const language = isLanguageCode(person.preferredLanguage) ? person.preferredLanguage : "en";
@@ -49,8 +49,10 @@ function mailFor(person: Person, n: NewNotification) {
 
 /** Sends the email copy of a notification that was just created, and records what happened. Never throws. */
 async function deliver(person: Person, id: number, n: NewNotification): Promise<void> {
-  let status: "sent" | "failed" | "skipped" = "skipped";
-  if (person.notifyEmail) {
+  let status: "sent" | "failed" | "skipped" | "queued" = "skipped";
+  if (person.notifyEmail && person.notifyEmailMode !== "immediate") {
+    status = "queued"; // waits for the next summary (sendDigest)
+  } else if (person.notifyEmail) {
     try {
       await sendMail(mailFor(person, n));
       status = "sent";
@@ -75,6 +77,7 @@ async function loadPeople(ids: number[]): Promise<Map<number, Person>> {
       email: employees.email,
       preferredLanguage: employees.preferredLanguage,
       notifyEmail: employees.notifyEmail,
+      notifyEmailMode: employees.notifyEmailMode,
     })
     .from(employees)
     .where(and(inArray(employees.id, [...new Set(ids)]), isNull(employees.deactivatedAt)));

@@ -106,6 +106,7 @@ Per ciascuno: `GET` elenco, `POST` crea, `PATCH /{id}` modifica, `DELETE /{id}` 
 
 | Metodo e percorso | Chi | Descrizione |
 |---|---|---|
+| `POST /api/admin/notifications/digest` | A, HR | Corpo `{"kind":"daily"}` o `{"kind":"weekly"}`: manda subito il riepilogo delle notifiche a chi l'ha scelto e ha qualcosa di non letto (400 per un `kind` diverso). Risponde `{ people, notifications, failed, skipped }`; ciò che è stato mandato non si rimanda. `PATCH /api/employees/{id}` accetta `notifyEmailMode` (`immediate`, `daily`, `weekly`; altrimenti 400); l'ora dei riepiloghi è l'impostazione `digest_hour` (intero 0-23). |
 | `GET /api/admin/sso-status` | A, HR | Sola lettura: modalità di accesso e impostazioni dell'accesso con Microsoft, stato di SCIM (`off`, `waiting`, `ok`, `stale`; ultima chiamata, ultima modifica, conteggi a 7 e 30 giorni, token accettati), persone (attive, disattivate, collegate, non collegate), ultimi 15 eventi e `warnings`. Nessun segreto né token nella risposta. |
 | `GET /api/admin/audit` | A, HR | Voci dalla più recente. Parametri: `limit` (1-200, predefinito 50), `before` (id di una voce, per le pagine successive), `action`, `entity`. Risponde con `entries`, `nextBefore` (`null` se non ce ne sono altre) e `retentionMonths` (mesi che le voci restano in tabella; `0` = mai archiviate). Le voci già archiviate su file non compaiono. |
 

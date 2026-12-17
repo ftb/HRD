@@ -72,6 +72,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
   const [adminDefaultPeriod, setAdminDefaultPeriod] = useState<string>("Annual 2026");
   const [adminDueSoonDays, setAdminDueSoonDays] = useState<string>("14");
   const [adminCheckInDays, setAdminCheckInDays] = useState<string>("30");
+  const [adminDigestHour, setAdminDigestHour] = useState<string>("8");
   const [adminTalentPools, setAdminTalentPools] = useState<boolean>(false);
   const [adminSuccession, setAdminSuccession] = useState<boolean>(false);
   const [isSavingSettings, setIsSavingSettings] = useState<boolean>(false);
@@ -204,6 +205,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
           if (stData.settingsMap.default_plan_period) setAdminDefaultPeriod(stData.settingsMap.default_plan_period);
           if (stData.settingsMap.notify_due_soon_days) setAdminDueSoonDays(stData.settingsMap.notify_due_soon_days);
           if (stData.settingsMap.notify_checkin_days) setAdminCheckInDays(stData.settingsMap.notify_checkin_days);
+          if (stData.settingsMap.digest_hour) setAdminDigestHour(stData.settingsMap.digest_hour);
           setAdminTalentPools(stData.settingsMap.feature_talent_pools === "true");
           setAdminSuccession(stData.settingsMap.feature_succession === "true");
         }
@@ -227,6 +229,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
         { key: "default_plan_period", value: adminDefaultPeriod },
         { key: "notify_due_soon_days", value: adminDueSoonDays },
         { key: "notify_checkin_days", value: adminCheckInDays },
+        { key: "digest_hour", value: adminDigestHour },
         { key: "feature_talent_pools", value: String(adminTalentPools) },
         { key: "feature_succession", value: String(adminSuccession) },
       ];
@@ -1372,6 +1375,24 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                     onChange={(e) => setAdminCheckInDays(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-medium"
                   />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1.5" htmlFor="admin-digest-hour">
+                    {t.notifDigestHour}
+                  </label>
+                  <input
+                    id="admin-digest-hour"
+                    data-testid="admin-digest-hour"
+                    type="number"
+                    min={0}
+                    max={23}
+                    step={1}
+                    required
+                    value={adminDigestHour}
+                    onChange={(e) => setAdminDigestHour(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-medium"
+                  />
+                  <p className="text-slate-500 mt-1">{t.notifDigestHourHint}</p>
                 </div>
               </div>
             </div>
