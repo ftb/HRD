@@ -146,6 +146,16 @@ Sono due funzioni facoltative, **spente all'inizio**: HR e amministratori le acc
 - **Bacini di talento**: gruppi con un nome (per esempio "Giovani ad alto potenziale") a cui si aggiungono e tolgono persone; per ognuna si vedono la casella della 9-box e il rischio.
 - **Successione**: si definiscono i **ruoli chiave** con reparto e titolare, e per ognuno i **successori** con la preparazione (**Pronto ora**, **Tra 1-2 anni**, **Tra 3+ anni**). Il ruolo è **Coperto** se qualcuno è pronto ora, **Nessuno pronto** se i successori sono più lontani, **Senza successore** se non ce ne sono; un avviso segnala i ruoli il cui titolare ha un rischio di uscita alto.
 
+## Incontri 1:1
+
+La voce **"Incontri 1:1"** del menu raccoglie le note degli incontri uno-a-uno tra una persona e il suo manager. Ogni incontro ha una **data**, un **argomento**, le **note condivise**, i **prossimi passi** e una **nota privata**.
+
+- **Chi legge le note condivise:** la persona, il suo manager, HR e amministratori.
+- **Chi scrive:** solo la persona e il suo manager (**"Aggiungi incontro"**, matita per modificare). HR e amministratori leggono e possono eliminare un incontro, non scriverlo.
+- **Nota privata:** ciascuno dei due ha la propria e solo chi l'ha scritta la legge: non l'altra persona, non HR, non gli amministratori.
+- **Eliminare:** chi ha creato l'incontro, HR e amministratori; l'incontro sparisce con tutte le note.
+- Un manager sceglie uno dei suoi collaboratori diretti; HR e amministratori cercano una persona per nome; chi non è manager vede i propri incontri.
+
 ## Il mio profilo
 
 Dal menu del nome scegli **"Il Mio Profilo"**. Il logo riporta all'elenco dei piani; **"Torna alla Dashboard"** fa lo stesso.

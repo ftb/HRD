@@ -69,6 +69,20 @@ Ogni piano può avere obiettivi (OKR) con risultati chiave misurabili. Regole in
 
 La struttura (titoli, valori di partenza e traguardo, eliminazioni) segue la regola del piano: su un piano avviato solo in revisione (`409 plan_review_required`), e su un piano in revisione o completato manager e dipendente hanno solo la lettura. Il valore attuale lo aggiorna chi può aggiornare l'avanzamento. Le azioni si collegano a un risultato chiave con `keyResultId` in `POST /api/plans/{id}/goals` e `PATCH /api/goals/{id}` (`null` per scollegare; un risultato di un altro piano dà `400` `key_result_invalid`). Azioni di audit: `okr.create/update/delete`, `okr.key_result.create/update/delete`.
 
+### Incontri 1:1
+
+Note degli incontri uno-a-uno tra una persona e il suo manager. Regole in `src/lib/one-to-one.ts` e `src/lib/one-to-one-access.ts`.
+
+| Metodo e percorso | Chi | Descrizione |
+|---|---|---|
+| `GET /api/one-to-one?employeeId=` | la persona, il suo manager, HR, A | Incontri della persona (predefinita: chi chiede), dal più recente. Ogni incontro ha `notes` condivise, `nextSteps`, `privateNote` (**solo la nota di chi chiede**, `null` per HR e amministratori) e `canDelete`; la risposta ha `canWrite` e `role`. Altri: 403. |
+| `POST /api/one-to-one` | la persona, il suo manager | Aggiunge un incontro: `heldOn` (giorno `AAAA-MM-GG`), `topic` (max 200), `notes`, `nextSteps`, `privateNote` (max 10.000 caratteri ciascuno); `employeeId` predefinito: chi chiede. HR e amministratori: 403 (solo lettura). |
+| `PATCH /api/one-to-one/{id}` | la persona, il suo manager | Cambia i campi inviati; `privateNote` è la nota **di chi chiede** (`""` la toglie). Corpo vuoto: 400. |
+| `DELETE /api/one-to-one/{id}` | chi l'ha creato, HR, A | Elimina l'incontro e tutte le note. |
+| `GET /api/one-to-one/people?q=` | autenticato | Persone di cui aprire gli incontri: per un manager i suoi collaboratori diretti, per HR e A chiunque (ricerca per nome, 50 al massimo), per gli altri nessuno. |
+
+Manager è solo chi ha il ruolo `manager` ed è il `manager_id` della persona. Il registro delle attività (`one_to_one.create/update/delete`) non contiene mai il testo delle note.
+
 ## Persone e competenze
 
 | Metodo e percorso | Chi | Descrizione |
