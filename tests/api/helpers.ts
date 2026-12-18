@@ -191,3 +191,12 @@ export function tokenFromMail(mail: SentMail): string {
   if (!m) throw new Error("No reset link in the email:\n" + mail.text);
   return decodeURIComponent(m[1]);
 }
+
+/** Switches the optional modules (1:1 meetings, recognitions) on or off; a reseed leaves them off. */
+export async function setModules(admin: Client, on: { oneToOne?: boolean; recognitions?: boolean }): Promise<void> {
+  const updates: { key: string; value: string }[] = [];
+  if (on.oneToOne !== undefined) updates.push({ key: "feature_one_to_one", value: String(on.oneToOne) });
+  if (on.recognitions !== undefined) updates.push({ key: "feature_recognitions", value: String(on.recognitions) });
+  const res = await admin.patch("/api/admin/settings", { updates });
+  if (res.status >= 300) throw new Error(`Could not set the modules: ${res.status}`);
+}

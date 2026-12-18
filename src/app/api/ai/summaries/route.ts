@@ -8,6 +8,7 @@ import { AiError, generateText } from "@/lib/ai-client";
 import { aiConfigFromEnv } from "@/lib/ai-config";
 import { loadMeeting, loadPath, loadPlan } from "@/lib/ai-data";
 import { isAiEnabled } from "@/lib/ai-enabled";
+import { moduleOff, readModules } from "@/lib/modules-db";
 import { buildPrompt, inputHash, isSummaryKind } from "@/lib/ai-prompts";
 import { isLanguageCode } from "@/lib/languages";
 import { logger } from "@/lib/logger";
@@ -32,7 +33,9 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => ({}));
     if (!isSummaryKind(body.kind)) return NextResponse.json({ error: "kind must be plan, meeting or path", code: "kind_invalid" }, { status: 400 });
     const subjectId = typeof body.subjectId === "number" ? body.subjectId : NaN;
-    const loaded = body.kind === "plan" ? await loadPlan(session, subjectId) : body.kind === "meeting" ? await loadMeeting(session, subjectId) : await loadPath(session, subjectId);
+    const modules = await readModules();
+    if (body.kind === "meeting" && !modules.oneToOne) return moduleOff();
+    const loaded = body.kind === "plan" ? await loadPlan(session, subjectId) : body.kind === "meeting" ? await loadMeeting(session, subjectId) : await loadPath(session, subjectId, modules);
     if ("response" in loaded) return loaded.response;
 
     const [caller] = await db.select({ language: employees.preferredLanguage }).from(employees).where(eq(employees.id, session.uid));
