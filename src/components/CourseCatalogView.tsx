@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import ExcelCatalogActions from "@/components/ExcelCatalogActions";
+import ViewModeToggle, { useViewMode } from "@/components/ViewModeToggle";
 import { TrainingCourse, DevelopmentPlan } from "@/types";
 import {
   BookOpen,
@@ -30,6 +31,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [viewMode, setViewMode] = useViewMode("courses");
 
   // Add to plan modal
   const [isAssigning, setIsAssigning] = useState<boolean>(false);
@@ -229,15 +231,18 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
           ))}
         </div>
 
-        <div className="relative w-full sm:w-64 text-xs">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-          <input
-            type="text"
-            placeholder="Search programs or skills..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
-          />
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <div className="relative w-full sm:w-64 text-xs">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+            <input
+              type="text"
+              placeholder="Search programs or skills..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+            />
+          </div>
+          <ViewModeToggle mode={viewMode} onChange={setViewMode} testId="courses-view" />
         </div>
       </div>
 
@@ -251,6 +256,57 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
         <div className="p-12 text-center text-slate-500 bg-white dark:bg-gray-800 rounded-2xl border border-slate-200">
           <BookOpen className="w-8 h-8 mx-auto text-slate-400 mb-2" />
           <p className="font-semibold text-sm">No courses match the current filter.</p>
+        </div>
+      ) : viewMode === "table" ? (
+        <div data-testid="courses-table" className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:bg-gray-800">
+          <table className="min-w-full text-left text-xs">
+            <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th scope="col" className="px-4 py-3">{t.tblCourse}</th>
+                <th scope="col" className="px-4 py-3">{t.tblCategory}</th>
+                <th scope="col" className="px-4 py-3">{t.tblLevel}</th>
+                <th scope="col" className="px-4 py-3">{t.tblProvider}</th>
+                <th scope="col" className="px-4 py-3 text-right">{t.tblDuration}</th>
+                <th scope="col" className="px-4 py-3 text-right">{t.tblCost}</th>
+                <th scope="col" className="px-4 py-3">{t.tblSkills}</th>
+                <th scope="col" className="px-4 py-3 text-right">{t.actionsLabel}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {filtered.map((course) => (
+                <tr key={course.id} data-testid={`course-row-${course.id}`} className="align-top hover:bg-slate-50 dark:hover:bg-white/5">
+                  <td className="min-w-56 px-4 py-3">
+                    <div className="font-bold text-slate-900">{course.title}</div>
+                    {course.description && <div className="mt-0.5 line-clamp-2 max-w-md text-slate-500">{course.description}</div>}
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className="rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">{course.category}</span>
+                  </td>
+                  <td className="px-4 py-3 text-slate-700">{course.level}</td>
+                  <td className="px-4 py-3 font-semibold text-indigo-700 dark:text-indigo-300">{course.provider}</td>
+                  <td className="px-4 py-3 text-right tabular-nums text-slate-700">{course.durationHours}</td>
+                  <td className="px-4 py-3 text-right font-bold tabular-nums text-slate-900">${course.cost}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex max-w-56 flex-wrap gap-1">
+                      {(course.skillsCovered || "").split(",").map((s) => s.trim()).filter(Boolean).map((s, idx) => (
+                        <span key={idx} className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-700">{s}</span>
+                      ))}
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <button
+                      type="button"
+                      data-testid="course-assign"
+                      onClick={() => handleOpenAssign(course)}
+                      className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 font-bold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-400/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
+                    >
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add to Employee Plan
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

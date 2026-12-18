@@ -608,6 +608,26 @@ export interface TranslationDictionary {
   aiAdminProvider: string;
   aiAdminNotConfigured: string;
   aiAdminConfigHint: string;
+  viewModeLabel: string;
+  viewModeGrid: string;
+  viewModeTable: string;
+  tblName: string;
+  tblDepartment: string;
+  tblLevel: string;
+  tblManager: string;
+  tblRoadmap: string;
+  tblProgress: string;
+  tblCategory: string;
+  tblCompetency: string;
+  tblAvgCurrent: string;
+  tblAvgTarget: string;
+  tblGap: string;
+  tblEvaluated: string;
+  tblCourse: string;
+  tblProvider: string;
+  tblDuration: string;
+  tblCost: string;
+  tblSkills: string;
   workExperienceTitle: string;
   educationTitle: string;
   certificationsTitle: string;
@@ -1231,6 +1251,26 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     aiAdminProvider: "Provider",
     aiAdminNotConfigured: "Not configured on the server.",
     aiAdminConfigHint: "The provider is set in the server environment (ANTHROPIC_API_KEY, or AI_OPENAI_URL, AI_OPENAI_API_KEY and AI_OPENAI_MODEL). Keys are never shown or saved in the database.",
+    viewModeLabel: "View",
+    viewModeGrid: "Cards",
+    viewModeTable: "Table",
+    tblName: "Name",
+    tblDepartment: "Department",
+    tblLevel: "Level",
+    tblManager: "Manager",
+    tblRoadmap: "Active plan",
+    tblProgress: "Progress",
+    tblCategory: "Category",
+    tblCompetency: "Competency",
+    tblAvgCurrent: "Current avg",
+    tblAvgTarget: "Target avg",
+    tblGap: "Gap",
+    tblEvaluated: "Evaluated",
+    tblCourse: "Course",
+    tblProvider: "Provider",
+    tblDuration: "Hours",
+    tblCost: "Cost",
+    tblSkills: "Skills",
     workExperienceTitle: "Work Experience",
     educationTitle: "Education & Qualifications",
     certificationsTitle: "Certifications & Credentials",
@@ -1852,6 +1892,26 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     aiAdminProvider: "Proveedor",
     aiAdminNotConfigured: "No configurado en el servidor.",
     aiAdminConfigHint: "El proveedor se configura en el entorno del servidor (ANTHROPIC_API_KEY, o AI_OPENAI_URL, AI_OPENAI_API_KEY y AI_OPENAI_MODEL). Las claves nunca se muestran ni se guardan en la base de datos.",
+    viewModeLabel: "Vista",
+    viewModeGrid: "Tarjetas",
+    viewModeTable: "Tabla",
+    tblName: "Nombre",
+    tblDepartment: "Departamento",
+    tblLevel: "Nivel",
+    tblManager: "Manager",
+    tblRoadmap: "Plan activo",
+    tblProgress: "Progreso",
+    tblCategory: "Categoría",
+    tblCompetency: "Competencia",
+    tblAvgCurrent: "Media actual",
+    tblAvgTarget: "Media objetivo",
+    tblGap: "Brecha",
+    tblEvaluated: "Evaluados",
+    tblCourse: "Curso",
+    tblProvider: "Proveedor",
+    tblDuration: "Horas",
+    tblCost: "Coste",
+    tblSkills: "Habilidades",
     workExperienceTitle: "Experiencia Laboral",
     educationTitle: "Educación y Formación",
     certificationsTitle: "Certificaciones y Credenciales",
@@ -2473,6 +2533,26 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     aiAdminProvider: "Fournisseur",
     aiAdminNotConfigured: "Non configuré sur le serveur.",
     aiAdminConfigHint: "Le fournisseur se configure dans l'environnement du serveur (ANTHROPIC_API_KEY, ou AI_OPENAI_URL, AI_OPENAI_API_KEY et AI_OPENAI_MODEL). Les clés ne sont jamais affichées ni enregistrées en base.",
+    viewModeLabel: "Affichage",
+    viewModeGrid: "Cartes",
+    viewModeTable: "Tableau",
+    tblName: "Nom",
+    tblDepartment: "Département",
+    tblLevel: "Niveau",
+    tblManager: "Manager",
+    tblRoadmap: "Plan actif",
+    tblProgress: "Avancement",
+    tblCategory: "Catégorie",
+    tblCompetency: "Compétence",
+    tblAvgCurrent: "Moyenne actuelle",
+    tblAvgTarget: "Moyenne cible",
+    tblGap: "Écart",
+    tblEvaluated: "Évalués",
+    tblCourse: "Formation",
+    tblProvider: "Fournisseur",
+    tblDuration: "Heures",
+    tblCost: "Coût",
+    tblSkills: "Compétences visées",
     workExperienceTitle: "Expérience Professionnelle",
     educationTitle: "Formation & Diplômes",
     certificationsTitle: "Certifications & Habilitations",
@@ -3094,6 +3174,26 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     aiAdminProvider: "Anbieter",
     aiAdminNotConfigured: "Auf dem Server nicht konfiguriert.",
     aiAdminConfigHint: "Der Anbieter wird in der Serverumgebung festgelegt (ANTHROPIC_API_KEY oder AI_OPENAI_URL, AI_OPENAI_API_KEY und AI_OPENAI_MODEL). Schlüssel werden nie angezeigt oder in der Datenbank gespeichert.",
+    viewModeLabel: "Ansicht",
+    viewModeGrid: "Karten",
+    viewModeTable: "Tabelle",
+    tblName: "Name",
+    tblDepartment: "Abteilung",
+    tblLevel: "Stufe",
+    tblManager: "Führungskraft",
+    tblRoadmap: "Aktiver Plan",
+    tblProgress: "Fortschritt",
+    tblCategory: "Kategorie",
+    tblCompetency: "Kompetenz",
+    tblAvgCurrent: "Ø aktuell",
+    tblAvgTarget: "Ø Ziel",
+    tblGap: "Lücke",
+    tblEvaluated: "Bewertet",
+    tblCourse: "Kurs",
+    tblProvider: "Anbieter",
+    tblDuration: "Stunden",
+    tblCost: "Kosten",
+    tblSkills: "Fähigkeiten",
     workExperienceTitle: "Berufserfahrung",
     educationTitle: "Ausbildung & Studium",
     certificationsTitle: "Zertifikate & Abschlüsse",
@@ -3715,6 +3815,26 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     aiAdminProvider: "Fornitore",
     aiAdminNotConfigured: "Non configurato sul server.",
     aiAdminConfigHint: "Il fornitore si imposta nell'ambiente del server (ANTHROPIC_API_KEY, oppure AI_OPENAI_URL, AI_OPENAI_API_KEY e AI_OPENAI_MODEL). Le chiavi non vengono mai mostrate né salvate nel database.",
+    viewModeLabel: "Visualizzazione",
+    viewModeGrid: "Schede",
+    viewModeTable: "Tabella",
+    tblName: "Nome",
+    tblDepartment: "Reparto",
+    tblLevel: "Livello",
+    tblManager: "Manager",
+    tblRoadmap: "Piano attivo",
+    tblProgress: "Avanzamento",
+    tblCategory: "Categoria",
+    tblCompetency: "Competenza",
+    tblAvgCurrent: "Media attuale",
+    tblAvgTarget: "Media obiettivo",
+    tblGap: "Divario",
+    tblEvaluated: "Valutati",
+    tblCourse: "Corso",
+    tblProvider: "Fornitore",
+    tblDuration: "Ore",
+    tblCost: "Costo",
+    tblSkills: "Competenze",
     workExperienceTitle: "Esperienza Lavorativa",
     educationTitle: "Istruzione e Formazione",
     certificationsTitle: "Certificazioni & Qualifiche",
