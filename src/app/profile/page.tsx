@@ -821,6 +821,7 @@ export default function UserProfilePage() {
 
               <button
                 type="button"
+                data-testid="profile-tab-preferences"
                 onClick={() => setActiveTab("language")}
                 className={`py-2 px-3.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   activeTab === "language"
