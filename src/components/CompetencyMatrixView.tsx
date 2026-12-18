@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import ExcelCatalogActions from "@/components/ExcelCatalogActions";
+import ViewModeToggle, { useViewMode } from "@/components/ViewModeToggle";
 import { Competency, Employee } from "@/types";
 import {
   Layers,
@@ -30,6 +31,7 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [viewMode, setViewMode] = useViewMode("competencies");
 
   // Assessment modal
   const [isAssessing, setIsAssessing] = useState<boolean>(false);
@@ -165,15 +167,18 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
           ))}
         </div>
 
-        <div className="relative w-full sm:w-64 text-xs">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-          <input
-            type="text"
-            placeholder="Search competencies..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
-          />
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <div className="relative w-full sm:w-64 text-xs">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+            <input
+              type="text"
+              placeholder="Search competencies..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+            />
+          </div>
+          <ViewModeToggle mode={viewMode} onChange={setViewMode} testId="competencies-view" />
         </div>
       </div>
 
@@ -187,6 +192,63 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
         <div className="p-12 text-center text-slate-500 bg-white dark:bg-gray-800 rounded-2xl border border-slate-200">
           <Layers className="w-8 h-8 mx-auto text-slate-400 mb-2" />
           <p className="font-semibold text-sm">No competencies match your filter.</p>
+        </div>
+      ) : viewMode === "table" ? (
+        <div data-testid="competencies-table" className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:bg-gray-800">
+          <table className="min-w-full text-left text-xs">
+            <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th scope="col" className="px-4 py-3">{t.tblCompetency}</th>
+                <th scope="col" className="px-4 py-3">{t.tblCategory}</th>
+                <th scope="col" className="px-4 py-3 text-right">{t.tblAvgCurrent}</th>
+                <th scope="col" className="px-4 py-3 text-right">{t.tblAvgTarget}</th>
+                <th scope="col" className="px-4 py-3 text-right">{t.tblGap}</th>
+                <th scope="col" className="px-4 py-3 text-right">{t.tblEvaluated}</th>
+                <th scope="col" className="px-4 py-3 text-right">{t.actionsLabel}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {filtered.map((comp) => {
+                const gap = comp.gapScore || 0;
+                return (
+                  <tr key={comp.id} data-testid={`competency-row-${comp.id}`} className="align-top hover:bg-slate-50 dark:hover:bg-white/5">
+                    <td className="min-w-56 px-4 py-3">
+                      <div className="font-bold text-slate-900">{comp.name}</div>
+                      {comp.description && <div className="mt-0.5 line-clamp-2 max-w-md text-slate-500">{comp.description}</div>}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className="rounded bg-indigo-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">{comp.category}</span>
+                    </td>
+                    <td className="px-4 py-3 text-right tabular-nums text-slate-900">{comp.avgCurrentScore || 0}/5</td>
+                    <td className="px-4 py-3 text-right tabular-nums text-indigo-700 dark:text-indigo-300">{comp.avgTargetScore || 0}/5</td>
+                    <td className="px-4 py-3 text-right">
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 font-bold ${
+                          gap > 1
+                            ? "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-400/30 dark:bg-rose-500/10 dark:text-rose-300"
+                            : gap > 0
+                            ? "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-300"
+                            : "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+                        }`}
+                      >
+                        {gap > 0 ? `-${gap}` : "0"}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-right tabular-nums text-slate-700">{comp.assessedEmployeesCount || 0}</td>
+                    <td className="px-4 py-3 text-right">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenAssess(comp)}
+                        className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-400/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
+                      >
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Assess Employee
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

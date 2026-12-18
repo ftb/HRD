@@ -72,6 +72,10 @@ Nel cookie `hrd_theme` (`system`, `light` o `dark`; un anno; `SameSite=Lax`; `Se
 
 Tutti i ruoli, con la stessa scelta (Sistema, Chiaro, Scuro) nel menu del profilo: barra o navigazione laterale, piani, analitica, matrice delle competenze, catalogo corsi, rubrica, amministrazione, registro attività, profilo, finestre di creazione e modifica, accesso e recupero password. Il ruolo non cambia il tema: `ThemeScope` usa sempre la scelta salvata nel cookie. Fanno eccezione le anteprime del CV, che restano un foglio bianco (`data-theme="light"`).
 
+## Elenchi a schede o a tabella
+
+`src/components/ViewModeToggle.tsx` offre il selettore (icone `LayoutGrid` e `List`, `aria-pressed`) e l'hook `useViewMode(chiave)`, che ricorda la scelta in `localStorage` (`talentforge_view_<chiave>`; se la memoria non c'è o rifiuta, la scelta vale solo per la visita). Lo usano la matrice delle competenze (`competencies`), il catalogo corsi (`courses`) e la rubrica (`directory`): ognuno mostra, secondo la scelta, la griglia di schede di prima o una tabella con le stesse azioni (stessi `data-testid` dei pulsanti: `cv-<id>`, `reset-password-<id>`, `sessions-<id>`, `course-assign`). Identificatori: `<elenco>-view-grid` e `<elenco>-view-table` per i pulsanti, `<elenco>-table` per la tabella, `*-row-<id>` per le righe. Le intestazioni (`tbl*`) sono tradotte nelle cinque lingue.
+
 ## Aggiungere o modificare schermate
 
 - Nuovi colori neutri: usare `slate-*`; si adattano da soli.
