@@ -86,6 +86,10 @@ Leggere gli OKR è consentito a chi può vedere il piano. Creare, modificare o e
 
 Le note condivise le leggono la persona, il suo manager (ruolo `manager` e `manager_id` della persona), HR e amministratori; le scrivono solo la persona e il suo manager. Le note private stanno in una tabella a parte e l'API restituisce soltanto quella di chi chiede, per tutti i ruoli, amministratori compresi. Il registro delle attività non salva il testo delle note. Eliminare spetta a chi ha creato l'incontro, a HR e agli amministratori.
 
+## Riconoscimenti
+
+Chi dà un riconoscimento sceglie, ogni volta e senza valore predefinito, se è pubblico (bacheca: lo vedono tutti) o riservato: lo vedono il destinatario, chi l'ha dato, il manager del destinatario (ruolo `manager` e `manager_id`), HR e amministratori. Le query filtrano per visibilità già nel database, e un riconoscimento riservato che non si può vedere risponde 404 anche all'eliminazione. Eliminare spetta a chi l'ha dato, a HR e agli amministratori. Un limite di 20 al giorno per persona frena i messaggi in massa; il registro delle attività non salva il testo.
+
 ## Sezioni riservate a HR e administrator
 
 Analisi, matrice delle competenze (`/api/competencies`), catalogo corsi, dipartimenti, rubrica del personale e tabelle di amministrazione sono leggibili e modificabili solo da HR e administrator (`requirePrivileged` per le letture, `isAuthorizedAdminOrHr` per le scritture). Gli altri ricevono 403. L'interfaccia nasconde queste sezioni agli altri ruoli, ma la protezione è nel server.

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { RoleType } from "@/types";
-import { Compass, LayoutGrid, Menu as MenuIcon, MessagesSquare, X, UserCircle } from "lucide-react";
+import { Award, Compass, LayoutGrid, Menu as MenuIcon, MessagesSquare, X, UserCircle } from "lucide-react";
 import BrandMark from "./shell/BrandMark";
 import UserMenu from "./shell/UserMenu";
 import NotificationBell from "./NotificationBell";
@@ -72,12 +72,13 @@ export function Navbar({ currentTab, onSelectTab, totalPlansCount = 0 }: NavbarP
     // A manager also has the talent section (9-box and retention risk of the team).
     ...(role === "manager" ? [{ id: "talent", label: t.talentTab, icon: LayoutGrid, href: "/?tab=talent" } satisfies Item] : []),
     { id: "one-to-one", label: t.oneToOneTitle, icon: MessagesSquare, href: "/one-to-one" },
+    { id: "recognitions", label: t.recognitionsTitle, icon: Award, href: "/recognitions" },
     { id: "profile", label: t.profileTitle, icon: UserCircle, href: "/profile" },
   ];
 
   // The desktop row and the phone panel both exist in the page (one is hidden by CSS): the phone ones get their own ids.
   const testId = (id: string, size: "desktop" | "mobile") => {
-    const base = id === "plans" ? "nav-plans" : id === "profile" ? "nav-profile" : id === "one-to-one" ? "nav-one-to-one" : `nav-tab-${id}`;
+    const base = id === "plans" ? "nav-plans" : id === "profile" ? "nav-profile" : id === "one-to-one" ? "nav-one-to-one" : id === "recognitions" ? "nav-recognitions" : `nav-tab-${id}`;
     return size === "mobile" ? base.replace("nav-", "nav-m-") : base;
   };
 
