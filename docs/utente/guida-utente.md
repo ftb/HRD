@@ -121,7 +121,7 @@ La **campanella** in alto a destra raccoglie gli avvisi sui piani; il numero ros
 - **il piano è scaduto**: la data di fine è passata e il piano non è completato;
 - **un check-in è in ritardo**: un piano in corso non ha un check-in da 30 giorni (conta dall'ultimo check-in o, se non c'è, dall'inizio). Se continua, l'avviso torna dopo altri 30 giorni.
 
-Gli avvisi di scadenza e di check-in vanno al dipendente e al suo manager; non arrivano per piani in bozza o completati né a persone disattivate. Gli avvisi di data sono controllati ogni tre ore, quelli di firma e di avvio subito. Per non ricevere le email togli la spunta **"Ricevi le notifiche anche via email"** in **"Il mio profilo"** → **"Lingua & Regione"**: nell'app gli avvisi restano. Con la spunta si sceglie **come** arrivano: **una email per ogni notifica, subito** (predefinito), **un riepilogo al giorno** o **un riepilogo a settimana (lunedì)**. Il riepilogo è una sola email con ciò che non hai ancora letto, e ciò che hai già letto nell'app non compare. L'amministratore imposta da che ora partono i riepiloghi (predefinita le 8, ora di Roma) in **Amministrazione** → **"Impostazioni Sistema"**.
+Gli avvisi di scadenza e di check-in vanno al dipendente e al suo manager; non arrivano per piani in bozza o completati né a persone disattivate. Gli avvisi di data sono controllati ogni tre ore, quelli di firma e di avvio subito. Per non ricevere le email togli la spunta **"Ricevi le notifiche anche via email"** in **"Il mio profilo"** → **"Preferenze"**: nell'app gli avvisi restano. Con la spunta si sceglie **come** arrivano: **una email per ogni notifica, subito** (predefinito), **un riepilogo al giorno** o **un riepilogo a settimana (lunedì)**. Il riepilogo è una sola email con ciò che non hai ancora letto, e ciò che hai già letto nell'app non compare. L'amministratore imposta da che ora partono i riepiloghi (predefinita le 8, ora di Roma) in **Amministrazione** → **"Impostazioni Sistema"**.
 
 ## Talenti
 
@@ -183,7 +183,7 @@ Dal menu del nome scegli **"Il Mio Profilo"**. Il logo riporta all'elenco dei pi
 |---|---|
 | **"Curriculum Vitae (CV)"** | Esperienza lavorativa, istruzione, certificazioni, competenze, lingue, contatti. C'è un'anteprima e la stampa/salvataggio del CV. In alto trovi **"Valutazione del potenziale"**: puoi allegare un documento **PDF o Word** (`.pdf`, `.doc`, `.docx`, fino a 5 MB), scaricarlo, sostituirlo o rimuoverlo. C'è un solo file per persona: uno nuovo sostituisce il precedente. Lo vedono e lo scaricano anche il tuo manager diretto, HR e gli amministratori (dalla **"Rubrica del Personale"**, con **"View CV"**); HR e amministratori possono anche sostituirlo o rimuoverlo. |
 | **"Informazioni Profilo"** | Nome, ruolo, biografia, telefono, sede. |
-| **"Lingua & Regione"** | Lingua personale dell'interfaccia (italiano, inglese, spagnolo, francese, tedesco). Ha la precedenza sulla lingua predefinita aziendale. Compaiono solo le **lingue selezionabili** scelte dall'amministrazione. |
+| **"Preferenze"** | Lingua personale dell'interfaccia (italiano, inglese, spagnolo, francese, tedesco). Ha la precedenza sulla lingua predefinita aziendale. Compaiono solo le **lingue selezionabili** scelte dall'amministrazione. |
 | **"Security"** | Cambio della password (almeno 8 caratteri) e **"Dove hai effettuato l'accesso"**: l'elenco dei browser e dispositivi in cui sei connesso. |
 
 ### Dove hai effettuato l'accesso

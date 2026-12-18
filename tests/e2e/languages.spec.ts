@@ -53,6 +53,6 @@ test("with a single selectable language the sign-in selector disappears and the 
   // a signed-in person sees the site in the default language even if their own was switched off
   await page.request.post("/api/auth/login", { data: { email: USERS.alex, password: PASSWORD } });
   await page.goto("/profile");
-  await page.getByRole("button", { name: /language|lingua/i }).first().click();
+  await page.getByTestId("profile-tab-preferences").click();
   await expect(page.getByTestId("profile-language-cards").locator(":scope > div")).toHaveCount(1);
 });

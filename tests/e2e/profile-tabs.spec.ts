@@ -11,6 +11,9 @@ for (const [name, width] of [["desktop", 1280], ["tablet", 768], ["phone", 360]]
     await page.goto("/profile");
     const bar = page.getByTestId("profile-tabs");
     await expect(bar).toBeVisible();
+    // measure only once the page has settled: a web font or a late request that arrives afterwards moves the tabs
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(() => document.fonts.ready);
     // no horizontal scrolling inside the bar and every tab inside its box
     const overflow = await bar.evaluate((el) => el.scrollWidth - el.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
