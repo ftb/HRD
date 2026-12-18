@@ -532,6 +532,19 @@ export interface TranslationDictionary {
   recognitionsDelete: string;
   recognitionsDeleteConfirm: string;
   recognitionsMore: string;
+  aiSummaryButton: string;
+  aiSummaryWorking: string;
+  aiSummaryNotice: string;
+  aiSummaryError: string;
+  aiSummaryLimit: string;
+  aiAdminTitle: string;
+  aiAdminDesc: string;
+  aiAdminEnable: string;
+  aiAdminEnableDesc: string;
+  aiAdminOnlyAdmin: string;
+  aiAdminProvider: string;
+  aiAdminNotConfigured: string;
+  aiAdminConfigHint: string;
   workExperienceTitle: string;
   educationTitle: string;
   certificationsTitle: string;
@@ -1079,6 +1092,19 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     recognitionsDelete: "Delete",
     recognitionsDeleteConfirm: "Delete this recognition?",
     recognitionsMore: "Show more",
+    aiSummaryButton: "Summarise with AI",
+    aiSummaryWorking: "Writing the summary…",
+    aiSummaryNotice: "Written by an AI from the data on this page. Check it before relying on it.",
+    aiSummaryError: "Could not write the summary.",
+    aiSummaryLimit: "Too many summaries in the last hour. Try again later.",
+    aiAdminTitle: "AI summaries",
+    aiAdminDesc: "Short summaries of a plan, a 1:1 meeting and a person's path, written by an AI provider.",
+    aiAdminEnable: "Enable AI summaries",
+    aiAdminEnableDesc: "Texts of plans, shared 1:1 notes and people's paths are sent to the configured provider, outside the company. Off until an administrator enables it; private notes are never sent.",
+    aiAdminOnlyAdmin: "Only an administrator can change this.",
+    aiAdminProvider: "Provider",
+    aiAdminNotConfigured: "Not configured on the server.",
+    aiAdminConfigHint: "The provider is set in the server environment (ANTHROPIC_API_KEY, or AI_OPENAI_URL, AI_OPENAI_API_KEY and AI_OPENAI_MODEL). Keys are never shown or saved in the database.",
     workExperienceTitle: "Work Experience",
     educationTitle: "Education & Qualifications",
     certificationsTitle: "Certifications & Credentials",
@@ -1624,6 +1650,19 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     recognitionsDelete: "Eliminar",
     recognitionsDeleteConfirm: "¿Eliminar este reconocimiento?",
     recognitionsMore: "Mostrar más",
+    aiSummaryButton: "Resumir con IA",
+    aiSummaryWorking: "Escribiendo el resumen…",
+    aiSummaryNotice: "Escrito por una IA a partir de los datos de esta página. Compruébalo antes de fiarte.",
+    aiSummaryError: "No se pudo escribir el resumen.",
+    aiSummaryLimit: "Demasiados resúmenes en la última hora. Inténtalo más tarde.",
+    aiAdminTitle: "Resúmenes con IA",
+    aiAdminDesc: "Resúmenes breves de un plan, una reunión 1:1 y el recorrido de una persona, escritos por un proveedor de IA.",
+    aiAdminEnable: "Activar los resúmenes con IA",
+    aiAdminEnableDesc: "Los textos de planes, notas compartidas de 1:1 y recorridos se envían al proveedor configurado, fuera de la empresa. Desactivado hasta que un administrador lo active; las notas privadas nunca se envían.",
+    aiAdminOnlyAdmin: "Solo un administrador puede cambiarlo.",
+    aiAdminProvider: "Proveedor",
+    aiAdminNotConfigured: "No configurado en el servidor.",
+    aiAdminConfigHint: "El proveedor se configura en el entorno del servidor (ANTHROPIC_API_KEY, o AI_OPENAI_URL, AI_OPENAI_API_KEY y AI_OPENAI_MODEL). Las claves nunca se muestran ni se guardan en la base de datos.",
     workExperienceTitle: "Experiencia Laboral",
     educationTitle: "Educación y Formación",
     certificationsTitle: "Certificaciones y Credenciales",
@@ -2169,6 +2208,19 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     recognitionsDelete: "Supprimer",
     recognitionsDeleteConfirm: "Supprimer cette reconnaissance ?",
     recognitionsMore: "Afficher plus",
+    aiSummaryButton: "Résumer avec l'IA",
+    aiSummaryWorking: "Rédaction du résumé…",
+    aiSummaryNotice: "Rédigé par une IA à partir des données de cette page. Vérifiez-le avant de vous y fier.",
+    aiSummaryError: "Impossible de rédiger le résumé.",
+    aiSummaryLimit: "Trop de résumés durant la dernière heure. Réessayez plus tard.",
+    aiAdminTitle: "Résumés par IA",
+    aiAdminDesc: "Courts résumés d'un plan, d'un entretien 1:1 et du parcours d'une personne, rédigés par un fournisseur d'IA.",
+    aiAdminEnable: "Activer les résumés par IA",
+    aiAdminEnableDesc: "Les textes des plans, des notes 1:1 partagées et des parcours sont envoyés au fournisseur configuré, hors de l'entreprise. Désactivé tant qu'un administrateur ne l'active pas ; les notes privées ne sont jamais envoyées.",
+    aiAdminOnlyAdmin: "Seul un administrateur peut le modifier.",
+    aiAdminProvider: "Fournisseur",
+    aiAdminNotConfigured: "Non configuré sur le serveur.",
+    aiAdminConfigHint: "Le fournisseur se configure dans l'environnement du serveur (ANTHROPIC_API_KEY, ou AI_OPENAI_URL, AI_OPENAI_API_KEY et AI_OPENAI_MODEL). Les clés ne sont jamais affichées ni enregistrées en base.",
     workExperienceTitle: "Expérience Professionnelle",
     educationTitle: "Formation & Diplômes",
     certificationsTitle: "Certifications & Habilitations",
@@ -2714,6 +2766,19 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     recognitionsDelete: "Löschen",
     recognitionsDeleteConfirm: "Diese Anerkennung löschen?",
     recognitionsMore: "Mehr anzeigen",
+    aiSummaryButton: "Mit KI zusammenfassen",
+    aiSummaryWorking: "Zusammenfassung wird erstellt…",
+    aiSummaryNotice: "Von einer KI aus den Daten dieser Seite geschrieben. Bitte prüfen, bevor Sie sich darauf verlassen.",
+    aiSummaryError: "Die Zusammenfassung konnte nicht erstellt werden.",
+    aiSummaryLimit: "Zu viele Zusammenfassungen in der letzten Stunde. Bitte später erneut versuchen.",
+    aiAdminTitle: "KI-Zusammenfassungen",
+    aiAdminDesc: "Kurze Zusammenfassungen eines Plans, eines 1:1-Gesprächs und des Werdegangs einer Person, geschrieben von einem KI-Anbieter.",
+    aiAdminEnable: "KI-Zusammenfassungen aktivieren",
+    aiAdminEnableDesc: "Texte von Plänen, gemeinsamen 1:1-Notizen und Werdegängen werden an den konfigurierten Anbieter außerhalb des Unternehmens gesendet. Aus, bis ein Administrator es aktiviert; private Notizen werden nie gesendet.",
+    aiAdminOnlyAdmin: "Nur ein Administrator kann dies ändern.",
+    aiAdminProvider: "Anbieter",
+    aiAdminNotConfigured: "Auf dem Server nicht konfiguriert.",
+    aiAdminConfigHint: "Der Anbieter wird in der Serverumgebung festgelegt (ANTHROPIC_API_KEY oder AI_OPENAI_URL, AI_OPENAI_API_KEY und AI_OPENAI_MODEL). Schlüssel werden nie angezeigt oder in der Datenbank gespeichert.",
     workExperienceTitle: "Berufserfahrung",
     educationTitle: "Ausbildung & Studium",
     certificationsTitle: "Zertifikate & Abschlüsse",
@@ -3259,6 +3324,19 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     recognitionsDelete: "Elimina",
     recognitionsDeleteConfirm: "Eliminare questo riconoscimento?",
     recognitionsMore: "Mostra altri",
+    aiSummaryButton: "Riassumi con l'IA",
+    aiSummaryWorking: "Sto scrivendo la sintesi…",
+    aiSummaryNotice: "Scritta da un'IA a partire dai dati di questa pagina. Controllala prima di farci affidamento.",
+    aiSummaryError: "Impossibile scrivere la sintesi.",
+    aiSummaryLimit: "Troppe sintesi nell'ultima ora. Riprova più tardi.",
+    aiAdminTitle: "Sintesi con intelligenza artificiale",
+    aiAdminDesc: "Brevi sintesi di un piano, di un incontro 1:1 e del percorso di una persona, scritte da un fornitore di IA.",
+    aiAdminEnable: "Attiva le sintesi con IA",
+    aiAdminEnableDesc: "I testi di piani, note 1:1 condivise e percorsi vengono inviati al fornitore configurato, fuori dall'azienda. Spento finché un amministratore non lo attiva; le note private non vengono mai inviate.",
+    aiAdminOnlyAdmin: "Solo un amministratore può cambiarlo.",
+    aiAdminProvider: "Fornitore",
+    aiAdminNotConfigured: "Non configurato sul server.",
+    aiAdminConfigHint: "Il fornitore si imposta nell'ambiente del server (ANTHROPIC_API_KEY, oppure AI_OPENAI_URL, AI_OPENAI_API_KEY e AI_OPENAI_MODEL). Le chiavi non vengono mai mostrate né salvate nel database.",
     workExperienceTitle: "Esperienza Lavorativa",
     educationTitle: "Istruzione e Formazione",
     certificationsTitle: "Certificazioni & Qualifiche",

@@ -7,6 +7,7 @@ import type { Department } from "@/types";
 import type { TalentFeaturesState, TalentPerson } from "@/types/talent";
 import { BOX_ROWS, compareRisk, LEVELS, type BoxKey, type Level } from "@/lib/talent-rules";
 import TalentRatingPanel from "@/components/TalentRatingPanel";
+import AiSummaryButton from "@/components/AiSummaryButton";
 import TalentPoolsView from "@/components/TalentPoolsView";
 import TalentSuccessionView from "@/components/TalentSuccessionView";
 import { boxLabel, levelLabel, RISK_TONE, riskLabel } from "@/components/talent-labels";
@@ -75,6 +76,7 @@ function RatingDialog({ person, onClose, onChanged }: { person: TalentPerson; on
             <X className="h-4 w-4" />
           </button>
         </div>
+        <AiSummaryButton kind="path" subjectId={person.id} className="mb-3" />
         <TalentRatingPanel key={person.id} employeeId={person.id} onChanged={onChanged} />
       </div>
     </div>

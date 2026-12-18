@@ -15,6 +15,7 @@ import {
 } from "@/lib/languages";
 import { CHECKIN_DAYS, DUE_SOON_DAYS } from "@/lib/notification-rules";
 import { DIGEST_HOUR } from "@/lib/digest-rules";
+import { AI_ENABLED_KEY } from "@/lib/ai-config";
 import { FEATURE_POOLS_KEY, FEATURE_SUCCESSION_KEY } from "@/lib/talent-rules";
 
 
@@ -56,6 +57,11 @@ const DEFAULT_SETTINGS = [
     description: "Succession planning for key roles (true or false)",
   },
   {
+    key: AI_ENABLED_KEY,
+    value: "false",
+    description: "AI summaries: texts of plans, 1:1 notes and paths are sent to the configured AI provider (true or false; only an administrator changes it)",
+  },
+  {
     key: "organization_name",
     value: "TalentForge Enterprise",
     description: "Corporate organization name",
@@ -87,7 +93,7 @@ export async function GET(req: NextRequest) {
     }
 
     // Same for the notification thresholds and the switches of the optional talent features (off).
-    const added: string[] = [DUE_SOON_DAYS.key, CHECKIN_DAYS.key, DIGEST_HOUR.key, FEATURE_POOLS_KEY, FEATURE_SUCCESSION_KEY];
+    const added: string[] = [DUE_SOON_DAYS.key, CHECKIN_DAYS.key, DIGEST_HOUR.key, FEATURE_POOLS_KEY, FEATURE_SUCCESSION_KEY, AI_ENABLED_KEY];
     const missing = DEFAULT_SETTINGS.filter((d) => added.includes(d.key) && !settings.some((s) => s.key === d.key));
     if (missing.length > 0) {
       await db.insert(systemSettings).values(missing);
@@ -176,10 +182,20 @@ export async function PATCH(req: NextRequest) {
     }
 
     // The switches of the optional features are exactly "true" or "false".
-    for (const key of [FEATURE_POOLS_KEY, FEATURE_SUCCESSION_KEY]) {
+    for (const key of [FEATURE_POOLS_KEY, FEATURE_SUCCESSION_KEY, AI_ENABLED_KEY]) {
       const v = sent.get(key);
       if (v !== undefined && v !== "true" && v !== "false") {
         return NextResponse.json({ error: `${key} must be "true" or "false"`, code: "feature_setting_invalid" }, { status: 400 });
+      }
+    }
+
+    // Sending people's texts to an outside provider is the administrator's decision, not HR's: HR may save the form
+    // (the switch comes along unchanged) but not flip it.
+    const aiValue = sent.get(AI_ENABLED_KEY);
+    if (aiValue !== undefined && aiValue !== ((await currentValue(AI_ENABLED_KEY)) ?? "false")) {
+      const auth = await requireSession(req);
+      if (!("session" in auth) || auth.session.role !== "administrator") {
+        return NextResponse.json({ error: "Forbidden: only an administrator switches the AI summaries on or off.", code: "ai_admin_only" }, { status: 403 });
       }
     }
 

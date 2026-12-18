@@ -20,6 +20,7 @@ export interface CleanupResult {
   resetTokens: number;
   throttle: number;
   notifications: number;
+  aiSummaries: number;
 }
 
 async function deleteInBatches(conn: Awaited<ReturnType<typeof pool.getConnection>>, sqlText: string, params: unknown[]): Promise<number> {
@@ -33,7 +34,7 @@ async function deleteInBatches(conn: Awaited<ReturnType<typeof pool.getConnectio
 }
 
 export async function cleanupExpired(now: number = Date.now()): Promise<CleanupResult> {
-  const result: CleanupResult = { sessions: 0, resetTokens: 0, throttle: 0, notifications: 0 };
+  const result: CleanupResult = { sessions: 0, resetTokens: 0, throttle: 0, notifications: 0, aiSummaries: 0 };
   const conn = await pool.getConnection();
   try {
     const [lock] = await conn.query("SELECT GET_LOCK(?, 0) AS got", [LOCK_NAME]);
@@ -54,6 +55,8 @@ export async function cleanupExpired(now: number = Date.now()): Promise<CleanupR
         "DELETE FROM notifications WHERE (read_at IS NOT NULL AND read_at < ?) OR created_at < ?",
         [new Date(now - 90 * 86400000), new Date(now - 365 * 86400000)]
       );
+      // Saved AI summaries only avoid asking again: they do not stay longer than 30 days (they hold text about people).
+      result.aiSummaries = await deleteInBatches(conn, "DELETE FROM ai_summaries WHERE created_at < ?", [new Date(now - 30 * 86400000)]);
     } finally {
       await conn.query("SELECT RELEASE_LOCK(?)", [LOCK_NAME]);
     }
@@ -76,8 +79,8 @@ export function startCleanup(): void {
   const run = async () => {
     try {
       const r = await cleanupExpired();
-      const removed = r.sessions + r.resetTokens + r.throttle + r.notifications;
-      if (removed > 0) logger.info("Cleanup of expired rows", { sessions: r.sessions, resetLinks: r.resetTokens, loginCounters: r.throttle, notifications: r.notifications });
+      const removed = r.sessions + r.resetTokens + r.throttle + r.notifications + r.aiSummaries;
+      if (removed > 0) logger.info("Cleanup of expired rows", { sessions: r.sessions, resetLinks: r.resetTokens, loginCounters: r.throttle, notifications: r.notifications, aiSummaries: r.aiSummaries });
     } catch (err) {
       logger.error("Cleanup of expired rows failed (they stay until the next run)", err);
     }

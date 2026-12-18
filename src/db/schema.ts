@@ -514,3 +514,23 @@ export const recognitions = mysqlTable(
   },
   (t) => [index("recognitions_recipient_idx").on(t.recipientId, t.createdAt), index("recognitions_visibility_idx").on(t.visibility, t.id), index("recognitions_giver_idx").on(t.giverId, t.createdAt)]
 );
+
+// Summaries written by the AI provider (off until an administrator enables it). A summary is kept only to avoid asking
+// again for the same thing: the key is the kind, the subject, the language and a hash of exactly what was sent, so a
+// change in the data (or a caller who sees less) never gets an old text. Removed after 30 days by the cleanup.
+export const aiSummaries = mysqlTable(
+  "ai_summaries",
+  {
+    id: int("id").primaryKey().autoincrement(),
+    kind: varchar("kind", { length: 16 }).notNull(), // plan | meeting | path
+    subjectId: int("subject_id").notNull(), // plan id, meeting id or employee id, by kind
+    language: varchar("language", { length: 8 }).notNull(),
+    inputHash: varchar("input_hash", { length: 64 }).notNull(),
+    text: text("text").notNull(),
+    provider: varchar("provider", { length: 32 }).notNull(),
+    model: varchar("model", { length: 100 }).notNull(),
+    createdBy: int("created_by").references(() => employees.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("ai_summaries_key_uq").on(t.kind, t.subjectId, t.language, t.inputHash), index("ai_summaries_created_idx").on(t.createdAt), index("ai_summaries_user_idx").on(t.createdBy, t.createdAt)]
+);

@@ -165,6 +165,16 @@ La voce **"Riconoscimenti"** del menu serve a ringraziare un collega. Cerca la p
 
 Le schede **Bacheca aziendale**, **Ricevuti** e **Dati** elencano i riconoscimenti, dal più recente. Chi l'ha dato, HR e amministratori possono eliminarlo. Si possono dare al massimo 20 riconoscimenti ogni 24 ore.
 
+## Sintesi con intelligenza artificiale
+
+Quando un amministratore le ha attivate (Amministrazione → Impostazioni) compare il pulsante **"Riassumi con l'IA"**:
+
+- nel **dettaglio di un piano**: obiettivi, OKR, check-in e avanzamento;
+- su un **incontro 1:1**: le note condivise e i prossimi passi (**la nota privata non viene mai inviata**);
+- sul **percorso di una persona** (il proprio profilo, la scheda in rubrica per HR e amministratori, il 9-box per i manager): piani, OKR, ultimi check-in, ultimi incontri 1:1 e riconoscimenti.
+
+Il testo, breve e nella tua lingua, è scritto da un'IA solo con ciò che puoi leggere tu: **controllalo prima di farci affidamento**; non dà giudizi né consigli su stipendio, promozioni o provvedimenti. Per scriverlo, i testi vengono inviati al fornitore scelto dall'azienda (fuori dall'azienda): per questo le sintesi sono spente finché un amministratore non le attiva. Lo stesso testo viene riproposto se i dati non cambiano; ci sono al massimo 30 nuove sintesi all'ora per persona.
+
 ## Il mio profilo
 
 Dal menu del nome scegli **"Il Mio Profilo"**. Il logo riporta all'elenco dei piani; **"Torna alla Dashboard"** fa lo stesso.

@@ -50,6 +50,7 @@ export async function seedDatabase() {
 
 /** Every table the seed empties. A test checks it against the schema, so a new table cannot be forgotten. */
 export const SEED_WIPE_TABLES = [
+  "ai_summaries",
   "recognitions",
   "one_to_one_private_notes",
   "one_to_one_meetings",

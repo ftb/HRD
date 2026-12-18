@@ -73,6 +73,8 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
   const [adminDigestHour, setAdminDigestHour] = useState<string>("8");
   const [adminTalentPools, setAdminTalentPools] = useState<boolean>(false);
   const [adminSuccession, setAdminSuccession] = useState<boolean>(false);
+  const [adminAi, setAdminAi] = useState<boolean>(false);
+  const [aiStatus, setAiStatus] = useState<{ configured?: boolean; provider?: string | null; model?: string | null } | null>(null);
   const [isSavingSettings, setIsSavingSettings] = useState<boolean>(false);
 
   // Modals & form states
@@ -206,6 +208,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
           if (stData.settingsMap.digest_hour) setAdminDigestHour(stData.settingsMap.digest_hour);
           setAdminTalentPools(stData.settingsMap.feature_talent_pools === "true");
           setAdminSuccession(stData.settingsMap.feature_succession === "true");
+          setAdminAi(stData.settingsMap.ai_enabled === "true");
         }
       }
     } catch (e) {
@@ -230,6 +233,8 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
         { key: "digest_hour", value: adminDigestHour },
         { key: "feature_talent_pools", value: String(adminTalentPools) },
         { key: "feature_succession", value: String(adminSuccession) },
+        // Only an administrator decides whether people's texts go to an AI provider; HR saves the form without it.
+        ...(role === "administrator" ? [{ key: "ai_enabled", value: String(adminAi) }] : []),
       ];
       const response = await fetch("/api/admin/settings", {
         method: "PATCH",
@@ -253,6 +258,10 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
   useEffect(() => {
     loadAdminDataCore();
+    fetch("/api/ai/status", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((status) => status && setAiStatus(status))
+      .catch(() => {});
   }, []);
 
   const notify = (message: string, type: "success" | "error" = "success") => {
@@ -1411,6 +1420,34 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                   <span className="text-slate-500">{t.talentFeatureSuccDesc}</span>
                 </span>
               </label>
+            </div>
+
+            {/* AI summaries: off until an administrator switches them on */}
+            <div className="pt-4 border-t border-slate-100 space-y-3 text-xs" data-testid="admin-ai-section">
+              <div>
+                <h4 className="font-bold text-slate-900 text-sm">{t.aiAdminTitle}</h4>
+                <p className="text-slate-500 mt-0.5">{t.aiAdminDesc}</p>
+              </div>
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  data-testid="admin-ai-enabled"
+                  checked={adminAi}
+                  disabled={role !== "administrator"}
+                  onChange={(e) => setAdminAi(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-slate-300"
+                />
+                <span>
+                  <span className="block font-semibold text-slate-700">{t.aiAdminEnable}</span>
+                  <span className="text-slate-500">{t.aiAdminEnableDesc}</span>
+                  {role !== "administrator" && <span className="block text-slate-500 italic">{t.aiAdminOnlyAdmin}</span>}
+                </span>
+              </label>
+              <p className="text-slate-600" data-testid="admin-ai-status">
+                <span className="font-semibold">{t.aiAdminProvider}:</span>{" "}
+                {aiStatus?.configured ? `${aiStatus.provider}${aiStatus.model ? ` (${aiStatus.model})` : ""}` : t.aiAdminNotConfigured}
+              </p>
+              {!aiStatus?.configured && <p className="text-slate-500">{t.aiAdminConfigHint}</p>}
             </div>
 
             <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
