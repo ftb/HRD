@@ -1,6 +1,7 @@
 "use client";
 
 import PlanOkrPanel from "@/components/PlanOkrPanel";
+import AiSummaryButton from "@/components/AiSummaryButton";
 import React, { useState } from "react";
 import { DevelopmentPlan, PlanGoal, PlanReview, EmployeeCompetency } from "@/types";
 import {
@@ -649,6 +650,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
 
             {/* Modal Body / Tab Contents */}
             <div className="p-6 overflow-y-auto grow space-y-6">
+              <AiSummaryButton kind="plan" subjectId={planId} />
               {activeTab === "okr" && <PlanOkrPanel planId={planId} version={okrVersion} onChanged={() => setOkrVersion((v) => v + 1)} />}
 
               {/* TAB 1: 70-20-10 Goals */}

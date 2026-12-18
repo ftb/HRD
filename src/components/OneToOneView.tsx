@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Lock, Pencil, Plus, Trash2 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { formatPlanDate } from "@/lib/dates";
+import AiSummaryButton from "@/components/AiSummaryButton";
 
 interface Person {
   id: number;
@@ -239,6 +240,7 @@ export default function OneToOneView() {
                         <p className="mt-1 whitespace-pre-wrap text-sm text-slate-800">{m.privateNote}</p>
                       </div>
                     )}
+                    {(m.notes || m.nextSteps) && <AiSummaryButton kind="meeting" subjectId={m.id} className="mt-3" />}
                     {m.createdByName && <div className="mt-3 text-xs text-slate-500">{t.oneToOneWrittenBy} {m.createdByName}</div>}
                   </li>
                 )

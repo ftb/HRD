@@ -38,6 +38,7 @@ import { useApp } from "@/context/AppContext";
 import { SessionsPanel } from "@/components/SessionsPanel";
 import PotentialAssessmentPanel from "@/components/PotentialAssessmentPanel";
 import TalentRatingPanel from "@/components/TalentRatingPanel";
+import AiSummaryButton from "@/components/AiSummaryButton";
 
 export function EmployeeDirectoryView({
   employees,
@@ -602,6 +603,8 @@ export function EmployeeDirectoryView({
                   )}
                 </div>
               </div>
+
+              <AiSummaryButton kind="path" subjectId={selectedCvEmployee.id} />
 
               <PotentialAssessmentPanel key={selectedCvEmployee.id} employeeId={selectedCvEmployee.id} canEdit={canManage} />
 

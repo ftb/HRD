@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { SessionsPanel } from "@/components/SessionsPanel";
 import PotentialAssessmentPanel from "@/components/PotentialAssessmentPanel";
+import AiSummaryButton from "@/components/AiSummaryButton";
 import NotificationEmailToggle from "@/components/NotificationEmailToggle";
 import AppFrame from "@/components/AppFrame";
 import PageHeader from "@/components/PageHeader";
@@ -875,6 +876,7 @@ export default function UserProfilePage() {
                   </div>
                 </div>
 
+                {user && <AiSummaryButton kind="path" subjectId={user.id} className="mb-4 print:hidden" />}
                 {user && <PotentialAssessmentPanel employeeId={user.id} canEdit />}
 
                 {/* 1. Work Experience Section */}

@@ -133,6 +133,7 @@ describe.skipIf(!DATABASE_URL)("cleanup of expired rows", () => {
     await conn.query("DELETE FROM password_reset_tokens");
     await conn.query("DELETE FROM login_throttle");
     await conn.query("DELETE FROM notifications");
+    await conn.query("DELETE FROM ai_summaries");
     const ins = (table: string, cols: string, rows: unknown[][]) =>
       conn.query(`INSERT INTO ${table} (${cols}) VALUES ?`, [rows]);
 
@@ -159,9 +160,15 @@ describe.skipIf(!DATABASE_URL)("cleanup of expired rows", () => {
       [1, "plan_started", "n-unread-recent", new Date(NOW - 30 * DAY), null], // unread: stays
       [1, "plan_started", "n-unread-ancient", new Date(NOW - 400 * DAY), null], // over a year: goes
     ]);
+    // AI summaries are kept 30 days.
+    await ins("ai_summaries", "kind, subject_id, language, input_hash, text, provider, model, created_at", [
+      ["plan", 1, "it", "h-old", "vecchio", "anthropic", "m", new Date(NOW - 40 * DAY)], // goes
+      ["plan", 1, "it", "h-new", "recente", "anthropic", "m", new Date(NOW - 5 * DAY)], // stays
+    ]);
 
     const r = await cleanupExpired(NOW);
-    expect(r).toEqual({ sessions: 1, resetTokens: 1, throttle: 2, notifications: 2 });
+    expect(r).toEqual({ sessions: 1, resetTokens: 1, throttle: 2, notifications: 2, aiSummaries: 1 });
+    expect(await count("SELECT COUNT(*) AS n FROM ai_summaries WHERE input_hash = 'h-new'")).toBe(1);
     const kept = ((await conn.query("SELECT dedupe_key FROM notifications ORDER BY dedupe_key"))[0] as any[]).map((x) => x.dedupe_key);
     expect(kept).toEqual(["n-read-recent", "n-unread-recent"]);
     expect(await count("SELECT COUNT(*) AS n FROM sessions WHERE token_hash = 's-active'")).toBe(1);
@@ -171,7 +178,7 @@ describe.skipIf(!DATABASE_URL)("cleanup of expired rows", () => {
     expect(left).toEqual(["k-locked", "k-recent"]);
 
     // nothing left to do the second time
-    expect(await cleanupExpired(NOW)).toEqual({ sessions: 0, resetTokens: 0, throttle: 0, notifications: 0 });
+    expect(await cleanupExpired(NOW)).toEqual({ sessions: 0, resetTokens: 0, throttle: 0, notifications: 0, aiSummaries: 0 });
   });
 
   it("works through more rows than one batch", async () => {

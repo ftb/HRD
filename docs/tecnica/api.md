@@ -96,6 +96,17 @@ Ringraziamenti tra colleghi. Regole in `src/lib/recognitions.ts`.
 
 Il registro delle attività (`recognition.create/delete`) non contiene il messaggio.
 
+### Sintesi con intelligenza artificiale
+
+Disattivate finché un amministratore non attiva l'impostazione `ai_enabled` (solo lui la cambia: HR può salvare il modulo con l'interruttore invariato). Fornitore, chiave e modello stanno nell'ambiente del server (vedere [installazione-configurazione.md](installazione-configurazione.md)), mai nel database né nelle risposte. Codice in `src/lib/ai-*.ts`.
+
+| Metodo e percorso | Chi | Descrizione |
+|---|---|---|
+| `GET /api/ai/status` | autenticato | `enabled` e `available` (attiva **e** fornitore configurato); amministratori e HR ricevono anche `configured`, `provider`, `model` o `problem`. Mai la chiave. |
+| `POST /api/ai/summaries` | chi può leggere l'oggetto | `{ kind, subjectId }`: `plan` (id del piano), `meeting` (id dell'incontro 1:1), `path` (id della persona). Risposta `{ text, cached, provider, model, createdAt }`. Errori: `403 ai_disabled`, `503 ai_not_configured`, `400 kind_invalid`, `403`/`404` come per l'oggetto, `429 hourly_limit` (30 nuove sintesi all'ora per persona), `502 ai_provider_error`/`ai_empty_answer`, `504 ai_timeout`. |
+
+Il testo è scritto nella lingua di chi chiede, con al massimo circa 150 parole. Una sintesi è salvata (tabella `ai_summaries`) con la chiave tipo, oggetto, lingua e impronta di **ciò che è stato inviato**: se i dati cambiano, o chi chiede vede meno, non si riusa un testo vecchio; le sintesi già salvate non contano per il limite orario e sono cancellate dopo 30 giorni. Azione di audit `ai.summary` (senza testo).
+
 ## Persone e competenze
 
 | Metodo e percorso | Chi | Descrizione |

@@ -90,6 +90,10 @@ Le note condivise le leggono la persona, il suo manager (ruolo `manager` e `mana
 
 Chi dà un riconoscimento sceglie, ogni volta e senza valore predefinito, se è pubblico (bacheca: lo vedono tutti) o riservato: lo vedono il destinatario, chi l'ha dato, il manager del destinatario (ruolo `manager` e `manager_id`), HR e amministratori. Le query filtrano per visibilità già nel database, e un riconoscimento riservato che non si può vedere risponde 404 anche all'eliminazione. Eliminare spetta a chi l'ha dato, a HR e agli amministratori. Un limite di 20 al giorno per persona frena i messaggi in massa; il registro delle attività non salva il testo.
 
+## Sintesi con intelligenza artificiale
+
+I testi lasciano l'azienda verso il fornitore di IA, perciò: sono **spente** finché non le attiva un **amministratore** (HR non può cambiare l'interruttore: 403 `ai_admin_only`); chiave, modello e indirizzo stanno solo nell'ambiente del server (https obbligatorio, `http` solo per localhost); la richiesta usa soltanto ciò che chi chiede può leggere (piano visibile, incontro 1:1 di cui ha una parte, percorso di sé, del proprio collaboratore diretto o, per HR e amministratori, di chiunque). Non vengono mai inviati: **note private dell'1:1**, contatti, valutazioni di talento e rischio di perdita, password. Le istruzioni al modello trattano i dati come materiale da riassumere e non come ordini; l'uscita è mostrata come testo semplice. Limite di 30 nuove sintesi all'ora per persona, copie salvate 30 giorni, audit (`ai.summary`) senza testo.
+
 ## Sezioni riservate a HR e administrator
 
 Analisi, matrice delle competenze (`/api/competencies`), catalogo corsi, dipartimenti, rubrica del personale e tabelle di amministrazione sono leggibili e modificabili solo da HR e administrator (`requirePrivileged` per le letture, `isAuthorizedAdminOrHr` per le scritture). Gli altri ricevono 403. L'interfaccia nasconde queste sezioni agli altri ruoli, ma la protezione è nel server.
