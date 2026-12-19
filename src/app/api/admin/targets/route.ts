@@ -5,11 +5,11 @@ import { db } from "@/db";
 import { insertReturning } from "@/db/helpers";
 import { targetRoles } from "@/db/schema";
 import { desc } from "drizzle-orm";
-import { isAuthorizedAdminOrHr, requireSession, requirePrivileged } from "@/lib/auth-check";
+import { isAuthorizedAdministrator, requireAdministrator, requireSession } from "@/lib/auth-check";
 
 export async function GET(req: NextRequest) {
   try {
-    const auth = await requirePrivileged(req);
+    const auth = await requireAdministrator(req);
     if ("response" in auth) return auth.response;
 
     const list = await db.select().from(targetRoles).orderBy(desc(targetRoles.id));
@@ -35,9 +35,9 @@ export async function POST(req: NextRequest) {
       description = "",
     } = body;
 
-    if (!(await isAuthorizedAdminOrHr(req))) {
+    if (!(await isAuthorizedAdministrator(req))) {
       return NextResponse.json(
-        { error: "Forbidden: Only Administrator and HR can add target roles." },
+        { error: "Forbidden: Only administrators can add target roles." },
         { status: 403 }
       );
     }

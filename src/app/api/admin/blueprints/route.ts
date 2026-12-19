@@ -5,7 +5,7 @@ import { db } from "@/db";
 import { insertReturning } from "@/db/helpers";
 import { careerBlueprints } from "@/db/schema";
 import { desc } from "drizzle-orm";
-import { isAuthorizedAdminOrHr, requireSession, requirePrivileged } from "@/lib/auth-check";
+import { isAuthorizedAdministrator, requireSession, requirePrivileged } from "@/lib/auth-check";
 import { GOAL_PROBLEM_MESSAGES, checkBlueprintGoals } from "@/lib/self-learning";
 
 export async function GET(req: NextRequest) {
@@ -51,9 +51,9 @@ export async function POST(req: NextRequest) {
       goals = [],
     } = body;
 
-    if (!(await isAuthorizedAdminOrHr(req))) {
+    if (!(await isAuthorizedAdministrator(req))) {
       return NextResponse.json(
-        { error: "Forbidden: Only Administrator and HR can create career blueprints." },
+        { error: "Forbidden: Only administrators can create career blueprints." },
         { status: 403 }
       );
     }

@@ -49,14 +49,14 @@ describe("the switch", () => {
     expect((await summary(alex, "path", alexId)).status).toBe(403);
   });
 
-  it("only an administrator flips it; HR can save the form with the switch unchanged", async () => {
+  it("only an administrator flips it (HR has no settings at all)", async () => {
     expect((await hr.patch("/api/admin/settings", { key: "ai_enabled", value: "true" })).status).toBe(403);
-    expect((await hr.patch("/api/admin/settings", { key: "ai_enabled", value: "false" })).status).toBeLessThan(300);
+    expect((await hr.patch("/api/admin/settings", { key: "ai_enabled", value: "false" })).status).toBe(403);
     expect((await alex.patch("/api/admin/settings", { key: "ai_enabled", value: "true" })).status).toBe(403);
     expect((await admin.patch("/api/admin/settings", { key: "ai_enabled", value: "forse" })).status).toBe(400);
     expect((await enable()).status).toBeLessThan(300);
     expect((await alex.get("/api/ai/status")).body.enabled).toBe(true);
-    expect((await hr.patch("/api/admin/settings", { updates: [{ key: "ai_enabled", value: "true" }, { key: "default_plan_period", value: "Annual 2026" }] })).status).toBe(200);
+    expect((await hr.patch("/api/admin/settings", { updates: [{ key: "ai_enabled", value: "true" }, { key: "default_plan_period", value: "Annual 2026" }] })).status).toBe(403);
     expect((await enable(false)).status).toBe(200);
   });
 

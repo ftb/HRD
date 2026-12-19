@@ -10,15 +10,15 @@ async function open(page: Page, email: string, tab: string) {
 }
 
 const VIEWS = [
-  { tab: "employees", bar: "directory-filters", search: "directory-search" },
-  { tab: "admin", bar: "admin-subtabs", search: "admin-search" },
+  { tab: "employees", bar: "directory-filters", search: "directory-search", user: USERS.hr },
+  { tab: "admin", bar: "admin-subtabs", search: "admin-search", user: USERS.admin },
 ] as const;
 
 for (const width of [1400, 1024, 390]) {
-  for (const { tab, bar, search } of VIEWS) {
+  for (const { tab, bar, search, user } of VIEWS) {
     test(`${tab}: search below the tabs, no scroll bar under them (${width}px wide)`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await open(page, USERS.hr, tab);
+      await open(page, user, tab);
       const tabs = page.getByTestId(bar);
       const box = page.getByTestId(search);
       await expect(tabs).toBeVisible();

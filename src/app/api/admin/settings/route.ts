@@ -5,7 +5,7 @@ import { db } from "@/db";
 import { insertReturning, updateReturning } from "@/db/helpers";
 import { systemSettings } from "@/db/schema";
 import { eq, inArray } from "drizzle-orm";
-import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
+import { isAuthorizedAdministrator, requireSession } from "@/lib/auth-check";
 import {
   DEFAULT_LANGUAGE_KEY,
   ENABLED_LANGUAGES_KEY,
@@ -146,9 +146,9 @@ export async function PATCH(req: NextRequest) {
   try {
     const body = await req.json();
 
-    if (!(await isAuthorizedAdminOrHr(req))) {
+    if (!(await isAuthorizedAdministrator(req))) {
       return NextResponse.json(
-        { error: "Forbidden: Only Administrator and HR can update system settings." },
+        { error: "Forbidden: Only administrators can update system settings." },
         { status: 403 }
       );
     }
@@ -186,16 +186,6 @@ export async function PATCH(req: NextRequest) {
       const v = sent.get(key);
       if (v !== undefined && v !== "true" && v !== "false") {
         return NextResponse.json({ error: `${key} must be "true" or "false"`, code: "feature_setting_invalid" }, { status: 400 });
-      }
-    }
-
-    // Sending people's texts to an outside provider is the administrator's decision, not HR's: HR may save the form
-    // (the switch comes along unchanged) but not flip it.
-    const aiValue = sent.get(AI_ENABLED_KEY);
-    if (aiValue !== undefined && aiValue !== ((await currentValue(AI_ENABLED_KEY)) ?? "false")) {
-      const auth = await requireSession(req);
-      if (!("session" in auth) || auth.session.role !== "administrator") {
-        return NextResponse.json({ error: "Forbidden: only an administrator switches the AI summaries on or off.", code: "ai_admin_only" }, { status: 403 });
       }
     }
 

@@ -57,13 +57,14 @@ describe("the choice of each person", () => {
 });
 
 describe("sending the summary", () => {
-  it("is for HR and administrators, with a valid kind", async () => {
+  it("is for administrators only, with a valid kind", async () => {
     expect((await alex.post("/api/admin/notifications/digest", { kind: "daily" })).status).toBe(403);
     expect((await sarah.post("/api/admin/notifications/digest", { kind: "daily" })).status).toBe(403);
     expect((await new Client().post("/api/admin/notifications/digest", { kind: "daily" })).status).toBe(403);
-    expect((await hr.post("/api/admin/notifications/digest", { kind: "hourly" })).status).toBe(400);
-    expect((await hr.post("/api/admin/notifications/digest", {})).status).toBe(400);
-    expect((await hr.post("/api/admin/notifications/digest", { kind: "daily" })).status).toBe(200);
+    expect((await hr.post("/api/admin/notifications/digest", { kind: "daily" })).status).toBe(403);
+    expect((await admin.post("/api/admin/notifications/digest", { kind: "hourly" })).status).toBe(400);
+    expect((await admin.post("/api/admin/notifications/digest", {})).status).toBe(400);
+    expect((await admin.post("/api/admin/notifications/digest", { kind: "daily" })).status).toBe(200);
   });
 
   it("holds back what is created for a person who chose the daily summary, and sends it once, in one email", async () => {

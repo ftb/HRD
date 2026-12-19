@@ -26,10 +26,11 @@ describe("selectable languages", () => {
     expect(s.settingsMap.enabled_languages).toBeTruthy();
   });
 
-  it("only administrators and HR change them", async () => {
+  it("only administrators change them", async () => {
     expect((await alex.patch("/api/admin/settings", { key: "enabled_languages", value: "it" })).status).toBe(403);
     expect((await new Client().patch("/api/admin/settings", { key: "enabled_languages", value: "it" })).status).toBe(403);
-    expect((await hr.patch("/api/admin/settings", { key: "enabled_languages", value: "it,en" })).status).toBe(200);
+    expect((await hr.patch("/api/admin/settings", { key: "enabled_languages", value: "it,en" })).status).toBe(403);
+    expect((await admin.patch("/api/admin/settings", { key: "enabled_languages", value: "it,en" })).status).toBe(200);
     expect((await get()).enabledLanguages).toEqual(["en", "it"]);
   });
 

@@ -14,12 +14,12 @@ suite("sign-in status (default configuration)", () => {
     admin = await loginAs(USERS.admin);
   });
 
-  it("is for administrators and HR only", async () => {
+  it("is for administrators only", async () => {
     expect((await new Client().get("/api/admin/sso-status")).status).toBe(401);
     for (const email of [USERS.alex, USERS.sarah]) {
       expect((await (await loginAs(email)).get("/api/admin/sso-status")).status).toBe(403);
     }
-    expect((await (await loginAs(USERS.hr)).get("/api/admin/sso-status")).status).toBe(200);
+    expect((await (await loginAs(USERS.hr)).get("/api/admin/sso-status")).status).toBe(403);
     expect((await admin.get("/api/admin/sso-status")).status).toBe(200);
   });
 

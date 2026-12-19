@@ -51,7 +51,7 @@ interface AdministrationViewProps {
 
 export function AdministrationView({ departments: initialDepts, onDataChanged }: AdministrationViewProps) {
   const { t, role, refreshSystemSettings } = useApp();
-  const canManage = role === "administrator" || role === "hr";
+  const canManage = role === "administrator";
 
   const [activeSubTab, setActiveSubTab] = useState<"blueprints" | "targets" | "competencies" | "departments" | "courses" | "settings" | "sso" | "audit">("blueprints");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -235,8 +235,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
         { key: "digest_hour", value: adminDigestHour },
         { key: "feature_talent_pools", value: String(adminTalentPools) },
         { key: "feature_succession", value: String(adminSuccession) },
-        // Only an administrator decides whether people's texts go to an AI provider; HR saves the form without it.
-        ...(role === "administrator" ? [{ key: "ai_enabled", value: String(adminAi) }] : []),
+        { key: "ai_enabled", value: String(adminAi) },
       ];
       const response = await fetch("/api/admin/settings", {
         method: "PATCH",
@@ -1451,14 +1450,12 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                   type="checkbox"
                   data-testid="admin-ai-enabled"
                   checked={adminAi}
-                  disabled={role !== "administrator"}
                   onChange={(e) => setAdminAi(e.target.checked)}
                   className="mt-0.5 h-4 w-4 rounded border-slate-300"
                 />
                 <span>
                   <span className="block font-semibold text-slate-700">{t.aiAdminEnable}</span>
                   <span className="text-slate-500">{t.aiAdminEnableDesc}</span>
-                  {role !== "administrator" && <span className="block text-slate-500 italic">{t.aiAdminOnlyAdmin}</span>}
                 </span>
               </label>
               <p className="text-slate-600" data-testid="admin-ai-status">

@@ -1,15 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { logger } from "@/lib/logger";
-import { requirePrivileged } from "@/lib/auth-check";
+import { requireAdministrator } from "@/lib/auth-check";
 import { buildSsoStatus } from "@/lib/sso-status";
 
 /**
  * How people sign in and whether the identity provider (Entra ID) is keeping accounts in step through SCIM.
- * Read only; administrators and HR. It never returns a secret or a token, only whether they are set and how many.
+ * Read only; administrators only. It never returns a secret or a token, only whether they are set and how many.
  */
 export async function GET(req: NextRequest) {
   try {
-    const auth = await requirePrivileged(req);
+    const auth = await requireAdministrator(req);
     if ("response" in auth) return auth.response;
     return NextResponse.json(await buildSsoStatus(), { headers: { "cache-control": "no-store" } });
   } catch (error: unknown) {

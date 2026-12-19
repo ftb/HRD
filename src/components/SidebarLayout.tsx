@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Award, BarChart3, BookOpen, Compass, Layers, LayoutGrid, Menu as MenuIcon, MessagesSquare, PlusCircle, Settings, Users, X } from "lucide-react";
 import { useApp } from "@/context/AppContext";
-import { SECTION_TABS, type SectionTab } from "@/lib/shell";
+import { canOpenSection, SECTION_TABS, type SectionTab } from "@/lib/shell";
 import type { NavbarProps } from "./Navbar";
 import BrandMark from "./shell/BrandMark";
 import UserMenu from "./shell/UserMenu";
@@ -42,7 +42,7 @@ export default function SidebarLayout({
   children,
 }: NavbarProps & { children: React.ReactNode }) {
   const router = useRouter();
-  const { user, t, logout, organizationName } = useApp();
+  const { user, role, t, logout, organizationName } = useApp();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const drawer = useRef<HTMLDivElement>(null);
@@ -100,7 +100,7 @@ export default function SidebarLayout({
     employees: t.employeesTab,
     admin: t.adminTab,
   };
-  const sections: Item[] = SECTION_TABS.map((id) => ({
+  const sections: Item[] = SECTION_TABS.filter((id) => canOpenSection(role, id)).map((id) => ({
     id,
     label: sectionLabel[id],
     icon: SECTION_ICONS[id],

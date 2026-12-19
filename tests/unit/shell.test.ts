@@ -19,8 +19,13 @@ describe("?tab= values", () => {
 });
 
 describe("which sections a role may open", () => {
-  it("HR and administrators have every section", () => {
-    for (const role of ["hr", "administrator"] as const) for (const tab of SECTION_TABS) expect(canOpenSection(role, tab)).toBe(true);
+  it("administrators have every section", () => {
+    for (const tab of SECTION_TABS) expect(canOpenSection("administrator", tab)).toBe(true);
+  });
+
+  it("HR has every section but Administration", () => {
+    for (const tab of SECTION_TABS.filter((t) => t !== "admin")) expect(canOpenSection("hr", tab)).toBe(true);
+    expect(canOpenSection("hr", "admin")).toBe(false);
   });
 
   it("a manager has the talent section for the team and nothing else besides the plans", () => {

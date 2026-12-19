@@ -30,9 +30,15 @@ describe("organization name", () => {
     expect((await new Client().get("/api/admin/settings")).body.settingsMap.organization_name).toBe(original);
   });
 
-  it.each(["admin", "hr"] as const)("%s can change it and everyone sees the new value", async (who) => {
-    const name = `Acme ${who} S.p.A.`;
-    const res = await (await loginAs(USERS[who])).patch("/api/admin/settings", { key: "organization_name", value: name });
+  it("HR cannot change it", async () => {
+    const res = await (await loginAs(USERS.hr)).patch("/api/admin/settings", { key: "organization_name", value: "Not by HR" });
+    expect(res.status).toBe(403);
+    expect((await new Client().get("/api/admin/settings")).body.settingsMap.organization_name).not.toBe("Not by HR");
+  });
+
+  it("the administrator can change it and everyone sees the new value", async () => {
+    const name = "Acme admin S.p.A.";
+    const res = await (await loginAs(USERS.admin)).patch("/api/admin/settings", { key: "organization_name", value: name });
     expect(res.status).toBe(200);
     expect((await new Client().get("/api/admin/settings")).body.settingsMap.organization_name).toBe(name);
     expect((await (await loginAs(USERS.alex)).get("/api/admin/settings")).body.settingsMap.organization_name).toBe(name);
