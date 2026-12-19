@@ -6,6 +6,7 @@ import { oneToOneMeetings, oneToOnePrivateNotes } from "@/db/schema";
 import { requireSession } from "@/lib/auth-check";
 import { recordAudit } from "@/lib/audit";
 import { logger } from "@/lib/logger";
+import { requireModule } from "@/lib/modules-db";
 import { MEETING_PROBLEM_MESSAGES, canDeleteMeeting, canWriteMeetings, checkMeeting, checkPrivateNote } from "@/lib/one-to-one";
 import { meetingAccess } from "@/lib/one-to-one-access";
 import { deleteOwnPrivateNote, saveOwnPrivateNote } from "@/lib/one-to-one-notes";
@@ -18,6 +19,8 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
   try {
     const auth = await requireSession(req);
     if ("response" in auth) return auth.response;
+    const off = await requireModule("oneToOne");
+    if (off) return off;
     const found = await meetingAccess(auth.session, parseInt((await context.params).id, 10));
     if ("response" in found) return found.response;
     if (!canWriteMeetings(found.role)) return NextResponse.json({ error: "Forbidden: only the person and their manager write 1:1 notes." }, { status: 403 });
@@ -48,6 +51,8 @@ export async function DELETE(req: NextRequest, context: { params: Promise<{ id: 
   try {
     const auth = await requireSession(req);
     if ("response" in auth) return auth.response;
+    const off = await requireModule("oneToOne");
+    if (off) return off;
     const found = await meetingAccess(auth.session, parseInt((await context.params).id, 10));
     if ("response" in found) return found.response;
     if (!canDeleteMeeting(found.role, found.meeting.createdBy, auth.session.uid)) return NextResponse.json({ error: "Forbidden: only the author of the meeting, HR and administrators delete it." }, { status: 403 });

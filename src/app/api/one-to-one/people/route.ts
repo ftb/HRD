@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { departments, employees } from "@/db/schema";
 import { requireSession } from "@/lib/auth-check";
 import { logger } from "@/lib/logger";
+import { requireModule } from "@/lib/modules-db";
 
 /**
  * The people whose 1:1 meetings the caller can open: a manager's direct reports; for HR and administrators anyone
@@ -13,6 +14,8 @@ export async function GET(req: NextRequest) {
   try {
     const auth = await requireSession(req);
     if ("response" in auth) return auth.response;
+    const off = await requireModule("oneToOne");
+    if (off) return off;
     const { session } = auth;
     const select = { id: employees.id, name: employees.name, title: employees.title, departmentName: departments.name };
     const base = db.select(select).from(employees).leftJoin(departments, eq(employees.departmentId, departments.id));

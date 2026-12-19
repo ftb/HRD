@@ -174,7 +174,7 @@ export default function SidebarLayout({
           <li>
             <div className="text-xs/6 font-semibold text-gray-400">{t.managementSection}</div>
             <ul role="list" className="-mx-2 mt-2 space-y-1">
-              {[...sections, oneToOneItem, recognitionsItem].map((item) => renderItem(item, size))}
+              {[...sections, ...(modules.oneToOne ? [oneToOneItem] : []), ...(modules.recognitions ? [recognitionsItem] : [])].map((item) => renderItem(item, size))}
             </ul>
           </li>
         </ul>

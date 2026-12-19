@@ -69,9 +69,17 @@ Ogni piano può avere obiettivi (OKR) con risultati chiave misurabili. Regole in
 
 La struttura (titoli, valori di partenza e traguardo, eliminazioni) segue la regola del piano: su un piano avviato solo in revisione (`409 plan_review_required`), e su un piano in revisione o completato manager e dipendente hanno solo la lettura. Il valore attuale lo aggiorna chi può aggiornare l'avanzamento. Le azioni si collegano a un risultato chiave con `keyResultId` in `POST /api/plans/{id}/goals` e `PATCH /api/goals/{id}` (`null` per scollegare; un risultato di un altro piano dà `400` `key_result_invalid`). Azioni di audit: `okr.create/update/delete`, `okr.key_result.create/update/delete`.
 
+### Sezioni opzionali
+
+| Endpoint | Chi | Cosa fa |
+|---|---|---|
+| `GET /api/modules` | autenticato | `{ oneToOne, recognitions }`: quali sezioni opzionali sono accese (interruttori `feature_one_to_one` e `feature_recognitions`, predefiniti `false`). L'interfaccia lo usa per il menu e per le pagine. |
+
+Se una sezione è spenta **tutti** i suoi endpoint (`/api/one-to-one*`, `/api/recognitions*`) rispondono `403` con `code: module_disabled`, e `POST /api/ai/summaries` con `kind: meeting` lo stesso; le sintesi del percorso di una persona lasciano fuori incontri 1:1 e riconoscimenti. I dati restano nel database. Codice in `src/lib/modules.ts` e `src/lib/modules-db.ts`.
+
 ### Incontri 1:1
 
-Note degli incontri uno-a-uno tra una persona e il suo manager. Regole in `src/lib/one-to-one.ts` e `src/lib/one-to-one-access.ts`.
+(Solo con `feature_one_to_one` acceso.) Note degli incontri uno-a-uno tra una persona e il suo manager. Regole in `src/lib/one-to-one.ts` e `src/lib/one-to-one-access.ts`.
 
 | Metodo e percorso | Chi | Descrizione |
 |---|---|---|
@@ -85,7 +93,7 @@ Manager è solo chi ha il ruolo `manager` ed è il `manager_id` della persona. I
 
 ### Riconoscimenti
 
-Ringraziamenti tra colleghi. Regole in `src/lib/recognitions.ts`.
+(Solo con `feature_recognitions` acceso.) Ringraziamenti tra colleghi. Regole in `src/lib/recognitions.ts`.
 
 | Metodo e percorso | Chi | Descrizione |
 |---|---|---|

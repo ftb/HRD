@@ -76,6 +76,8 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
   const [adminTalentPools, setAdminTalentPools] = useState<boolean>(false);
   const [adminSuccession, setAdminSuccession] = useState<boolean>(false);
   const [adminAi, setAdminAi] = useState<boolean>(false);
+  const [adminOneToOne, setAdminOneToOne] = useState<boolean>(false);
+  const [adminRecognitions, setAdminRecognitions] = useState<boolean>(false);
   const [aiStatus, setAiStatus] = useState<{ configured?: boolean; provider?: string | null; model?: string | null } | null>(null);
   const [isSavingSettings, setIsSavingSettings] = useState<boolean>(false);
 
@@ -211,6 +213,8 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
           setAdminTalentPools(stData.settingsMap.feature_talent_pools === "true");
           setAdminSuccession(stData.settingsMap.feature_succession === "true");
           setAdminAi(stData.settingsMap.ai_enabled === "true");
+          setAdminOneToOne(stData.settingsMap.feature_one_to_one === "true");
+          setAdminRecognitions(stData.settingsMap.feature_recognitions === "true");
         }
       }
     } catch (e) {
@@ -236,6 +240,10 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
         { key: "feature_talent_pools", value: String(adminTalentPools) },
         { key: "feature_succession", value: String(adminSuccession) },
         { key: "ai_enabled", value: String(adminAi) },
+        { key: "feature_one_to_one", value: String(adminOneToOne) },
+        { key: "feature_recognitions", value: String(adminRecognitions) },
+        // Only an administrator decides whether people's texts go to an AI provider; HR saves the form without it.
+        ...(role === "administrator" ? [{ key: "ai_enabled", value: String(adminAi) }] : []),
       ];
       const response = await fetch("/api/admin/settings", {
         method: "PATCH",
@@ -248,6 +256,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
       }
 
       await refreshSystemSettings();
+      await refreshModules();
       notify(t.systemSettingsSaved, "success");
       onDataChanged();
     } catch (err: any) {
@@ -1435,6 +1444,40 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 <span>
                   <span className="block font-semibold text-slate-700">{t.talentFeatureSucc}</span>
                   <span className="text-slate-500">{t.talentFeatureSuccDesc}</span>
+                </span>
+              </label>
+            </div>
+
+            {/* Optional sections: 1:1 meetings and recognitions */}
+            <div className="pt-4 border-t border-slate-100 space-y-3 text-xs" data-testid="admin-modules-section">
+              <div>
+                <h4 className="font-bold text-slate-900 text-sm">{t.modulesTitle}</h4>
+                <p className="text-slate-500 mt-0.5">{t.modulesDesc}</p>
+              </div>
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  data-testid="admin-module-one-to-one"
+                  checked={adminOneToOne}
+                  onChange={(e) => setAdminOneToOne(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-slate-300"
+                />
+                <span>
+                  <span className="block font-semibold text-slate-700">{t.oneToOneTitle}</span>
+                  <span className="text-slate-500">{t.moduleOneToOneDesc}</span>
+                </span>
+              </label>
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  data-testid="admin-module-recognitions"
+                  checked={adminRecognitions}
+                  onChange={(e) => setAdminRecognitions(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-slate-300"
+                />
+                <span>
+                  <span className="block font-semibold text-slate-700">{t.recognitionsTitle}</span>
+                  <span className="text-slate-500">{t.moduleRecognitionsDesc}</span>
                 </span>
               </label>
             </div>

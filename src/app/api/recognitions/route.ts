@@ -8,6 +8,7 @@ import { requireSession } from "@/lib/auth-check";
 import { recordAudit } from "@/lib/audit";
 import { getEmployeeRef, isManagerOf } from "@/lib/employee-fields";
 import { logger } from "@/lib/logger";
+import { requireModule } from "@/lib/modules-db";
 import { DAILY_LIMIT, RECOGNITION_PROBLEM_MESSAGES, canDeleteRecognition, checkRecognition } from "@/lib/recognitions";
 
 const recipient = alias(employees, "recipient");
@@ -22,6 +23,8 @@ export async function GET(req: NextRequest) {
   try {
     const auth = await requireSession(req);
     if ("response" in auth) return auth.response;
+    const off = await requireModule("recognitions");
+    if (off) return off;
     const { session } = auth;
     const params = new URL(req.url).searchParams;
     const scope = params.get("scope") ?? "board";
@@ -81,6 +84,8 @@ export async function POST(req: NextRequest) {
   try {
     const auth = await requireSession(req);
     if ("response" in auth) return auth.response;
+    const off = await requireModule("recognitions");
+    if (off) return off;
     const { session } = auth;
     const body = await req.json().catch(() => ({}));
     const checked = checkRecognition(body, session.uid);

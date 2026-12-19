@@ -608,6 +608,11 @@ export interface TranslationDictionary {
   aiAdminNotConfigured: string;
   aiAdminConfigHint: string;
   viewModeLabel: string;
+  modulesTitle: string;
+  modulesDesc: string;
+  moduleOneToOneDesc: string;
+  moduleRecognitionsDesc: string;
+  moduleDisabledPage: string;
   viewModeGrid: string;
   viewModeTable: string;
   tblName: string;
@@ -1250,6 +1255,11 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     aiAdminNotConfigured: "Not configured on the server.",
     aiAdminConfigHint: "The provider is set in the server environment (ANTHROPIC_API_KEY, or AI_OPENAI_URL, AI_OPENAI_API_KEY and AI_OPENAI_MODEL). Keys are never shown or saved in the database.",
     viewModeLabel: "View",
+    modulesTitle: "Optional sections",
+    modulesDesc: "Switch on the sections you want to offer. What was written stays saved and comes back if a section is switched on again.",
+    moduleOneToOneDesc: "Notes of the one-to-one meetings between a person and their manager.",
+    moduleRecognitionsDesc: "Thank-yous between colleagues, on the company board or restricted.",
+    moduleDisabledPage: "This section is not enabled. An administrator can switch it on in Administration > Settings.",
     viewModeGrid: "Cards",
     viewModeTable: "Table",
     tblName: "Name",
@@ -1890,6 +1900,11 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     aiAdminNotConfigured: "No configurado en el servidor.",
     aiAdminConfigHint: "El proveedor se configura en el entorno del servidor (ANTHROPIC_API_KEY, o AI_OPENAI_URL, AI_OPENAI_API_KEY y AI_OPENAI_MODEL). Las claves nunca se muestran ni se guardan en la base de datos.",
     viewModeLabel: "Vista",
+    modulesTitle: "Secciones opcionales",
+    modulesDesc: "Active las secciones que desee ofrecer. Lo escrito se conserva y vuelve si se activa de nuevo.",
+    moduleOneToOneDesc: "Notas de las reuniones uno a uno entre una persona y su manager.",
+    moduleRecognitionsDesc: "Agradecimientos entre compañeros, en el tablón de la empresa o restringidos.",
+    moduleDisabledPage: "Esta sección no está activada. Un administrador puede activarla en Administración > Configuración.",
     viewModeGrid: "Tarjetas",
     viewModeTable: "Tabla",
     tblName: "Nombre",
@@ -2530,6 +2545,11 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     aiAdminNotConfigured: "Non configuré sur le serveur.",
     aiAdminConfigHint: "Le fournisseur se configure dans l'environnement du serveur (ANTHROPIC_API_KEY, ou AI_OPENAI_URL, AI_OPENAI_API_KEY et AI_OPENAI_MODEL). Les clés ne sont jamais affichées ni enregistrées en base.",
     viewModeLabel: "Affichage",
+    modulesTitle: "Sections facultatives",
+    modulesDesc: "Activez les sections que vous souhaitez proposer. Ce qui a été saisi reste enregistré et revient si la section est réactivée.",
+    moduleOneToOneDesc: "Notes des entretiens individuels entre une personne et son manager.",
+    moduleRecognitionsDesc: "Remerciements entre collègues, sur le tableau de l'entreprise ou restreints.",
+    moduleDisabledPage: "Cette section n'est pas activée. Un administrateur peut l'activer dans Administration > Paramètres.",
     viewModeGrid: "Cartes",
     viewModeTable: "Tableau",
     tblName: "Nom",
@@ -3170,6 +3190,11 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     aiAdminNotConfigured: "Auf dem Server nicht konfiguriert.",
     aiAdminConfigHint: "Der Anbieter wird in der Serverumgebung festgelegt (ANTHROPIC_API_KEY oder AI_OPENAI_URL, AI_OPENAI_API_KEY und AI_OPENAI_MODEL). Schlüssel werden nie angezeigt oder in der Datenbank gespeichert.",
     viewModeLabel: "Ansicht",
+    modulesTitle: "Optionale Bereiche",
+    modulesDesc: "Aktivieren Sie die Bereiche, die Sie anbieten möchten. Bereits Geschriebenes bleibt gespeichert und erscheint wieder, wenn ein Bereich erneut aktiviert wird.",
+    moduleOneToOneDesc: "Notizen der Einzelgespräche zwischen einer Person und ihrer Führungskraft.",
+    moduleRecognitionsDesc: "Danksagungen zwischen Kolleginnen und Kollegen, auf der Pinnwand oder eingeschränkt.",
+    moduleDisabledPage: "Dieser Bereich ist nicht aktiviert. Ein Administrator kann ihn unter Verwaltung > Einstellungen aktivieren.",
     viewModeGrid: "Karten",
     viewModeTable: "Tabelle",
     tblName: "Name",
@@ -3810,6 +3835,11 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     aiAdminNotConfigured: "Non configurato sul server.",
     aiAdminConfigHint: "Il fornitore si imposta nell'ambiente del server (ANTHROPIC_API_KEY, oppure AI_OPENAI_URL, AI_OPENAI_API_KEY e AI_OPENAI_MODEL). Le chiavi non vengono mai mostrate né salvate nel database.",
     viewModeLabel: "Visualizzazione",
+    modulesTitle: "Sezioni opzionali",
+    modulesDesc: "Attiva le sezioni che vuoi offrire. Ciò che è stato scritto resta salvato e ricompare se una sezione viene riattivata.",
+    moduleOneToOneDesc: "Note degli incontri uno-a-uno tra una persona e il suo manager.",
+    moduleRecognitionsDesc: "Ringraziamenti tra colleghi, in bacheca aziendale o riservati.",
+    moduleDisabledPage: "Questa sezione non è attiva. Un amministratore può attivarla in Amministrazione > Impostazioni.",
     viewModeGrid: "Schede",
     viewModeTable: "Tabella",
     tblName: "Nome",

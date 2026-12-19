@@ -11,7 +11,7 @@ import { usesSidebarShell } from "@/lib/shell";
 
 export default function OneToOnePage() {
   const router = useRouter();
-  const { user, t, isLoadingAuth } = useApp();
+  const { user, t, isLoadingAuth, modules, modulesLoaded } = useApp();
 
   useEffect(() => {
     if (!isLoadingAuth && !user) router.replace("/login");
@@ -29,7 +29,7 @@ export default function OneToOnePage() {
             <p className="mt-1 text-sm text-slate-500">{t.oneToOneIntro}</p>
           </div>
         )}
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-8">{user && <OneToOneView />}</main>
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-8">{user && modulesLoaded && (modules.oneToOne ? <OneToOneView /> : <p data-testid="module-disabled" className="rounded-xl border border-slate-200 bg-panel p-6 text-sm text-slate-600">{t.moduleDisabledPage}</p>)}</main>
       </AppFrame>
     </ThemeScope>
   );
