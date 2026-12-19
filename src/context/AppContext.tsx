@@ -7,6 +7,7 @@ import { translations, TranslationDictionary } from "@/lib/i18n";
 import { DEMO_MODE } from "@/lib/demo";
 import { Theme, parseTheme, themeCookie } from "@/lib/theme";
 import { LANGUAGE_CODES, effectiveLanguage, parseEnabledLanguages } from "@/lib/languages";
+import type { Modules } from "@/lib/modules";
 
 interface AppContextType {
   user: Employee | null;
@@ -29,6 +30,11 @@ interface AppContextType {
   updateUserLanguage: (newLocale: SupportedLocale) => Promise<void>;
   updateUserProfile: (updates: Partial<Employee> & { password?: string }) => Promise<{ success: boolean; error?: string }>;
   refreshSystemSettings: () => Promise<void>;
+  /** Optional modules (1:1 meetings, recognitions) an administrator switched on; both off until loaded. */
+  modules: Modules;
+  /** True once the modules are known for the signed-in person (before that a module page must not say "not enabled"). */
+  modulesLoaded: boolean;
+  refreshModules: () => Promise<void>;
   isLoadingAuth: boolean;
 }
 
@@ -46,6 +52,34 @@ export function AppProvider({ children, initialTheme = "system" }: { children: R
   const role: RoleType = (user?.role as RoleType) || "employee";
   const [organizationName, setOrganizationName] = useState<string>("");
   const [isLoadingAuth, setIsLoadingAuth] = useState<boolean>(true);
+  // Which modules are on, kept with the person they were read for: another (or no) person starts from "off, not loaded".
+  const [moduleState, setModuleState] = useState<{ userId: number; modules: Modules } | null>(null);
+  const signedInId = user?.id ?? null;
+  const modulesLoaded = signedInId !== null && moduleState?.userId === signedInId;
+  const modules: Modules = modulesLoaded ? moduleState!.modules : { oneToOne: false, recognitions: false };
+
+  const readModules = async (): Promise<Modules | null> => {
+    try {
+      const res = await fetch("/api/modules", { cache: "no-store" });
+      return res.ok ? await res.json() : null;
+    } catch {
+      return null;
+    }
+  };
+  // Known even when the request failed: a page must not wait for ever, and "off" is the safe answer.
+  const keepModules = (userId: number, read: Modules | null) =>
+    setModuleState((old) => ({ userId, modules: read ?? (old?.userId === userId ? old.modules : { oneToOne: false, recognitions: false }) }));
+  const refreshModules = async () => {
+    if (signedInId !== null) keepModules(signedInId, await readModules());
+  };
+  useEffect(() => {
+    if (signedInId === null) return;
+    let current = true;
+    readModules().then((read) => current && keepModules(signedInId, read));
+    return () => {
+      current = false;
+    };
+  }, [signedInId]);
 
   // Fetch system default language from admin settings
   const refreshSystemSettings = async () => {
@@ -265,6 +299,9 @@ export function AppProvider({ children, initialTheme = "system" }: { children: R
         systemDefaultLanguage,
         enabledLanguages,
         organizationName,
+        modules,
+        modulesLoaded,
+        refreshModules,
         t,
         theme,
         setTheme,

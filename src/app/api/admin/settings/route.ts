@@ -16,6 +16,7 @@ import {
 import { CHECKIN_DAYS, DUE_SOON_DAYS } from "@/lib/notification-rules";
 import { DIGEST_HOUR } from "@/lib/digest-rules";
 import { AI_ENABLED_KEY } from "@/lib/ai-config";
+import { FEATURE_ONE_TO_ONE_KEY, FEATURE_RECOGNITIONS_KEY } from "@/lib/modules";
 import { FEATURE_POOLS_KEY, FEATURE_SUCCESSION_KEY } from "@/lib/talent-rules";
 
 
@@ -57,6 +58,16 @@ const DEFAULT_SETTINGS = [
     description: "Succession planning for key roles (true or false)",
   },
   {
+    key: FEATURE_ONE_TO_ONE_KEY,
+    value: "false",
+    description: "1:1 meetings: notes of the one-to-one meetings between a person and their manager (true or false)",
+  },
+  {
+    key: FEATURE_RECOGNITIONS_KEY,
+    value: "false",
+    description: "Recognitions: thank-yous between colleagues, on the company board or restricted (true or false)",
+  },
+  {
     key: AI_ENABLED_KEY,
     value: "false",
     description: "AI summaries: texts of plans, 1:1 notes and paths are sent to the configured AI provider (true or false; only an administrator changes it)",
@@ -93,7 +104,7 @@ export async function GET(req: NextRequest) {
     }
 
     // Same for the notification thresholds and the switches of the optional talent features (off).
-    const added: string[] = [DUE_SOON_DAYS.key, CHECKIN_DAYS.key, DIGEST_HOUR.key, FEATURE_POOLS_KEY, FEATURE_SUCCESSION_KEY, AI_ENABLED_KEY];
+    const added: string[] = [DUE_SOON_DAYS.key, CHECKIN_DAYS.key, DIGEST_HOUR.key, FEATURE_POOLS_KEY, FEATURE_SUCCESSION_KEY, FEATURE_ONE_TO_ONE_KEY, FEATURE_RECOGNITIONS_KEY, AI_ENABLED_KEY];
     const missing = DEFAULT_SETTINGS.filter((d) => added.includes(d.key) && !settings.some((s) => s.key === d.key));
     if (missing.length > 0) {
       await db.insert(systemSettings).values(missing);
@@ -182,7 +193,7 @@ export async function PATCH(req: NextRequest) {
     }
 
     // The switches of the optional features are exactly "true" or "false".
-    for (const key of [FEATURE_POOLS_KEY, FEATURE_SUCCESSION_KEY, AI_ENABLED_KEY]) {
+    for (const key of [FEATURE_POOLS_KEY, FEATURE_SUCCESSION_KEY, FEATURE_ONE_TO_ONE_KEY, FEATURE_RECOGNITIONS_KEY, AI_ENABLED_KEY]) {
       const v = sent.get(key);
       if (v !== undefined && v !== "true" && v !== "false") {
         return NextResponse.json({ error: `${key} must be "true" or "false"`, code: "feature_setting_invalid" }, { status: 400 });

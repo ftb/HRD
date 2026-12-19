@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { Client, USERS, employeeIdByEmail, loginAs, reseed } from "./helpers";
+import { Client, USERS, employeeIdByEmail, loginAs, reseed, setModules } from "./helpers";
 
 /** Recognitions: the giver chooses the company board or a restricted audience; who sees, deletes and how often one can give. */
 
@@ -9,6 +9,7 @@ let alexId: number, priyaId: number, davidId: number;
 beforeAll(async () => {
   await reseed();
   [admin, hr, sarah, marcus, alex, priya, david] = await Promise.all([USERS.admin, USERS.hr, USERS.sarah, USERS.marcus, USERS.alex, USERS.priya, USERS.david].map(loginAs));
+  await setModules(admin, { recognitions: true });
   alexId = await employeeIdByEmail(admin, USERS.alex);
   priyaId = await employeeIdByEmail(admin, USERS.priya);
   davidId = await employeeIdByEmail(admin, USERS.david);

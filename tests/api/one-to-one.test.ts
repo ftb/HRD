@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { Client, USERS, employeeIdByEmail, loginAs, reseed } from "./helpers";
+import { Client, USERS, employeeIdByEmail, loginAs, reseed, setModules } from "./helpers";
 
 /** 1:1 meetings: shared notes for the person, their manager, HR and administrators; private notes only for their author. */
 
@@ -9,6 +9,7 @@ let alexId: number, priyaId: number;
 beforeAll(async () => {
   await reseed();
   [admin, hr, sarah, marcus, alex, priya] = await Promise.all([USERS.admin, USERS.hr, USERS.sarah, USERS.marcus, USERS.alex, USERS.priya].map(loginAs));
+  await setModules(admin, { oneToOne: true });
   alexId = await employeeIdByEmail(admin, USERS.alex);
   priyaId = await employeeIdByEmail(admin, USERS.priya);
 });

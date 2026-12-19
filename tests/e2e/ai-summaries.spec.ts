@@ -1,12 +1,14 @@
 import http from "node:http";
 import { expect, Page, test } from "@playwright/test";
 import { PASSWORD, USERS } from "../api/helpers";
+import { setModules } from "./modules-helper";
 
 // AI summaries: off until an administrator switches them on. With TEST_AI=1 the app must be started with
 // AI_PROVIDER=openai_compatible, AI_OPENAI_URL=http://127.0.0.1:4199/v1/chat/completions, AI_OPENAI_API_KEY=test-key
 // and AI_OPENAI_MODEL=mock; a mock provider in this file answers it.
 
 test.use({ viewport: { width: 1280, height: 900 } });
+test.beforeEach(async ({ page }) => setModules(page, { oneToOne: true, recognitions: true }));
 const LIVE = process.env.TEST_AI === "1";
 
 const signIn = async (page: Page, email: string) => {
