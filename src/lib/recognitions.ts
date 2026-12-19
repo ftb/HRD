@@ -6,6 +6,7 @@
  *   HR and administrators, and the giver).
  * - Delete: the giver, HR and administrators.
  */
+import { isPrivilegedRole } from "@/lib/roles";
 
 export const RECOGNITION_VALUES = ["teamwork", "innovation", "customer", "ownership", "learning", "leadership"] as const;
 export type RecognitionValue = (typeof RECOGNITION_VALUES)[number];
@@ -59,10 +60,10 @@ export function canSeeRecognition(
 ): boolean {
   if (recognition.visibility === "public") return true;
   if (caller.uid === recognition.recipientId || caller.uid === recognition.giverId) return true;
-  if (caller.role === "hr" || caller.role === "administrator") return true;
+  if (isPrivilegedRole(caller.role)) return true;
   return caller.role === "manager" && recipient.managerId !== null && recipient.managerId === caller.uid;
 }
 
 export function canDeleteRecognition(caller: { uid: number; role: string }, giverId: number | null): boolean {
-  return caller.role === "hr" || caller.role === "administrator" || (giverId !== null && giverId === caller.uid);
+  return isPrivilegedRole(caller.role) || (giverId !== null && giverId === caller.uid);
 }

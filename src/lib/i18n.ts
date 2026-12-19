@@ -16,6 +16,7 @@ export interface TranslationDictionary {
   // Personas
   administratorRole: string;
   hrRole: string;
+  hrDevelopmentRole: string;
   managerRole: string;
   employeeRole: string;
   simulatedPersonaNotice: string;
@@ -261,6 +262,10 @@ export interface TranslationDictionary {
   auditEmpty: string;
   auditLoadMore: string;
   resetPasswordBtn: string;
+  changeRoleBtn: string;
+  changeRoleHint: string;
+  changeRoleSave: string;
+  roleNameEmployee: string;
   resetPasswordConfirm: string;
   resetPasswordDone: string;
   directManagerLabel: string;
@@ -675,6 +680,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     loadingDataBtn: "Loading Data...",
     administratorRole: "Administrator",
     hrRole: "HR",
+    hrDevelopmentRole: "HR Development",
     managerRole: "Manager",
     employeeRole: "My Plan",
     simulatedPersonaNotice: "Active Persona Session",
@@ -879,7 +885,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     adminTab: "Administration",
     adminTitle: "Administration & Reference Tables",
     adminSubtitle: "Manage career blueprints, target roles, competency benchmarks, departments, and training courses.",
-    adminRestrictedNotice: "Administration is restricted to the Administrator role.",
+    adminRestrictedNotice: "Administration is restricted to the Administrator and HR Development roles.",
     blueprintsSubTab: "Career Blueprints",
     targetsSubTab: "Target Roles & Benchmarks",
     competenciesSubTab: "Competencies Master",
@@ -910,6 +916,10 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     auditEmpty: "No activity recorded yet.",
     auditLoadMore: "Load more",
     resetPasswordBtn: "Reset password",
+    changeRoleBtn: "Change role",
+    changeRoleHint: "Takes effect at once. HR Development is HR plus the catalogs of the Administration section: career blueprints, target roles, competency matrix, departments and courses. You cannot change your own role.",
+    changeRoleSave: "Save role",
+    roleNameEmployee: "Employee",
     resetPasswordConfirm: "Set a new temporary password for this person? Their current password stops working and any sign-in lock is lifted.",
     resetPasswordDone: "New temporary password (shown only once). Share it with the person: at the next sign-in they will be asked to choose their own.",
     directManagerLabel: "Direct Manager",
@@ -1320,6 +1330,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     loadingDataBtn: "Cargando Datos...",
     administratorRole: "Administrador",
     hrRole: "RRHH",
+    hrDevelopmentRole: "HR Development",
     managerRole: "Líder / Manager",
     employeeRole: "Mi Plan",
     simulatedPersonaNotice: "Sesión de Usuario Activa",
@@ -1524,7 +1535,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     adminTab: "Administración",
     adminTitle: "Administración y Tablas Maestras",
     adminSubtitle: "Gestione plantillas de carrera, roles objetivo, marco de competencias, departamentos y cursos de formación.",
-    adminRestrictedNotice: "La administración está reservada exclusivamente al rol de Administrador.",
+    adminRestrictedNotice: "La administración está reservada a los roles de Administrador y HR Development.",
     blueprintsSubTab: "Plantillas de Carrera",
     targetsSubTab: "Roles Objetivo y Niveles",
     competenciesSubTab: "Matriz de Competencias",
@@ -1555,6 +1566,10 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     auditEmpty: "Aún no hay actividad registrada.",
     auditLoadMore: "Cargar más",
     resetPasswordBtn: "Restablecer contraseña",
+    changeRoleBtn: "Cambiar rol",
+    changeRoleHint: "Se aplica de inmediato. RRHH Desarrollo es RRHH más los catálogos de la sección Administración: modelos de carrera, roles objetivo, matriz de competencias, departamentos y cursos. No puedes cambiar tu propio rol.",
+    changeRoleSave: "Guardar rol",
+    roleNameEmployee: "Empleado",
     resetPasswordConfirm: "¿Establecer una nueva contraseña temporal para esta persona? La actual dejará de funcionar y se levantará cualquier bloqueo de acceso.",
     resetPasswordDone: "Nueva contraseña temporal (se muestra una sola vez). Compártela con la persona: en el próximo acceso tendrá que elegir la suya.",
     directManagerLabel: "Manager Directo",
@@ -1965,6 +1980,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     loadingDataBtn: "Chargement...",
     administratorRole: "Administrateur",
     hrRole: "RH",
+    hrDevelopmentRole: "HR Development",
     managerRole: "Manager",
     employeeRole: "Mon Plan",
     simulatedPersonaNotice: "Session Utilisateur Active",
@@ -2169,7 +2185,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     adminTab: "Administration",
     adminTitle: "Administration & Tables de Référence",
     adminSubtitle: "Gérez les plans types, rôles cibles, référentiel de compétences, départements et formations certifiantes.",
-    adminRestrictedNotice: "L'administration est réservée exclusivement au rôle Administrateur.",
+    adminRestrictedNotice: "L'administration est réservée aux rôles Administrateur et HR Development.",
     blueprintsSubTab: "Plans Types / Modèles",
     targetsSubTab: "Rôles Cibles & Niveaux",
     competenciesSubTab: "Référentiel Compétences",
@@ -2200,6 +2216,10 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     auditEmpty: "Aucune activité enregistrée.",
     auditLoadMore: "Charger plus",
     resetPasswordBtn: "Réinitialiser le mot de passe",
+    changeRoleBtn: "Changer le rôle",
+    changeRoleHint: "Effet immédiat. HR Development, c'est RH plus les catalogues de la section Administration : modèles de carrière, rôles cibles, matrice de compétences, départements et formations. Vous ne pouvez pas changer votre propre rôle.",
+    changeRoleSave: "Enregistrer le rôle",
+    roleNameEmployee: "Employé",
     resetPasswordConfirm: "Définir un nouveau mot de passe temporaire pour cette personne ? L'actuel cessera de fonctionner et tout blocage de connexion sera levé.",
     resetPasswordDone: "Nouveau mot de passe temporaire (affiché une seule fois). Transmettez-le à la personne : à la prochaine connexion, elle devra choisir le sien.",
     directManagerLabel: "Manager Direct",
@@ -2610,6 +2630,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     loadingDataBtn: "Lade Daten...",
     administratorRole: "Administrator",
     hrRole: "HR",
+    hrDevelopmentRole: "HR Development",
     managerRole: "Führungskraft",
     employeeRole: "Mein Plan",
     simulatedPersonaNotice: "Aktive Benutzersitzung",
@@ -2814,7 +2835,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     adminTab: "Administration",
     adminTitle: "Administration & Referenztabellen",
     adminSubtitle: "Verwalten Sie Karriere-Blaupausen, Zielpositionen, Kompetenzstandards, Abteilungsbudgets und Kurse.",
-    adminRestrictedNotice: "Die Administration ist ausschließlich der Rolle Administrator vorbehalten.",
+    adminRestrictedNotice: "Die Administration ist den Rollen Administrator und HR Development vorbehalten.",
     blueprintsSubTab: "Karriere-Blaupausen",
     targetsSubTab: "Zielpositionen & Benchmarks",
     competenciesSubTab: "Kompetenzkatalog",
@@ -2845,6 +2866,10 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     auditEmpty: "Noch keine Aktivität aufgezeichnet.",
     auditLoadMore: "Mehr laden",
     resetPasswordBtn: "Passwort zurücksetzen",
+    changeRoleBtn: "Rolle ändern",
+    changeRoleHint: "Gilt sofort. HR Development ist HR plus die Kataloge des Bereichs Administration: Karrieremodelle, Zielrollen, Kompetenzmatrix, Abteilungen und Kurse. Die eigene Rolle lässt sich nicht ändern.",
+    changeRoleSave: "Rolle speichern",
+    roleNameEmployee: "Mitarbeitende",
     resetPasswordConfirm: "Ein neues temporäres Passwort für diese Person setzen? Das aktuelle Passwort wird ungültig und eine Anmeldesperre wird aufgehoben.",
     resetPasswordDone: "Neues temporäres Passwort (wird nur einmal angezeigt). Geben Sie es der Person: Bei der nächsten Anmeldung muss sie ein eigenes wählen.",
     directManagerLabel: "Direkter Vorgesetzter",
@@ -3255,6 +3280,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     loadingDataBtn: "Caricamento Dati...",
     administratorRole: "Amministratore",
     hrRole: "HR",
+    hrDevelopmentRole: "HR Development",
     managerRole: "Manager",
     employeeRole: "Il Mio Piano",
     simulatedPersonaNotice: "Sessione Utente Attiva",
@@ -3459,7 +3485,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     adminTab: "Amministrazione",
     adminTitle: "Amministrazione & Tabelle di Riferimento",
     adminSubtitle: "Gestisci modelli di carriera, ruoli obiettivo, standard di competenza, dipartimenti e corsi di formazione.",
-    adminRestrictedNotice: "L'amministrazione (impostazioni, blueprint, competenze, dipartimenti, corsi, accesso aziendale e registro attività) è riservata esclusivamente al ruolo Amministratore.",
+    adminRestrictedNotice: "L'amministrazione (impostazioni, blueprint, competenze, dipartimenti, corsi, accesso aziendale e registro attività) è riservata ai ruoli Amministratore (tutto) e HR Development (cataloghi: modelli di carriera, ruoli obiettivo, competenze, dipartimenti, corsi).",
     blueprintsSubTab: "Modelli di Carriera",
     targetsSubTab: "Ruoli Obiettivo & Benchmark",
     competenciesSubTab: "Matrice Competenze",
@@ -3490,6 +3516,10 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     auditEmpty: "Nessuna attività registrata.",
     auditLoadMore: "Carica altri",
     resetPasswordBtn: "Reimposta password",
+    changeRoleBtn: "Cambia ruolo",
+    changeRoleHint: "Ha effetto subito. HR Development è HR più i cataloghi della sezione Amministrazione: modelli di carriera, ruoli obiettivo, matrice delle competenze, dipartimenti e corsi. Non puoi cambiare il tuo stesso ruolo.",
+    changeRoleSave: "Salva ruolo",
+    roleNameEmployee: "Dipendente",
     resetPasswordConfirm: "Impostare una nuova password temporanea per questa persona? La password attuale smette di funzionare e l'eventuale blocco di accesso viene tolto.",
     resetPasswordDone: "Nuova password temporanea (mostrata una sola volta). Comunicala alla persona: al prossimo accesso dovrà scegliere la propria.",
     directManagerLabel: "Manager Diretto",

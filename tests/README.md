@@ -96,6 +96,8 @@ I file API girano uno dopo l'altro e ricaricano i dati demo all'inizio, quindi s
 
 `tests/unit/recognitions.test.ts` (controlli, chi vede un riconoscimento riservato), `tests/api/recognitions.test.ts` (bacheca e riservati, visibilità per ruolo, validazione, limite giornaliero, eliminazione, paginazione, audit senza testo) e `tests/e2e/recognitions.spec.ts` provano i riconoscimenti (idem).
 
+`tests/api/hr-development.test.ts` e `tests/e2e/hr-development.spec.ts` provano il ruolo HR Development (assegnazione solo da amministratore, cataloghi sì, impostazioni e registro no); `tests/unit/roles.test.ts` l'elenco dei ruoli.
+
 `tests/api/modules.test.ts` (spente di default, ogni endpoint 403 `module_disabled`, interruttori indipendenti, solo l'amministratore li accende, dati conservati) e `tests/e2e/modules.spec.ts` (menu e pagine, accensione dalle impostazioni) provano le sezioni opzionali; gli altri test che le usano le accendono da amministratore prima (`setModules` in `tests/api/helpers.ts`, `tests/e2e/modules-helper.ts`).
 
 `tests/unit/ai.test.ts` (configurazione dall'ambiente, richieste ai due fornitori, errori senza chiave, istruzioni e impronta), `tests/api/ai.test.ts` (interruttore solo amministratore, 503 senza fornitore) e `tests/e2e/ai-summaries.spec.ts` provano le sintesi con IA. Con `TEST_AI=1` le stesse prove usano un fornitore simulato (avviato dal test su `127.0.0.1:4199`): l'app va avviata con `AI_PROVIDER=openai_compatible AI_OPENAI_URL=http://127.0.0.1:4199/v1/chat/completions AI_OPENAI_API_KEY=test-key AI_OPENAI_MODEL=mock`, e si provano permessi per oggetto, dati inviati (mai la nota privata), cache, errori del fornitore, limite orario e audit.

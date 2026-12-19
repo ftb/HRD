@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isPrivilegedRole } from "@/lib/roles";
 import { and, asc, eq, like } from "drizzle-orm";
 import { db } from "@/db";
 import { departments, employees } from "@/db/schema";
@@ -22,7 +23,7 @@ export async function GET(req: NextRequest) {
     if (session.role === "manager") {
       return NextResponse.json(await base.where(eq(employees.managerId, session.uid)).orderBy(asc(employees.name)));
     }
-    if (session.role === "hr" || session.role === "administrator") {
+    if (isPrivilegedRole(session.role)) {
       const q = (new URL(req.url).searchParams.get("q") ?? "").trim().slice(0, 100);
       const escaped = q.replace(/[\\%_]/g, (c) => `\\${c}`);
       return NextResponse.json(await (q ? base.where(and(like(employees.name, `%${escaped}%`))) : base).orderBy(asc(employees.name)).limit(50));

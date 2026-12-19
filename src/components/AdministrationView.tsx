@@ -8,6 +8,7 @@ import {
   type LanguageCode,
 } from "@/lib/languages";
 import React, { useState, useEffect } from "react";
+import { isCatalogEditorRole } from "@/lib/roles";
 import { useApp } from "@/context/AppContext";
 import { AuditLogView } from "@/components/AuditLogView";
 import { SsoStatusPanel } from "@/components/SsoStatusPanel";
@@ -51,7 +52,8 @@ interface AdministrationViewProps {
 
 export function AdministrationView({ departments: initialDepts, onDataChanged }: AdministrationViewProps) {
   const { t, role, refreshSystemSettings, refreshModules } = useApp();
-  const canManage = role === "administrator";
+  const canManage = isCatalogEditorRole(role);
+  const isAdministrator = role === "administrator";
 
   const [activeSubTab, setActiveSubTab] = useState<"blueprints" | "targets" | "competencies" | "departments" | "courses" | "settings" | "sso" | "audit">("blueprints");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -844,6 +846,9 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
             <span>{t.coursesSubTab} ({courses.length})</span>
           </button>
 
+          {/* Settings, sign-in status and activity log stay with the administrator; HR Development has the catalogs */}
+          {isAdministrator && (
+            <>
           <button
             type="button"
             onClick={() => {
@@ -888,6 +893,8 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
             <ScrollText className="w-3.5 h-3.5" />
             <span>{t.auditSubTab}</span>
           </button>
+            </>
+          )}
         </div>
 
         <div className="relative w-full sm:w-72 text-xs">
@@ -1231,10 +1238,10 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
       )}
 
       {/* --- SECTION 6: SYSTEM SETTINGS & DEFAULT LANGUAGE --- */}
-      {activeSubTab === "sso" && <SsoStatusPanel />}
-      {activeSubTab === "audit" && <AuditLogView />}
+      {isAdministrator && activeSubTab === "sso" && <SsoStatusPanel />}
+      {isAdministrator && activeSubTab === "audit" && <AuditLogView />}
 
-      {activeSubTab === "settings" && (
+      {isAdministrator && activeSubTab === "settings" && (
         <div className="bg-white dark:bg-gray-800 rounded-3xl border border-slate-200 shadow-xs p-6 sm:p-8 space-y-6 animate-in fade-in duration-200">
           <div>
             <div className="flex items-center gap-2">

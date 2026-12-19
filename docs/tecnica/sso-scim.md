@@ -21,7 +21,7 @@ Altrimenti l'accesso è rifiutato e la persona torna alla pagina di login con un
 
 | Decide Entra | Non decide Entra |
 |---|---|
-| chi ha un account, nome, email (`userName`), titolo, telefono, lingua, reparto (per nome o codice), manager (id SCIM = id dipendente), attivo/disattivo | **il ruolo**: ogni account creato è `employee`; administrator, hr e manager li assegna l'HR nell'app. Un attributo `role`/`roles` nella richiesta viene ignorato |
+| chi ha un account, nome, email (`userName`), titolo, telefono, lingua, reparto (per nome o codice), manager (id SCIM = id dipendente), attivo/disattivo | **il ruolo**: ogni account creato è `employee`; administrator, hr_development, hr e manager li assegna l'amministratore nell'app (Rubrica del Personale → "Cambia ruolo"). Un attributo `role`/`roles` nella richiesta viene ignorato |
 
 - **Disattivare non cancella.** `active=false` e `DELETE` disattivano l'account: nessun accesso, tutte le sessioni chiuse subito, ma piani, review e storico restano (le cancellazioni a cascata del database li perderebbero). Riattivare con `active=true`. In elenco il dipendente ha `deactivatedAt`.
 - **Un account esistente si adotta**, non si duplica: Entra cerca per `userName`, trova l'account creato dall'HR e gli aggiunge l'`externalId`. Una creazione con email già presente risponde 409 `uniqueness`.

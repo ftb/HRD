@@ -12,6 +12,7 @@ import {
 } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { isPrivilegedRole, requireSession } from "@/lib/auth-check";
+import { isRole } from "@/lib/roles";
 import {
   employeePublicSelect,
   canSeeSensitive,
@@ -153,6 +154,20 @@ export async function PATCH(
     const privilegedOnly = ["status", "managerId"];
     allowed.push("managerId");
 
+    // The role is the administrator's to give. Never one's own (so there is always an administrator left),
+    // and only one of the known roles.
+    if (body.role !== undefined) {
+      if (session.role !== "administrator") {
+        return NextResponse.json({ error: "Forbidden: only an administrator can change a role", code: "role_admin_only" }, { status: 403 });
+      }
+      if (!isRole(body.role)) {
+        return NextResponse.json({ error: "Unknown role", code: "role_invalid" }, { status: 400 });
+      }
+      if (session.uid === employeeId) {
+        return NextResponse.json({ error: "You cannot change your own role", code: "role_self" }, { status: 400 });
+      }
+    }
+
     const [target] = await db
       .select({ id: employees.id, role: employees.role, email: employees.email, password: employees.password })
       .from(employees)
@@ -162,6 +177,7 @@ export async function PATCH(
     }
 
     const updateData: Record<string, any> = {};
+    if (body.role !== undefined && body.role !== target.role) updateData.role = body.role;
     for (const key of allowed) {
       if (body[key] === undefined) continue;
       if (!privileged && privilegedOnly.includes(key)) continue;
@@ -217,6 +233,12 @@ export async function PATCH(
     }
 
     if (Object.keys(updateData).length === 0) {
+      // Same role as before and nothing else to change: nothing to do, not an error.
+      if (body.role !== undefined && Object.keys(body).length === 1) {
+        const [same] = await db.select().from(employees).where(eq(employees.id, employeeId));
+        const { password: _p, ...safeSame } = same;
+        return NextResponse.json(safeSame);
+      }
       return NextResponse.json({ error: "No fields provided to update" }, { status: 400 });
     }
 
@@ -236,6 +258,9 @@ export async function PATCH(
 
     const { password: _, ...safeEmployee } = updated;
     await recordAudit(session, "employee.update", "employee", employeeId, { fields: Object.keys(updateData) });
+    if (updateData.role) {
+      await recordAudit(session, "employee.role_change", "employee", employeeId, { from: target.role, to: updateData.role });
+    }
     // A new password also lifts a sign-in lock on that account.
     if (updateData.password) {
       await clearThrottle(updated.email);

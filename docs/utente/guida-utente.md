@@ -21,7 +21,10 @@ Il piano ha un ruolo obiettivo, un budget di formazione, un mentore, una visione
 | **Dipendente** | Solo il proprio piano | Aggiornare l'avanzamento degli obiettivi e apporre la propria firma |
 | **Manager** | Il proprio piano e quelli dei propri dipendenti (il legame è quello impostato da HR come "Manager Diretto") | Sul proprio piano come un dipendente; sui piani dei dipendenti: avanzamento, firma manager, stato del piano, check-in |
 | **HR** | Tutti i piani e le sezioni di analisi (non **Amministrazione**) | Creare e modificare piani, obiettivi, budget, firme, anagrafiche; importare ed esportare i cataloghi |
-| **Amministratore** | Come HR | Come HR; inoltre può ricaricare i dati demo |
+| **HR Development** | Come HR, più la sezione **Amministrazione** limitata ai cataloghi | Come HR; inoltre modifica **Modelli di Carriera**, **Ruoli Obiettivo & Benchmark**, **Matrice Competenze**, **Dipartimenti & Budget** e **Catalogo Formazione**. Non ha impostazioni, accesso e sincronizzazione, registro attività né la scelta dei ruoli |
+| **Amministratore** | Come HR, più tutta **Amministrazione** | Come HR; inoltre impostazioni, cataloghi, accesso e sincronizzazione, registro attività, **assegnazione dei ruoli** e ricarica dei dati demo |
+
+**Assegnare un ruolo.** Solo l'amministratore: nella **Rubrica del Personale** il pulsante **"Cambia ruolo"** (icona a persona con ingranaggio) di ogni persona apre la scelta tra Amministratore, HR Development, HR, Manager e Dipendente. Vale subito, anche per chi è già collegato, e finisce nel registro attività. Il proprio ruolo non si cambia, così resta sempre almeno un amministratore. Le persone create da Entra (SCIM) nascono come Dipendente: il ruolo si assegna qui.
 
 I pulsanti che non puoi usare non compaiono oppure sono disattivati. Se un'operazione non è consentita, anche il server la rifiuta.
 
@@ -67,7 +70,7 @@ Se la tua azienda ha attivato l'accesso con Microsoft, la pagina di accesso most
 - Il menu che si apre dalla tua foto (in alto a destra) contiene il ruolo, **"Il Mio Profilo"**, **"Cambia Account"** e **"Disconnetti"**. Sul telefono la barra si riduce a un pulsante a tre linee: aprilo per trovare le stesse voci.
 - **HR e amministratori** hanno una **colonna di navigazione a sinistra**: **"Piani di Sviluppo"**, e le sezioni sotto **"Gestione"**. In alto, la barra bianca mostra la sezione in cui ti trovi, il pulsante **"Nuovo Piano"** e il menu con la tua foto, da cui raggiungi **"Il Mio Profilo"**. Sul telefono la colonna si apre dal pulsante a tre linee in alto a sinistra e si chiude con la X, con il tasto Esc o toccando fuori.
 - Tutti i ruoli trovano nello stesso menu la scelta **"Aspetto"**: **Sistema** (segue il tema chiaro o scuro del tuo dispositivo, è l'impostazione iniziale), **Chiaro** o **Scuro**. La scelta viene ricordata su quel browser. L'anteprima del CV resta bianca e la stampa è sempre chiara.
-- Solo HR e amministratori vedono, sotto l'intestazione, le schede **"70-20-10 & Analitica Risorse Umane"**, **"Matrice delle Competenze"**, **"Catalogo Formazione"** e **"Rubrica del Personale"**, e il pulsante **"Nuovo Piano"**. La scheda **"Amministrazione"** la vedono **solo gli amministratori**: per HR non compare nel menu e aprirla con l'indirizzo `?tab=admin` mostra i piani.
+- Solo HR e amministratori vedono, sotto l'intestazione, le schede **"70-20-10 & Analitica Risorse Umane"**, **"Matrice delle Competenze"**, **"Catalogo Formazione"** e **"Rubrica del Personale"**, e il pulsante **"Nuovo Piano"**. La scheda **"Amministrazione"** la vedono **gli amministratori** (tutta) e **HR Development** (solo i cataloghi): per HR non compare nel menu e aprirla con l'indirizzo `?tab=admin` mostra i piani.
 
 ## Elenco dei piani
 
@@ -232,7 +235,7 @@ Mentre il piano è **In Revisione**, il dipendente e il suo manager possono solo
 
 ### Amministrazione
 
-La scheda **"Amministrazione"** è **solo per gli amministratori** (HR non la vede, né nel menu né aprendola con un indirizzo). Raccoglie le tabelle di riferimento, in sottoschede:
+La scheda **"Amministrazione"** è **per gli amministratori** (tutte le sottoschede) e per **HR Development** (solo le cinque dei cataloghi: modelli di carriera, ruoli obiettivo, competenze, dipartimenti, corsi); HR non la vede, né nel menu né aprendola con un indirizzo. Raccoglie le tabelle di riferimento, in sottoschede:
 
 - **"Modelli di Carriera"** (blueprint): oltre alle tre categorie 70-20-10 un obiettivo può essere di **"Autoapprendimento"**, con tipo, autore/canale e link facoltativi; quando si crea un piano dal modello vengono copiati sull'obiettivo, e chi lo usa li può completare. E **"Ruoli Obiettivo & Benchmark"**
 - **"Matrice Competenze"**

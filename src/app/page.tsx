@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
+import { isCatalogEditorRole, isPrivilegedRole } from "@/lib/roles";
 import { useSearchParams } from "next/navigation";
 import { DevelopmentPlan, Department, Employee } from "@/types";
 import { useApp } from "@/context/AppContext";
@@ -82,7 +83,7 @@ export default function HRDevelopmentPlansPage() {
   const fetchDataCore = async () => {
     try {
       // Departments and the staff list are for HR and administrators; others only get their plans.
-      const privileged = role === "administrator" || role === "hr";
+      const privileged = isPrivilegedRole(role);
       const [plansRes, deptsRes, empsRes] = await Promise.all([
         fetch("/api/plans"),
         privileged ? fetch("/api/departments") : Promise.resolve(null),
@@ -310,7 +311,7 @@ export default function HRDevelopmentPlansPage() {
                 </div>
 
                 {/* Department Dropdown (in HR or Administrator view) */}
-                {(role === "hr" || role === "administrator") && (
+                {isPrivilegedRole(role) && (
                   <div className="flex items-center gap-1.5">
                     <span className="text-slate-500 font-medium">{t.deptFilter}</span>
                     <select
@@ -397,7 +398,7 @@ export default function HRDevelopmentPlansPage() {
                   >
                     {t.resetFilters}
                   </button>
-                  {(role === "administrator" || role === "hr") && (
+                  {isPrivilegedRole(role) && (
                     <button
                       type="button"
                       onClick={() => setIsCreatePlanOpen(true)}
@@ -544,9 +545,9 @@ export default function HRDevelopmentPlansPage() {
           />
         )}
 
-        {/* TAB 6: ADMINISTRATION SECTION - Restricted exclusively to the administrator role */}
+        {/* TAB 6: ADMINISTRATION SECTION - Administrator (everything) and HR Development (the catalogs) */}
         {currentTab === "admin" && (
-          role === "administrator" ? (
+          isCatalogEditorRole(role) ? (
             <AdministrationView
               departments={departments}
               onDataChanged={() => {
