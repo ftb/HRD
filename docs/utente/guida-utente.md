@@ -146,7 +146,9 @@ Sono due funzioni facoltative, **spente all'inizio**: le accende l'amministrator
 - **Bacini di talento**: gruppi con un nome (per esempio "Giovani ad alto potenziale") a cui si aggiungono e tolgono persone; per ognuna si vedono la casella della 9-box e il rischio.
 - **Successione**: si definiscono i **ruoli chiave** con reparto e titolare, e per ognuno i **successori** con la preparazione (**Pronto ora**, **Tra 1-2 anni**, **Tra 3+ anni**). Il ruolo è **Coperto** se qualcuno è pronto ora, **Nessuno pronto** se i successori sono più lontani, **Senza successore** se non ce ne sono; un avviso segnala i ruoli il cui titolare ha un rischio di uscita alto.
 
-## Incontri 1:1
+## Incontri 1:1 (da attivare)
+
+Questa sezione è **spenta finché un amministratore non la accende** in Amministrazione → Impostazioni Sistema → **Sezioni opzionali** ("Incontri 1:1"). Da spenta non compare nel menu e le sue pagine dicono che non è attiva; le note già scritte restano e ricompaiono alla riaccensione.
 
 La voce **"Incontri 1:1"** del menu raccoglie le note degli incontri uno-a-uno tra una persona e il suo manager. Ogni incontro ha una **data**, un **argomento**, le **note condivise**, i **prossimi passi** e una **nota privata**.
 
@@ -156,7 +158,9 @@ La voce **"Incontri 1:1"** del menu raccoglie le note degli incontri uno-a-uno t
 - **Eliminare:** chi ha creato l'incontro, HR e amministratori; l'incontro sparisce con tutte le note.
 - Un manager sceglie uno dei suoi collaboratori diretti; HR e amministratori cercano una persona per nome; chi non è manager vede i propri incontri.
 
-## Riconoscimenti
+## Riconoscimenti (da attivare)
+
+Come gli incontri 1:1, anche questa sezione è **spenta finché un amministratore non la accende** in Impostazioni Sistema → **Sezioni opzionali** ("Riconoscimenti"); da spenta sparisce dal menu e i riconoscimenti già dati restano salvati.
 
 La voce **"Riconoscimenti"** del menu serve a ringraziare un collega. Cerca la persona per nome, scegli un **valore** (facoltativo: lavoro di squadra, innovazione, attenzione al cliente, responsabilità, apprendimento, leadership), scrivi il messaggio e **scegli chi lo vede**, ogni volta:
 
@@ -171,7 +175,7 @@ Quando un amministratore le ha attivate (Amministrazione → Impostazioni) compa
 
 - nel **dettaglio di un piano**: obiettivi, OKR, check-in e avanzamento;
 - su un **incontro 1:1**: le note condivise e i prossimi passi (**la nota privata non viene mai inviata**);
-- sul **percorso di una persona** (il proprio profilo, la scheda in rubrica per HR e amministratori, il 9-box per i manager): piani, OKR, ultimi check-in, ultimi incontri 1:1 e riconoscimenti.
+- sul **percorso di una persona** (il proprio profilo, la scheda in rubrica per HR e amministratori, il 9-box per i manager): piani, OKR, ultimi check-in e, se le relative sezioni sono attive, ultimi incontri 1:1 e riconoscimenti.
 
 Il testo, breve e nella tua lingua, è scritto da un'IA solo con ciò che puoi leggere tu: **controllalo prima di farci affidamento**; non dà giudizi né consigli su stipendio, promozioni o provvedimenti. Per scriverlo, i testi vengono inviati al fornitore scelto dall'azienda (fuori dall'azienda): per questo le sintesi sono spente finché un amministratore non le attiva. Lo stesso testo viene riproposto se i dati non cambiano; ci sono al massimo 30 nuove sintesi all'ora per persona.
 
@@ -234,7 +238,7 @@ La scheda **"Amministrazione"** è **solo per gli amministratori** (HR non la ve
 - **"Matrice Competenze"**
 - **"Dipartimenti & Budget"**
 - **"Catalogo Formazione"**
-- **"Impostazioni Sistema"**: gli interruttori di **bacini di talento** e **piani di successione** (vedere "Talenti"), il **preavviso di scadenza** (giorni prima della data di fine, da 1 a 60, predefinito 14) e i **giorni senza check-in** dopo i quali un piano in corso è in ritardo (da 7 a 90, predefinito 30) per le notifiche; lingua predefinita aziendale e **lingue selezionabili** (ogni scheda lingua ha la casella "Selezionabile"; un clic sulla scheda la rende predefinita, e la lingua predefinita è sempre selezionabile; ne serve almeno una; con una sola lingua il selettore sparisce dalla pagina di accesso e dal profilo; chi aveva scelto una lingua poi disattivata vede la lingua predefinita), **nome dell'organizzazione** (mostrato nell'intestazione e nella pagina di accesso) e periodo predefinito dei piani.
+- **"Impostazioni Sistema"**: gli interruttori di **bacini di talento** e **piani di successione** (vedere "Talenti"), gli interruttori delle sezioni **Incontri 1:1** e **Riconoscimenti** (spente all'inizio), il **preavviso di scadenza** (giorni prima della data di fine, da 1 a 60, predefinito 14) e i **giorni senza check-in** dopo i quali un piano in corso è in ritardo (da 7 a 90, predefinito 30) per le notifiche; lingua predefinita aziendale e **lingue selezionabili** (ogni scheda lingua ha la casella "Selezionabile"; un clic sulla scheda la rende predefinita, e la lingua predefinita è sempre selezionabile; ne serve almeno una; con una sola lingua il selettore sparisce dalla pagina di accesso e dal profilo; chi aveva scelto una lingua poi disattivata vede la lingua predefinita), **nome dell'organizzazione** (mostrato nell'intestazione e nella pagina di accesso) e periodo predefinito dei piani.
 - **"Accesso e sincronizzazione"**: sola lettura, serve a capire se l'accesso con Microsoft e la sincronizzazione degli account con Entra ID funzionano. Mostra come si accede (solo password, Microsoft e password, solo Microsoft), lo stato della sincronizzazione (spenta, in attesa della prima chiamata, **attiva** o **ferma** se Entra non chiama da più di un giorno), quando Entra ha chiamato l'ultima volta, quanti account ha creato, aggiornato, disattivato o riattivato negli ultimi 7 e 30 giorni, quante persone sono collegate a Entra e quante no, gli ultimi eventi e un elenco **"Da controllare"** con ciò che non va (per esempio la sincronizzazione ferma). Le impostazioni non si cambiano da qui: stanno nella configurazione del server. Il pulsante **"Aggiorna"** ricarica i dati.
 - **"Registro Attività"**: chi ha cambiato cosa e quando (piani, obiettivi, check-in, persone, tabelle, impostazioni, accessi riusciti, falliti e bloccati). Le password non vengono mai registrate. Si possono caricare le voci più vecchie con **"Carica altri"**. Le voci con più di 3 mesi vengono salvate in un file sul server e tolte dall'elenco: per consultarle chiedere a chi gestisce il server.
 

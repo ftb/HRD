@@ -69,9 +69,17 @@ Ogni piano può avere obiettivi (OKR) con risultati chiave misurabili. Regole in
 
 La struttura (titoli, valori di partenza e traguardo, eliminazioni) segue la regola del piano: su un piano avviato solo in revisione (`409 plan_review_required`), e su un piano in revisione o completato manager e dipendente hanno solo la lettura. Il valore attuale lo aggiorna chi può aggiornare l'avanzamento. Le azioni si collegano a un risultato chiave con `keyResultId` in `POST /api/plans/{id}/goals` e `PATCH /api/goals/{id}` (`null` per scollegare; un risultato di un altro piano dà `400` `key_result_invalid`). Azioni di audit: `okr.create/update/delete`, `okr.key_result.create/update/delete`.
 
+### Sezioni opzionali
+
+| Endpoint | Chi | Cosa fa |
+|---|---|---|
+| `GET /api/modules` | autenticato | `{ oneToOne, recognitions }`: quali sezioni opzionali sono accese (interruttori `feature_one_to_one` e `feature_recognitions`, predefiniti `false`). L'interfaccia lo usa per il menu e per le pagine. |
+
+Se una sezione è spenta **tutti** i suoi endpoint (`/api/one-to-one*`, `/api/recognitions*`) rispondono `403` con `code: module_disabled`, e `POST /api/ai/summaries` con `kind: meeting` lo stesso; le sintesi del percorso di una persona lasciano fuori incontri 1:1 e riconoscimenti. I dati restano nel database. Codice in `src/lib/modules.ts` e `src/lib/modules-db.ts`.
+
 ### Incontri 1:1
 
-Note degli incontri uno-a-uno tra una persona e il suo manager. Regole in `src/lib/one-to-one.ts` e `src/lib/one-to-one-access.ts`.
+(Solo con `feature_one_to_one` acceso.) Note degli incontri uno-a-uno tra una persona e il suo manager. Regole in `src/lib/one-to-one.ts` e `src/lib/one-to-one-access.ts`.
 
 | Metodo e percorso | Chi | Descrizione |
 |---|---|---|
@@ -85,7 +93,7 @@ Manager è solo chi ha il ruolo `manager` ed è il `manager_id` della persona. I
 
 ### Riconoscimenti
 
-Ringraziamenti tra colleghi. Regole in `src/lib/recognitions.ts`.
+(Solo con `feature_recognitions` acceso.) Ringraziamenti tra colleghi. Regole in `src/lib/recognitions.ts`.
 
 | Metodo e percorso | Chi | Descrizione |
 |---|---|---|
@@ -155,7 +163,7 @@ Per ciascuno: `GET` elenco, `POST` crea, `PATCH /{id}` modifica, `DELETE /{id}` 
 | `PATCH /api/notifications` | idem | `{ all: true }` o `{ ids: [...] }` (massimo 200): le segna come lette. Gli id di altre persone sono ignorati. |
 | `POST /api/admin/notifications/scan` | solo A | Esegue subito i promemoria sulle date (scadenza vicina, scaduto, check-in in ritardo) invece di aspettare il giro di 3 ore. Si può ripetere: quello già notificato non si ripete. Risposta `{ plans, created }` (`skipped: "locked"` se un'altra istanza lo sta già facendo). |
 | `GET /api/admin/settings` | pubblico (parziale) | Restituisce `settingsMap`. Restituisce anche `enabledLanguages` (le lingue selezionabili, array di codici; tutte e cinque se l'impostazione manca). Senza sessione solo `default_language`, `enabled_languages` e `organization_name` (servono alla pagina di login); con sessione tutte le impostazioni. Se la tabella è vuota inserisce i valori predefiniti. |
-| `PATCH /api/admin/settings` | solo A (HR: 403) | Corpo `{ key, value }`, oppure `{ updates: [{ key, value }, ...] }` (massimo 20, controllate insieme: se una non è valida non si salva nulla). Chiavi usate dall'interfaccia: `default_language`, `enabled_languages` (codici separati da virgole, per esempio `it,en`), `organization_name`, `default_plan_period`, `notify_due_soon_days` (1-60, predefinito 14) `notify_checkin_days` (7-90, predefinito 30; fuori campo `400` con `code: notification_setting_invalid`), `feature_talent_pools` e `feature_succession` (esattamente `true` o `false`, predefinito `false`; altro valore `400` con `code: feature_setting_invalid`). Le lingue sono controllate nel loro insieme: almeno una, solo codici `en es fr de it`, e `default_language` deve essere una delle selezionabili (`400` con `code`: `enabled_empty`, `enabled_invalid`, `default_invalid`, `default_not_enabled`). Regole in `src/lib/languages.ts`. |
+| `PATCH /api/admin/settings` | solo A (HR: 403) | Corpo `{ key, value }`, oppure `{ updates: [{ key, value }, ...] }` (massimo 20, controllate insieme: se una non è valida non si salva nulla). Chiavi usate dall'interfaccia: `default_language`, `enabled_languages` (codici separati da virgole, per esempio `it,en`), `organization_name`, `default_plan_period`, `notify_due_soon_days` (1-60, predefinito 14) `notify_checkin_days` (7-90, predefinito 30; fuori campo `400` con `code: notification_setting_invalid`), `feature_talent_pools`, `feature_succession`, `feature_one_to_one` e `feature_recognitions` (esattamente `true` o `false`, predefinito `false`; altro valore `400` con `code: feature_setting_invalid`). Le lingue sono controllate nel loro insieme: almeno una, solo codici `en es fr de it`, e `default_language` deve essere una delle selezionabili (`400` con `code`: `enabled_empty`, `enabled_invalid`, `default_invalid`, `default_not_enabled`). Regole in `src/lib/languages.ts`. |
 
 ## Registro delle attività
 

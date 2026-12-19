@@ -6,6 +6,7 @@ import { requireSession } from "@/lib/auth-check";
 import { recordAudit } from "@/lib/audit";
 import { getEmployeeRef } from "@/lib/employee-fields";
 import { logger } from "@/lib/logger";
+import { requireModule } from "@/lib/modules-db";
 import { canDeleteRecognition, canSeeRecognition } from "@/lib/recognitions";
 
 /** Deletes a recognition: whoever gave it, HR and administrators. A restricted one that the caller may not see answers 404. */
@@ -13,6 +14,8 @@ export async function DELETE(req: NextRequest, context: { params: Promise<{ id: 
   try {
     const auth = await requireSession(req);
     if ("response" in auth) return auth.response;
+    const off = await requireModule("recognitions");
+    if (off) return off;
     const id = parseInt((await context.params).id, 10);
     if (!Number.isInteger(id) || id < 1) return NextResponse.json({ error: "Invalid id" }, { status: 400 });
     const [row] = await db.select().from(recognitions).where(eq(recognitions.id, id));

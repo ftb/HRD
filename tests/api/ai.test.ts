@@ -1,6 +1,6 @@
 import http from "node:http";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { Client, USERS, employeeIdByEmail, loginAs, reseed } from "./helpers";
+import { Client, USERS, employeeIdByEmail, loginAs, reseed, setModules } from "./helpers";
 
 /**
  * AI summaries. Without a provider in the app's environment the switch and the "not configured" answer are tested; with
@@ -20,6 +20,7 @@ const summary = (who: Client, kind: string, subjectId: number) => who.post("/api
 beforeAll(async () => {
   await reseed();
   [admin, hr, sarah, marcus, alex, priya, david] = await Promise.all([USERS.admin, USERS.hr, USERS.sarah, USERS.marcus, USERS.alex, USERS.priya, USERS.david].map(loginAs));
+  await setModules(admin, { oneToOne: true, recognitions: true });
   alexId = await employeeIdByEmail(admin, USERS.alex);
   if (LIVE) {
     server = http.createServer((req, res) => {

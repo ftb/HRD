@@ -1,9 +1,11 @@
 import { expect, Page, test } from "@playwright/test";
 import { PASSWORD, USERS } from "../api/helpers";
+import { setModules } from "./modules-helper";
 
 // 1:1 meetings: the manager writes a meeting with a private note; the person reads the shared part, HR only reads.
 
 test.use({ viewport: { width: 1280, height: 900 } });
+test.beforeEach(async ({ page }) => setModules(page, { oneToOne: true }));
 
 const signIn = async (page: Page, email: string) => {
   await page.context().clearCookies();

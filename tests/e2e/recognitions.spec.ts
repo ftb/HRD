@@ -1,9 +1,11 @@
 import { expect, Page, test } from "@playwright/test";
 import { PASSWORD, USERS } from "../api/helpers";
+import { setModules } from "./modules-helper";
 
 // Recognitions: the giver chooses the company board or a restricted audience.
 
 test.use({ viewport: { width: 1280, height: 900 } });
+test.beforeEach(async ({ page }) => setModules(page, { recognitions: true }));
 
 const signIn = async (page: Page, email: string) => {
   await page.context().clearCookies();

@@ -23,6 +23,7 @@ import { keyResultProgress, objectiveProgress } from "@/lib/okr";
 import { meetingRole } from "@/lib/one-to-one";
 import { planPermissions } from "@/lib/plan-permissions";
 import { canSeeRecognition } from "@/lib/recognitions";
+import type { Modules } from "@/lib/modules";
 import type { SessionData } from "@/lib/session";
 
 type Loaded = { data: unknown; subjectId: number } | { response: NextResponse };
@@ -79,7 +80,7 @@ export async function loadMeeting(session: SessionData, meetingId: number): Prom
   return { subjectId: meetingId, data: { person: row?.name, date: meeting.heldOn, topic: clip(meeting.topic, 200), notes: clip(meeting.notes, 6000), nextSteps: clip(meeting.nextSteps, 2000) } };
 }
 
-export async function loadPath(session: SessionData, employeeId: number): Promise<Loaded> {
+export async function loadPath(session: SessionData, employeeId: number, modules: Modules): Promise<Loaded> {
   if (!Number.isInteger(employeeId) || employeeId < 1) return deny(400, "Invalid subject");
   const person = await getEmployeeRef(employeeId);
   if (!person) return deny(404, "Employee not found");
@@ -97,12 +98,13 @@ export async function loadPath(session: SessionData, employeeId: number): Promis
   const planBlocks = [];
   for (const p of visible) planBlocks.push(await planBlock(p.id));
 
-  const role = meetingRole(session, person);
+  // A module that is switched off adds nothing to the path.
+  const role = modules.oneToOne ? meetingRole(session, person) : null;
   const meetings = role
     ? await db.select().from(oneToOneMeetings).where(eq(oneToOneMeetings.employeeId, employeeId)).orderBy(desc(oneToOneMeetings.heldOn), desc(oneToOneMeetings.id)).limit(5)
     : [];
 
-  const received = await db.select().from(recognitions).where(eq(recognitions.recipientId, employeeId)).orderBy(desc(recognitions.id)).limit(20);
+  const received = modules.recognitions ? await db.select().from(recognitions).where(eq(recognitions.recipientId, employeeId)).orderBy(desc(recognitions.id)).limit(20) : [];
   const seen = received.filter((r) => canSeeRecognition(session, r, person)).slice(0, 10);
 
   return {

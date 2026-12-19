@@ -6,6 +6,7 @@ import { employees, oneToOneMeetings, oneToOnePrivateNotes } from "@/db/schema";
 import { requireSession } from "@/lib/auth-check";
 import { recordAudit } from "@/lib/audit";
 import { logger } from "@/lib/logger";
+import { requireModule } from "@/lib/modules-db";
 import { MEETING_PROBLEM_MESSAGES, canWriteMeetings, checkMeeting, checkPrivateNote, hasPrivateNote } from "@/lib/one-to-one";
 import { personAccess } from "@/lib/one-to-one-access";
 import { saveOwnPrivateNote } from "@/lib/one-to-one-notes";
@@ -15,6 +16,8 @@ export async function GET(req: NextRequest) {
   try {
     const auth = await requireSession(req);
     if ("response" in auth) return auth.response;
+    const off = await requireModule("oneToOne");
+    if (off) return off;
     const raw = new URL(req.url).searchParams.get("employeeId");
     const employeeId = raw === null ? auth.session.uid : Number(raw);
     const access = await personAccess(auth.session, employeeId);
@@ -53,6 +56,8 @@ export async function POST(req: NextRequest) {
   try {
     const auth = await requireSession(req);
     if ("response" in auth) return auth.response;
+    const off = await requireModule("oneToOne");
+    if (off) return off;
     const body = await req.json().catch(() => ({}));
     const access = await personAccess(auth.session, body.employeeId === undefined ? auth.session.uid : Number(body.employeeId));
     if ("response" in access) return access.response;

@@ -43,7 +43,7 @@ const linkTone = (current: boolean) =>
  */
 export function Navbar({ currentTab, onSelectTab, totalPlansCount = 0 }: NavbarProps) {
   const router = useRouter();
-  const { user, role, t, logout, organizationName } = useApp();
+  const { user, role, t, logout, organizationName, modules } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
@@ -71,8 +71,8 @@ export function Navbar({ currentTab, onSelectTab, totalPlansCount = 0 }: NavbarP
     },
     // A manager also has the talent section (9-box and retention risk of the team).
     ...(role === "manager" ? [{ id: "talent", label: t.talentTab, icon: LayoutGrid, href: "/?tab=talent" } satisfies Item] : []),
-    { id: "one-to-one", label: t.oneToOneTitle, icon: MessagesSquare, href: "/one-to-one" },
-    { id: "recognitions", label: t.recognitionsTitle, icon: Award, href: "/recognitions" },
+    ...(modules.oneToOne ? [{ id: "one-to-one", label: t.oneToOneTitle, icon: MessagesSquare, href: "/one-to-one" } satisfies Item] : []),
+    ...(modules.recognitions ? [{ id: "recognitions", label: t.recognitionsTitle, icon: Award, href: "/recognitions" } satisfies Item] : []),
     { id: "profile", label: t.profileTitle, icon: UserCircle, href: "/profile" },
   ];
 
