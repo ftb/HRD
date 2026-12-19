@@ -126,7 +126,7 @@ describe("self-learning in plan models (blueprints)", () => {
   let bpId: number;
 
   it("keep self-learning goals, with the resource optional", async () => {
-    const res = await hr.post("/api/admin/blueprints", blueprint([
+    const res = await admin.post("/api/admin/blueprints", blueprint([
       { title: "Hands-on project", frameworkCategory: "experiential_70" },
       { title: "Read about leadership", frameworkCategory: "self_learning" },
       { title: "Watch a talk", frameworkCategory: "self_learning", resourceType: "video", resourceCreator: "TED", resourceUrl: "https://www.youtube.com/watch?v=abc" },
@@ -140,23 +140,23 @@ describe("self-learning in plan models (blueprints)", () => {
   });
 
   it("refuse an unknown type or a link that is not a web page, naming the goal", async () => {
-    const bad = await hr.post("/api/admin/blueprints", blueprint([{ title: "ok" }, { title: "x", frameworkCategory: "self_learning", resourceType: "tape" }]));
+    const bad = await admin.post("/api/admin/blueprints", blueprint([{ title: "ok" }, { title: "x", frameworkCategory: "self_learning", resourceType: "tape" }]));
     expect(bad.status).toBe(400);
     expect(bad.body).toMatchObject({ code: "resource_type_invalid", goalIndex: 1 });
-    const bad2 = await hr.patch(`/api/admin/blueprints/${bpId}`, { goals: [{ title: "x", frameworkCategory: "self_learning", resourceUrl: "javascript:alert(1)" }] });
+    const bad2 = await admin.patch(`/api/admin/blueprints/${bpId}`, { goals: [{ title: "x", frameworkCategory: "self_learning", resourceUrl: "javascript:alert(1)" }] });
     expect(bad2.status).toBe(400);
     expect(bad2.body.code).toBe("resource_url_invalid");
-    expect((await hr.post("/api/admin/blueprints", blueprint([{ title: "x", frameworkCategory: "nope" }]))).body.code).toBe("category_invalid");
-    expect((await hr.post("/api/admin/blueprints", blueprint("not json"))).body.code).toBe("goals_invalid");
+    expect((await admin.post("/api/admin/blueprints", blueprint([{ title: "x", frameworkCategory: "nope" }]))).body.code).toBe("category_invalid");
+    expect((await admin.post("/api/admin/blueprints", blueprint("not json"))).body.code).toBe("goals_invalid");
   });
 
   it("can be edited, also with the goals sent as JSON text", async () => {
-    const edited = await hr.patch(`/api/admin/blueprints/${bpId}`, {
+    const edited = await admin.patch(`/api/admin/blueprints/${bpId}`, {
       goals: JSON.stringify([{ title: "A book", frameworkCategory: "self_learning", resourceType: "book" }]),
     });
     expect(edited.status).toBe(200);
     expect(edited.body.goals).toEqual([{ title: "A book", frameworkCategory: "self_learning", resourceType: "book", resourceCreator: null, resourceUrl: null }]);
-    expect((await hr.patch(`/api/admin/blueprints/${bpId}`, { name: "Renamed" })).body.goals).toHaveLength(1); // goals untouched
+    expect((await admin.patch(`/api/admin/blueprints/${bpId}`, { name: "Renamed" })).body.goals).toHaveLength(1); // goals untouched
   });
 
   it("carry their self-learning goals into the plan made from them", async () => {

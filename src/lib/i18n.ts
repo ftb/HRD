@@ -604,7 +604,6 @@ export interface TranslationDictionary {
   aiAdminDesc: string;
   aiAdminEnable: string;
   aiAdminEnableDesc: string;
-  aiAdminOnlyAdmin: string;
   aiAdminProvider: string;
   aiAdminNotConfigured: string;
   aiAdminConfigHint: string;
@@ -880,7 +879,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     adminTab: "Administration",
     adminTitle: "Administration & Reference Tables",
     adminSubtitle: "Manage career blueprints, target roles, competency benchmarks, departments, and training courses.",
-    adminRestrictedNotice: "Administration access and management are restricted to Administrator and HR roles.",
+    adminRestrictedNotice: "Administration is restricted to the Administrator role.",
     blueprintsSubTab: "Career Blueprints",
     targetsSubTab: "Target Roles & Benchmarks",
     competenciesSubTab: "Competencies Master",
@@ -1252,7 +1251,6 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     aiAdminDesc: "Short summaries of a plan, a 1:1 meeting and a person's path, written by an AI provider.",
     aiAdminEnable: "Enable AI summaries",
     aiAdminEnableDesc: "Texts of plans, shared 1:1 notes and people's paths are sent to the configured provider, outside the company. Off until an administrator enables it; private notes are never sent.",
-    aiAdminOnlyAdmin: "Only an administrator can change this.",
     aiAdminProvider: "Provider",
     aiAdminNotConfigured: "Not configured on the server.",
     aiAdminConfigHint: "The provider is set in the server environment (ANTHROPIC_API_KEY, or AI_OPENAI_URL, AI_OPENAI_API_KEY and AI_OPENAI_MODEL). Keys are never shown or saved in the database.",
@@ -1526,7 +1524,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     adminTab: "Administración",
     adminTitle: "Administración y Tablas Maestras",
     adminSubtitle: "Gestione plantillas de carrera, roles objetivo, marco de competencias, departamentos y cursos de formación.",
-    adminRestrictedNotice: "La gestión y administración están restringidas exclusivamente a los roles de Administrador y RRHH.",
+    adminRestrictedNotice: "La administración está reservada exclusivamente al rol de Administrador.",
     blueprintsSubTab: "Plantillas de Carrera",
     targetsSubTab: "Roles Objetivo y Niveles",
     competenciesSubTab: "Matriz de Competencias",
@@ -1898,7 +1896,6 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     aiAdminDesc: "Resúmenes breves de un plan, una reunión 1:1 y el recorrido de una persona, escritos por un proveedor de IA.",
     aiAdminEnable: "Activar los resúmenes con IA",
     aiAdminEnableDesc: "Los textos de planes, notas compartidas de 1:1 y recorridos se envían al proveedor configurado, fuera de la empresa. Desactivado hasta que un administrador lo active; las notas privadas nunca se envían.",
-    aiAdminOnlyAdmin: "Solo un administrador puede cambiarlo.",
     aiAdminProvider: "Proveedor",
     aiAdminNotConfigured: "No configurado en el servidor.",
     aiAdminConfigHint: "El proveedor se configura en el entorno del servidor (ANTHROPIC_API_KEY, o AI_OPENAI_URL, AI_OPENAI_API_KEY y AI_OPENAI_MODEL). Las claves nunca se muestran ni se guardan en la base de datos.",
@@ -2172,7 +2169,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     adminTab: "Administration",
     adminTitle: "Administration & Tables de Référence",
     adminSubtitle: "Gérez les plans types, rôles cibles, référentiel de compétences, départements et formations certifiantes.",
-    adminRestrictedNotice: "La gestion et l'accès à l'administration sont réservés exclusivement aux rôles Administrateur et RH.",
+    adminRestrictedNotice: "L'administration est réservée exclusivement au rôle Administrateur.",
     blueprintsSubTab: "Plans Types / Modèles",
     targetsSubTab: "Rôles Cibles & Niveaux",
     competenciesSubTab: "Référentiel Compétences",
@@ -2544,7 +2541,6 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     aiAdminDesc: "Courts résumés d'un plan, d'un entretien 1:1 et du parcours d'une personne, rédigés par un fournisseur d'IA.",
     aiAdminEnable: "Activer les résumés par IA",
     aiAdminEnableDesc: "Les textes des plans, des notes 1:1 partagées et des parcours sont envoyés au fournisseur configuré, hors de l'entreprise. Désactivé tant qu'un administrateur ne l'active pas ; les notes privées ne sont jamais envoyées.",
-    aiAdminOnlyAdmin: "Seul un administrateur peut le modifier.",
     aiAdminProvider: "Fournisseur",
     aiAdminNotConfigured: "Non configuré sur le serveur.",
     aiAdminConfigHint: "Le fournisseur se configure dans l'environnement du serveur (ANTHROPIC_API_KEY, ou AI_OPENAI_URL, AI_OPENAI_API_KEY et AI_OPENAI_MODEL). Les clés ne sont jamais affichées ni enregistrées en base.",
@@ -2818,7 +2814,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     adminTab: "Administration",
     adminTitle: "Administration & Referenztabellen",
     adminSubtitle: "Verwalten Sie Karriere-Blaupausen, Zielpositionen, Kompetenzstandards, Abteilungsbudgets und Kurse.",
-    adminRestrictedNotice: "Die Verwaltung und der Administrationszugriff sind ausschließlich den Rollen Administrator und HR vorbehalten.",
+    adminRestrictedNotice: "Die Administration ist ausschließlich der Rolle Administrator vorbehalten.",
     blueprintsSubTab: "Karriere-Blaupausen",
     targetsSubTab: "Zielpositionen & Benchmarks",
     competenciesSubTab: "Kompetenzkatalog",
@@ -3190,7 +3186,6 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     aiAdminDesc: "Kurze Zusammenfassungen eines Plans, eines 1:1-Gesprächs und des Werdegangs einer Person, geschrieben von einem KI-Anbieter.",
     aiAdminEnable: "KI-Zusammenfassungen aktivieren",
     aiAdminEnableDesc: "Texte von Plänen, gemeinsamen 1:1-Notizen und Werdegängen werden an den konfigurierten Anbieter außerhalb des Unternehmens gesendet. Aus, bis ein Administrator es aktiviert; private Notizen werden nie gesendet.",
-    aiAdminOnlyAdmin: "Nur ein Administrator kann dies ändern.",
     aiAdminProvider: "Anbieter",
     aiAdminNotConfigured: "Auf dem Server nicht konfiguriert.",
     aiAdminConfigHint: "Der Anbieter wird in der Serverumgebung festgelegt (ANTHROPIC_API_KEY oder AI_OPENAI_URL, AI_OPENAI_API_KEY und AI_OPENAI_MODEL). Schlüssel werden nie angezeigt oder in der Datenbank gespeichert.",
@@ -3464,7 +3459,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     adminTab: "Amministrazione",
     adminTitle: "Amministrazione & Tabelle di Riferimento",
     adminSubtitle: "Gestisci modelli di carriera, ruoli obiettivo, standard di competenza, dipartimenti e corsi di formazione.",
-    adminRestrictedNotice: "La gestione, inserimento e modifica di piani di sviluppo, blueprint, competenze, dipartimenti e corsi sono riservati esclusivamente ad Amministratore e HR.",
+    adminRestrictedNotice: "L'amministrazione (impostazioni, blueprint, competenze, dipartimenti, corsi, accesso aziendale e registro attività) è riservata esclusivamente al ruolo Amministratore.",
     blueprintsSubTab: "Modelli di Carriera",
     targetsSubTab: "Ruoli Obiettivo & Benchmark",
     competenciesSubTab: "Matrice Competenze",
@@ -3836,7 +3831,6 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     aiAdminDesc: "Brevi sintesi di un piano, di un incontro 1:1 e del percorso di una persona, scritte da un fornitore di IA.",
     aiAdminEnable: "Attiva le sintesi con IA",
     aiAdminEnableDesc: "I testi di piani, note 1:1 condivise e percorsi vengono inviati al fornitore configurato, fuori dall'azienda. Spento finché un amministratore non lo attiva; le note private non vengono mai inviate.",
-    aiAdminOnlyAdmin: "Solo un amministratore può cambiarlo.",
     aiAdminProvider: "Fornitore",
     aiAdminNotConfigured: "Non configurato sul server.",
     aiAdminConfigHint: "Il fornitore si imposta nell'ambiente del server (ANTHROPIC_API_KEY, oppure AI_OPENAI_URL, AI_OPENAI_API_KEY e AI_OPENAI_MODEL). Le chiavi non vengono mai mostrate né salvate nel database.",

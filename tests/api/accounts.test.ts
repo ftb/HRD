@@ -141,10 +141,10 @@ describe("password reset by HR and administrators", () => {
 });
 
 describe("audit log", () => {
-  it("is for HR and administrators only", async () => {
+  it("is for administrators only (HR does not have the Administration section)", async () => {
     expect((await alex.get("/api/admin/audit")).status).toBe(403);
     expect((await sarah.get("/api/admin/audit")).status).toBe(403);
-    expect((await hr.get("/api/admin/audit")).status).toBe(200);
+    expect((await hr.get("/api/admin/audit")).status).toBe(403);
     expect((await admin.get("/api/admin/audit")).status).toBe(200);
   });
 
@@ -167,8 +167,8 @@ describe("audit log", () => {
 
   it("records changes to people, tables and settings, never a password", async () => {
     await hr.patch(`/api/employees/${ids.priya}`, { password: "very-secret-pass-9" });
-    await hr.post("/api/departments", { name: "Audit Dept", code: "AUD" });
-    await hr.patch("/api/admin/settings", { key: "organization_name", value: "Audit Org" });
+    await admin.post("/api/departments", { name: "Audit Dept", code: "AUD" });
+    await admin.patch("/api/admin/settings", { key: "organization_name", value: "Audit Org" });
 
     const { body } = await admin.get("/api/admin/audit?limit=100");
     const actions = body.entries.map((e: any) => e.action);

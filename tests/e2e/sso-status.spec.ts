@@ -11,8 +11,8 @@ test.skip(SSO_ENABLED, "the default configuration is checked here; with TEST_SSO
 type PageT = import("@playwright/test").Page;
 const signIn = (page: PageT, email: string) => page.request.post("/api/auth/login", { data: { email, password: PASSWORD } });
 
-test("HR sees passwords only, SCIM off, and the counts of the people", async ({ page }) => {
-  await signIn(page, USERS.hr);
+test("the administrator sees passwords only, SCIM off, and the counts of the people", async ({ page }) => {
+  await signIn(page, USERS.admin);
   await page.goto("/?tab=admin");
   await page.waitForLoadState("networkidle");
   await page.getByTestId("admin-subtab-sso").click();

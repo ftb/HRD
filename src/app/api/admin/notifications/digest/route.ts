@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
+import { isAuthorizedAdministrator } from "@/lib/auth-check";
 import { auditFromRequest } from "@/lib/audit";
 import { logger } from "@/lib/logger";
 import { sendDigest } from "@/lib/digest";
@@ -7,12 +7,12 @@ import { sendDigest } from "@/lib/digest";
 /**
  * POST { kind: "daily" | "weekly" }: sends that summary now to everyone who chose it and has something unread,
  * instead of waiting for the hour set in the administration. What was sent is not sent again.
- * Administrators and HR only.
+ * Administrators only.
  */
 export async function POST(req: NextRequest) {
   try {
-    if (!(await isAuthorizedAdminOrHr(req))) {
-      return NextResponse.json({ error: "Forbidden: Only Administrator and HR can send the summaries." }, { status: 403 });
+    if (!(await isAuthorizedAdministrator(req))) {
+      return NextResponse.json({ error: "Forbidden: Only administrators can send the summaries." }, { status: 403 });
     }
     const body = await req.json().catch(() => ({}));
     if (body?.kind !== "daily" && body?.kind !== "weekly") {

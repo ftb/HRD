@@ -113,7 +113,8 @@ export default function HRDevelopmentPlansPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [role]);
 
-  // Only administrator and hr have the other sections (analytics, talent, matrix, catalog, directory, admin);
+  // Only administrator and hr have the other sections (analytics, talent, matrix, catalog, directory), and only the
+  // administrator has admin;
   // a manager has the talent section for their team.
   const currentTab = canOpenSection(role, selectedTab) ? selectedTab : "plans";
 
@@ -543,9 +544,9 @@ export default function HRDevelopmentPlansPage() {
           />
         )}
 
-        {/* TAB 6: ADMINISTRATION SECTION - Restricted exclusively to administrator and hr roles */}
+        {/* TAB 6: ADMINISTRATION SECTION - Restricted exclusively to the administrator role */}
         {currentTab === "admin" && (
-          (role === "administrator" || role === "hr") ? (
+          role === "administrator" ? (
             <AdministrationView
               departments={departments}
               onDataChanged={() => {

@@ -38,9 +38,12 @@ for (const [label, email] of [
     const sidebar = page.getByTestId("app-sidebar");
     await expect(sidebar).toBeVisible();
     await expect(page.getByTestId("app-navbar")).toHaveCount(0);
-    for (const id of ["nav-plans", ...SECTIONS.map((s) => `nav-tab-${s}`)]) {
+    // Administration is the administrator's alone
+    const sections = email === USERS.hr ? SECTIONS.filter((s) => s !== "admin") : SECTIONS;
+    for (const id of ["nav-plans", ...sections.map((s) => `nav-tab-${s}`)]) {
       await expect(sidebar.getByTestId(id)).toBeVisible();
     }
+    if (email === USERS.hr) await expect(sidebar.getByTestId("nav-tab-admin")).toHaveCount(0);
     // a column on the left, the plans item first
     const side = (await sidebar.boundingBox())!;
     expect(side.x).toBe(0);
@@ -74,8 +77,16 @@ test("the TalentForge logo is shown in the bar and on the login page, and loads"
   expect((await page.request.get("/icon.png")).ok()).toBe(true);
 });
 
-test("clicking the logo and name goes back to the plans list from any section", async ({ page }) => {
+test("HR does not get Administration: not in the menu, and ?tab=admin opens the plans", async ({ page }) => {
   await open(page, USERS.hr);
+  await page.goto("/?tab=admin");
+  await expect(page.getByTestId("nav-tab-admin")).toHaveCount(0);
+  await expect(page.getByTestId("nav-plans")).toHaveAttribute("aria-current", "page");
+  await expect(page.getByTestId("admin-subtabs")).toHaveCount(0);
+});
+
+test("clicking the logo and name goes back to the plans list from any section", async ({ page }) => {
+  await open(page, USERS.admin);
   for (const tab of ["analytics", "competencies", "catalog", "employees", "admin"]) {
     await page.getByTestId(`nav-tab-${tab}`).click();
     await expect(page.getByTestId(`nav-tab-${tab}`)).toHaveAttribute("aria-current", "page");

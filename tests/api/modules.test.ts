@@ -55,10 +55,8 @@ describe("switching on and off", () => {
     expect((await alex.get("/api/recognitions")).status).toBe(200);
   });
 
-  it("HR can switch them too, as the other optional parts", async () => {
-    await setModules(hr, { oneToOne: false });
-    expect((await alex.get("/api/modules")).body.oneToOne).toBe(false);
-    await setModules(hr, { oneToOne: true });
+  it("only an administrator switches them (HR has no settings)", async () => {
+    expect((await hr.patch("/api/admin/settings", { key: "feature_one_to_one", value: "false" })).status).toBe(403);
     expect((await alex.get("/api/modules")).body.oneToOne).toBe(true);
   });
 

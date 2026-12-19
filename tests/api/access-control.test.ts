@@ -83,10 +83,24 @@ describe("sections reserved to HR and administrators", () => {
     }
   });
 
-  it.each(["hr", "admin"] as const)("%s can read all of them", async (who) => {
-    const c = await loginAs(USERS[who]);
-    for (const path of paths) {
-      expect((await c.get(path)).status, `${who} GET ${path}`).toBe(200);
+  // Administration is the administrator's alone: HR has the other sections, and still reads the blueprints it needs to create a plan.
+  const adminOnly = ["/api/admin/targets", "/api/admin/audit", "/api/admin/sso-status"];
+
+  it("the administrator can read all of them", async () => {
+    const c = await loginAs(USERS.admin);
+    for (const path of [...paths, "/api/admin/sso-status"]) {
+      expect((await c.get(path)).status, `admin GET ${path}`).toBe(200);
+    }
+  });
+
+  it("HR can read all of them except the ones of the Administration section", async () => {
+    const c = await loginAs(USERS.hr);
+    for (const path of paths.filter((p) => !adminOnly.includes(p))) {
+      expect((await c.get(path)).status, `hr GET ${path}`).toBe(200);
+    }
+    for (const path of adminOnly) {
+      const res = await c.get(path);
+      expect(res.status, `hr GET ${path}`).toBe(403);
     }
   });
 
@@ -144,14 +158,30 @@ describe("admin-only mutations are refused to employees and managers", () => {
   });
 });
 
-describe("HR can manage reference data", () => {
-  it("creates and deletes a department", async () => {
-    const hr = await loginAs(USERS.hr);
-    const created = await hr.post("/api/departments", { name: "Test Dept", code: "TST" });
+describe("reference data is managed in Administration, so by administrators only", () => {
+  it("an administrator creates and deletes a department", async () => {
+    const admin = await loginAs(USERS.admin);
+    const created = await admin.post("/api/departments", { name: "Test Dept", code: "TST" });
     expect(created.status).toBeLessThan(300);
     const id = created.body.id;
     expect(id).toBeTypeOf("number");
-    expect((await hr.delete(`/api/departments/${id}`)).status).toBeLessThan(300);
+    expect((await admin.delete(`/api/departments/${id}`)).status).toBeLessThan(300);
+  });
+
+  it("HR cannot change departments, competencies, blueprints or target roles", async () => {
+    const admin = await loginAs(USERS.admin);
+    const hr = await loginAs(USERS.hr);
+    const dept = (await admin.post("/api/departments", { name: "Solo admin", code: "SOLO" })).body.id;
+    expect((await hr.post("/api/departments", { name: "No", code: "NO" })).status).toBe(403);
+    expect((await hr.patch(`/api/departments/${dept}`, { name: "Cambiato" })).status).toBe(403);
+    expect((await hr.delete(`/api/departments/${dept}`)).status).toBe(403);
+    expect((await hr.post("/api/competencies", { name: "No", category: "Tecnica" })).status).toBe(403);
+    expect((await hr.delete("/api/competencies/1")).status).toBe(403);
+    expect((await hr.post("/api/admin/blueprints", { name: "No", targetRole: "x", departmentId: dept })).status).toBe(403);
+    expect((await hr.post("/api/admin/targets", { title: "No", departmentId: dept })).status).toBe(403);
+    expect((await hr.patch("/api/courses/1", { title: "No" })).status).toBe(403);
+    expect((await hr.delete("/api/courses/1")).status).toBe(403);
+    expect((await admin.delete(`/api/departments/${dept}`)).status).toBeLessThan(300);
   });
 });
 

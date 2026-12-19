@@ -5,7 +5,7 @@ import { db } from "@/db";
 import { updateReturning } from "@/db/helpers";
 import { targetRoles } from "@/db/schema";
 import { eq } from "drizzle-orm";
-import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
+import { isAuthorizedAdministrator } from "@/lib/auth-check";
 
 export async function PATCH(
   req: NextRequest,
@@ -16,9 +16,9 @@ export async function PATCH(
     const targetId = parseInt(id, 10);
     const body = await req.json();
 
-    if (!(await isAuthorizedAdminOrHr(req))) {
+    if (!(await isAuthorizedAdministrator(req))) {
       return NextResponse.json(
-        { error: "Forbidden: Only Administrator and HR can modify target roles." },
+        { error: "Forbidden: Only administrators can modify target roles." },
         { status: 403 }
       );
     }
@@ -70,9 +70,9 @@ export async function DELETE(
     const { id } = await context.params;
     const targetId = parseInt(id, 10);
 
-    if (!(await isAuthorizedAdminOrHr(req))) {
+    if (!(await isAuthorizedAdministrator(req))) {
       return NextResponse.json(
-        { error: "Forbidden: Only Administrator and HR can delete target roles." },
+        { error: "Forbidden: Only administrators can delete target roles." },
         { status: 403 }
       );
     }

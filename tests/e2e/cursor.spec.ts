@@ -36,11 +36,18 @@ test("HR: every control on every section has the right cursor", async ({ page })
   // a plan card is a clickable <div>, not a button: its text inherits the card's cursor
   expect(await page.locator("h3").first().evaluate((e) => getComputedStyle(e).cursor)).toBe("pointer");
 
-  for (const tab of ["analytics", "competencies", "catalog", "employees", "admin"]) {
+  for (const tab of ["analytics", "competencies", "catalog", "employees"]) {
     await page.getByTestId(`nav-tab-${tab}`).click();
     await page.waitForTimeout(600);
     expect(await wrongCursors(page), tab).toEqual([]);
   }
+});
+
+test("administrator: every control of the Administration section and its sub-tabs has the right cursor", async ({ page }) => {
+  await signIn(page, USERS.admin);
+  await page.getByTestId("nav-tab-admin").click();
+  await page.waitForTimeout(600);
+  expect(await wrongCursors(page), "admin").toEqual([]);
 
   // every administration sub-tab
   const subTabs = page.locator("button", { hasText: /\(\d+\)$/ });

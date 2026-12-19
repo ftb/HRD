@@ -70,10 +70,11 @@ describe("signatures and start", () => {
 });
 
 describe("reminders for dates", () => {
-  it("only HR and administrators can run them now", async () => {
+  it("only administrators can run them now", async () => {
     expect((await alex.post("/api/admin/notifications/scan")).status).toBe(403);
     expect((await sarah.post("/api/admin/notifications/scan")).status).toBe(403);
-    expect((await hr.post("/api/admin/notifications/scan")).status).toBe(200);
+    expect((await hr.post("/api/admin/notifications/scan")).status).toBe(403);
+    expect((await admin.post("/api/admin/notifications/scan")).status).toBe(200);
   });
 
   it("warns when the end date is near, once, and not for a far one", async () => {
@@ -98,7 +99,7 @@ describe("reminders for dates", () => {
     const plan = await createPlan({ startDate: iso(-120), targetCompletionDate: iso(-3) });
     await sign(plan, alex, "employeeSignoff");
     await sign(plan, sarah, "managerSignoff");
-    const res = await hr.post("/api/admin/notifications/scan");
+    const res = await admin.post("/api/admin/notifications/scan");
     expect(res.body.created).toBeGreaterThan(0);
     for (const who of [alex, sarah]) {
       const kinds = await kindsFor(who, plan, 3);

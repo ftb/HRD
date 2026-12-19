@@ -64,14 +64,11 @@ test("the administrator switches them on from the settings, and each one appears
   await expect(nav(page, "recognitions")).toHaveCount(0);
 });
 
-test("HR can switch them too", async ({ page }) => {
+test("HR cannot reach the settings: no Administration in the menu", async ({ page }) => {
   await setModules(page, { oneToOne: false, recognitions: false });
   await signIn(page, USERS.hr);
-  await openSettings(page);
-  await page.getByTestId("admin-module-recognitions").check();
-  await Promise.all([
-    page.waitForResponse((r) => r.url().endsWith("/api/admin/settings") && r.request().method() === "PATCH" && r.ok()),
-    page.getByTestId("admin-settings-save").click(),
-  ]);
-  await expect(nav(page, "recognitions")).toBeVisible();
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByTestId("nav-tab-admin")).toHaveCount(0);
+  await expect(nav(page, "recognitions")).toHaveCount(0);
 });

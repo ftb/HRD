@@ -3,16 +3,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { desc, eq, and, lt } from "drizzle-orm";
 import { db } from "@/db";
 import { auditLog } from "@/db/schema";
-import { requirePrivileged } from "@/lib/auth-check";
+import { requireAdministrator } from "@/lib/auth-check";
 import { retentionMonths } from "@/lib/audit-retention";
 
 /**
- * Audit log, newest first. Administrators and HR only.
+ * Audit log, newest first. Administrators only.
  * Query: limit (1-200, default 50), before (an entry id, to page back), action, entity.
  */
 export async function GET(req: NextRequest) {
   try {
-    const auth = await requirePrivileged(req);
+    const auth = await requireAdministrator(req);
     if ("response" in auth) return auth.response;
 
     const { searchParams } = new URL(req.url);

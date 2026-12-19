@@ -24,7 +24,7 @@ const setSwitch = async (page: Page, on: boolean) => {
 test("the switch is the administrator's; while it is off nobody sees a summary button", async ({ page }) => {
   await setSwitch(page, false);
   try {
-    // an administrator sees and can change it; HR sees it disabled
+    // an administrator sees and can change it; HR has no Administration section
     await page.goto("/");
     await page.waitForLoadState("networkidle");
     await Promise.all([
@@ -36,15 +36,11 @@ test("the switch is the administrator's; while it is off nobody sees a summary b
     await expect(page.getByTestId("admin-ai-enabled")).not.toBeChecked();
     await expect(page.getByTestId("admin-ai-status")).toBeVisible();
 
+    // HR has no Administration section, so no way to see or flip it
     await signIn(page, USERS.hr);
     await page.goto("/");
     await page.waitForLoadState("networkidle");
-    await Promise.all([
-      page.waitForResponse((r) => r.url().endsWith("/api/admin/settings") && r.request().method() === "GET"),
-      page.getByTestId("nav-tab-admin").click(),
-    ]);
-    await page.getByRole("button", { name: /Impostazioni Sistema|System Settings/ }).first().click();
-    await expect(page.getByTestId("admin-ai-enabled")).toBeDisabled();
+    await expect(page.getByTestId("nav-tab-admin")).toHaveCount(0);
 
     // a person opening a plan sees no button
     await signIn(page, USERS.alex);

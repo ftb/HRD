@@ -52,8 +52,15 @@ for (const [label, email] of [
     });
 
     test("a section can be opened directly with ?tab=", async ({ page }) => {
+      // Administration is the administrator's: for HR the same address opens the plans
       await signIn(page, email, "/?tab=admin");
-      await expect(page.getByTestId("app-sidebar").getByTestId("nav-tab-admin")).toHaveAttribute("aria-current", "page");
+      if (email === USERS.admin) {
+        await expect(page.getByTestId("app-sidebar").getByTestId("nav-tab-admin")).toHaveAttribute("aria-current", "page");
+      } else {
+        await expect(page.getByTestId("app-sidebar").getByTestId("nav-plans")).toHaveAttribute("aria-current", "page");
+      }
+      await signIn(page, email, "/?tab=analytics");
+      await expect(page.getByTestId("app-sidebar").getByTestId("nav-tab-analytics")).toHaveAttribute("aria-current", "page");
       // an unknown value is ignored
       await page.goto("/?tab=nope");
       await expect(page.getByTestId("app-sidebar").getByTestId("nav-plans")).toHaveAttribute("aria-current", "page");

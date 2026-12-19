@@ -20,7 +20,7 @@ Il piano ha un ruolo obiettivo, un budget di formazione, un mentore, una visione
 |---|---|---|
 | **Dipendente** | Solo il proprio piano | Aggiornare l'avanzamento degli obiettivi e apporre la propria firma |
 | **Manager** | Il proprio piano e quelli dei propri dipendenti (il legame è quello impostato da HR come "Manager Diretto") | Sul proprio piano come un dipendente; sui piani dei dipendenti: avanzamento, firma manager, stato del piano, check-in |
-| **HR** | Tutti i piani e le sezioni di analisi e amministrazione | Tutto: creare e modificare piani, obiettivi, budget, firme, anagrafiche, cataloghi |
+| **HR** | Tutti i piani e le sezioni di analisi (non **Amministrazione**) | Creare e modificare piani, obiettivi, budget, firme, anagrafiche; importare ed esportare i cataloghi |
 | **Amministratore** | Come HR | Come HR; inoltre può ricaricare i dati demo |
 
 I pulsanti che non puoi usare non compaiono oppure sono disattivati. Se un'operazione non è consentita, anche il server la rifiuta.
@@ -67,7 +67,7 @@ Se la tua azienda ha attivato l'accesso con Microsoft, la pagina di accesso most
 - Il menu che si apre dalla tua foto (in alto a destra) contiene il ruolo, **"Il Mio Profilo"**, **"Cambia Account"** e **"Disconnetti"**. Sul telefono la barra si riduce a un pulsante a tre linee: aprilo per trovare le stesse voci.
 - **HR e amministratori** hanno una **colonna di navigazione a sinistra**: **"Piani di Sviluppo"**, e le sezioni sotto **"Gestione"**. In alto, la barra bianca mostra la sezione in cui ti trovi, il pulsante **"Nuovo Piano"** e il menu con la tua foto, da cui raggiungi **"Il Mio Profilo"**. Sul telefono la colonna si apre dal pulsante a tre linee in alto a sinistra e si chiude con la X, con il tasto Esc o toccando fuori.
 - Tutti i ruoli trovano nello stesso menu la scelta **"Aspetto"**: **Sistema** (segue il tema chiaro o scuro del tuo dispositivo, è l'impostazione iniziale), **Chiaro** o **Scuro**. La scelta viene ricordata su quel browser. L'anteprima del CV resta bianca e la stampa è sempre chiara.
-- Solo HR e amministratori vedono, sotto l'intestazione, le schede **"70-20-10 & Analitica Risorse Umane"**, **"Matrice delle Competenze"**, **"Catalogo Formazione"**, **"Rubrica del Personale"** e **"Amministrazione"**, e il pulsante **"Nuovo Piano"**.
+- Solo HR e amministratori vedono, sotto l'intestazione, le schede **"70-20-10 & Analitica Risorse Umane"**, **"Matrice delle Competenze"**, **"Catalogo Formazione"** e **"Rubrica del Personale"**, e il pulsante **"Nuovo Piano"**. La scheda **"Amministrazione"** la vedono **solo gli amministratori**: per HR non compare nel menu e aprirla con l'indirizzo `?tab=admin` mostra i piani.
 
 ## Elenco dei piani
 
@@ -141,14 +141,14 @@ L'elenco ordina le persone dalla più preoccupante: **rischio di uscita per impa
 
 ### Bacini di talento e piani di successione (da attivare)
 
-Sono due funzioni facoltative, **spente all'inizio**: HR e amministratori le accendono in **Amministrazione** → **"Impostazioni Sistema"** → **"Gestione dei talenti"** (e poi **Salva**). Da spente le schede non compaiono; i dati inseriti restano e riappaiono se si riaccendono. 9-box e rischio di perdita sono sempre disponibili.
+Sono due funzioni facoltative, **spente all'inizio**: le accende l'amministratore in **Amministrazione** → **"Impostazioni Sistema"** → **"Gestione dei talenti"** (e poi **Salva**). Da spente le schede non compaiono; i dati inseriti restano e riappaiono se si riaccendono. 9-box e rischio di perdita sono sempre disponibili.
 
 - **Bacini di talento**: gruppi con un nome (per esempio "Giovani ad alto potenziale") a cui si aggiungono e tolgono persone; per ognuna si vedono la casella della 9-box e il rischio.
 - **Successione**: si definiscono i **ruoli chiave** con reparto e titolare, e per ognuno i **successori** con la preparazione (**Pronto ora**, **Tra 1-2 anni**, **Tra 3+ anni**). Il ruolo è **Coperto** se qualcuno è pronto ora, **Nessuno pronto** se i successori sono più lontani, **Senza successore** se non ce ne sono; un avviso segnala i ruoli il cui titolare ha un rischio di uscita alto.
 
 ## Incontri 1:1 (da attivare)
 
-Questa sezione è **spenta finché un amministratore o HR non la accende** in Amministrazione → Impostazioni Sistema → **Sezioni opzionali** ("Incontri 1:1"). Da spenta non compare nel menu e le sue pagine dicono che non è attiva; le note già scritte restano e ricompaiono alla riaccensione.
+Questa sezione è **spenta finché un amministratore non la accende** in Amministrazione → Impostazioni Sistema → **Sezioni opzionali** ("Incontri 1:1"). Da spenta non compare nel menu e le sue pagine dicono che non è attiva; le note già scritte restano e ricompaiono alla riaccensione.
 
 La voce **"Incontri 1:1"** del menu raccoglie le note degli incontri uno-a-uno tra una persona e il suo manager. Ogni incontro ha una **data**, un **argomento**, le **note condivise**, i **prossimi passi** e una **nota privata**.
 
@@ -160,7 +160,7 @@ La voce **"Incontri 1:1"** del menu raccoglie le note degli incontri uno-a-uno t
 
 ## Riconoscimenti (da attivare)
 
-Come gli incontri 1:1, anche questa sezione è **spenta finché un amministratore o HR non la accende** in Impostazioni Sistema → **Sezioni opzionali** ("Riconoscimenti"); da spenta sparisce dal menu e i riconoscimenti già dati restano salvati.
+Come gli incontri 1:1, anche questa sezione è **spenta finché un amministratore non la accende** in Impostazioni Sistema → **Sezioni opzionali** ("Riconoscimenti"); da spenta sparisce dal menu e i riconoscimenti già dati restano salvati.
 
 La voce **"Riconoscimenti"** del menu serve a ringraziare un collega. Cerca la persona per nome, scegli un **valore** (facoltativo: lavoro di squadra, innovazione, attenzione al cliente, responsabilità, apprendimento, leadership), scrivi il messaggio e **scegli chi lo vede**, ogni volta:
 
@@ -232,7 +232,7 @@ Mentre il piano è **In Revisione**, il dipendente e il suo manager possono solo
 
 ### Amministrazione
 
-La scheda **"Amministrazione"** raccoglie le tabelle di riferimento, in sottoschede:
+La scheda **"Amministrazione"** è **solo per gli amministratori** (HR non la vede, né nel menu né aprendola con un indirizzo). Raccoglie le tabelle di riferimento, in sottoschede:
 
 - **"Modelli di Carriera"** (blueprint): oltre alle tre categorie 70-20-10 un obiettivo può essere di **"Autoapprendimento"**, con tipo, autore/canale e link facoltativi; quando si crea un piano dal modello vengono copiati sull'obiettivo, e chi lo usa li può completare. E **"Ruoli Obiettivo & Benchmark"**
 - **"Matrice Competenze"**

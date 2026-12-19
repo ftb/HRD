@@ -5,7 +5,7 @@ import { db } from "@/db";
 import { updateReturning } from "@/db/helpers";
 import { careerBlueprints } from "@/db/schema";
 import { eq } from "drizzle-orm";
-import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
+import { isAuthorizedAdministrator } from "@/lib/auth-check";
 import { GOAL_PROBLEM_MESSAGES, checkBlueprintGoals } from "@/lib/self-learning";
 
 export async function PATCH(
@@ -17,9 +17,9 @@ export async function PATCH(
     const blueprintId = parseInt(id, 10);
     const body = await req.json();
 
-    if (!(await isAuthorizedAdminOrHr(req))) {
+    if (!(await isAuthorizedAdministrator(req))) {
       return NextResponse.json(
-        { error: "Forbidden: Only Administrator and HR can modify career blueprints." },
+        { error: "Forbidden: Only administrators can modify career blueprints." },
         { status: 403 }
       );
     }
@@ -100,9 +100,9 @@ export async function DELETE(
     const { id } = await context.params;
     const blueprintId = parseInt(id, 10);
 
-    if (!(await isAuthorizedAdminOrHr(req))) {
+    if (!(await isAuthorizedAdministrator(req))) {
       return NextResponse.json(
-        { error: "Forbidden: Only Administrator and HR can delete career blueprints." },
+        { error: "Forbidden: Only administrators can delete career blueprints." },
         { status: 403 }
       );
     }

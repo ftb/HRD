@@ -85,3 +85,25 @@ export async function requirePrivileged(
   }
   return auth;
 }
+
+/** Deny by default: true only for a signed-in user who is currently an administrator (HR does not count). */
+export async function isAuthorizedAdministrator(req: NextRequest): Promise<boolean> {
+  const auth = await requireSession(req);
+  return "session" in auth && auth.session.role === "administrator";
+}
+
+/**
+ * Like requireSession, but also demands an administrator (403 otherwise).
+ * For endpoints behind the Administration section, which HR does not have: settings, audit log, identity provider
+ * status, notification jobs, and the catalogs managed there (departments, competencies, blueprints, target roles).
+ */
+export async function requireAdministrator(
+  req: NextRequest
+): Promise<{ session: SessionData } | { response: NextResponse }> {
+  const auth = await requireSession(req);
+  if ("response" in auth) return auth;
+  if (auth.session.role !== "administrator") {
+    return { response: NextResponse.json({ error: "Forbidden: administrators only" }, { status: 403 }) };
+  }
+  return auth;
+}
