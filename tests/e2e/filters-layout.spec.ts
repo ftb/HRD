@@ -1,7 +1,7 @@
 import { expect, Page, test } from "@playwright/test";
 import { PASSWORD, USERS } from "../api/helpers";
 
-// Staff directory and Administration: the search box sits below the tabs, and the tabs wrap instead of scrolling
+// Staff directory, competency matrix, course catalog and Administration: the search box sits below the tabs, and the tabs wrap instead of scrolling
 // sideways (no scroll bar under them).
 
 async function open(page: Page, email: string, tab: string) {
@@ -11,6 +11,8 @@ async function open(page: Page, email: string, tab: string) {
 
 const VIEWS = [
   { tab: "employees", bar: "directory-filters", search: "directory-search", user: USERS.hr },
+  { tab: "competencies", bar: "competencies-filters", search: "competencies-search", user: USERS.hr },
+  { tab: "catalog", bar: "courses-filters", search: "courses-search", user: USERS.hr },
   { tab: "admin", bar: "admin-subtabs", search: "admin-search", user: USERS.admin },
 ] as const;
 
