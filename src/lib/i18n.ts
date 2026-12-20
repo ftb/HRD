@@ -273,6 +273,12 @@ export interface TranslationDictionary {
   systemDefaultLanguageTitle: string;
   systemDefaultLanguageDesc: string;
   saveSystemSettings: string;
+  settingsEffectNote: string;
+  settingsSaving: string;
+  settingsUserLanguageNote: string;
+  settingsOrgNameLabel: string;
+  settingsPeriodLabel: string;
+  settingsNoCourses: string;
   systemSettingsSaved: string;
   // User Profile
   profileTitle: string;
@@ -927,6 +933,12 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     systemDefaultLanguageTitle: "Organization Default Language",
     systemDefaultLanguageDesc: "Set the default platform language for newly created users and unauthenticated sessions.",
     saveSystemSettings: "Save System Settings",
+    settingsEffectNote: "Changes take effect across the entire enterprise portal immediately.",
+    settingsSaving: "Saving settings...",
+    settingsUserLanguageNote: "* Note: Individual users can also set their personal language preference anytime in their User Profile.",
+    settingsOrgNameLabel: "Corporate / Organization Name",
+    settingsPeriodLabel: "Default Planning Cycle Period",
+    settingsNoCourses: "No training courses found.",
     systemSettingsSaved: "System settings saved successfully!",
     profileTitle: "My Profile & Preferences",
     profileSubtitle: "Manage your personal profile, credentials, and interface language.",
@@ -1577,6 +1589,12 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     systemDefaultLanguageTitle: "Idioma Predeterminado de la Organización",
     systemDefaultLanguageDesc: "Defina el idioma principal de la plataforma para nuevos usuarios y sesiones públicas.",
     saveSystemSettings: "Guardar Configuración",
+    settingsEffectNote: "Los cambios se aplican de inmediato en todo el portal de la empresa.",
+    settingsSaving: "Guardando configuración...",
+    settingsUserLanguageNote: "* Nota: cada persona también puede elegir su idioma preferido en cualquier momento desde su perfil.",
+    settingsOrgNameLabel: "Nombre de la empresa / organización",
+    settingsPeriodLabel: "Período predeterminado del ciclo de planificación",
+    settingsNoCourses: "No se encontraron cursos de formación.",
     systemSettingsSaved: "¡Configuración del sistema guardada con éxito!",
     profileTitle: "Mi Perfil y Preferencias",
     profileSubtitle: "Administre sus datos personales, credenciales e idioma de interfaz.",
@@ -2227,6 +2245,12 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     systemDefaultLanguageTitle: "Langue par Défaut de l'Organisation",
     systemDefaultLanguageDesc: "Définissez la langue par défaut pour les nouveaux utilisateurs et les sessions non connectées.",
     saveSystemSettings: "Enregistrer les Paramètres",
+    settingsEffectNote: "Les modifications s'appliquent immédiatement à tout le portail de l'entreprise.",
+    settingsSaving: "Enregistrement des paramètres...",
+    settingsUserLanguageNote: "* Remarque : chaque personne peut aussi choisir sa langue préférée à tout moment dans son profil.",
+    settingsOrgNameLabel: "Nom de l'entreprise / organisation",
+    settingsPeriodLabel: "Période par défaut du cycle de planification",
+    settingsNoCourses: "Aucune formation trouvée.",
     systemSettingsSaved: "Paramètres système enregistrés avec succès !",
     profileTitle: "Mon Profil & Préférences",
     profileSubtitle: "Gérez vos informations personnelles, mot de passe et langue d'affichage.",
@@ -2877,6 +2901,12 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     systemDefaultLanguageTitle: "Standard-Unternehmenssprache",
     systemDefaultLanguageDesc: "Legen Sie die Standardsprache der Plattform für neue Benutzer und nicht angemeldete Sitzungen fest.",
     saveSystemSettings: "Einstellungen Speichern",
+    settingsEffectNote: "Änderungen gelten sofort im gesamten Unternehmensportal.",
+    settingsSaving: "Einstellungen werden gespeichert...",
+    settingsUserLanguageNote: "* Hinweis: Jede Person kann ihre bevorzugte Sprache jederzeit auch im eigenen Profil wählen.",
+    settingsOrgNameLabel: "Name des Unternehmens / der Organisation",
+    settingsPeriodLabel: "Standardzeitraum des Planungszyklus",
+    settingsNoCourses: "Keine Schulungen gefunden.",
     systemSettingsSaved: "Systemeinstellungen erfolgreich gespeichert!",
     profileTitle: "Mein Profil & Einstellungen",
     profileSubtitle: "Verwalten Sie Ihre persönlichen Profildaten, Zugangsdaten und die Benutzeroberflächensprache.",
@@ -3527,6 +3557,12 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     systemDefaultLanguageTitle: "Lingua Predefinita Aziendale",
     systemDefaultLanguageDesc: "Imposta la lingua predefinita della piattaforma per i nuovi utenti e le sessioni non autenticate.",
     saveSystemSettings: "Salva Impostazioni",
+    settingsEffectNote: "Le modifiche hanno effetto immediato su tutto il portale aziendale.",
+    settingsSaving: "Salvataggio impostazioni...",
+    settingsUserLanguageNote: "* Nota: ogni persona può anche scegliere la propria lingua preferita in qualsiasi momento dal proprio profilo.",
+    settingsOrgNameLabel: "Nome dell'azienda / organizzazione",
+    settingsPeriodLabel: "Periodo predefinito del ciclo di pianificazione",
+    settingsNoCourses: "Nessun corso di formazione trovato.",
     systemSettingsSaved: "Impostazioni di sistema salvate con successo!",
     profileTitle: "Il Mio Profilo & Preferenze",
     profileSubtitle: "Gestisci i tuoi dati personali, le credenziali e la lingua dell'interfaccia.",

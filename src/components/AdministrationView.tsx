@@ -1194,7 +1194,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 {filteredCourses.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="py-8 text-center text-slate-400">
-                      No training courses found.
+                      {t.settingsNoCourses}
                     </td>
                   </tr>
                 ) : (
@@ -1324,7 +1324,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 </p>
               )}
               <p className="text-[11px] text-slate-500 mt-2">
-                * Note: Individual users can also set their personal language preference anytime in their User Profile.
+                {t.settingsUserLanguageNote}
               </p>
             </div>
 
@@ -1332,7 +1332,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
             <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div>
                 <label className="block font-semibold text-slate-700 mb-1.5">
-                  Corporate / Organization Name
+                  {t.settingsOrgNameLabel}
                 </label>
                 <input
                   type="text"
@@ -1345,7 +1345,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
               <div>
                 <label className="block font-semibold text-slate-700 mb-1.5">
-                  Default Planning Cycle Period
+                  {t.settingsPeriodLabel}
                 </label>
                 <input
                   type="text"
@@ -1514,8 +1514,8 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
             </div>
 
             <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-              <span className="text-xs text-slate-500">
-                Changes take effect across the entire enterprise portal immediately.
+              <span className="text-xs text-slate-500" data-testid="admin-settings-effect-note">
+                {t.settingsEffectNote}
               </span>
               <button
                 type="submit"
@@ -1524,7 +1524,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition flex items-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 <Save className="w-4 h-4" />
-                <span>{isSavingSettings ? "Saving Settings..." : t.saveSystemSettings}</span>
+                <span>{isSavingSettings ? t.settingsSaving : t.saveSystemSettings}</span>
               </button>
             </div>
           </form>
