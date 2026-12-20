@@ -17,9 +17,18 @@ test.afterEach(async ({ page }) => {
 
 test("the administration page chooses the selectable languages, and the sign-in page offers only those", async ({ page }) => {
   await page.request.post("/api/auth/login", { data: { email: USERS.admin, password: PASSWORD } });
+  const defaultLang = (await (await page.request.get("/api/admin/settings")).json()).defaultLanguage as string;
   await page.goto("/?tab=admin");
+  await page.waitForLoadState("networkidle");
   await page.getByTestId("admin-subtab-settings").click();
   await expect(page.getByTestId("admin-language-cards")).toBeVisible();
+
+  // the texts of the settings page are translated too (the footer used to stay in English)
+  const adminLang = (await (await page.request.get("/api/auth/me")).json()).preferredLanguage ?? defaultLang;
+  const footer = page.getByTestId("admin-settings-effect-note");
+  if (adminLang === "it") await expect(footer).toHaveText("Le modifiche hanno effetto immediato su tutto il portale aziendale.");
+  else if (adminLang === "en") await expect(footer).toContainText("Changes take effect");
+  else await expect(footer).not.toContainText("Changes take effect");
 
   // the default language is always selectable: its checkbox is locked
   const defaultCode = (await (await page.request.get("/api/admin/settings")).json()).defaultLanguage as string;
