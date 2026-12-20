@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isPrivilegedRole } from "@/lib/roles";
 import { requireSession } from "@/lib/auth-check";
 import { aiConfigFromEnv } from "@/lib/ai-config";
 import { isAiEnabled } from "@/lib/ai-enabled";
@@ -14,7 +15,7 @@ export async function GET(req: NextRequest) {
     if ("response" in auth) return auth.response;
     const [enabled, config] = [await isAiEnabled(), aiConfigFromEnv()];
     const body: Record<string, unknown> = { enabled, available: enabled && config.configured };
-    if (auth.session.role === "administrator" || auth.session.role === "hr") {
+    if (isPrivilegedRole(auth.session.role)) {
       body.configured = config.configured;
       body.provider = config.provider;
       if (config.configured) body.model = config.model || null;

@@ -1,6 +1,7 @@
 "use client";
 
 import PlanOkrPanel from "@/components/PlanOkrPanel";
+import { isPrivilegedRole } from "@/lib/roles";
 import AiSummaryButton from "@/components/AiSummaryButton";
 import React, { useState } from "react";
 import { DevelopmentPlan, PlanGoal, PlanReview, EmployeeCompetency } from "@/types";
@@ -480,11 +481,11 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                   data-testid="plan-status-select"
                   value={plan.status}
                   onChange={(e) => handleUpdatePlanField({ status: e.target.value as any })}
-                  disabled={!canChangeStatus || allowedNextStatuses(plan.status, role === "administrator" || role === "hr").length === 0}
+                  disabled={!canChangeStatus || allowedNextStatuses(plan.status, isPrivilegedRole(role)).length === 0}
                   className="bg-white dark:bg-gray-800 border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {/* the current status, then the ones the plan can go to (src/lib/plan-status.ts) */}
-                  {[plan.status, ...allowedNextStatuses(plan.status, role === "administrator" || role === "hr")].map((st) => (
+                  {[plan.status, ...allowedNextStatuses(plan.status, isPrivilegedRole(role))].map((st) => (
                     <option key={st} value={st}>
                       {statusLabels[st] ?? st}
                     </option>

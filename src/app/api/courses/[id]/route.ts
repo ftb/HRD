@@ -5,7 +5,7 @@ import { db } from "@/db";
 import { updateReturning } from "@/db/helpers";
 import { trainingCourses } from "@/db/schema";
 import { eq } from "drizzle-orm";
-import { isAuthorizedAdministrator } from "@/lib/auth-check";
+import { isAuthorizedCatalogEditor } from "@/lib/auth-check";
 
 export async function PATCH(
   req: NextRequest,
@@ -16,9 +16,9 @@ export async function PATCH(
     const courseId = parseInt(id, 10);
     const body = await req.json();
 
-    if (!(await isAuthorizedAdministrator(req))) {
+    if (!(await isAuthorizedCatalogEditor(req))) {
       return NextResponse.json(
-        { error: "Forbidden: Only administrators can modify training courses." },
+        { error: "Forbidden: Only administrators and HR Development can modify training courses." },
         { status: 403 }
       );
     }
@@ -75,9 +75,9 @@ export async function DELETE(
     const { id } = await context.params;
     const courseId = parseInt(id, 10);
 
-    if (!(await isAuthorizedAdministrator(req))) {
+    if (!(await isAuthorizedCatalogEditor(req))) {
       return NextResponse.json(
-        { error: "Forbidden: Only administrators can delete training courses." },
+        { error: "Forbidden: Only administrators and HR Development can delete training courses." },
         { status: 403 }
       );
     }

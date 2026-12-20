@@ -4,12 +4,9 @@ import { db } from "@/db";
 import { employees } from "@/db/schema";
 import { clearSessionCookie, readSession, SessionData } from "@/lib/session";
 import { findActiveSession } from "@/lib/sessions";
+import { isCatalogEditorRole, isPrivilegedRole } from "@/lib/roles";
 
-const PRIVILEGED_ROLES = ["administrator", "hr"];
-
-export function isPrivilegedRole(role: string | undefined | null): boolean {
-  return !!role && PRIVILEGED_ROLES.includes(role);
-}
+export { isPrivilegedRole };
 
 /**
  * Returns the caller's session, or a 401 response to return from the handler.
@@ -104,6 +101,27 @@ export async function requireAdministrator(
   if ("response" in auth) return auth;
   if (auth.session.role !== "administrator") {
     return { response: NextResponse.json({ error: "Forbidden: administrators only" }, { status: 403 }) };
+  }
+  return auth;
+}
+
+/** Deny by default: true only for a signed-in administrator or HR Development (the catalogs of the Administration section). */
+export async function isAuthorizedCatalogEditor(req: NextRequest): Promise<boolean> {
+  const auth = await requireSession(req);
+  return "session" in auth && isCatalogEditorRole(auth.session.role);
+}
+
+/**
+ * Like requireSession, but also demands an administrator or HR Development (403 otherwise).
+ * For reading what only the catalog editors need (target roles and benchmarks).
+ */
+export async function requireCatalogEditor(
+  req: NextRequest
+): Promise<{ session: SessionData } | { response: NextResponse }> {
+  const auth = await requireSession(req);
+  if ("response" in auth) return auth;
+  if (!isCatalogEditorRole(auth.session.role)) {
+    return { response: NextResponse.json({ error: "Forbidden: administrators and HR Development only" }, { status: 403 }) };
   }
   return auth;
 }

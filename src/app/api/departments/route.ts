@@ -5,7 +5,7 @@ import { db } from "@/db";
 import { insertReturning } from "@/db/helpers";
 import { departments, employees, developmentPlans } from "@/db/schema";
 import { eq } from "drizzle-orm";
-import { isAuthorizedAdministrator, requireSession, requirePrivileged } from "@/lib/auth-check";
+import { isAuthorizedCatalogEditor, requireSession, requirePrivileged } from "@/lib/auth-check";
 
 export async function GET(req: NextRequest) {
   try {
@@ -48,9 +48,9 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { name, code, budget, description, icon } = body;
 
-    if (!(await isAuthorizedAdministrator(req))) {
+    if (!(await isAuthorizedCatalogEditor(req))) {
       return NextResponse.json(
-        { error: "Forbidden: Only administrators can add departments." },
+        { error: "Forbidden: Only administrators and HR Development can add departments." },
         { status: 403 }
       );
     }

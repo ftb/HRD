@@ -6,6 +6,7 @@
  * - Private notes: each participant has their own; only the author reads it (not HR, not administrators).
  * - Delete: whoever created the meeting, HR and administrators.
  */
+import { isPrivilegedRole } from "@/lib/roles";
 import { isIsoDate } from "@/lib/plan-dates";
 
 export const MAX_TOPIC = 200;

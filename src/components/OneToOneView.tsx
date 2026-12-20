@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import { isPrivilegedRole } from "@/lib/roles";
 import { Lock, Pencil, Plus, Trash2 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { formatPlanDate } from "@/lib/dates";
@@ -38,7 +39,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 export default function OneToOneView() {
   const { t, user, role, locale } = useApp();
   const myId = user?.id as number;
-  const isPicker = role === "manager" || role === "hr" || role === "administrator";
+  const isPicker = role === "manager" || isPrivilegedRole(role);
   const [people, setPeople] = useState<Person[]>([]);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<number | null>(isPicker ? null : myId);
@@ -159,7 +160,7 @@ export default function OneToOneView() {
     <div className="space-y-6" data-testid="one-to-one-view">
       {isPicker && (
         <section aria-label={t.oneToOnePickPerson} className="space-y-3">
-          {(role === "hr" || role === "administrator") && (
+          {isPrivilegedRole(role) && (
             <input data-testid="one-to-one-search" className={inputClass} placeholder={t.oneToOneSearch} aria-label={t.oneToOneSearch} value={query} onChange={(e) => setQuery(e.target.value)} />
           )}
           {people.length === 0 ? (

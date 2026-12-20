@@ -4,6 +4,8 @@ import type { TranslationDictionary } from "@/lib/i18n";
 export function roleLabel(role: RoleType, t: TranslationDictionary): string {
   return role === "administrator"
     ? t.administratorRole
+    : role === "hr_development"
+      ? t.hrDevelopmentRole
     : role === "hr"
       ? t.hrRole
       : role === "manager"

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isPrivilegedRole } from "@/lib/roles";
 import { and, count, desc, eq, gte, isNull, lt, or, SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/mysql-core";
 import { db } from "@/db";
@@ -43,7 +44,7 @@ export async function GET(req: NextRequest) {
       const person = Number.isInteger(id) && id > 0 ? await getEmployeeRef(id) : null;
       if (!person) return NextResponse.json({ error: "Employee not found" }, { status: 404 });
       conditions.push(eq(recognitions.recipientId, id));
-      const seesAll = session.role === "hr" || session.role === "administrator" || session.uid === id || isManagerOf(session, person);
+      const seesAll = isPrivilegedRole(session.role) || session.uid === id || isManagerOf(session, person);
       if (!seesAll) conditions.push(or(eq(recognitions.visibility, "public"), eq(recognitions.giverId, session.uid))!);
     } else {
       return NextResponse.json({ error: "Invalid scope" }, { status: 400 });

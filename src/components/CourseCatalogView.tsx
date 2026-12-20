@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { isPrivilegedRole } from "@/lib/roles";
 import ExcelCatalogActions from "@/components/ExcelCatalogActions";
 import ViewModeToggle, { useViewMode } from "@/components/ViewModeToggle";
 import { TrainingCourse, DevelopmentPlan } from "@/types";
@@ -190,7 +191,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
               <CheckCircle2 className="w-3.5 h-3.5" /> {successToast}
             </span>
           )}
-          {(role === "administrator" || role === "hr") && (
+          {isPrivilegedRole(role) && (
             <ExcelCatalogActions
               kind="courses"
               onImported={(message) => {
@@ -200,7 +201,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
               }}
             />
           )}
-          {(role === "administrator" || role === "hr") && (
+          {isPrivilegedRole(role) && (
             <button
               type="button"
               onClick={() => setIsCreatingCourse(true)}

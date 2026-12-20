@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { isPrivilegedRole } from "@/lib/roles";
 import { Employee, Department, DevelopmentPlan } from "@/types";
 import {
   Users,
@@ -11,6 +12,7 @@ import {
   Briefcase,
   UserCheck,
   KeyRound,
+  UserCog,
   Monitor,
   Award,
   ArrowRight,
@@ -35,6 +37,7 @@ interface EmployeeDirectoryViewProps {
 }
 
 import { useApp } from "@/context/AppContext";
+import { ROLES, type Role } from "@/lib/roles";
 import { SessionsPanel } from "@/components/SessionsPanel";
 import PotentialAssessmentPanel from "@/components/PotentialAssessmentPanel";
 import TalentRatingPanel from "@/components/TalentRatingPanel";
@@ -48,8 +51,8 @@ export function EmployeeDirectoryView({
   onOpenCreatePlanForEmployee,
   onEmployeeCreated,
 }: EmployeeDirectoryViewProps) {
-  const { t, role } = useApp();
-  const canManage = role === "administrator" || role === "hr";
+  const { t, role, user } = useApp();
+  const canManage = isPrivilegedRole(role);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [viewMode, setViewMode] = useViewMode("directory");
   const [selectedDeptId, setSelectedDeptId] = useState<string>("all");
@@ -68,6 +71,36 @@ export function EmployeeDirectoryView({
   });
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [sessionsOf, setSessionsOf] = useState<Employee | null>(null);
+  // The role is the administrator's to give (not their own): a small dialog with the roles.
+  const canChangeRole = role === "administrator";
+  const [roleOf, setRoleOf] = useState<Employee | null>(null);
+  const [roleChoice, setRoleChoice] = useState<Role>("employee");
+  const [roleBusy, setRoleBusy] = useState(false);
+  const [roleError, setRoleError] = useState<string | null>(null);
+  const roleName = (r: Role) =>
+    r === "administrator" ? t.administratorRole : r === "hr_development" ? t.hrDevelopmentRole : r === "hr" ? t.hrRole : r === "manager" ? t.managerRole : t.roleNameEmployee;
+  const openRole = (emp: Employee) => {
+    setRoleOf(emp);
+    setRoleChoice((emp.role as Role) ?? "employee");
+    setRoleError(null);
+  };
+  const saveRole = async () => {
+    if (!roleOf) return;
+    setRoleBusy(true);
+    setRoleError(null);
+    try {
+      const res = await fetch(`/api/employees/${roleOf.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ role: roleChoice }) });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setRoleError(data.error ?? "Error");
+        return;
+      }
+      setRoleOf(null);
+      onEmployeeCreated(); // reloads the list
+    } finally {
+      setRoleBusy(false);
+    }
+  };
   const [resetResult, setResetResult] = useState<{ name: string; password: string } | null>(null);
 
   const handleResetPassword = async (emp: Employee) => {
@@ -269,6 +302,11 @@ export function EmployeeDirectoryView({
                           <KeyRound className="h-4 w-4" aria-hidden="true" />
                         </button>
                       )}
+                      {canChangeRole && (
+                        <button type="button" data-testid={`role-${emp.id}`} onClick={() => openRole(emp)} title={t.changeRoleBtn} aria-label={t.changeRoleBtn} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-indigo-600 dark:hover:bg-white/5 dark:hover:text-indigo-400">
+                          <UserCog className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      )}
                       {canManage && (
                         <button type="button" data-testid={`sessions-${emp.id}`} onClick={() => setSessionsOf(emp)} title={t.sessionsBtn} aria-label={t.sessionsBtn} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-indigo-600 dark:hover:bg-white/5 dark:hover:text-indigo-400">
                           <Monitor className="h-4 w-4" aria-hidden="true" />
@@ -389,6 +427,18 @@ export function EmployeeDirectoryView({
                       <span>{t.resetPasswordBtn}</span>
                     </button>
                   )}
+                  {canChangeRole && (
+                    <button
+                      type="button"
+                      data-testid={`role-${emp.id}`}
+                      onClick={() => openRole(emp)}
+                      className="flex items-center gap-1 font-semibold text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition p-1 cursor-pointer"
+                      title={t.changeRoleBtn}
+                    >
+                      <UserCog className="w-3.5 h-3.5" />
+                      <span>{t.changeRoleBtn}</span>
+                    </button>
+                  )}
                   {canManage && (
                     <button
                       type="button"
@@ -435,6 +485,50 @@ export function EmployeeDirectoryView({
               </div>
             );
           })}
+        </div>
+      )}
+
+      {roleOf && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-gray-900/60 backdrop-blur-xs">
+          <div role="dialog" aria-modal="true" data-testid="role-dialog" className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4">
+            <h3 className="font-bold text-slate-900 text-base">
+              {roleOf.name} · {t.changeRoleBtn}
+            </h3>
+            <p className="text-xs text-slate-600">{t.changeRoleHint}</p>
+            <select
+              data-testid="role-select"
+              aria-label={t.changeRoleBtn}
+              value={roleChoice}
+              onChange={(e) => setRoleChoice(e.target.value as Role)}
+              disabled={roleOf.id === user?.id}
+              className="w-full rounded-xl border border-slate-200 bg-white dark:bg-gray-900 px-3 py-2 text-sm"
+            >
+              {ROLES.map((r) => (
+                <option key={r} value={r}>
+                  {roleName(r)}
+                </option>
+              ))}
+            </select>
+            {roleError && (
+              <p role="alert" data-testid="role-error" className="text-xs font-semibold text-rose-600">
+                {roleError}
+              </p>
+            )}
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setRoleOf(null)} className="px-4 py-1.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-xs cursor-pointer">
+                {t.cancel}
+              </button>
+              <button
+                type="button"
+                data-testid="role-save"
+                onClick={saveRole}
+                disabled={roleBusy || roleOf.id === user?.id}
+                className="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold text-xs cursor-pointer"
+              >
+                {t.changeRoleSave}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

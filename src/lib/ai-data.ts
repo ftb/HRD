@@ -4,6 +4,7 @@
  * no talent ratings, no flight risk. Texts are cut to a fixed length.
  */
 import { NextResponse } from "next/server";
+import { isPrivilegedRole } from "@/lib/roles";
 import { asc, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import {
@@ -84,7 +85,7 @@ export async function loadPath(session: SessionData, employeeId: number, modules
   if (!Number.isInteger(employeeId) || employeeId < 1) return deny(400, "Invalid subject");
   const person = await getEmployeeRef(employeeId);
   if (!person) return deny(404, "Employee not found");
-  const privileged = session.role === "hr" || session.role === "administrator";
+  const privileged = isPrivilegedRole(session.role);
   if (!privileged && session.uid !== employeeId && !isManagerOf(session, person)) return deny(403, "Forbidden");
 
   const [info] = await db
