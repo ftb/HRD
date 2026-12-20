@@ -149,8 +149,12 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-medium overflow-x-auto w-full sm:w-auto">
+      {/* The categories wrap instead of scrolling sideways, and the search sits below them (as in the directory) */}
+      <div className="flex flex-col items-start gap-3">
+        <div
+          data-testid="competencies-filters"
+          className="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-medium w-full sm:w-fit max-w-full"
+        >
           {categories.map((cat) => (
             <button
               key={cat}
@@ -167,11 +171,12 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
           ))}
         </div>
 
-        <div className="flex w-full items-center gap-2 sm:w-auto">
+        <div className="flex w-full items-center gap-2">
           <div className="relative w-full sm:w-64 text-xs">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
             <input
               type="text"
+              data-testid="competencies-search"
               placeholder="Search competencies..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
