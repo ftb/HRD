@@ -200,3 +200,19 @@ export async function setModules(admin: Client, on: { oneToOne?: boolean; recogn
   const res = await admin.patch("/api/admin/settings", { updates });
   if (res.status >= 300) throw new Error(`Could not set the modules: ${res.status}`);
 }
+
+/**
+ * A person has one plan in progress at a time, and the demo data gives each of them one. A test that starts a second
+ * plan for the same person first puts theirs under review (which does not count); the function returned puts it back.
+ */
+export async function stepAside(admin: Client, employeeId: number): Promise<() => Promise<void>> {
+  const { body } = await admin.get<any[]>("/api/plans");
+  const running = body.filter((p) => p.employeeId === employeeId && p.status === "in_progress");
+  for (const p of running) {
+    const res = await admin.patch(`/api/plans/${p.id}`, { status: "under_review" });
+    if (res.status >= 300) throw new Error(`stepAside: ${res.status} ${JSON.stringify(res.body)}`);
+  }
+  return async () => {
+    for (const p of running) await admin.patch(`/api/plans/${p.id}`, { status: "in_progress" });
+  };
+}

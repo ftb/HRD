@@ -1,10 +1,23 @@
-import { beforeAll, describe, expect, it } from "vitest";
-import { Client, USERS, employeeIdByEmail, loginAs, reseed } from "./helpers";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { Client, USERS, employeeIdByEmail, loginAs, reseed, stepAside } from "./helpers";
 
 /** Notifications: signatures, start, end date and check-in reminders; the bell's API; the settings. */
 
 let admin: Client, hr: Client, sarah: Client, marcus: Client, alex: Client;
 let alexId: number;
+let putBack: () => Promise<void>;
+
+afterAll(async () => {
+  await putBack?.();
+});
+
+// A person has one plan in progress at a time: what a test started is closed before the next one starts another.
+afterEach(async () => {
+  const { body } = await admin.get<any[]>("/api/plans");
+  for (const p of body.filter((p) => p.employeeId === alexId && p.status === "in_progress")) {
+    await admin.patch(`/api/plans/${p.id}`, { status: "completed" });
+  }
+});
 
 const iso = (offsetDays: number) => new Date(Date.now() + offsetDays * 86400000).toISOString().slice(0, 10);
 
@@ -42,6 +55,8 @@ beforeAll(async () => {
   await reseed();
   [admin, hr, sarah, marcus, alex] = await Promise.all([USERS.admin, USERS.hr, USERS.sarah, USERS.marcus, USERS.alex].map(loginAs));
   alexId = await employeeIdByEmail(admin, USERS.alex);
+  // a person has one plan in progress at a time: put Alex's own aside while the tests start others
+  putBack = await stepAside(admin, alexId);
 });
 
 describe("signatures and start", () => {
@@ -79,20 +94,24 @@ describe("reminders for dates", () => {
 
   it("warns when the end date is near, once, and not for a far one", async () => {
     const near = await createPlan({ targetCompletionDate: iso(5) });
-    const far = await createPlan({ targetCompletionDate: iso(200) });
-    for (const p of [near, far]) {
-      await sign(p, alex, "employeeSignoff");
-      await sign(p, sarah, "managerSignoff");
-    }
+    await sign(near, alex, "employeeSignoff");
+    await sign(near, sarah, "managerSignoff");
     await admin.post("/api/admin/notifications/scan");
     expect(await kindsFor(alex, near, 3)).toContain("plan_due_soon");
     expect(await kindsFor(sarah, near, 3)).toContain("plan_due_soon");
-    expect(await kindsFor(alex, far, 0)).not.toContain("plan_due_soon");
 
     const count = async () => (await alex.get("/api/notifications")).body.items.filter((n: any) => n.planId === near && n.kind === "plan_due_soon").length;
     const before = await count();
     await admin.post("/api/admin/notifications/scan");
     expect(await count()).toBe(before); // the same warning is not sent again
+
+    // a far one is not warned about (one plan at a time is in progress: the near one is closed first)
+    expect((await sarah.patch(`/api/plans/${near}`, { status: "completed" })).status).toBe(200);
+    const far = await createPlan({ targetCompletionDate: iso(200) });
+    await sign(far, alex, "employeeSignoff");
+    await sign(far, sarah, "managerSignoff");
+    await admin.post("/api/admin/notifications/scan");
+    expect(await kindsFor(alex, far, 0)).not.toContain("plan_due_soon");
   });
 
   it("says a plan is overdue, and late for a check-in, to the person and the manager", async () => {

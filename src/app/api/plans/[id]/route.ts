@@ -19,6 +19,7 @@ import { getEmployeeRef } from "@/lib/employee-fields";
 import { PLAN_REVIEW_REQUIRED_MESSAGE, planPermissions } from "@/lib/plan-permissions";
 import { PLAN_DATES_MESSAGES, planDatesProblem } from "@/lib/plan-dates";
 import { INVALID_TRANSITION_MESSAGE, isPlanStatus, statusTransition } from "@/lib/plan-status";
+import { ANOTHER_PLAN_IN_PROGRESS_CODE, anotherPlanInProgressMessage, findOtherPlanInProgress } from "@/lib/plan-single";
 
 const ALLOWED_PLAN_FIELDS = [
   "title",
@@ -288,6 +289,18 @@ export async function PATCH(
       const managerSigned = updateData.managerSignoff ?? planRow.managerSignoff;
       const employeeSigned = updateData.employeeSignoff ?? planRow.employeeSignoff;
       if (managerSigned && employeeSigned) updateData.status = "in_progress";
+    }
+
+    // A person has one plan in progress at a time: whatever puts this one in progress (the status chosen, a plan
+    // reopened or taken out of review, or the second signature of a draft) is refused while another one is.
+    if (updateData.status === "in_progress" && planRow.status !== "in_progress") {
+      const other = await findOtherPlanInProgress(planRow.employeeId, planId);
+      if (other) {
+        return NextResponse.json(
+          { error: anotherPlanInProgressMessage(other.title), code: ANOTHER_PLAN_IN_PROGRESS_CODE, otherPlanId: other.id, otherPlanTitle: other.title },
+          { status: 409 }
+        );
+      }
     }
 
     const updated = await updateReturning(developmentPlans, planId, updateData);

@@ -321,6 +321,8 @@ export interface TranslationDictionary {
   planReviewEnd: string;
   planReviewCatalogHint: string;
   planReviewNoPlans: string;
+  planAnotherInProgress: string;
+  planUpdateFailed: string;
   analyticsDeptOverview: string;
   analyticsDeptsTracked: string;
   analyticsColDepartment: string;
@@ -979,6 +981,8 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planReviewEnd: "End review",
     planReviewCatalogHint: "Only drafts and plans under review are listed: a started plan has to be put under review before courses can be added.",
     planReviewNoPlans: "No plan can be modified right now.",
+    planAnotherInProgress: "This person already has a plan in progress (\"{title}\"). Only one plan can be in progress at a time: complete it or put it under review first.",
+    planUpdateFailed: "The change could not be made.",
     analyticsDeptOverview: "Department Development Overview",
     analyticsDeptsTracked: "{count} departments tracked",
     analyticsColDepartment: "Department",
@@ -1635,6 +1639,8 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planReviewEnd: "Finalizar revisión",
     planReviewCatalogHint: "Solo se muestran borradores y planes en revisión: un plan iniciado debe ponerse en revisión antes de añadir cursos.",
     planReviewNoPlans: "Ningún plan puede modificarse ahora.",
+    planAnotherInProgress: "Esta persona ya tiene un plan en curso («{title}»). Solo puede haber un plan en curso a la vez: complétalo o ponlo primero en revisión.",
+    planUpdateFailed: "No se pudo hacer el cambio.",
     analyticsDeptOverview: "Resumen de desarrollo por departamento",
     analyticsDeptsTracked: "{count} departamentos analizados",
     analyticsColDepartment: "Departamento",
@@ -2291,6 +2297,8 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planReviewEnd: "Clôturer la révision",
     planReviewCatalogHint: "Seuls les brouillons et les plans en révision sont proposés : un plan démarré doit d'abord être mis en révision pour y ajouter des cours.",
     planReviewNoPlans: "Aucun plan ne peut être modifié pour le moment.",
+    planAnotherInProgress: "Cette personne a déjà un plan en cours (« {title} »). Un seul plan peut être en cours à la fois : terminez-le ou mettez-le d'abord en révision.",
+    planUpdateFailed: "La modification n'a pas pu être effectuée.",
     analyticsDeptOverview: "Aperçu du développement par département",
     analyticsDeptsTracked: "{count} départements suivis",
     analyticsColDepartment: "Département",
@@ -2947,6 +2955,8 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planReviewEnd: "Überprüfung beenden",
     planReviewCatalogHint: "Es werden nur Entwürfe und Pläne in Überprüfung angezeigt: Ein begonnener Plan muss zuerst in Überprüfung gesetzt werden, bevor Kurse hinzugefügt werden können.",
     planReviewNoPlans: "Derzeit kann kein Plan geändert werden.",
+    planAnotherInProgress: "Diese Person hat bereits einen laufenden Plan („{title}“). Es kann immer nur ein Plan laufen: Schließen Sie ihn ab oder setzen Sie ihn zuerst in Prüfung.",
+    planUpdateFailed: "Die Änderung konnte nicht durchgeführt werden.",
     analyticsDeptOverview: "Entwicklungsübersicht nach Abteilung",
     analyticsDeptsTracked: "{count} Abteilungen erfasst",
     analyticsColDepartment: "Abteilung",
@@ -3603,6 +3613,8 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planReviewEnd: "Termina revisione",
     planReviewCatalogHint: "Sono elencati solo bozze e piani in revisione: un piano avviato va messo in revisione prima di aggiungere corsi.",
     planReviewNoPlans: "Nessun piano è modificabile in questo momento.",
+    planAnotherInProgress: "Questa persona ha già un piano in corso («{title}»). Può esserci un solo piano in corso alla volta: concludilo o mettilo prima in revisione.",
+    planUpdateFailed: "Non è stato possibile fare la modifica.",
     analyticsDeptOverview: "Panoramica dello sviluppo per dipartimento",
     analyticsDeptsTracked: "{count} dipartimenti monitorati",
     analyticsColDepartment: "Dipartimento",

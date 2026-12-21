@@ -1,10 +1,15 @@
-import { beforeAll, describe, expect, it } from "vitest";
-import { Client, USERS, employeeIdByEmail, loginAs, reseed } from "./helpers";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { Client, USERS, employeeIdByEmail, loginAs, reseed, stepAside } from "./helpers";
 
 /** OKR of a plan: who sees and changes what, progress, the link from the goals, and what happens as the plan moves on. */
 
 let admin: Client, hr: Client, sarah: Client, marcus: Client, alex: Client;
 let alexId: number;
+let putBack: () => Promise<void>;
+
+afterAll(async () => {
+  await putBack?.();
+});
 
 async function newPlan(): Promise<number> {
   const res = await hr.post("/api/plans", {
@@ -29,6 +34,8 @@ beforeAll(async () => {
   await reseed();
   [admin, hr, sarah, marcus, alex] = await Promise.all([USERS.admin, USERS.hr, USERS.sarah, USERS.marcus, USERS.alex].map(loginAs));
   alexId = await employeeIdByEmail(admin, USERS.alex);
+  // a person has one plan in progress at a time: put Alex's own aside while the tests start others
+  putBack = await stepAside(admin, alexId);
 });
 
 describe("objectives and key results", () => {
