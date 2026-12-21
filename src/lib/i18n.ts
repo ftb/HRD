@@ -321,6 +321,9 @@ export interface TranslationDictionary {
   planReviewEnd: string;
   planReviewCatalogHint: string;
   planReviewNoPlans: string;
+  catalogAddBlockedStarted: string;
+  catalogAddBlockedClosed: string;
+  catalogAddFailed: string;
   analyticsDeptOverview: string;
   analyticsDeptsTracked: string;
   analyticsColDepartment: string;
@@ -977,8 +980,11 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planReviewRequired: "This plan has started. To modify it, put it under review first.",
     planReviewStart: "Put under review",
     planReviewEnd: "End review",
-    planReviewCatalogHint: "Only drafts and plans under review are listed: a started plan has to be put under review before courses can be added.",
+    planReviewCatalogHint: "Courses can be added to drafts and plans under review. A plan that has started has to be put under review first.",
     planReviewNoPlans: "No plan can be modified right now.",
+    catalogAddBlockedStarted: "A course cannot be added to this plan: it is in progress. Put the plan under review first (from the plan's detail), then add the course.",
+    catalogAddBlockedClosed: "A course cannot be added to this plan: it is completed. Reopen it first, put it under review, then add the course.",
+    catalogAddFailed: "The course could not be added to the plan.",
     analyticsDeptOverview: "Department Development Overview",
     analyticsDeptsTracked: "{count} departments tracked",
     analyticsColDepartment: "Department",
@@ -1633,8 +1639,11 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planReviewRequired: "Este plan ya ha comenzado. Para modificarlo, póngalo primero en revisión.",
     planReviewStart: "Poner en revisión",
     planReviewEnd: "Finalizar revisión",
-    planReviewCatalogHint: "Solo se muestran borradores y planes en revisión: un plan iniciado debe ponerse en revisión antes de añadir cursos.",
+    planReviewCatalogHint: "Los cursos se pueden añadir a borradores y planes en revisión. Un plan ya iniciado debe ponerse primero en revisión.",
     planReviewNoPlans: "Ningún plan puede modificarse ahora.",
+    catalogAddBlockedStarted: "No se puede añadir un curso a este plan: está en curso. Ponlo primero en revisión (desde el detalle del plan) y después añade el curso.",
+    catalogAddBlockedClosed: "No se puede añadir un curso a este plan: está completado. Reábrelo, ponlo en revisión y después añade el curso.",
+    catalogAddFailed: "No se pudo añadir el curso al plan.",
     analyticsDeptOverview: "Resumen de desarrollo por departamento",
     analyticsDeptsTracked: "{count} departamentos analizados",
     analyticsColDepartment: "Departamento",
@@ -2289,8 +2298,11 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planReviewRequired: "Ce plan a démarré. Pour le modifier, mettez-le d'abord en révision.",
     planReviewStart: "Mettre en révision",
     planReviewEnd: "Clôturer la révision",
-    planReviewCatalogHint: "Seuls les brouillons et les plans en révision sont proposés : un plan démarré doit d'abord être mis en révision pour y ajouter des cours.",
+    planReviewCatalogHint: "Les formations peuvent être ajoutées aux brouillons et aux plans en révision. Un plan démarré doit d'abord être mis en révision.",
     planReviewNoPlans: "Aucun plan ne peut être modifié pour le moment.",
+    catalogAddBlockedStarted: "Impossible d'ajouter une formation à ce plan : il est en cours. Mettez-le d'abord en révision (depuis le détail du plan), puis ajoutez la formation.",
+    catalogAddBlockedClosed: "Impossible d'ajouter une formation à ce plan : il est terminé. Rouvrez-le, mettez-le en révision, puis ajoutez la formation.",
+    catalogAddFailed: "La formation n'a pas pu être ajoutée au plan.",
     analyticsDeptOverview: "Aperçu du développement par département",
     analyticsDeptsTracked: "{count} départements suivis",
     analyticsColDepartment: "Département",
@@ -2945,8 +2957,11 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planReviewRequired: "Dieser Plan hat begonnen. Um ihn zu ändern, setzen Sie ihn zuerst in Überprüfung.",
     planReviewStart: "In Überprüfung setzen",
     planReviewEnd: "Überprüfung beenden",
-    planReviewCatalogHint: "Es werden nur Entwürfe und Pläne in Überprüfung angezeigt: Ein begonnener Plan muss zuerst in Überprüfung gesetzt werden, bevor Kurse hinzugefügt werden können.",
+    planReviewCatalogHint: "Kurse lassen sich zu Entwürfen und Plänen in Prüfung hinzufügen. Ein begonnener Plan muss zuerst in Prüfung gesetzt werden.",
     planReviewNoPlans: "Derzeit kann kein Plan geändert werden.",
+    catalogAddBlockedStarted: "Zu diesem Plan kann kein Kurs hinzugefügt werden: Er läuft. Setzen Sie den Plan zuerst in Prüfung (in den Plandetails) und fügen Sie dann den Kurs hinzu.",
+    catalogAddBlockedClosed: "Zu diesem Plan kann kein Kurs hinzugefügt werden: Er ist abgeschlossen. Öffnen Sie ihn erneut, setzen Sie ihn in Prüfung und fügen Sie dann den Kurs hinzu.",
+    catalogAddFailed: "Der Kurs konnte dem Plan nicht hinzugefügt werden.",
     analyticsDeptOverview: "Entwicklungsübersicht nach Abteilung",
     analyticsDeptsTracked: "{count} Abteilungen erfasst",
     analyticsColDepartment: "Abteilung",
@@ -3601,8 +3616,11 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planReviewRequired: "Il piano è avviato. Per modificarlo, mettilo prima in revisione.",
     planReviewStart: "Metti in revisione",
     planReviewEnd: "Termina revisione",
-    planReviewCatalogHint: "Sono elencati solo bozze e piani in revisione: un piano avviato va messo in revisione prima di aggiungere corsi.",
+    planReviewCatalogHint: "I corsi si aggiungono a bozze e piani in revisione. Un piano già avviato va prima messo in revisione.",
     planReviewNoPlans: "Nessun piano è modificabile in questo momento.",
+    catalogAddBlockedStarted: "Non si può aggiungere un corso a questo piano: è in corso. Mettilo prima in revisione (dal dettaglio del piano), poi aggiungi il corso.",
+    catalogAddBlockedClosed: "Non si può aggiungere un corso a questo piano: è concluso. Riaprilo, mettilo in revisione, poi aggiungi il corso.",
+    catalogAddFailed: "Non è stato possibile aggiungere il corso al piano.",
     analyticsDeptOverview: "Panoramica dello sviluppo per dipartimento",
     analyticsDeptsTracked: "{count} dipartimenti monitorati",
     analyticsColDepartment: "Dipartimento",
