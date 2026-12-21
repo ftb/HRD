@@ -56,6 +56,34 @@ describe("export and read back", () => {
     expect(parseCatalogSheet("competencies", template).errors[0].code).toBe("no_rows");
   });
 
+  it("the export can end with the status of each item, which the import ignores", async () => {
+    const rows = [
+      { name: "Mentoring", category: "Leadership", description: "Coach", benchmarks: "", active: false, validFrom: null, validTo: null },
+      { name: "Delegation", category: "Leadership", description: "Hand over", benchmarks: "", active: true, validFrom: "2099-01-01", validTo: "2099-12-31" },
+    ];
+    const cells = await readFirstSheet(buildCatalogWorkbook("competencies", "en", rows, true));
+    expect(cells[0]).toEqual(["Name", "Category", "Description", "Level guidelines (1-5)", "Active", "Valid from", "Valid until", "Status"]);
+    expect(cells[1].slice(4)).toEqual(["No", null, null, "Inactive"]);
+    expect(cells[2].slice(4)).toEqual(["Yes", "2099-01-01", "2099-12-31", "Scheduled"]);
+
+    // an item without the fields (an older row) counts as active and in use
+    const plain = await readFirstSheet(buildCatalogWorkbook("competencies", "de", [{ name: "A", category: "B", description: "C" }], true));
+    expect(plain[1].slice(4)).toEqual(["Ja", null, null, "In Verwendung"]);
+
+    // reading the same file back: the status columns are not fields, so nothing changes
+    const parsed = parseCatalogSheet("competencies", cells);
+    expect(parsed.errors).toEqual([]);
+    expect(parsed.columns).not.toContain("status");
+    expect(Object.keys(parsed.rows[0].data).sort()).toEqual(["benchmarks", "category", "description", "name"]);
+    const plan = planCatalogImport("competencies", parsed, rows.map((r, i) => ({ id: i + 1, ...r })));
+    expect(plan.summary).toEqual({ create: 0, update: 0, unchanged: 2, total: 2 });
+  });
+
+  it("without the status flag the sheet is as before", async () => {
+    const cells = await readFirstSheet(buildCatalogWorkbook("courses", "en", [{ title: "T", provider: "P" }]));
+    expect(cells[0]).toHaveLength(11);
+  });
+
   it("keeps text that looks like a formula as text", async () => {
     const cells = await readFirstSheet(buildCatalogWorkbook("competencies", "en", [{ name: "=1+1", category: "@x", description: "-2", benchmarks: "" }]));
     expect(cells[1][0]).toBe("=1+1");

@@ -49,10 +49,37 @@ describe("export", () => {
     expect(res.headers.get("content-disposition")).toMatch(/^attachment; filename="competenze-\d{4}-\d{2}-\d{2}\.xlsx"$/);
     expect(res.headers.get("cache-control")).toBe("no-store");
     const cells = await readFirstSheet(res.bytes);
-    expect(cells[0]).toEqual(["Nome", "Categoria", "Descrizione", "Indicatori di livello (1-5)"]);
+    expect(cells[0]).toEqual(["Nome", "Categoria", "Descrizione", "Indicatori di livello (1-5)", "Attivo", "Valido dal", "Valido fino al", "Stato"]);
     const api = (await hr.get<any[]>("/api/competencies")).body;
     expect(cells.length - 1).toBe(api.length);
     expect(cells.slice(1).map((r) => r[0]).sort()).toEqual(api.map((c) => c.name).sort());
+  });
+
+  it("says whether each item is in use: switch, validity days and status in words", async () => {
+    const make = async (extra: Record<string, unknown>, name: string) =>
+      (await admin.post("/api/competencies", { name, category: "Technical", description: "d", ...extra })).body;
+    await make({ active: false }, "Excel status off");
+    await make({ validFrom: "2099-01-01" }, "Excel status later");
+    await make({ validFrom: "2019-01-01", validTo: "2020-01-31" }, "Excel status over");
+    await make({}, "Excel status on");
+
+    const rowsOf = async (lang: string) => {
+      const cells = await readFirstSheet((await hr.download(`/api/competencies/export?lang=${lang}`)).bytes);
+      return Object.fromEntries(cells.slice(1).map((r) => [r[0], r.slice(4)]));
+    };
+    const it = await rowsOf("it");
+    expect(it["Excel status off"]).toEqual(["No", null, null, "Non attivo"]);
+    expect(it["Excel status later"]).toEqual(["Sì", "2099-01-01", null, "Programmato"]);
+    expect(it["Excel status over"]).toEqual(["Sì", "2019-01-01", "2020-01-31", "Scaduto"]);
+    expect(it["Excel status on"]).toEqual(["Sì", null, null, "In uso"]);
+    expect((await rowsOf("en"))["Excel status over"]).toEqual(["Yes", "2019-01-01", "2020-01-31", "Expired"]);
+
+    // courses have the same four columns, at the end
+    const course = (await admin.post("/api/courses", { title: "Excel status course", provider: "Acme", active: false })).body;
+    const cells = await readFirstSheet((await hr.download("/api/courses/export?lang=en")).bytes);
+    expect(cells[0].slice(-4)).toEqual(["Active", "Valid from", "Valid until", "Status"]);
+    expect(cells.find((r) => r[0] === "Excel status course")!.slice(-4)).toEqual(["No", null, null, "Inactive"]);
+    await admin.delete(`/api/courses/${course.id}`);
   });
 
   it("falls back to English for an unknown language and serves a title-only template", async () => {
@@ -60,7 +87,9 @@ describe("export", () => {
     expect(cells[0][0]).toBe("Title");
     const template = await hr.download("/api/courses/export?template=1&lang=en");
     expect(template.headers.get("content-disposition")).toMatch(/courses-template\.xlsx/);
-    expect(await readFirstSheet(template.bytes)).toHaveLength(1);
+    const templateCells = await readFirstSheet(template.bytes);
+    expect(templateCells).toHaveLength(1);
+    expect(templateCells[0]).not.toContain("Status"); // the template has no status columns
   });
 
   it("an unchanged export imports as 'nothing to do', for both catalogs", async () => {

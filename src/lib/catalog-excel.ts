@@ -1,5 +1,7 @@
 import type { SupportedLocale } from "@/types";
 import { buildXlsx, type XlsxCell, type XlsxColumn } from "@/lib/xlsx-writer";
+import { catalogStatus } from "@/lib/catalog-validity";
+import { translations } from "@/lib/i18n";
 
 /**
  * Excel import/export of the two catalogs (competencies and training courses).
@@ -128,7 +130,38 @@ const HEADERS: Record<string, Record<SupportedLocale, string>> = {
   },
   certificationOffered: { en: "Certification", it: "Certificazione", es: "Certificación", fr: "Certification", de: "Zertifizierung" },
   url: { en: "Link", it: "Link", es: "Enlace", fr: "Lien", de: "Link" },
+  // Export only (see STATUS_COLUMNS): the state of the item.
+  active: { en: "Active", it: "Attivo", es: "Activo", fr: "Actif", de: "Aktiv" },
+  validFrom: { en: "Valid from", it: "Valido dal", es: "Válido desde", fr: "Valide à partir du", de: "Gültig ab" },
+  validTo: { en: "Valid until", it: "Valido fino al", es: "Válido hasta", fr: "Valide jusqu'au", de: "Gültig bis" },
+  status: { en: "Status", it: "Stato", es: "Estado", fr: "Statut", de: "Status" },
 };
+
+/**
+ * Columns written by the export after the data ones, to say whether the item is in use (see catalog-validity.ts).
+ * They are not import fields: the import ignores them, and they are changed in Administration.
+ */
+const STATUS_COLUMNS = [
+  { key: "active", width: 10 },
+  { key: "validFrom", width: 14 },
+  { key: "validTo", width: 14 },
+  { key: "status", width: 16 },
+] as const;
+
+/** The state of an item as the cells of the export: Yes/No, the two days, and the status in words. */
+function statusCells(row: Record<string, unknown>, locale: SupportedLocale): XlsxCell[] {
+  const active = row.active !== false;
+  const validFrom = typeof row.validFrom === "string" ? row.validFrom : null;
+  const validTo = typeof row.validTo === "string" ? row.validTo : null;
+  const t = translations[locale];
+  const label = {
+    in_use: t.validityInUse,
+    inactive: t.validityInactive,
+    scheduled: t.validityScheduled,
+    expired: t.validityExpired,
+  }[catalogStatus({ active, validFrom, validTo })];
+  return [active ? YES_NO[locale][0] : YES_NO[locale][1], validFrom ?? "", validTo ?? "", label];
+}
 
 const LEVELS: { value: string; labels: Record<SupportedLocale, string>; aliases: string[] }[] = [
   { value: "Beginner", labels: { en: "Beginner", it: "Base", es: "Básico", fr: "Débutant", de: "Anfänger" }, aliases: ["principiante", "novice"] },
@@ -191,6 +224,7 @@ interface InfoTexts {
   numbers: string;
   limits: string; // {rows}
   values: string; // {column}: {values}
+  status: string; // {columns}
 }
 const INFO: Record<SupportedLocale, InfoTexts> = {
   en: {
@@ -205,6 +239,8 @@ const INFO: Record<SupportedLocale, InfoTexts> = {
     numbers: "Numbers are whole numbers (decimals are rounded). A link must start with http:// or https://.",
     limits: "Up to {rows} rows and 2 MB per file.",
     values: "{column}: {values}",
+    status:
+      "The last columns ({columns}) tell whether the item is in use: they are for information, are ignored when importing and are changed in Administration.",
   },
   it: {
     title: "Come usare questo file",
@@ -218,6 +254,8 @@ const INFO: Record<SupportedLocale, InfoTexts> = {
     numbers: "I numeri sono interi (i decimali vengono arrotondati). Il link deve iniziare con http:// o https://.",
     limits: "Al massimo {rows} righe e 2 MB per file.",
     values: "{column}: {values}",
+    status:
+      "Le ultime colonne ({columns}) dicono se l'elemento è in uso: sono solo informative, vengono ignorate dall'importazione e si cambiano in Amministrazione.",
   },
   es: {
     title: "Cómo usar este archivo",
@@ -231,6 +269,8 @@ const INFO: Record<SupportedLocale, InfoTexts> = {
     numbers: "Los números son enteros (los decimales se redondean). El enlace debe empezar por http:// o https://.",
     limits: "Hasta {rows} filas y 2 MB por archivo.",
     values: "{column}: {values}",
+    status:
+      "Las últimas columnas ({columns}) indican si el elemento está en uso: son solo informativas, la importación las ignora y se cambian en Administración.",
   },
   fr: {
     title: "Comment utiliser ce fichier",
@@ -244,6 +284,8 @@ const INFO: Record<SupportedLocale, InfoTexts> = {
     numbers: "Les nombres sont des entiers (les décimales sont arrondies). Un lien doit commencer par http:// ou https://.",
     limits: "Jusqu'à {rows} lignes et 2 Mo par fichier.",
     values: "{column} : {values}",
+    status:
+      "Les dernières colonnes ({columns}) indiquent si l'élément est en service : elles sont informatives, ignorées à l'importation et modifiées dans Administration.",
   },
   de: {
     title: "So verwenden Sie diese Datei",
@@ -257,6 +299,8 @@ const INFO: Record<SupportedLocale, InfoTexts> = {
     numbers: "Zahlen sind ganze Zahlen (Dezimalstellen werden gerundet). Ein Link muss mit http:// oder https:// beginnen.",
     limits: "Bis zu {rows} Zeilen und 2 MB pro Datei.",
     values: "{column}: {values}",
+    status:
+      "Die letzten Spalten ({columns}) zeigen, ob der Eintrag in Verwendung ist: Sie dienen nur der Information, der Import ignoriert sie, und geändert werden sie in der Administration.",
   },
 };
 // "uno/una" and friends: the article differs per item and language, kept out of the generic sentence.
@@ -543,14 +587,16 @@ export function planCatalogImport(kind: CatalogKind, parsed: ParsedSheet, existi
 
 const fill = (text: string, values: Record<string, string>) => text.replace(/\{(\w+)\}/g, (_, k) => values[k] ?? "");
 
-function columnsFor(kind: CatalogKind, locale: SupportedLocale): XlsxColumn[] {
-  return SPECS[kind].map((spec) => {
+function columnsFor(kind: CatalogKind, locale: SupportedLocale, withStatus = false): XlsxColumn[] {
+  const data = SPECS[kind].map((spec) => {
     const column: XlsxColumn = { header: HEADERS[spec.key][locale], width: spec.width };
     if (spec.kind === "level") column.list = LEVELS.map((l) => l.labels[locale]);
     if (spec.kind === "framework") column.list = FRAMEWORKS.map((f) => f.labels[locale]);
     if (spec.kind === "bool") column.list = [...YES_NO[locale]];
     return column;
   });
+  if (!withStatus) return data;
+  return [...data, ...STATUS_COLUMNS.map((c) => ({ header: HEADERS[c.key][locale], width: c.width }))];
 }
 
 function displayValue(spec: FieldSpec, value: unknown, locale: SupportedLocale): XlsxCell {
@@ -569,7 +615,7 @@ function displayValue(spec: FieldSpec, value: unknown, locale: SupportedLocale):
   }
 }
 
-function instructions(kind: CatalogKind, locale: SupportedLocale): XlsxCell[][] {
+function instructions(kind: CatalogKind, locale: SupportedLocale, withStatus: boolean): XlsxCell[][] {
   const t = INFO[locale];
   const specs = SPECS[kind];
   const item = ITEM_NAME[kind][locale];
@@ -591,22 +637,30 @@ function instructions(kind: CatalogKind, locale: SupportedLocale): XlsxCell[][] 
     const list = columnsFor(kind, locale)[specs.indexOf(spec)].list;
     if (list) lines.push(fill(t.values, { column: HEADERS[spec.key][locale], values: list.join(" / ") }));
   }
+  if (withStatus) lines.push(fill(t.status, { columns: STATUS_COLUMNS.map((c) => HEADERS[c.key][locale]).join(", ") }));
   return lines.map((l) => [l]);
 }
 
 /**
  * The workbook for a catalog: the data sheet (first) and the instructions. `rows` are the items to export;
- * leave it empty for the blank template (the title row only, so nothing can be imported by mistake).
+ * leave it empty for the blank template (the title row only, so nothing can be imported by mistake). With
+ * `withStatus` the sheet ends with the columns that say whether each item is in use (the export has them, the
+ * template does not).
  */
-export function buildCatalogWorkbook(kind: CatalogKind, locale: SupportedLocale, rows: Record<string, unknown>[] = []): Uint8Array {
+export function buildCatalogWorkbook(
+  kind: CatalogKind,
+  locale: SupportedLocale,
+  rows: Record<string, unknown>[] = [],
+  withStatus = false
+): Uint8Array {
   const specs = SPECS[kind];
   return buildXlsx([
     {
       name: SHEET_NAMES[kind][locale],
-      columns: columnsFor(kind, locale),
-      rows: rows.map((r) => specs.map((s) => displayValue(s, r[s.key], locale))),
+      columns: columnsFor(kind, locale, withStatus),
+      rows: rows.map((r) => [...specs.map((s) => displayValue(s, r[s.key], locale)), ...(withStatus ? statusCells(r, locale) : [])]),
     },
-    { name: INFO_SHEET[locale], header: false, columns: [{ header: "", width: 110 }], rows: instructions(kind, locale) },
+    { name: INFO_SHEET[locale], header: false, columns: [{ header: "", width: 110 }], rows: instructions(kind, locale, withStatus) },
   ]);
 }
 
