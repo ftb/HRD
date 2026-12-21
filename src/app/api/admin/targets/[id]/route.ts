@@ -3,6 +3,8 @@ import { auditFromRequest } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { updateReturning } from "@/db/helpers";
+import { readValidityChanges } from "@/lib/catalog-validity-route";
+import { withValidity } from "@/lib/catalog-validity";
 import { targetRoles } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { isAuthorizedCatalogEditor } from "@/lib/auth-check";
@@ -46,6 +48,10 @@ export async function PATCH(
       }
     }
 
+    const validity = await readValidityChanges(targetRoles, targetId, body);
+    if ("response" in validity) return validity.response;
+    Object.assign(updateData, validity.changes);
+
     const updated = await updateReturning(targetRoles, targetId, updateData);
 
     if (!updated) {
@@ -54,7 +60,7 @@ export async function PATCH(
 
     await auditFromRequest(req, "target_role.update", "target_role", targetId, { fields: Object.keys(updateData) });
 
-    return NextResponse.json(updated);
+    return NextResponse.json(withValidity(updated));
   } catch (error: unknown) {
     logger.error("Error updating target role", error);
     const message = error instanceof Error ? error.message : "Internal error";

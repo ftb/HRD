@@ -5,6 +5,8 @@ import { db } from "@/db";
 import { insertReturning } from "@/db/helpers";
 import { competencies, employeeCompetencies } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { readValidityChanges } from "@/lib/catalog-validity-route";
+import { withValidity } from "@/lib/catalog-validity";
 import { isAuthorizedCatalogEditor, requireSession, requirePrivileged } from "@/lib/auth-check";
 
 export async function GET(req: NextRequest) {
@@ -25,7 +27,7 @@ export async function GET(req: NextRequest) {
       const gap = Number((avgTarget - avgCurrent).toFixed(1));
 
       return {
-        ...comp,
+        ...withValidity(comp),
         assessedEmployeesCount: count,
         avgCurrentScore: avgCurrent,
         avgTargetScore: avgTarget,
@@ -60,7 +62,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const validity = await readValidityChanges(competencies, null, body);
+    if ("response" in validity) return validity.response;
+
     const newComp = await insertReturning(competencies, {
+        ...validity.changes,
         name,
         category,
         description,
@@ -69,7 +75,7 @@ export async function POST(req: NextRequest) {
 
     await auditFromRequest(req, "competency.create", "competency", newComp.id);
 
-    return NextResponse.json(newComp, { status: 201 });
+    return NextResponse.json(withValidity(newComp), { status: 201 });
   } catch (error: unknown) {
     logger.error("Error creating competency", error);
     const message = error instanceof Error ? error.message : "Internal error";

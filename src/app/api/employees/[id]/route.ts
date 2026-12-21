@@ -19,6 +19,7 @@ import {
   canSetPasswordOf,
   resolveManager,
 } from "@/lib/employee-fields";
+import { visibleCatalogItems } from "@/lib/catalog-validity";
 import { hashPassword, isHashed, verifyPassword } from "@/lib/password";
 import { passwordAllowedFor } from "@/lib/auth-mode";
 import { recordAudit } from "@/lib/audit";
@@ -66,6 +67,9 @@ export async function GET(
         name: competencies.name,
         category: competencies.category,
         description: competencies.description,
+        active: competencies.active,
+        validFrom: competencies.validFrom,
+        validTo: competencies.validTo,
         currentScore: employeeCompetencies.currentScore,
         targetScore: employeeCompetencies.targetScore,
         notes: employeeCompetencies.notes,
@@ -84,7 +88,7 @@ export async function GET(
 
     return NextResponse.json({
       ...emp,
-      competencies: userCompetencies,
+      competencies: visibleCatalogItems(userCompetencies, session.role),
       developmentPlans: plans,
     });
   } catch (error: unknown) {

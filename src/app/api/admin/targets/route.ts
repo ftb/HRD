@@ -5,6 +5,8 @@ import { db } from "@/db";
 import { insertReturning } from "@/db/helpers";
 import { targetRoles } from "@/db/schema";
 import { desc } from "drizzle-orm";
+import { readValidityChanges } from "@/lib/catalog-validity-route";
+import { withValidity } from "@/lib/catalog-validity";
 import { isAuthorizedCatalogEditor, requireCatalogEditor, requireSession } from "@/lib/auth-check";
 
 export async function GET(req: NextRequest) {
@@ -13,7 +15,7 @@ export async function GET(req: NextRequest) {
     if ("response" in auth) return auth.response;
 
     const list = await db.select().from(targetRoles).orderBy(desc(targetRoles.id));
-    return NextResponse.json(list);
+    return NextResponse.json(list.map((t) => withValidity(t)));
   } catch (error: unknown) {
     logger.error("Error fetching target roles", error);
     const message = error instanceof Error ? error.message : "Internal error";
@@ -49,7 +51,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const validity = await readValidityChanges(targetRoles, null, body);
+    if ("response" in validity) return validity.response;
+
     const created = await insertReturning(targetRoles, {
+        ...validity.changes,
         title,
         department,
         level,
@@ -62,7 +68,7 @@ export async function POST(req: NextRequest) {
 
     await auditFromRequest(req, "target_role.create", "target_role", created.id);
 
-    return NextResponse.json(created, { status: 201 });
+    return NextResponse.json(withValidity(created), { status: 201 });
   } catch (error: unknown) {
     logger.error("Error creating target role", error);
     const message = error instanceof Error ? error.message : "Internal error";

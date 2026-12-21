@@ -3,6 +3,8 @@ import { auditFromRequest } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { updateReturning } from "@/db/helpers";
+import { readValidityChanges } from "@/lib/catalog-validity-route";
+import { withValidity } from "@/lib/catalog-validity";
 import { careerBlueprints } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { isAuthorizedCatalogEditor } from "@/lib/auth-check";
@@ -67,6 +69,10 @@ export async function PATCH(
       updateData.goalsJson = JSON.stringify(checkedGoals.goals);
     }
 
+    const validity = await readValidityChanges(careerBlueprints, blueprintId, body);
+    if ("response" in validity) return validity.response;
+    Object.assign(updateData, validity.changes);
+
     const updated = await updateReturning(careerBlueprints, blueprintId, updateData);
 
     if (!updated) {
@@ -82,7 +88,7 @@ export async function PATCH(
 
     await auditFromRequest(req, "blueprint.update", "blueprint", blueprintId, { fields: Object.keys(updateData) });
     return NextResponse.json({
-      ...updated,
+      ...withValidity(updated),
       goals: parsedGoals,
     });
   } catch (error: unknown) {

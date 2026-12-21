@@ -14,6 +14,7 @@ import {
   competencies,
 } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
+import { visibleCatalogItems } from "@/lib/catalog-validity";
 import { isAuthorizedAdminOrHr, isPrivilegedRole, requireSession } from "@/lib/auth-check";
 import { getEmployeeRef } from "@/lib/employee-fields";
 import { PLAN_REVIEW_REQUIRED_MESSAGE, planPermissions } from "@/lib/plan-permissions";
@@ -131,6 +132,9 @@ export async function GET(
         name: competencies.name,
         category: competencies.category,
         description: competencies.description,
+        active: competencies.active,
+        validFrom: competencies.validFrom,
+        validTo: competencies.validTo,
         currentScore: employeeCompetencies.currentScore,
         targetScore: employeeCompetencies.targetScore,
         notes: employeeCompetencies.notes,
@@ -138,6 +142,9 @@ export async function GET(
       .from(employeeCompetencies)
       .innerJoin(competencies, eq(employeeCompetencies.competencyId, competencies.id))
       .where(eq(employeeCompetencies.employeeId, plan.employeeId));
+
+    // A competency that is not in use is shown only to administrators, HR and HR Development.
+    const visibleCompetencies = visibleCatalogItems(userCompetencies, session.role);
 
     const totalGoals = goals.length;
     const completedGoals = goals.filter((g) => g.status === "completed").length;
@@ -153,7 +160,7 @@ export async function GET(
       completedGoals,
       goals,
       reviews,
-      competencies: userCompetencies,
+      competencies: visibleCompetencies,
     });
   } catch (error: unknown) {
     logger.error("Error fetching plan detail", error);

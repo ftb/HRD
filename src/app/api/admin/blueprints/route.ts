@@ -5,6 +5,8 @@ import { db } from "@/db";
 import { insertReturning } from "@/db/helpers";
 import { careerBlueprints } from "@/db/schema";
 import { desc } from "drizzle-orm";
+import { readValidityChanges } from "@/lib/catalog-validity-route";
+import { withValidity } from "@/lib/catalog-validity";
 import { isAuthorizedCatalogEditor, requireSession, requirePrivileged } from "@/lib/auth-check";
 import { GOAL_PROBLEM_MESSAGES, checkBlueprintGoals } from "@/lib/self-learning";
 
@@ -23,7 +25,7 @@ export async function GET(req: NextRequest) {
         goals = [];
       }
       return {
-        ...item,
+        ...withValidity(item),
         goals,
       };
     });
@@ -83,7 +85,11 @@ export async function POST(req: NextRequest) {
     }
     const goalsJson = JSON.stringify(checkedGoals.goals);
 
+    const validity = await readValidityChanges(careerBlueprints, null, body);
+    if ("response" in validity) return validity.response;
+
     const created = await insertReturning(careerBlueprints, {
+        ...validity.changes,
         name,
         targetRole,
         departmentName,
@@ -99,7 +105,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(
       {
-        ...created,
+        ...withValidity(created),
         goals: checkedGoals.goals,
       },
       { status: 201 }

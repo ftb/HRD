@@ -59,8 +59,10 @@ export function CreatePlanModal({
     fetch("/api/admin/blueprints")
       .then((res) => res.json())
       .then((data) => {
-        if (Array.isArray(data) && data.length > 0) {
-          setAvailableBlueprints(data);
+        // only the blueprints in use can start a new plan
+        const inUse = Array.isArray(data) ? data.filter((b: { inUse?: boolean }) => b.inUse !== false) : [];
+        if (inUse.length > 0) {
+          setAvailableBlueprints(inUse);
         }
       })
       .catch(() => {});

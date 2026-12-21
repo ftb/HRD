@@ -23,7 +23,7 @@ Le tabelle `system_settings`, `training_courses`, `career_blueprints` e `target_
 | `departments` | Aree aziendali | `name`, `code` (univoco), `budget` (default 25000), `description`, `icon` |
 | `employees` | Persone e account | `name`, `email` (univoca), `password` (hash scrypt), `must_change_password` (vero dopo una password temporanea), `deactivated_at` (millisecondi dal 1970; valorizzato = disattivato dal provider, niente accesso, dati conservati), `scim_external_id` (id della persona nel provider, univoco; con Entra l'object id), `role`, `preferred_language`, `department_id`, `title`, `level`, `manager_id` (chi ha i poteri di manager), `manager_name` (solo etichetta da mostrare), dati del profilo e del CV, `status` |
 | `system_settings` | Impostazioni | `key` (univoca), `value`, `description` |
-| `competencies` | Quadro delle competenze | `name`, `category`, `description`, `benchmarks` |
+| `competencies` | Quadro delle competenze | `name`, `category`, `description`, `benchmarks`, `active`, `valid_from`, `valid_to` (come le altre tre tabelle dei cataloghi: vedere sotto) |
 | `employee_competencies` | Valutazioni | `employee_id`, `competency_id`, `current_score` e `target_score` (1-5), `notes`, `last_assessed_date` |
 | `development_plans` | Piani di sviluppo | `employee_id`, `title`, `period`, `target_role`, `status`, `priority`, `career_vision`, `strengths`, `areas_for_growth`, `budget_allocated`, `budget_spent`, mentore, `completion_percentage`, date, `manager_signoff`, `employee_signoff`, `manager_signed_at`, `employee_signed_at` (epoch ms; null se la firma manca o è antecedente alla registrazione della data) |
 | `plan_objectives` | Obiettivi (OKR) del piano | `plan_id` (cascata), `title`, `description`. Migrazione `0009`. |
@@ -67,6 +67,7 @@ Sono stringhe libere nel database; il codice usa questi valori.
 
 ## Relazioni e cancellazioni
 
+- `competencies`, `training_courses`, `career_blueprints` e `target_roles` hanno `active` (booleano, predefinito vero) e `valid_from` / `valid_to` (testo `YYYY-MM-DD`, facoltativi). Una voce è in uso se è attiva e oggi (UTC) è tra le due date. Migrazione `0013`; le righe esistenti restano in uso.
 - `employees.department_id`, `development_plans.employee_id`, `plan_goals.plan_id`, `plan_reviews.plan_id` e le chiavi di `employee_competencies` sono chiavi esterne con `ON DELETE CASCADE`: cancellare un dipartimento cancella i suoi dipendenti, e cancellare un dipendente cancella piani, obiettivi, review e valutazioni.
 - `employees.manager_id` **non** è una chiave esterna ed è **l'unico** legame che dà i poteri di manager (vedere [sicurezza-permessi.md](sicurezza-permessi.md)). `manager_name` è un'etichetta del tipo `"Sarah Jenkins (VP Engineering)"`: l'applicazione la scrive da sola quando si sceglie il manager e serve per mostrarlo nelle liste; con un manager esterno al sistema (per esempio il consiglio di amministrazione) resta un testo libero e non dà alcun accesso.
 - Le tabelle `login_throttle` e `audit_log` non hanno relazioni. Il seed le svuota insieme alle altre, e svuota anche `sessions`, `password_reset_tokens` e `sso_identities` (gli id dei dipendenti possono ripetersi dopo il ricaricamento: nulla di emesso per le vecchie righe deve restare valido).
