@@ -80,20 +80,35 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
     fetchCoursesCore();
   }, []);
 
-  // Courses are added to the plan itself: only drafts and plans under review can take them.
+  // Courses are added to the plan itself: only drafts and plans under review can take them. Every plan is listed,
+  // with its status, and choosing one that cannot take the course says why (instead of leaving it out of the list).
   const editablePlans = plans.filter((p) => p.permissions?.canEditPlan);
+  const statusLabels: Record<string, string> = {
+    draft: t.statusDraft,
+    in_progress: t.statusInProgress,
+    under_review: t.statusUnderReview,
+    completed: t.statusCompleted,
+    needs_attention: t.statusNeedsAttention,
+  };
+  const selectedPlan = plans.find((p) => String(p.id) === selectedPlanId);
+  const selectedBlocked = !!selectedPlan && !selectedPlan.permissions?.canEditPlan;
+  const [assignError, setAssignError] = useState<string | null>(null);
 
   const handleOpenAssign = (course: TrainingCourse) => {
     setSelectedCourse(course);
-    setSelectedPlanId(editablePlans.length > 0 ? String(editablePlans[0].id) : "");
+    // a plan that can take the course is preselected, if there is one
+    const first = editablePlans[0] ?? plans[0];
+    setSelectedPlanId(first ? String(first.id) : "");
+    setAssignError(null);
     setIsAssigning(true);
   };
 
   const handleAssignToPlan = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedCourse || !selectedPlanId) return;
+    if (!selectedCourse || !selectedPlanId || selectedBlocked) return;
 
     try {
+      setAssignError(null);
       setIsSubmitting(true);
       const res = await fetch(`/api/plans/${selectedPlanId}/goals`, {
         method: "POST",
@@ -114,6 +129,10 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
         setTimeout(() => setSuccessToast(null), 3500);
         setIsAssigning(false);
         onCourseAddedToPlan();
+      } else {
+        // e.g. the plan was started meanwhile: the server says why
+        const data = await res.json().catch(() => ({}));
+        setAssignError(data.error ?? t.catalogAddFailed);
       }
     } catch (err) {
       console.error("Failed to assign course:", err);
@@ -411,18 +430,36 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
                   required
                   data-testid="assign-plan-select"
                   value={selectedPlanId}
-                  onChange={(e) => setSelectedPlanId(e.target.value)}
+                  onChange={(e) => {
+                    setSelectedPlanId(e.target.value);
+                    setAssignError(null);
+                  }}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900"
                 >
-                  {editablePlans.map((p) => (
+                  {plans.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.employeeName} — {p.title}
+                      {p.permissions?.canEditPlan ? "" : ` (${statusLabels[p.status] ?? p.status})`}
                     </option>
                   ))}
                 </select>
                 <p data-testid="catalog-review-hint" className="mt-1 text-[11px] text-slate-500">
                   {editablePlans.length === 0 ? t.planReviewNoPlans : t.planReviewCatalogHint}
                 </p>
+                {selectedBlocked && selectedPlan && (
+                  <p
+                    role="alert"
+                    data-testid="catalog-plan-blocked"
+                    className="mt-2 rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-500/10 px-3 py-2 text-[11px] font-semibold text-amber-800 dark:text-amber-300"
+                  >
+                    {selectedPlan.status === "completed" ? t.catalogAddBlockedClosed : t.catalogAddBlockedStarted}
+                  </p>
+                )}
+                {assignError && (
+                  <p role="alert" data-testid="catalog-assign-error" className="mt-2 text-[11px] font-semibold text-rose-600">
+                    {assignError}
+                  </p>
+                )}
               </div>
 
               <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
@@ -435,7 +472,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
                 </button>
                 <button
                   type="submit"
-                  disabled={isSubmitting || editablePlans.length === 0}
+                  disabled={isSubmitting || !selectedPlan || selectedBlocked}
                   className="px-4 py-1.5 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 disabled:opacity-50"
                 >
                   {isSubmitting ? "Adding..." : "Confirm & Attach to Plan"}

@@ -75,7 +75,7 @@ test("under review the employee and the manager see the notice and can do nothin
   }
 });
 
-test("a manager is offered only the steps he can make, and the course catalog offers only plans that can be modified", async ({ page }) => {
+test("a manager is offered only the steps he can make, and the course catalog says a plan in progress cannot take a course until it is under review", async ({ page }) => {
   const title = `Catalogo ${Date.now()}`;
   const id = await createDraftPlan(page, title);
   try {
@@ -90,17 +90,34 @@ test("a manager is offered only the steps he can make, and the course catalog of
     await expect(options.nth(0)).toHaveAttribute("value", "in_progress");
     await expect(options.nth(1)).toHaveAttribute("value", "completed");
 
-    // HR: the catalog lists the plan only once it is under review
+    // HR: the catalog lists the plan with its status; while it is in progress choosing it says the course cannot be added
     await signIn(page, USERS.hr);
-    const listed = async () => {
+    const openPicker = async () => {
       await page.goto("/?tab=catalog");
       await page.getByTestId("course-assign").first().click();
-      return page.getByTestId("assign-plan-select").locator("option").allTextContents();
+      await expect(page.getByTestId("assign-plan-select")).toBeVisible();
     };
-    expect((await listed()).some((o) => o.includes(title))).toBe(false);
+    const choose = async () => {
+      const value = await page.getByTestId("assign-plan-select").locator("option", { hasText: title }).getAttribute("value");
+      await page.getByTestId("assign-plan-select").selectOption(value!);
+    };
+    await openPicker();
     await expect(page.getByTestId("catalog-review-hint")).toBeVisible();
+    await expect(page.getByTestId("assign-plan-select").locator("option", { hasText: title })).toContainText(/\(.+\)/);
+    await choose();
+    await expect(page.getByTestId("catalog-plan-blocked")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Confirm & Attach to Plan/ })).toBeDisabled();
+
+    // under review: the warning is gone and the course can be attached
     expect((await page.request.patch(`/api/plans/${id}`, { data: { status: "under_review" } })).status()).toBe(200);
-    expect((await listed()).some((o) => o.includes(title))).toBe(true);
+    await openPicker();
+    await choose();
+    await expect(page.getByTestId("catalog-plan-blocked")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Confirm & Attach to Plan/ })).toBeEnabled();
+    await Promise.all([
+      page.waitForResponse((r) => r.url().endsWith(`/api/plans/${id}/goals`) && r.request().method() === "POST" && r.ok()),
+      page.getByRole("button", { name: /Confirm & Attach to Plan/ }).click(),
+    ]);
   } finally {
     await deletePlan(page, id);
   }
