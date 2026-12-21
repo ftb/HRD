@@ -44,7 +44,7 @@ export async function exportCatalog(req: NextRequest, kind: CatalogKind): Promis
     const template = params.get("template") === "1";
 
     const rows = template ? [] : await loadAll(kind);
-    const bytes = buildCatalogWorkbook(kind, locale, rows);
+    const bytes = buildCatalogWorkbook(kind, locale, rows, !template);
     if (!template) await auditFromRequest(req, `${AUDIT[kind].prefix}.export`, AUDIT[kind].entity, null, { count: rows.length });
 
     const filename = template ? exportFilename(kind, locale).replace(/-\d{4}-\d{2}-\d{2}/, "-template") : exportFilename(kind, locale);

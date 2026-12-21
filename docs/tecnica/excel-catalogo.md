@@ -20,6 +20,8 @@ Le librerie sono scelte anche perché `npm audit` resti a zero: `exceljs` e `wri
 **Competenze**: Nome\*, Categoria\*, Descrizione\*, Indicatori di livello (1-5).
 **Corsi**: Titolo\*, Ente erogatore\*, Categoria, Tipo di apprendimento (70-20-10), Durata (ore), Costo, Livello, Competenze coperte, Certificazione, Link, Descrizione. (\* obbligatorie)
 
+**Colonne di stato (solo esportazione)**: dopo quelle sopra, `Attivo` (Sì/No), `Valido dal`, `Valido fino al` (testo `AAAA-MM-GG`, vuoto se non c'è) e `Stato` (In uso, Non attivo, Programmato, Scaduto, nella lingua del file e calcolato sul giorno UTC dell'esportazione con `catalogStatus` di `src/lib/catalog-validity.ts`). Non sono campi di importazione: non stanno in `SPECS`, quindi l'importazione le tratta come colonne sconosciute e le ignora (un file esportato si reimporta senza modifiche), e interruttore e date si cambiano in Amministrazione. Il modello vuoto (`?template=1`) non le ha. La funzione `buildCatalogWorkbook(kind, locale, rows, withStatus)` le scrive solo con `withStatus`; il foglio di istruzioni ne dà la spiegazione.
+
 I titoli si riconoscono in italiano, inglese, spagnolo, francese e tedesco, senza badare a maiuscole, accenti e punteggiatura, in qualsiasi ordine; le colonne sconosciute sono ignorate. L'esportazione usa la lingua passata in `?lang=`: livello (`Beginner`/`Intermediate`/`Advanced`), tipo di apprendimento (`formal_10`/`social_20`/`experiential_70`) e Sì/No hanno le etichette di quella lingua, ma l'importazione accetta anche i codici e le etichette delle altre lingue. Nel database restano i valori di sempre.
 
 ## Regole
