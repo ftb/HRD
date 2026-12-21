@@ -80,6 +80,10 @@ export const competencies = mysqlTable("competencies", {
   category: text("category").notNull(), // Technical, Leadership, Communication, Strategic, Execution
   description: text("description").notNull(),
   benchmarks: text("benchmarks"), // guidelines for levels 1-5
+  // In use only while active and today is inside [validFrom, validTo] (calendar days YYYY-MM-DD, both optional).
+  active: boolean("active").default(true).notNull(),
+  validFrom: text("valid_from"),
+  validTo: text("valid_to"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -205,6 +209,10 @@ export const trainingCourses = mysqlTable("training_courses", {
   skillsCovered: text("skills_covered"),
   certificationOffered: boolean("certification_offered").default(true).notNull(),
   url: text("url"),
+  // In use only while active and today is inside [validFrom, validTo] (calendar days YYYY-MM-DD, both optional).
+  active: boolean("active").default(true).notNull(),
+  validFrom: text("valid_from"),
+  validTo: text("valid_to"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -221,6 +229,10 @@ export const careerBlueprints = mysqlTable("career_blueprints", {
   areasForGrowth: text("areas_for_growth"),
   budgetAllocated: int("budget_allocated").default(2500).notNull(),
   goalsJson: text("goals_json").notNull(), // JSON array string
+  // In use only while active and today is inside [validFrom, validTo] (calendar days YYYY-MM-DD, both optional).
+  active: boolean("active").default(true).notNull(),
+  validFrom: text("valid_from"),
+  validTo: text("valid_to"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -236,6 +248,10 @@ export const targetRoles = mysqlTable("target_roles", {
   targetAnnualBudget: int("target_annual_budget").default(2500).notNull(),
   experienceYears: varchar("experience_years", { length: 255 }).default("3-5 years"),
   description: text("description"),
+  // In use only while active and today is inside [validFrom, validTo] (calendar days YYYY-MM-DD, both optional).
+  active: boolean("active").default(true).notNull(),
+  validFrom: text("valid_from"),
+  validTo: text("valid_to"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

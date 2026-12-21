@@ -107,6 +107,12 @@ export interface Competency {
   avgCurrentScore?: number;
   avgTargetScore?: number;
   gapScore?: number;
+  /** Active switch and validity days (YYYY-MM-DD); inUse / validityStatus are worked out by the server for today. */
+  active?: boolean;
+  validFrom?: string | null;
+  validTo?: string | null;
+  inUse?: boolean;
+  validityStatus?: "in_use" | "inactive" | "scheduled" | "expired";
   createdAt?: string;
   updatedAt?: string;
 }
@@ -242,6 +248,12 @@ export interface TrainingCourse {
   skillsCovered?: string | null;
   certificationOffered: boolean;
   url?: string | null;
+  /** Active switch and validity days (YYYY-MM-DD); inUse / validityStatus are worked out by the server for today. */
+  active?: boolean;
+  validFrom?: string | null;
+  validTo?: string | null;
+  inUse?: boolean;
+  validityStatus?: "in_use" | "inactive" | "scheduled" | "expired";
   createdAt?: string;
   updatedAt?: string;
 }
@@ -270,6 +282,12 @@ export interface CareerBlueprint {
     resourceCreator?: string | null;
     resourceUrl?: string | null;
   }>;
+  /** Active switch and validity days (YYYY-MM-DD); inUse / validityStatus are worked out by the server for today. */
+  active?: boolean;
+  validFrom?: string | null;
+  validTo?: string | null;
+  inUse?: boolean;
+  validityStatus?: "in_use" | "inactive" | "scheduled" | "expired";
   createdAt?: string;
   updatedAt?: string;
 }
@@ -284,6 +302,12 @@ export interface TargetRole {
   targetAnnualBudget: number;
   experienceYears?: string | null;
   description?: string | null;
+  /** Active switch and validity days (YYYY-MM-DD); inUse / validityStatus are worked out by the server for today. */
+  active?: boolean;
+  validFrom?: string | null;
+  validTo?: string | null;
+  inUse?: boolean;
+  validityStatus?: "in_use" | "inactive" | "scheduled" | "expired";
   createdAt?: string;
   updatedAt?: string;
 }

@@ -24,6 +24,7 @@ interface CourseCatalogViewProps {
   onCourseAddedToPlan: () => void;
 }
 
+import { ValidityBadge, isNotInUse } from "@/components/CatalogValidity";
 import { useApp } from "@/context/AppContext";
 
 export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogViewProps) {
@@ -105,7 +106,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
 
   const handleAssignToPlan = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedCourse || !selectedPlanId || selectedBlocked) return;
+    if (!selectedCourse || !selectedPlanId || selectedBlocked || isNotInUse(selectedCourse)) return;
 
     try {
       setAssignError(null);
@@ -301,7 +302,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
               {filtered.map((course) => (
                 <tr key={course.id} data-testid={`course-row-${course.id}`} className="align-top hover:bg-slate-50 dark:hover:bg-white/5">
                   <td className="min-w-56 px-4 py-3">
-                    <div className="font-bold text-slate-900">{course.title}</div>
+                    <div className="font-bold text-slate-900">{course.title}<ValidityBadge item={course} testId={`validity-badge-course-${course.id}`} /></div>
                     {course.description && <div className="mt-0.5 line-clamp-2 max-w-md text-slate-500">{course.description}</div>}
                   </td>
                   <td className="px-4 py-3">
@@ -322,6 +323,8 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
                     <button
                       type="button"
                       data-testid="course-assign"
+                      disabled={isNotInUse(course)}
+                      title={isNotInUse(course) ? t.courseNotInUseBlocked : undefined}
                       onClick={() => handleOpenAssign(course)}
                       className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 font-bold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-400/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
                     >
@@ -352,6 +355,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
 
                 <h3 className="font-bold text-slate-900 text-sm leading-snug mb-1">
                   {course.title}
+                  <ValidityBadge item={course} testId={`validity-badge-course-${course.id}`} />
                 </h3>
 
                 <div className="flex items-center gap-1.5 text-xs text-indigo-700 dark:text-indigo-300 font-semibold mb-3">
@@ -392,6 +396,8 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
                 <button
                   type="button"
                   data-testid="course-assign"
+                  disabled={isNotInUse(course)}
+                  title={isNotInUse(course) ? t.courseNotInUseBlocked : undefined}
                   onClick={() => handleOpenAssign(course)}
                   className="w-full py-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold text-xs border border-indigo-200 dark:border-indigo-400/30 transition flex items-center justify-center gap-1.5"
                 >

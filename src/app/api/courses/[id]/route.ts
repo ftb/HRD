@@ -5,6 +5,8 @@ import { db } from "@/db";
 import { updateReturning } from "@/db/helpers";
 import { trainingCourses } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { readValidityChanges } from "@/lib/catalog-validity-route";
+import { withValidity } from "@/lib/catalog-validity";
 import { isAuthorizedCatalogEditor } from "@/lib/auth-check";
 
 export async function PATCH(
@@ -51,6 +53,10 @@ export async function PATCH(
       }
     }
 
+    const validity = await readValidityChanges(trainingCourses, courseId, body);
+    if ("response" in validity) return validity.response;
+    Object.assign(updateData, validity.changes);
+
     const updated = await updateReturning(trainingCourses, courseId, updateData);
 
     if (!updated) {
@@ -59,7 +65,7 @@ export async function PATCH(
 
     await auditFromRequest(req, "course.update", "course", courseId, { fields: Object.keys(updateData) });
 
-    return NextResponse.json(updated);
+    return NextResponse.json(withValidity(updated));
   } catch (error: unknown) {
     logger.error("Error updating course", error);
     const message = error instanceof Error ? error.message : "Internal error";

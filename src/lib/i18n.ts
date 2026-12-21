@@ -321,6 +321,19 @@ export interface TranslationDictionary {
   planReviewEnd: string;
   planReviewCatalogHint: string;
   planReviewNoPlans: string;
+  validityInUse: string;
+  validityInactive: string;
+  validityScheduled: string;
+  validityExpired: string;
+  validityActiveSwitch: string;
+  validityFrom: string;
+  validityTo: string;
+  validityHint: string;
+  validityFilterLabel: string;
+  validityFilterAll: string;
+  validityFilterInUse: string;
+  validityFilterNotInUse: string;
+  courseNotInUseBlocked: string;
   planAnotherInProgress: string;
   planUpdateFailed: string;
   catalogAddBlockedStarted: string;
@@ -984,6 +997,19 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planReviewEnd: "End review",
     planReviewCatalogHint: "Courses can be added to drafts and plans under review. A plan that has started has to be put under review first.",
     planReviewNoPlans: "No plan can be modified right now.",
+    validityInUse: "In use",
+    validityInactive: "Inactive",
+    validityScheduled: "Scheduled",
+    validityExpired: "Expired",
+    validityActiveSwitch: "Active",
+    validityFrom: "Valid from",
+    validityTo: "Valid until",
+    validityHint: "Not in use (inactive, not started or expired): visible only to HR, HR Development and administrators, and not selectable for new plans, goals or assessments. Plans already made do not change.",
+    validityFilterLabel: "Status",
+    validityFilterAll: "All",
+    validityFilterInUse: "In use",
+    validityFilterNotInUse: "Not in use",
+    courseNotInUseBlocked: "This course is not in use, so it cannot be added to a plan.",
     planAnotherInProgress: "This person already has a plan in progress (\"{title}\"). Only one plan can be in progress at a time: complete it or put it under review first.",
     planUpdateFailed: "The change could not be made.",
     catalogAddBlockedStarted: "A course cannot be added to this plan: it is in progress. Put the plan under review first (from the plan's detail), then add the course.",
@@ -1645,6 +1671,19 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planReviewEnd: "Finalizar revisión",
     planReviewCatalogHint: "Los cursos se pueden añadir a borradores y planes en revisión. Un plan ya iniciado debe ponerse primero en revisión.",
     planReviewNoPlans: "Ningún plan puede modificarse ahora.",
+    validityInUse: "En uso",
+    validityInactive: "Inactivo",
+    validityScheduled: "Programado",
+    validityExpired: "Caducado",
+    validityActiveSwitch: "Activo",
+    validityFrom: "Válido desde",
+    validityTo: "Válido hasta",
+    validityHint: "Fuera de uso (inactivo, aún no iniciado o caducado): solo lo ven RR. HH., Desarrollo de RR. HH. y administradores, y no se puede elegir para nuevos planes, objetivos o evaluaciones. Los planes ya creados no cambian.",
+    validityFilterLabel: "Estado",
+    validityFilterAll: "Todos",
+    validityFilterInUse: "En uso",
+    validityFilterNotInUse: "Fuera de uso",
+    courseNotInUseBlocked: "Este curso no está en uso, por lo que no se puede añadir a un plan.",
     planAnotherInProgress: "Esta persona ya tiene un plan en curso («{title}»). Solo puede haber un plan en curso a la vez: complétalo o ponlo primero en revisión.",
     planUpdateFailed: "No se pudo hacer el cambio.",
     catalogAddBlockedStarted: "No se puede añadir un curso a este plan: está en curso. Ponlo primero en revisión (desde el detalle del plan) y después añade el curso.",
@@ -2306,6 +2345,19 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planReviewEnd: "Clôturer la révision",
     planReviewCatalogHint: "Les formations peuvent être ajoutées aux brouillons et aux plans en révision. Un plan démarré doit d'abord être mis en révision.",
     planReviewNoPlans: "Aucun plan ne peut être modifié pour le moment.",
+    validityInUse: "En service",
+    validityInactive: "Inactif",
+    validityScheduled: "Planifié",
+    validityExpired: "Expiré",
+    validityActiveSwitch: "Actif",
+    validityFrom: "Valide à partir du",
+    validityTo: "Valide jusqu'au",
+    validityHint: "Hors service (inactif, pas encore commencé ou expiré) : visible uniquement par les RH, le Développement RH et les administrateurs, et non sélectionnable pour de nouveaux plans, objectifs ou évaluations. Les plans existants ne changent pas.",
+    validityFilterLabel: "Statut",
+    validityFilterAll: "Tous",
+    validityFilterInUse: "En service",
+    validityFilterNotInUse: "Hors service",
+    courseNotInUseBlocked: "Cette formation n'est pas en service : elle ne peut pas être ajoutée à un plan.",
     planAnotherInProgress: "Cette personne a déjà un plan en cours (« {title} »). Un seul plan peut être en cours à la fois : terminez-le ou mettez-le d'abord en révision.",
     planUpdateFailed: "La modification n'a pas pu être effectuée.",
     catalogAddBlockedStarted: "Impossible d'ajouter une formation à ce plan : il est en cours. Mettez-le d'abord en révision (depuis le détail du plan), puis ajoutez la formation.",
@@ -2967,6 +3019,19 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planReviewEnd: "Überprüfung beenden",
     planReviewCatalogHint: "Kurse lassen sich zu Entwürfen und Plänen in Prüfung hinzufügen. Ein begonnener Plan muss zuerst in Prüfung gesetzt werden.",
     planReviewNoPlans: "Derzeit kann kein Plan geändert werden.",
+    validityInUse: "In Verwendung",
+    validityInactive: "Inaktiv",
+    validityScheduled: "Geplant",
+    validityExpired: "Abgelaufen",
+    validityActiveSwitch: "Aktiv",
+    validityFrom: "Gültig ab",
+    validityTo: "Gültig bis",
+    validityHint: "Nicht in Verwendung (inaktiv, noch nicht begonnen oder abgelaufen): nur für HR, HR-Entwicklung und Administratoren sichtbar und für neue Pläne, Ziele oder Bewertungen nicht wählbar. Bestehende Pläne ändern sich nicht.",
+    validityFilterLabel: "Status",
+    validityFilterAll: "Alle",
+    validityFilterInUse: "In Verwendung",
+    validityFilterNotInUse: "Nicht in Verwendung",
+    courseNotInUseBlocked: "Dieser Kurs ist nicht in Verwendung und kann keinem Plan hinzugefügt werden.",
     planAnotherInProgress: "Diese Person hat bereits einen laufenden Plan („{title}“). Es kann immer nur ein Plan laufen: Schließen Sie ihn ab oder setzen Sie ihn zuerst in Prüfung.",
     planUpdateFailed: "Die Änderung konnte nicht durchgeführt werden.",
     catalogAddBlockedStarted: "Zu diesem Plan kann kein Kurs hinzugefügt werden: Er läuft. Setzen Sie den Plan zuerst in Prüfung (in den Plandetails) und fügen Sie dann den Kurs hinzu.",
@@ -3628,6 +3693,19 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     planReviewEnd: "Termina revisione",
     planReviewCatalogHint: "I corsi si aggiungono a bozze e piani in revisione. Un piano già avviato va prima messo in revisione.",
     planReviewNoPlans: "Nessun piano è modificabile in questo momento.",
+    validityInUse: "In uso",
+    validityInactive: "Non attivo",
+    validityScheduled: "Programmato",
+    validityExpired: "Scaduto",
+    validityActiveSwitch: "Attivo",
+    validityFrom: "Valido dal",
+    validityTo: "Valido fino al",
+    validityHint: "Non in uso (non attivo, non ancora iniziato o scaduto): visibile solo a HR, HR Development e amministratori, e non selezionabile per nuovi piani, obiettivi o valutazioni. I piani già creati non cambiano.",
+    validityFilterLabel: "Stato",
+    validityFilterAll: "Tutti",
+    validityFilterInUse: "In uso",
+    validityFilterNotInUse: "Non in uso",
+    courseNotInUseBlocked: "Questo corso non è in uso: non si può aggiungere a un piano.",
     planAnotherInProgress: "Questa persona ha già un piano in corso («{title}»). Può esserci un solo piano in corso alla volta: concludilo o mettilo prima in revisione.",
     planUpdateFailed: "Non è stato possibile fare la modifica.",
     catalogAddBlockedStarted: "Non si può aggiungere un corso a questo piano: è in corso. Mettilo prima in revisione (dal dettaglio del piano), poi aggiungi il corso.",

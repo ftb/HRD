@@ -5,6 +5,8 @@ import { db } from "@/db";
 import { insertReturning } from "@/db/helpers";
 import { trainingCourses } from "@/db/schema";
 import { desc, eq } from "drizzle-orm";
+import { readValidityChanges } from "@/lib/catalog-validity-route";
+import { withValidity } from "@/lib/catalog-validity";
 import { isAuthorizedAdminOrHr, requireSession, requirePrivileged } from "@/lib/auth-check";
 
 export async function GET(req: NextRequest) {
@@ -32,7 +34,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    return NextResponse.json(courses);
+    return NextResponse.json(courses.map((c) => withValidity(c)));
   } catch (error: unknown) {
     logger.error("Error fetching courses", error);
     const message = error instanceof Error ? error.message : "Internal error";
@@ -68,7 +70,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Title and provider are required" }, { status: 400 });
     }
 
+    const validity = await readValidityChanges(trainingCourses, null, body);
+    if ("response" in validity) return validity.response;
+
     const newCourse = await insertReturning(trainingCourses, {
+        ...validity.changes,
         title,
         provider,
         category,
@@ -84,7 +90,7 @@ export async function POST(req: NextRequest) {
 
     await auditFromRequest(req, "course.create", "course", newCourse.id);
 
-    return NextResponse.json(newCourse, { status: 201 });
+    return NextResponse.json(withValidity(newCourse), { status: 201 });
   } catch (error: unknown) {
     logger.error("Error creating course", error);
     const message = error instanceof Error ? error.message : "Internal error";

@@ -23,6 +23,7 @@ interface CompetencyMatrixViewProps {
   employees: Employee[];
 }
 
+import { ValidityBadge, isNotInUse } from "@/components/CatalogValidity";
 import { useApp } from "@/context/AppContext";
 
 export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
@@ -218,7 +219,7 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
                 return (
                   <tr key={comp.id} data-testid={`competency-row-${comp.id}`} className="align-top hover:bg-slate-50 dark:hover:bg-white/5">
                     <td className="min-w-56 px-4 py-3">
-                      <div className="font-bold text-slate-900">{comp.name}</div>
+                      <div className="font-bold text-slate-900">{comp.name}<ValidityBadge item={comp} testId={`validity-badge-comp-${comp.id}`} /></div>
                       {comp.description && <div className="mt-0.5 line-clamp-2 max-w-md text-slate-500">{comp.description}</div>}
                     </td>
                     <td className="px-4 py-3">
@@ -275,6 +276,7 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
                       </span>
                       <h3 className="font-bold text-slate-900 text-base mt-1.5 leading-snug">
                         {comp.name}
+                        <ValidityBadge item={comp} testId={`validity-badge-comp-${comp.id}`} />
                       </h3>
                     </div>
 

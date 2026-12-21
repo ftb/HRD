@@ -3,7 +3,8 @@ import { auditFromRequest, recordAudit } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { insertReturning, updateReturning } from "@/db/helpers";
-import { employeeCompetencies } from "@/db/schema";
+import { competencies, employeeCompetencies } from "@/db/schema";
+import { isInUse, NOT_IN_USE_CODE } from "@/lib/catalog-validity";
 import { eq, and } from "drizzle-orm";
 import { requireSession } from "@/lib/auth-check";
 import { getEmployeeRef, canManageEmployee } from "@/lib/employee-fields";
@@ -40,6 +41,17 @@ export async function POST(
       return NextResponse.json(
         { error: "Competency ID and current score are required" },
         { status: 400 }
+      );
+    }
+
+    const [comp] = await db.select().from(competencies).where(eq(competencies.id, parseInt(competencyId, 10))).limit(1);
+    if (!comp) {
+      return NextResponse.json({ error: "Competency not found" }, { status: 404 });
+    }
+    if (!isInUse(comp)) {
+      return NextResponse.json(
+        { error: "This competency is not in use: it is inactive or outside its validity dates.", code: NOT_IN_USE_CODE },
+        { status: 409 }
       );
     }
 

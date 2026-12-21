@@ -13,6 +13,17 @@ import { useApp } from "@/context/AppContext";
 import { AuditLogView } from "@/components/AuditLogView";
 import { SsoStatusPanel } from "@/components/SsoStatusPanel";
 import {
+  EMPTY_VALIDITY,
+  ValidityBadge,
+  ValidityFields,
+  ValidityFilter,
+  matchesValidityFilter,
+  validityOf,
+  validityPayload,
+  type ValidityFilterValue,
+  type ValidityFormValue,
+} from "@/components/CatalogValidity";
+import {
   CareerBlueprint,
   TargetRole,
   Competency,
@@ -57,6 +68,9 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
   const [activeSubTab, setActiveSubTab] = useState<"blueprints" | "targets" | "competencies" | "departments" | "courses" | "settings" | "sso" | "audit">("blueprints");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  // Active switch and validity dates of the entry being edited (shared by the four catalogs), and the list filter.
+  const [validityForm, setValidityForm] = useState<ValidityFormValue>(EMPTY_VALIDITY);
+  const [validityFilter, setValidityFilter] = useState<ValidityFilterValue>("all");
   const [notification, setNotification] = useState<{ message: string; type: "success" | "error" } | null>(null);
 
   // Data states
@@ -282,6 +296,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
   // --- BLUEPRINTS CRUD ---
   const handleOpenAddBlueprint = () => {
     setEditingBlueprint(null);
+    setValidityForm(EMPTY_VALIDITY);
     setBlueprintForm({
       name: "",
       targetRole: "",
@@ -308,6 +323,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
   const handleOpenEditBlueprint = (bp: CareerBlueprint) => {
     setEditingBlueprint(bp);
+    setValidityForm(validityOf(bp));
     setBlueprintForm({
       name: bp.name,
       targetRole: bp.targetRole,
@@ -342,7 +358,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(blueprintForm),
+        body: JSON.stringify({ ...blueprintForm, ...validityPayload(validityForm) }),
       });
 
       if (res.ok) {
@@ -378,6 +394,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
   // --- TARGET ROLES CRUD ---
   const handleOpenAddTarget = () => {
     setEditingTarget(null);
+    setValidityForm(EMPTY_VALIDITY);
     setTargetForm({
       title: "",
       department: departments[0]?.name || "Engineering & Tech",
@@ -393,6 +410,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
   const handleOpenEditTarget = (target: TargetRole) => {
     setEditingTarget(target);
+    setValidityForm(validityOf(target));
     setTargetForm({
       title: target.title,
       department: target.department,
@@ -416,7 +434,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(targetForm),
+        body: JSON.stringify({ ...targetForm, ...validityPayload(validityForm) }),
       });
 
       if (res.ok) {
@@ -452,6 +470,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
   // --- COMPETENCIES CRUD ---
   const handleOpenAddComp = () => {
     setEditingComp(null);
+    setValidityForm(EMPTY_VALIDITY);
     setCompForm({
       name: "",
       category: "Technical",
@@ -463,6 +482,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
   const handleOpenEditComp = (comp: Competency) => {
     setEditingComp(comp);
+    setValidityForm(validityOf(comp));
     setCompForm({
       name: comp.name,
       category: comp.category,
@@ -482,7 +502,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(compForm),
+        body: JSON.stringify({ ...compForm, ...validityPayload(validityForm) }),
       });
 
       if (res.ok) {
@@ -586,6 +606,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
   // --- TRAINING COURSES CRUD ---
   const handleOpenEditCourse = (course: TrainingCourse) => {
     setEditingCourse(course);
+    setValidityForm(validityOf(course));
     setCourseForm({
       title: course.title,
       provider: course.provider,
@@ -612,7 +633,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(courseForm),
+        body: JSON.stringify({ ...courseForm, ...validityPayload(validityForm) }),
       });
 
       if (res.ok) {
@@ -650,7 +671,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
       b.name.toLowerCase().includes(q) ||
       b.targetRole.toLowerCase().includes(q) ||
       b.departmentName.toLowerCase().includes(q)
-  );
+  ).filter((b) => matchesValidityFilter(b, validityFilter));
 
   const filteredTargets = targets.filter(
     (tr) =>
@@ -658,14 +679,14 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
       tr.department.toLowerCase().includes(q) ||
       tr.level.toLowerCase().includes(q) ||
       (tr.coreCompetencies && tr.coreCompetencies.toLowerCase().includes(q))
-  );
+  ).filter((tr) => matchesValidityFilter(tr, validityFilter));
 
   const filteredCompetencies = competencies.filter(
     (c) =>
       c.name.toLowerCase().includes(q) ||
       c.category.toLowerCase().includes(q) ||
       c.description.toLowerCase().includes(q)
-  );
+  ).filter((c) => matchesValidityFilter(c, validityFilter));
 
   const filteredDepartments = departments.filter(
     (d) =>
@@ -679,7 +700,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
       crs.title.toLowerCase().includes(q) ||
       crs.provider.toLowerCase().includes(q) ||
       crs.category.toLowerCase().includes(q)
-  );
+  ).filter((crs) => matchesValidityFilter(crs, validityFilter));
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
@@ -781,6 +802,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
             onClick={() => {
               setActiveSubTab("blueprints");
               setSearchQuery("");
+              setValidityFilter("all");
             }}
             className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 ${
               activeSubTab === "blueprints" ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-xs font-bold" : "text-slate-600"
@@ -795,6 +817,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
             onClick={() => {
               setActiveSubTab("targets");
               setSearchQuery("");
+              setValidityFilter("all");
             }}
             className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 ${
               activeSubTab === "targets" ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-xs font-bold" : "text-slate-600"
@@ -809,6 +832,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
             onClick={() => {
               setActiveSubTab("competencies");
               setSearchQuery("");
+              setValidityFilter("all");
             }}
             className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 ${
               activeSubTab === "competencies" ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-xs font-bold" : "text-slate-600"
@@ -823,6 +847,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
             onClick={() => {
               setActiveSubTab("departments");
               setSearchQuery("");
+              setValidityFilter("all");
             }}
             className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 ${
               activeSubTab === "departments" ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-xs font-bold" : "text-slate-600"
@@ -837,6 +862,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
             onClick={() => {
               setActiveSubTab("courses");
               setSearchQuery("");
+              setValidityFilter("all");
             }}
             className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 ${
               activeSubTab === "courses" ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-xs font-bold" : "text-slate-600"
@@ -854,6 +880,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
             onClick={() => {
               setActiveSubTab("settings");
               setSearchQuery("");
+              setValidityFilter("all");
             }}
             data-testid="admin-subtab-settings"
             className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 ${
@@ -870,6 +897,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
             onClick={() => {
               setActiveSubTab("sso");
               setSearchQuery("");
+              setValidityFilter("all");
             }}
             className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 ${
               activeSubTab === "sso" ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-xs font-bold" : "text-slate-600"
@@ -885,6 +913,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
             onClick={() => {
               setActiveSubTab("audit");
               setSearchQuery("");
+              setValidityFilter("all");
             }}
             className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 ${
               activeSubTab === "audit" ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-xs font-bold" : "text-slate-600"
@@ -896,6 +925,10 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
             </>
           )}
         </div>
+
+        {["blueprints", "targets", "competencies", "courses"].includes(activeSubTab) && (
+          <ValidityFilter value={validityFilter} onChange={setValidityFilter} />
+        )}
 
         <div className="relative w-full sm:w-72 text-xs">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
@@ -936,7 +969,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 ) : (
                   filteredBlueprints.map((bp) => (
                     <tr key={bp.id} className="hover:bg-slate-50/80 transition">
-                      <td className="py-3.5 px-4 font-bold text-slate-900">{bp.name}</td>
+                      <td className="py-3.5 px-4 font-bold text-slate-900">{bp.name}<ValidityBadge item={bp} testId={`validity-badge-bp-${bp.id}`} /></td>
                       <td className="py-3.5 px-4">
                         <span className="font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/10 px-2 py-0.5 rounded">
                           {bp.targetRole}
@@ -1007,7 +1040,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                   filteredTargets.map((tr) => (
                     <tr key={tr.id} className="hover:bg-slate-50/80 transition">
                       <td className="py-3.5 px-4">
-                        <span className="font-bold text-slate-900 block">{tr.title}</span>
+                        <span className="font-bold text-slate-900 block">{tr.title}<ValidityBadge item={tr} testId={`validity-badge-target-${tr.id}`} /></span>
                         {tr.coreCompetencies && (
                           <span className="text-[11px] text-slate-500 truncate block max-w-xs">
                             Core: {tr.coreCompetencies}
@@ -1031,6 +1064,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                         <button
                           type="button"
                           onClick={() => handleOpenEditTarget(tr)}
+                          data-testid={`target-edit-${tr.id}`}
                           className="p-1.5 text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-500/10 inline-flex items-center gap-1 font-semibold"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
@@ -1078,7 +1112,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 ) : (
                   filteredCompetencies.map((comp) => (
                     <tr key={comp.id} className="hover:bg-slate-50/80 transition">
-                      <td className="py-3.5 px-4 font-bold text-slate-900">{comp.name}</td>
+                      <td className="py-3.5 px-4 font-bold text-slate-900">{comp.name}<ValidityBadge item={comp} testId={`validity-badge-comp-${comp.id}`} /></td>
                       <td className="py-3.5 px-4">
                         <span className="font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/10 px-2 py-0.5 rounded text-[11px]">
                           {comp.category}
@@ -1090,6 +1124,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                         <button
                           type="button"
                           onClick={() => handleOpenEditComp(comp)}
+                          data-testid={`comp-edit-${comp.id}`}
                           className="p-1.5 text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-500/10 inline-flex items-center gap-1 font-semibold"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
@@ -1200,7 +1235,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 ) : (
                   filteredCourses.map((crs) => (
                     <tr key={crs.id} className="hover:bg-slate-50/80 transition">
-                      <td className="py-3.5 px-4 font-bold text-slate-900">{crs.title}</td>
+                      <td className="py-3.5 px-4 font-bold text-slate-900">{crs.title}<ValidityBadge item={crs} testId={`validity-badge-course-${crs.id}`} /></td>
                       <td className="py-3.5 px-4 text-indigo-700 dark:text-indigo-300 font-medium">{crs.provider}</td>
                       <td className="py-3.5 px-4">
                         <span className="font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded text-[11px]">
@@ -1214,6 +1249,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                         <button
                           type="button"
                           onClick={() => handleOpenEditCourse(crs)}
+                          data-testid={`course-edit-${crs.id}`}
                           className="p-1.5 text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-500/10 inline-flex items-center gap-1 font-semibold"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
@@ -1779,6 +1815,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 </div>
               </div>
 
+              <ValidityFields value={validityForm} onChange={setValidityForm} />
               <div className="flex justify-end gap-2 pt-4 border-t border-slate-200">
                 <button
                   type="button"
@@ -1916,6 +1953,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 />
               </div>
 
+              <ValidityFields value={validityForm} onChange={setValidityForm} />
               <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
                 <button
                   type="button"
@@ -1926,6 +1964,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 </button>
                 <button
                   type="submit"
+                  data-testid="target-save"
                   disabled={isSubmitting}
                   className="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold disabled:opacity-50"
                 >
@@ -2001,6 +2040,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 />
               </div>
 
+              <ValidityFields value={validityForm} onChange={setValidityForm} />
               <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
                 <button
                   type="button"
@@ -2011,6 +2051,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 </button>
                 <button
                   type="submit"
+                  data-testid="comp-save"
                   disabled={isSubmitting}
                   className="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold disabled:opacity-50"
                 >
@@ -2093,6 +2134,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 </button>
                 <button
                   type="submit"
+                  data-testid="dept-save"
                   disabled={isSubmitting}
                   className="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold disabled:opacity-50"
                 >
@@ -2199,6 +2241,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 />
               </div>
 
+              <ValidityFields value={validityForm} onChange={setValidityForm} />
               <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
                 <button
                   type="button"
@@ -2209,6 +2252,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 </button>
                 <button
                   type="submit"
+                  data-testid="course-save"
                   disabled={isSubmitting}
                   className="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold disabled:opacity-50"
                 >
