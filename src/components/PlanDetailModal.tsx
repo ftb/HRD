@@ -65,6 +65,8 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
   const [plan, setPlan] = useState<DevelopmentPlan | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  // why a change of the plan was refused (e.g. another plan of the person is already in progress)
+  const [updateError, setUpdateError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"goals" | "competencies" | "reviews" | "vision" | "okr">("goals");
   const [goalFilter, setGoalFilter] = useState<"all" | "experiential_70" | "social_20" | "formal_10" | "self_learning">("all");
 
@@ -305,6 +307,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
   // Update plan metadata / status
   const handleUpdatePlanField = async (fields: Partial<DevelopmentPlan>) => {
     try {
+      setUpdateError(null);
       const res = await fetch(`/api/plans/${planId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -313,6 +316,14 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
       if (res.ok) {
         await fetchPlanDetail();
         onPlanUpdated();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setUpdateError(
+          data.code === "plan_in_progress_exists" && data.otherPlanTitle
+            ? t.planAnotherInProgress.replace("{title}", data.otherPlanTitle)
+            : (data.error ?? t.planUpdateFailed)
+        );
+        await fetchPlanDetail(); // the selector goes back to the real status
       }
     } catch (err) {
       console.error("Failed to update plan field:", err);
@@ -533,6 +544,11 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
             )}
 
             {/* Started plans are modified by HR and administrators only while they are under review */}
+            {updateError && (
+              <div role="alert" data-testid="plan-update-error" className="mx-6 mt-3 rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-800 dark:text-amber-300">
+                {updateError}
+              </div>
+            )}
             {perms && (perms.underReview || perms.needsReviewToEdit || perms.closed) && (
               <div
                 data-testid="plan-review-banner"

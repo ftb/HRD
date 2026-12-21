@@ -71,6 +71,8 @@ Variabili:
 
 `tests/api/analytics-late-draft.test.ts` e `tests/unit/plan-lateness.test.ts` provano i conteggi dei piani in bozza e in ritardo delle statistiche; `tests/e2e/stats-late-draft.spec.ts` la pagina. `tests/unit/plan-dates.test.ts`, la sezione "a plan always has a planned end date" di `tests/api/plans.test.ts` e `tests/e2e/plan-end-date.spec.ts` provano che la data di fine prevista è obbligatoria.
 
+`tests/api/plan-single.test.ts` e `tests/e2e/plan-single.spec.ts` provano che una persona ha un solo piano in corso (409 `plan_in_progress_exists`, avviso nella pagina); i test che avviano altri piani per Alex mettono prima in revisione il suo piano con `stepAside` in `tests/api/helpers.ts` (e `createDraftPlan` in `tests/e2e/plan-fixture.ts`) e lo ripristinano alla fine.
+
 `tests/unit/notification-rules.test.ts`, `tests/api/notifications.test.ts` e `tests/e2e/notifications.spec.ts` provano le notifiche sui piani: regole di scadenza e check-in, testi nelle cinque lingue, firme e avvio, deduplica, campanella, preferenza email e soglie.
 
 `tests/unit/potential-assessment.test.ts`, `tests/api/potential-assessment.test.ts` e `tests/e2e/potential-assessment.spec.ts` provano l'allegato della valutazione del potenziale (formati, controllo del contenuto, permessi, sostituzione, audit); i file di prova sono in `tests/fixtures/documents.ts`.

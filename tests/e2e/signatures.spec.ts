@@ -1,5 +1,6 @@
 import { expect, Page, test } from "@playwright/test";
 import { PASSWORD, USERS } from "../api/helpers";
+import { createDraftPlan, deletePlan } from "./plan-fixture";
 
 // Signatures in the plan: asked once (with a confirmation), shown with their date, and then final.
 
@@ -15,12 +16,7 @@ async function login(page: Page, email: string) {
 
 test("the employee signs once, the date is shown and the signature cannot be taken back", async ({ page }) => {
   // HR creates a plan for Alex; it is a draft until both have signed
-  await login(page, USERS.hr);
-  const employees = (await (await page.request.get("/api/employees")).json()) as { id: number; email: string }[];
-  const alexId = employees.find((e) => e.email === USERS.alex)!.id;
-  const created = await page.request.post("/api/plans", { data: { employeeId: alexId, title: "Signature e2e", targetRole: "Lead", targetCompletionDate: "2027-06-30" } });
-  expect(created.status()).toBe(201);
-  const planId = (await created.json()).id as number;
+  const planId = await createDraftPlan(page, "Signature e2e");
 
   try {
     await page.context().clearCookies();
@@ -60,8 +56,6 @@ test("the employee signs once, the date is shown and the signature cannot be tak
     await expect(page.getByTestId("employee-signature")).toContainText(SIGNED_ON);
     await expect(page.getByTestId("draft-hint")).toHaveCount(0);
   } finally {
-    await page.context().clearCookies();
-    await login(page, USERS.hr);
-    await page.request.delete(`/api/plans/${planId}`);
+    await deletePlan(page, planId);
   }
 });

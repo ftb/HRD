@@ -78,7 +78,7 @@ La pagina iniziale mostra una scheda per ogni piano che puoi vedere, con titolo,
 
 - **Cerca** per titolo, collaboratore o ruolo.
 - Filtra per **dipartimento** e per **stato**; **"Ripristina Filtri"** li azzera.
-- Gli stati sono: **Bozza**, **In Corso**, **In Revisione** (piano bloccato per chi non è HR o amministratore, perché HR lo sta modificando) e **Completato** (piano chiuso: dipendente e manager possono solo guardarlo; HR e amministratori possono riaprirlo). (**Richiede Attenzione** compare solo nei piani che lo avevano già.)
+- Gli stati sono: **Bozza**, **In Corso**, **In Revisione** (piano bloccato per chi non è HR o amministratore, perché HR lo sta modificando) e **Completato** (piano chiuso: dipendente e manager possono solo guardarlo; HR e amministratori possono riaprirlo). **Una persona non può avere più di un piano In Corso alla volta**: bozze, piani in revisione e piani completati non contano. Se ce n'è già uno in corso, l'ultima firma che avvierebbe un secondo piano, la fine di una revisione e la riapertura di un piano completato vengono rifiutate con un avviso che nomina il piano già in corso (non viene registrato nulla): prima va completato o messo in revisione. (**Richiede Attenzione** compare solo nei piani che lo avevano già.)
 - Clicca una scheda (o **"Visualizza Tabella di Marcia"**) per aprire il dettaglio.
 
 ## Il dettaglio del piano

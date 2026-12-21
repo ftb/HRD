@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { Client, USERS, employeeIdByEmail, loginAs, planIdOfEmployee, reseed } from "./helpers";
+import { Client, USERS, employeeIdByEmail, loginAs, planIdOfEmployee, reseed, stepAside } from "./helpers";
+import { afterAll } from "vitest";
 
 /**
  * Who can see and change a development plan (src/lib/plan-permissions.ts):
@@ -311,6 +312,14 @@ describe("input handling", () => {
 });
 
 describe("a new plan starts when the employee and the manager have signed", () => {
+  // a person has one plan in progress at a time: Alex's own is put aside while these tests start others
+  let putBack: () => Promise<void>;
+  beforeAll(async () => {
+    putBack = await stepAside(admin, await employeeIdByEmail(admin, USERS.alex));
+  });
+  afterAll(async () => {
+    await putBack();
+  });
   const create = async () => {
     const res = await hr.post("/api/plans", {
       employeeId: await employeeIdByEmail(admin, USERS.alex),
@@ -469,6 +478,14 @@ describe("a plan always has a planned end date", () => {
 });
 
 describe("a started plan is modified only under review", () => {
+  // a person has one plan in progress at a time: Alex's own is put aside while these tests start others
+  let putBack: () => Promise<void>;
+  beforeAll(async () => {
+    putBack = await stepAside(admin, await employeeIdByEmail(admin, USERS.alex));
+  });
+  afterAll(async () => {
+    await putBack();
+  });
   const create = async () => {
     const res = await hr.post("/api/plans", {
       employeeId: await employeeIdByEmail(admin, USERS.alex),
@@ -595,6 +612,14 @@ describe("a started plan is modified only under review", () => {
 });
 
 describe("the sequence of the statuses", () => {
+  // a person has one plan in progress at a time: Alex's own is put aside while these tests start others
+  let putBack: () => Promise<void>;
+  beforeAll(async () => {
+    putBack = await stepAside(admin, await employeeIdByEmail(admin, USERS.alex));
+  });
+  afterAll(async () => {
+    await putBack();
+  });
   const create = async () => {
     const res = await hr.post("/api/plans", {
       employeeId: await employeeIdByEmail(admin, USERS.alex),
@@ -680,6 +705,14 @@ describe("the sequence of the statuses", () => {
 });
 
 describe("a completed (closed) plan is read-only for the employee and the manager", () => {
+  // a person has one plan in progress at a time: Alex's own is put aside while these tests start others
+  let putBack: () => Promise<void>;
+  beforeAll(async () => {
+    putBack = await stepAside(admin, await employeeIdByEmail(admin, USERS.alex));
+  });
+  afterAll(async () => {
+    await putBack();
+  });
   it("they can look at it and do nothing else; HR reopens it and they can work again", async () => {
     const res = await hr.post("/api/plans", {
       employeeId: await employeeIdByEmail(admin, USERS.alex),
