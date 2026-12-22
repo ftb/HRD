@@ -73,6 +73,8 @@ Variabili:
 
 `tests/unit/catalog-validity.test.ts`, `tests/api/catalog-validity.test.ts` e `tests/e2e/catalog-validity.spec.ts` provano l'interruttore e le date di validità delle voci dei cataloghi (stato, controlli, visibilità, blocchi, etichetta e filtro nelle liste).
 
+`tests/e2e/plans-table.spec.ts` prova le colonne della tabella dei piani (persona, dipartimento, piano e ruolo obiettivo, stato, completamento in percentuale, azioni).
+
 `tests/api/plan-single.test.ts` e `tests/e2e/plan-single.spec.ts` provano che una persona ha un solo piano in corso (409 `plan_in_progress_exists`, avviso nella pagina); i test che avviano altri piani per Alex mettono prima in revisione il suo piano con `stepAside` in `tests/api/helpers.ts` (e `createDraftPlan` in `tests/e2e/plan-fixture.ts`) e lo ripristinano alla fine.
 
 `tests/unit/notification-rules.test.ts`, `tests/api/notifications.test.ts` e `tests/e2e/notifications.spec.ts` provano le notifiche sui piani: regole di scadenza e check-in, testi nelle cinque lingue, firme e avvio, deduplica, campanella, preferenza email e soglie.
