@@ -248,11 +248,11 @@ export function EmployeeDirectoryView({
           <table className="min-w-full text-left text-xs">
             <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
               <tr>
-                <th scope="col" className="px-4 py-3">{t.tblName}</th>
+                <th scope="col" className="w-[32%] min-w-80 px-4 py-3">{t.tblName}</th>
                 <th scope="col" className="px-4 py-3">{t.tblDepartment}</th>
                 <th scope="col" className="px-4 py-3">{t.tblLevel}</th>
                 <th scope="col" className="px-4 py-3">{t.tblManager}</th>
-                <th scope="col" className="px-4 py-3">{t.tblRoadmap}</th>
+                <th scope="col" className="w-36 max-w-36 px-4 py-3">{t.tblRoadmap}</th>
                 <th scope="col" className="px-4 py-3 text-right">{t.actionsLabel}</th>
               </tr>
             </thead>
@@ -280,11 +280,11 @@ export function EmployeeDirectoryView({
                   <td className="px-4 py-3 text-slate-700">{emp.departmentName || "—"}</td>
                   <td className="px-4 py-3 text-slate-700">{emp.level}</td>
                   <td className="px-4 py-3 text-slate-700">{emp.managerName || "—"}</td>
-                  <td className="px-4 py-3">
+                  <td className="w-36 max-w-36 px-4 py-3">
                     {emp.activePlan ? (
-                      <div className="min-w-32">
+                      <div>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="truncate font-semibold text-indigo-900 dark:text-indigo-300">{emp.activePlan.targetRole}</span>
+                          <span className="truncate font-semibold text-indigo-900 dark:text-indigo-300" title={emp.activePlan.targetRole}>{emp.activePlan.targetRole}</span>
                           <span className="font-bold text-indigo-700 dark:text-indigo-300">{emp.activePlan.completionPercentage}%</span>
                         </div>
                         <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-indigo-200/50 dark:bg-indigo-500/30">
