@@ -350,6 +350,7 @@ export default function HRDevelopmentPlansPage() {
               <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
                 <button
                   type="button"
+                  data-testid="plans-view-grid"
                   onClick={() => setViewLayout("grid")}
                   className={`p-1.5 rounded-lg transition ${
                     viewLayout === "grid" ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-xs" : "text-slate-500 hover:text-slate-800"
@@ -360,6 +361,7 @@ export default function HRDevelopmentPlansPage() {
                 </button>
                 <button
                   type="button"
+                  data-testid="plans-view-table"
                   onClick={() => setViewLayout("table")}
                   className={`p-1.5 rounded-lg transition ${
                     viewLayout === "table" ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-xs" : "text-slate-500 hover:text-slate-800"
@@ -423,16 +425,14 @@ export default function HRDevelopmentPlansPage() {
               /* Dense Table View */
               <div className="bg-white dark:bg-gray-800 rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                  <table data-testid="plans-table" className="w-full text-left text-xs">
                     <thead>
                       <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
                         <th className="py-3.5 px-4">{t.employeesTab}</th>
-                        <th className="py-3.5 px-4">{t.plansTab} & {t.targetRoleLabel}</th>
                         <th className="py-3.5 px-4">{t.deptFilter}</th>
-                        <th className="py-3.5 px-4">Period</th>
+                        <th className="py-3.5 px-4">{t.plansTab} & {t.targetRoleLabel}</th>
                         <th className="py-3.5 px-4">{t.statusFilter}</th>
                         <th className="py-3.5 px-4">{t.goalCompletion}</th>
-                        <th className="py-3.5 px-4">{t.trainingBudget}</th>
                         <th className="py-3.5 px-4 text-right">Actions</th>
                       </tr>
                     </thead>
@@ -440,6 +440,7 @@ export default function HRDevelopmentPlansPage() {
                       {filteredPlans.map((plan) => (
                         <tr
                           key={plan.id}
+                          data-testid={`plan-row-${plan.id}`}
                           onClick={() => setSelectedPlanId(plan.id)}
                           className="hover:bg-indigo-50/40 dark:hover:bg-indigo-500/10 transition cursor-pointer"
                         >
@@ -462,31 +463,17 @@ export default function HRDevelopmentPlansPage() {
                               </div>
                             </div>
                           </td>
+                          <td className="py-3 px-4 font-medium text-slate-600">{plan.departmentName}</td>
                           <td className="py-3 px-4 max-w-xs">
                             <span className="font-semibold text-slate-900 block truncate">{plan.title}</span>
                             <span className="text-[11px] text-indigo-700 dark:text-indigo-300 font-medium">➔ {plan.targetRole}</span>
                           </td>
-                          <td className="py-3 px-4 font-medium text-slate-600">{plan.departmentName}</td>
-                          <td className="py-3 px-4 text-slate-500">{plan.period}</td>
                           <td className="py-3 px-4">
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold capitalize bg-slate-100 text-slate-700">
                               {plan.status.replace("_", " ")}
                             </span>
                           </td>
-                          <td className="py-3 px-4">
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold text-slate-800">{plan.completionPercentage}%</span>
-                              <div className="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                                <div
-                                  className="h-full bg-indigo-600 rounded-full"
-                                  style={{ width: `${plan.completionPercentage}%` }}
-                                />
-                              </div>
-                            </div>
-                          </td>
-                          <td className="py-3 px-4 text-slate-600">
-                            ${plan.budgetSpent || 0} / ${plan.budgetAllocated}
-                          </td>
+                          <td data-testid={`plan-completion-${plan.id}`} className="py-3 px-4 font-bold text-slate-800">{plan.completionPercentage}%</td>
                           <td className="py-3 px-4 text-right">
                             <button
                               type="button"
