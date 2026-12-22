@@ -292,8 +292,6 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
                 <th scope="col" className="px-4 py-3">{t.tblCategory}</th>
                 <th scope="col" className="px-4 py-3">{t.tblLevel}</th>
                 <th scope="col" className="px-4 py-3">{t.tblProvider}</th>
-                <th scope="col" className="px-4 py-3 text-right">{t.tblDuration}</th>
-                <th scope="col" className="px-4 py-3 text-right">{t.tblCost}</th>
                 <th scope="col" className="px-4 py-3">{t.tblSkills}</th>
                 <th scope="col" className="px-4 py-3 text-right">{t.actionsLabel}</th>
               </tr>
@@ -310,12 +308,10 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
                   </td>
                   <td className="px-4 py-3 text-slate-700">{course.level}</td>
                   <td className="px-4 py-3 font-semibold text-indigo-700 dark:text-indigo-300">{course.provider}</td>
-                  <td className="px-4 py-3 text-right tabular-nums text-slate-700">{course.durationHours}</td>
-                  <td className="px-4 py-3 text-right font-bold tabular-nums text-slate-900">${course.cost}</td>
                   <td className="px-4 py-3">
-                    <div className="flex max-w-56 flex-wrap gap-1">
+                    <div data-testid={`course-skills-${course.id}`} className="grid w-64 grid-cols-2 gap-1">
                       {(course.skillsCovered || "").split(",").map((s) => s.trim()).filter(Boolean).map((s, idx) => (
-                        <span key={idx} className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-700">{s}</span>
+                        <span key={idx} className="break-words rounded bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-700">{s}</span>
                       ))}
                     </div>
                   </td>
@@ -326,9 +322,9 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
                       disabled={isNotInUse(course)}
                       title={isNotInUse(course) ? t.courseNotInUseBlocked : undefined}
                       onClick={() => handleOpenAssign(course)}
-                      className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 font-bold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-400/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
+                      className="inline-flex w-28 items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-left font-bold leading-tight text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-400/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
                     >
-                      <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add to Employee Plan
+                      <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> <span>Add to Employee Plan</span>
                     </button>
                   </td>
                 </tr>
