@@ -658,8 +658,6 @@ export interface TranslationDictionary {
   tblEvaluated: string;
   tblCourse: string;
   tblProvider: string;
-  tblDuration: string;
-  tblCost: string;
   tblSkills: string;
   workExperienceTitle: string;
   educationTitle: string;
@@ -1334,8 +1332,6 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     tblEvaluated: "Evaluated",
     tblCourse: "Course",
     tblProvider: "Provider",
-    tblDuration: "Hours",
-    tblCost: "Cost",
     tblSkills: "Skills",
     workExperienceTitle: "Work Experience",
     educationTitle: "Education & Qualifications",
@@ -2008,8 +2004,6 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     tblEvaluated: "Evaluados",
     tblCourse: "Curso",
     tblProvider: "Proveedor",
-    tblDuration: "Horas",
-    tblCost: "Coste",
     tblSkills: "Habilidades",
     workExperienceTitle: "Experiencia Laboral",
     educationTitle: "Educación y Formación",
@@ -2682,8 +2676,6 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     tblEvaluated: "Évalués",
     tblCourse: "Formation",
     tblProvider: "Fournisseur",
-    tblDuration: "Heures",
-    tblCost: "Coût",
     tblSkills: "Compétences visées",
     workExperienceTitle: "Expérience Professionnelle",
     educationTitle: "Formation & Diplômes",
@@ -3356,8 +3348,6 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     tblEvaluated: "Bewertet",
     tblCourse: "Kurs",
     tblProvider: "Anbieter",
-    tblDuration: "Stunden",
-    tblCost: "Kosten",
     tblSkills: "Fähigkeiten",
     workExperienceTitle: "Berufserfahrung",
     educationTitle: "Ausbildung & Studium",
@@ -4030,8 +4020,6 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     tblEvaluated: "Valutati",
     tblCourse: "Corso",
     tblProvider: "Fornitore",
-    tblDuration: "Ore",
-    tblCost: "Costo",
     tblSkills: "Competenze",
     workExperienceTitle: "Esperienza Lavorativa",
     educationTitle: "Istruzione e Formazione",

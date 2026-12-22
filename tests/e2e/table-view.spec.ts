@@ -83,3 +83,26 @@ test("in the people table the name column is wide and the active plan column is 
   expect(widths[4]).toBeLessThanOrEqual(160);
   expect(widths[0]).toBeGreaterThan(widths[4] * 2);
 });
+
+test("the course table is compact: no hours and cost, skills on two columns, the button wraps", async ({ page }) => {
+  expect((await page.request.post("/api/auth/login", { data: { email: USERS.hr, password: PASSWORD } })).ok()).toBeTruthy();
+  await page.goto("/?tab=catalog");
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => localStorage.setItem("talentforge_view_courses", "table"));
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+
+  const table = page.getByTestId("courses-table");
+  await expect(table).toBeVisible();
+  const heads = (await table.locator("thead th").allTextContents()).map((h) => h.trim().toLowerCase());
+  expect(heads).toHaveLength(6); // course, category, level, provider, skills, actions
+  expect(heads.join("|")).not.toMatch(/hours|^ore\||\|ore\||costo|cost\b|durat|dur[ée]e|coste|kosten|dauer/);
+
+  const row = table.locator("tbody tr").first();
+  const skills = row.locator("[data-testid^='course-skills-']");
+  expect(await skills.evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length)).toBe(2);
+  const button = row.getByTestId("course-assign");
+  const box = (await button.boundingBox())!;
+  expect(box.width).toBeLessThan(140); // the text wraps onto two lines instead of one long button
+  expect(box.height).toBeGreaterThan(30);
+});
