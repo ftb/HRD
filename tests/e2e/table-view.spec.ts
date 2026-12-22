@@ -68,6 +68,22 @@ test("the table keeps the search and the actions", async ({ page }) => {
   await expect(page.getByTestId("assign-plan-select")).toBeVisible();
 });
 
+test("in the people table the name column is wide and the active plan column is narrow", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/?tab=employees");
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => localStorage.setItem("talentforge_view_directory", "table"));
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+
+  const heads = page.getByTestId("directory-table").locator("thead th");
+  const widths = await heads.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width));
+  // columns: name, department, level, manager, active plan, actions
+  expect(widths[0]).toBeGreaterThanOrEqual(320);
+  expect(widths[4]).toBeLessThanOrEqual(160);
+  expect(widths[0]).toBeGreaterThan(widths[4] * 2);
+});
+
 test("the course table is compact: no hours and cost, skills on two columns, the button wraps", async ({ page }) => {
   expect((await page.request.post("/api/auth/login", { data: { email: USERS.hr, password: PASSWORD } })).ok()).toBeTruthy();
   await page.goto("/?tab=catalog");
