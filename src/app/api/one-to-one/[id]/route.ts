@@ -14,6 +14,18 @@ import { deleteOwnPrivateNote, saveOwnPrivateNote } from "@/lib/one-to-one-notes
 /**
  * Changes a meeting: date, topic, shared notes, next steps, and the caller's own private note (`privateNote`: text, or
  * "" to remove it). Only the person and their manager.
+ *
+ * PATCH /api/one-to-one/{id}
+ *
+ * Access: signed-in, module on, and the caller is the person the meeting is about or their direct manager.
+ * Path: `id` — the meeting id.
+ * Body: any of `{ heldOn, topic, notes, nextSteps, privateNote }` (same limits as on creation). `privateNote` is
+ * the caller's own note only: a text saves it, "" or null removes it, omitted leaves it as is.
+ * Effects: audit `one_to_one.update`.
+ * Returns: 200 with the meeting and the caller's `privateNote`.
+ * Errors: 400 invalid id; 400 "Nothing to change"; 400 `date_invalid`, `topic_required`, `topic_too_long`,
+ * `text_too_long`, `text_invalid`; 404 meeting not found; 403 `module_disabled`, no part or read-only role;
+ * 401, 403 `PASSWORD_CHANGE_REQUIRED`, 500.
  */
 export async function PATCH(req: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
@@ -46,7 +58,16 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
   }
 }
 
-/** Deletes a meeting with all the notes on it: whoever created it, HR and administrators. */
+/**
+ * DELETE /api/one-to-one/{id} — deletes a meeting with all the notes on it.
+ *
+ * Access: signed-in, module on, and either HR / administrators (viewers) or the person / manager who created it.
+ * Path: `id` — the meeting id.
+ * Effects: audit `one_to_one.delete`.
+ * Returns: 200 `{ success: true }`.
+ * Errors: 400 invalid id; 404 meeting not found; 403 `module_disabled`, no part in the meetings, or not the
+ * author; 401, 403 `PASSWORD_CHANGE_REQUIRED`, 500.
+ */
 export async function DELETE(req: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireSession(req);

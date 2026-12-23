@@ -4,7 +4,13 @@ import { requireSession } from "@/lib/auth-check";
 import { listSessions, revokeAllSessions } from "@/lib/sessions";
 import { recordAudit } from "@/lib/audit";
 
-/** The caller's own sessions (devices and browsers signed in), newest activity first; `current` marks this one. */
+/**
+ * The caller's own sessions (devices and browsers signed in), newest activity first; `current` marks this one.
+ *
+ * Access: any signed-in user (requireSession).
+ * Returns: 200 { sessions } (see listSessions).
+ * Errors: 401 without a valid session; 403 PASSWORD_CHANGE_REQUIRED with a temporary password; 500.
+ */
 export async function GET(req: NextRequest) {
   try {
     const auth = await requireSession(req);
@@ -17,7 +23,14 @@ export async function GET(req: NextRequest) {
   }
 }
 
-/** Ends every other session of the caller ("sign out everywhere else"); this one stays. */
+/**
+ * Ends every other session of the caller ("sign out everywhere else"); this one stays.
+ *
+ * Access: any signed-in user (requireSession).
+ * Effects: audit "session.revoked_all" when at least one session was ended.
+ * Returns: 200 { revoked } — how many sessions were ended.
+ * Errors: 401; 403 PASSWORD_CHANGE_REQUIRED; 500.
+ */
 export async function DELETE(req: NextRequest) {
   try {
     const auth = await requireSession(req);

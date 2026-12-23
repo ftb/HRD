@@ -10,9 +10,19 @@ import { recordAudit } from "@/lib/audit";
 import { appBaseUrl } from "@/lib/mail";
 import { timingSafeEqual } from "node:crypto";
 
+// Constant-time comparison of two strings (the length is not secret).
 const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
-/** Where the identity provider sends the browser back: checks the answer, finds the account, opens the session. */
+/**
+ * Where the identity provider sends the browser back: checks the answer, finds the account, opens the session.
+ *
+ * Access: public (the identity provider's redirect target). Query: code and state, or error.
+ * Effects: on success audit "login.success" (method sso), session cookie set, SSO state cookie cleared.
+ * Returns: 303 redirect to /.
+ * Errors: always a 303 to /login?sso_error=<code> with not_configured, idp_denied, invalid_state (state cookie missing or
+ * different), the reason of resolveSsoEmployee (no_account, deactivated, identity_conflict, email_missing,
+ * domain_not_allowed; audited as "login.sso_denied") or sso_failed.
+ */
 export async function GET(req: NextRequest) {
   const fail = (code: string) => {
     const res = NextResponse.redirect(`${appBaseUrl()}/login?sso_error=${code}`, 303);

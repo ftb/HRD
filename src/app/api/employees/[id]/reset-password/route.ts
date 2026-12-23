@@ -17,6 +17,18 @@ import { passwordAllowedFor } from "@/lib/auth-mode";
  * not administrators or HR) sets a new temporary password, shown once in the response, and the sign-in
  * lock of that account is lifted. The person must choose their own password at the next sign-in.
  */
+/**
+ * POST /api/employees/{id}/reset-password — sets a new temporary password for someone who cannot sign in.
+ *
+ * Access: administrators for anyone; HR and HR Development only for people who are not administrators, HR or
+ * HR Development (canSetPasswordOf); others get 403.
+ * Path: `id` — the employee id. No body.
+ * Effects: stores a random temporary password (hashed) and marks it to be changed at the next sign-in, lifts the
+ * sign-in lock, ends all the person's sessions, and writes the audit entry `employee.password_reset`.
+ * Returns: 200, `{ temporaryPassword }` — shown only in this response.
+ * Errors: 400 invalid id; 401 not signed in; 403 not allowed; 404 no such employee; 409 `SSO_ONLY` when the account
+ * signs in through single sign-on; 500 unexpected failure.
+ */
 export async function POST(req: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requirePrivileged(req);

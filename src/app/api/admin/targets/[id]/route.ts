@@ -9,6 +9,16 @@ import { targetRoles } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { isAuthorizedCatalogEditor } from "@/lib/auth-check";
 
+/**
+ * PATCH /api/admin/targets/{id} — changes a target role; only the fields sent are changed.
+ *
+ * Access: administrators and HR Development (isAuthorizedCatalogEditor).
+ * Body: any of title, department, level, coreCompetencies, benchmarkTargetScore, targetAnnualBudget, experienceYears,
+ * description, active, validFrom, validTo (the two numbers are coerced with Number).
+ * Effects: audit "target_role.update" with the changed fields.
+ * Returns: 200 with the role and its validity status.
+ * Errors: 400 invalid validity fields (code); 403; 404 unknown id; 500 (also for a body that is not JSON).
+ */
 export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
@@ -68,6 +78,14 @@ export async function PATCH(
   }
 }
 
+/**
+ * DELETE /api/admin/targets/{id} — deletes a target role.
+ *
+ * Access: administrators and HR Development (isAuthorizedCatalogEditor).
+ * Effects: audit "target_role.delete". An unknown id is not an error.
+ * Returns: 200 { success: true, message }.
+ * Errors: 403; 500.
+ */
 export async function DELETE(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }

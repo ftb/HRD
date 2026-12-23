@@ -8,6 +8,14 @@ import { featureOffResponse, privilegedOnly } from "@/lib/talent";
 import { loadKeyRoles, readRoleFields } from "@/lib/succession";
 
 /** Key roles and their successors (optional feature, HR and administrators): 404 `feature_disabled` while switched off. */
+/**
+ * GET /api/talent/roles — the key roles with their successors.
+ *
+ * Access: administrators, HR and HR Development (privilegedOnly); others get 403. Only while the
+ * succession-plans feature is on, otherwise 404 `feature_disabled`.
+ * Returns: 200, `{ roles }`.
+ * Errors: 401 not signed in; 403 not allowed; 404 `feature_disabled`; 500 unexpected failure.
+ */
 export async function GET(req: NextRequest) {
   try {
     const auth = await requireSession(req);
@@ -21,6 +29,17 @@ export async function GET(req: NextRequest) {
   }
 }
 
+/**
+ * POST /api/talent/roles — creates a key role.
+ *
+ * Access: administrators, HR and HR Development (privilegedOnly); others get 403. Only while the
+ * succession-plans feature is on, otherwise 404 `feature_disabled`.
+ * Body: `title` (required, up to 200 characters), `description` (up to 2000), `departmentId` (an existing
+ * department, or empty), `incumbentId` (an active employee, or empty).
+ * Effects: audit `key_role.create`.
+ * Returns: 201, `{ role }`.
+ * Errors: 400 invalid fields (message in `error`); 403; 404 `feature_disabled`; 500 unexpected failure.
+ */
 export async function POST(req: NextRequest) {
   try {
     const auth = await requireSession(req);

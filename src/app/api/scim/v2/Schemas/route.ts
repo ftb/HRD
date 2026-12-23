@@ -1,7 +1,14 @@
 import { NextRequest } from "next/server";
 import { SCHEMA_LIST, SCHEMA_USER, scimAuthenticate, scimJson } from "@/lib/scim";
 
-/** A short description of the User schema: the attributes the app keeps. */
+/**
+ * A short description of the User schema: the attributes the app keeps.
+ *
+ * GET /scim/v2/Schemas
+ * Access: SCIM bearer token (SCIM_TOKEN or SCIM_TOKEN_PREVIOUS) — scimAuthenticate. 404 when no token is configured, 401 for a wrong
+ * one, 429 after repeated wrong tokens from one IP address. Errors use the SCIM error schema.
+ * Returns: 200 ListResponse with the User schema.
+ */
 export async function GET(req: NextRequest) {
   const denied = await scimAuthenticate(req);
   if (denied) return denied;

@@ -27,6 +27,18 @@ import { revokeAllSessions } from "@/lib/sessions";
 import { clearThrottle } from "@/lib/login-throttle";
 import { isEmailMode } from "@/lib/digest-rules";
 
+/**
+ * GET /api/employees/{id} — one person's profile with competency assessments and development plans.
+ *
+ * Access: a signed-in user who passes canSeeSensitive: the person themselves, their manager (by managerId),
+ * administrators, HR and HR Development. Anyone else gets 403, so ids cannot be walked to list the staff.
+ * Path: `id` — the employee id.
+ * Effects: none. Competencies that are not in use (inactive, not started or expired) are returned only to the
+ * privileged roles (visibleCatalogItems), with their validity status.
+ * Returns: 200, the public employee fields plus `competencies` (assessment and competency data) and
+ * `developmentPlans` (newest first).
+ * Errors: 400 invalid id; 401 not signed in; 403 not allowed; 404 no such employee; 500 unexpected failure.
+ */
 export async function GET(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
@@ -98,6 +110,26 @@ export async function GET(
   }
 }
 
+/**
+ * PATCH /api/employees/{id} — edits a profile: personal data, preferences, password, status, manager and role.
+ *
+ * Access: the person themselves, administrators, HR and HR Development (others get 403). Reachable with a
+ * temporary password, but then only to set a new password for oneself. `status` and `managerId` are applied only
+ * for privileged callers (silently skipped otherwise); `role` is for administrators only.
+ * Path: `id` — the employee id.
+ * Body: any of name, bio, title, preferredLanguage (one of the enabled languages), notifyEmail (boolean),
+ * notifyEmailMode (immediate | daily | weekly), password (at least 8 characters and different from the current
+ * one), avatarUrl, status, phone, location, linkedinUrl, githubUrl, portfolioUrl, managerId, role, and the
+ * lists workExperience, education, certifications, spokenLanguages and skills (stored as JSON).
+ * Effects: audit `employee.update` (changed fields) and `employee.role_change` (from/to). A new password is
+ * stored hashed, lifts the sign-in lock, ends the person's other sessions (audit `session.revoked_all`), and is
+ * temporary when someone else set it. A role equal to the current one is not a change.
+ * Returns: 200, the updated employee without its password.
+ * Errors: 400 invalid id, no fields, invalid manager/notify values/password/role (`role_invalid`, `role_self`)
+ * or language not enabled (`language_not_enabled`); 403 not allowed, `role_admin_only`, not allowed to set this
+ * password, or `PASSWORD_CHANGE_REQUIRED`; 404 no such employee; 409 `SSO_ONLY` for accounts that sign in through
+ * single sign-on; 500 unexpected failure.
+ */
 export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }

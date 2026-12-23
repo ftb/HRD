@@ -9,7 +9,17 @@ import { logger } from "@/lib/logger";
 import { requireModule } from "@/lib/modules-db";
 import { canDeleteRecognition, canSeeRecognition } from "@/lib/recognitions";
 
-/** Deletes a recognition: whoever gave it, HR and administrators. A restricted one that the caller may not see answers 404. */
+/**
+ * DELETE /api/recognitions/{id} — deletes a recognition.
+ *
+ * Access: signed-in, module on; the giver, or HR / HR Development / administrators. A restricted recognition the caller
+ * may not see answers 404, as if it did not exist.
+ * Path: `id` — the recognition id.
+ * Effects: audit `recognition.delete`.
+ * Returns: 200 `{ success: true }`.
+ * Errors: 400 invalid id; 404 not found or not visible; 403 `module_disabled` or visible but not the giver; 401,
+ * 403 `PASSWORD_CHANGE_REQUIRED`, 500.
+ */
 export async function DELETE(req: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireSession(req);

@@ -21,6 +21,7 @@ import { FEATURE_POOLS_KEY, FEATURE_SUCCESSION_KEY } from "@/lib/talent-rules";
 
 
 
+// Settings created on first read (and the ones added later to older installations); descriptions are shown in the administration.
 const DEFAULT_SETTINGS = [
   {
     key: "default_language",
@@ -87,6 +88,15 @@ const DEFAULT_SETTINGS = [
 /** Informational rows that older installations still have: nothing reads them, so they are deleted when found. */
 const OBSOLETE_KEYS = ["project_specification", "database_engine", "allow_employee_self_enroll"];
 
+/**
+ * GET /api/admin/settings — the system settings.
+ *
+ * Access: public, but without a session only default_language, enabled_languages and organization_name are returned.
+ * Effects: fills in missing defaults (the whole set on an empty table, the language, notification and feature rows on older
+ * installations) and deletes the obsolete rows in OBSOLETE_KEYS — even for an unauthenticated caller.
+ * Returns: 200 { settings, settingsMap, defaultLanguage, enabledLanguages }.
+ * Errors: 500 with the error message.
+ */
 export async function GET(req: NextRequest) {
   try {
     let settings = await db.select().from(systemSettings);
@@ -152,6 +162,13 @@ async function currentValue(key: string): Promise<string | undefined> {
  * One change ({ key, value }) or several that belong together ({ updates: [{ key, value }, ...] }). The languages are
  * checked as a whole against the result of the request: the default language must be one of the selectable ones, and a
  * request may change both at once.
+ *
+ * Access: administrators (isAuthorizedAdministrator). The body is read before the role is checked.
+ * Effects: updates the row of each key, or creates it (an unknown key is accepted as a new setting); audit "setting.update" / "setting.create".
+ * Validation: 1 to 20 updates, each with key and value; languages (code from LANGUAGE_SETTINGS_MESSAGES), the notification
+ * thresholds (notification_setting_invalid) and the on/off switches (feature_setting_invalid, exactly "true" or "false").
+ * Returns: 200 { updated: [...] } for `updates`; otherwise the row (201 when it was created, 200 when updated).
+ * Errors: 400 as above or missing key/value; 403; 500 (also for a body that is not JSON).
  */
 export async function PATCH(req: NextRequest) {
   try {

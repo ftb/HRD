@@ -10,12 +10,19 @@ import { revokeAllSessions } from "@/lib/sessions";
 import { passwordAllowedFor } from "@/lib/auth-mode";
 import { hashResetToken } from "@/lib/password-reset";
 
+// One message for every reason a link fails, so it tells nothing about accounts or tokens.
 const INVALID = "This reset link is invalid or has expired. Ask for a new one.";
 
 /**
  * Sets a new password with the token from the recovery email. The token works once and for one hour;
  * it is consumed in the same transaction that changes the password, so two parallel requests cannot both use it.
  * The sign-in lock of the account is lifted and the temporary-password flag cleared.
+ *
+ * Access: public (the token is the credential). Body: { token, password } — password at least 8 characters.
+ * Effects: audit "password.reset_by_email"; clears the sign-in throttle of the address; ends every session of the person.
+ * Returns: 200 { success: true }.
+ * Errors: 400 for a missing, unknown, used or expired token, a deactivated account, or an address that may no longer use passwords
+ * (one message for all), or a password under 8 characters; 500.
  */
 export async function POST(req: NextRequest) {
   try {

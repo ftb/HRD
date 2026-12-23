@@ -13,6 +13,10 @@ import { endSessionBySid } from "@/lib/sessions";
  * Ends this session on the server (not just the cookie), so a copy of the cookie stops working too.
  * With OIDC_LOGOUT_AT_IDP, a person who signed in through single sign-on also gets the address that signs them
  * out of the identity provider (`redirect`), which the page then opens.
+ *
+ * POST /api/auth/logout
+ * Access: public — it works with whatever cookie is sent and always answers 200, even without a session.
+ * Returns: 200 { success: true, redirect? } and clears the session cookie; `redirect` only when the identity provider logout applies.
  */
 export async function POST(req: NextRequest) {
   const session = readSession(req);

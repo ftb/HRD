@@ -9,6 +9,17 @@ import { revokeSession } from "@/lib/sessions";
 import { recordAudit } from "@/lib/audit";
 
 /** Ends one session of an employee at once, for HR and administrators (same rule as the password reset). */
+/**
+ * DELETE /api/employees/{id}/sessions/{sessionId} — ends one session of a person.
+ *
+ * Access: administrators for anyone; HR and HR Development only for people who are not administrators, HR or
+ * HR Development (canSetPasswordOf); others get 403.
+ * Path: `id` — the employee id; `sessionId` — the session to end (it must belong to that employee).
+ * Effects: revokes the session; audit `session.revoked`.
+ * Returns: 200, `{ success: true }`.
+ * Errors: 400 invalid id; 401 not signed in; 403 not allowed; 404 no such employee or no such session; 500
+ * unexpected failure.
+ */
 export async function DELETE(req: NextRequest, context: { params: Promise<{ id: string; sessionId: string }> }) {
   try {
     const auth = await requirePrivileged(req);

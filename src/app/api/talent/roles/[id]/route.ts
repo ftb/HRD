@@ -8,8 +8,10 @@ import { logger } from "@/lib/logger";
 import { featureOffResponse, privilegedOnly } from "@/lib/talent";
 import { loadKeyRoles, readRoleFields } from "@/lib/succession";
 
+// Route context: the dynamic segment is the key role id.
 type Ctx = { params: Promise<{ id: string }> };
 
+// Checks access and the feature switch, and loads the key role of the route, or returns the error response.
 async function authorize(req: NextRequest, context: Ctx) {
   const auth = await requireSession(req);
   if ("response" in auth) return { response: auth.response };
@@ -22,6 +24,18 @@ async function authorize(req: NextRequest, context: Ctx) {
   return { session: auth.session, role };
 }
 
+/**
+ * PATCH /api/talent/roles/{id} — changes a key role.
+ *
+ * Access: administrators, HR and HR Development (privilegedOnly); others get 403. Only while the
+ * succession-plans feature is on, otherwise 404 `feature_disabled`.
+ * Path / Body: `id` — the key role id; any of `title`, `description`, `departmentId`, `incumbentId` (same rules as
+ * on creation); at least one must be sent.
+ * Effects: audit `key_role.update`.
+ * Returns: 200, `{ role }`.
+ * Errors: 400 invalid id, invalid fields or nothing to change; 403; 404 no such role or `feature_disabled`; 500
+ * unexpected failure.
+ */
 export async function PATCH(req: NextRequest, context: Ctx) {
   try {
     const a = await authorize(req, context);
@@ -39,6 +53,16 @@ export async function PATCH(req: NextRequest, context: Ctx) {
   }
 }
 
+/**
+ * DELETE /api/talent/roles/{id} — deletes a key role.
+ *
+ * Access: administrators, HR and HR Development (privilegedOnly); others get 403. Only while the
+ * succession-plans feature is on, otherwise 404 `feature_disabled`.
+ * Path: `id` — the key role id.
+ * Effects: audit `key_role.delete`.
+ * Returns: 200, `{ success: true }`.
+ * Errors: 400 invalid id; 403; 404 no such role or `feature_disabled`; 500 unexpected failure.
+ */
 export async function DELETE(req: NextRequest, context: Ctx) {
   try {
     const a = await authorize(req, context);

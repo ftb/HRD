@@ -36,6 +36,26 @@ async function authorizeGoal(
   return { existing, perms };
 }
 
+/**
+ * PATCH /api/goals/{id} — changes a goal (initiative) of a plan, then recalculates the plan's completion and spent budget.
+ *
+ * Access: signed-in, and the goal's plan must be visible to the caller (the owner, their manager, HR, HR Development,
+ * administrators). The progress `status` can be set by whoever can update the progress (visible plan that is not
+ * under review or completed, except for HR roles). Every other field is the plan itself: HR, HR Development and
+ * administrators only, and only while the plan is a draft or under review.
+ * Path: `id` — the goal id.
+ * Body: any of `title, frameworkCategory, description, targetDate, status (not_started | in_progress | completed),
+ * priority, successCriteria, evidenceNotes, estimatedHours, cost, resourceType, resourceCreator, resourceUrl,
+ * keyResultId` (a key result of the same plan, or null to unlink). Category and resource are checked together with
+ * what the goal already has; a category other than `self_learning` clears the resource.
+ * Effects: plan `completionPercentage` (share of completed goals) and `budgetSpent` (sum of goal costs) are
+ * recalculated; audit `goal.update`.
+ * Returns: 200 with the updated goal.
+ * Errors: 400 invalid goal id; 400 "Invalid status"; 400 `key_result_invalid`; 400 `category_invalid`,
+ * `resource_type_invalid`, `resource_url_invalid`, `resource_too_long`; 404 goal not found; 403 plan not visible,
+ * or the caller may only update progress, or progress cannot be updated now; 409 `plan_review_required`; 401,
+ * 403 `PASSWORD_CHANGE_REQUIRED`; 500 (also for a request body that is not valid JSON).
+ */
 export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
@@ -150,6 +170,17 @@ export async function PATCH(
   }
 }
 
+/**
+ * DELETE /api/goals/{id} — deletes a goal and recalculates the plan's completion and spent budget.
+ *
+ * Access: signed-in; the plan must be visible and editable: HR, HR Development and administrators while the plan is a
+ * draft or under review.
+ * Path: `id` — the goal id.
+ * Effects: audit `goal.delete`; plan `completionPercentage` and `budgetSpent` recalculated.
+ * Returns: 200 `{ success: true, message: "Goal deleted" }`.
+ * Errors: 400 invalid goal id; 404 goal not found; 403 plan not visible or not editable by the caller; 409
+ * `plan_review_required`; 401, 403 `PASSWORD_CHANGE_REQUIRED`, 500.
+ */
 export async function DELETE(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }

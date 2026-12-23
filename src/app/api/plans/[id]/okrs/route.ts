@@ -9,7 +9,16 @@ import { logger } from "@/lib/logger";
 import { OKR_PROBLEM_MESSAGES, checkKeyResult, checkObjective, keyResultProgress, objectiveProgress } from "@/lib/okr";
 import { planAccess, structureDenied } from "@/lib/okr-access";
 
-/** Objectives of a plan with their key results and progress. Anyone who can see the plan can read them. */
+/**
+ * GET /api/plans/{id}/okrs — the objectives of a plan with their key results and progress. Anyone who can see the plan can read them.
+ *
+ * Access: signed-in, and the plan must be visible to the caller (the owner, their manager, HR, HR Development, administrators).
+ * Path: `id` — the plan id.
+ * Returns: 200 `{ objectives: [{ ...objective, keyResults: [{ ...keyResult, progress }], progress }], progress,
+ * canEdit, canUpdateValues }`. Progress values are percentages; the plan's is the rounded mean of its objectives
+ * (0 when there are none).
+ * Errors: 400 invalid plan id; 404 plan not found; 403 plan not visible; 401, 403 `PASSWORD_CHANGE_REQUIRED`, 500.
+ */
 export async function GET(req: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireSession(req);
@@ -33,7 +42,20 @@ export async function GET(req: NextRequest, context: { params: Promise<{ id: str
   }
 }
 
-/** Adds an objective, optionally with its first key results: { title, description?, keyResults?: [...] }. Plan editors only. */
+/**
+ * POST /api/plans/{id}/okrs — adds an objective to a plan, optionally with its first key results.
+ *
+ * Access: signed-in; the plan must be visible and its structure editable: HR, HR Development and administrators while
+ * the plan is a draft or under review (`structureDenied`).
+ * Path: `id` — the plan id.
+ * Body: `{ title (max 200), description? (max 2000), keyResults?: [{ title, unit?, startValue?, targetValue, currentValue? }] }`
+ * (at most 20 key results).
+ * Effects: audit `okr.create` (with the number of key results).
+ * Returns: 201 with the created objective.
+ * Errors: 400 invalid plan id; 400 `title_required`, `title_too_long`, `description_too_long`, `unit_too_long`,
+ * `value_invalid`, `start_equals_target`; 400 `too_many`; 404 plan not found; 403 plan not visible or not editable;
+ * 409 `plan_review_required`; 401, 403 `PASSWORD_CHANGE_REQUIRED`, 500.
+ */
 export async function POST(req: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireSession(req);

@@ -9,6 +9,18 @@ import { readValidityChanges } from "@/lib/catalog-validity-route";
 import { withValidity } from "@/lib/catalog-validity";
 import { isAuthorizedCatalogEditor } from "@/lib/auth-check";
 
+/**
+ * PATCH /api/competencies/{id} — changes a competency.
+ *
+ * Access: administrators and HR Development (isAuthorizedCatalogEditor); anybody else gets 403.
+ * Path: id — the competency.
+ * Body: any of `name`, `category`, `description`, `benchmarks`, `active`, `validFrom`, `validTo` (a date is cleared with null
+ * or ""); other fields are ignored. The validity dates are checked together with the stored ones.
+ * Effects: audit `competency.update` with the names of the fields written.
+ * Returns: 200 with the competency and its validity status.
+ * Errors: 403; 400 with `code` `active_invalid`, `from_invalid`, `to_invalid` or `to_before_from`; 404 when it does not
+ * exist; 500.
+ */
 export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
@@ -54,6 +66,15 @@ export async function PATCH(
   }
 }
 
+/**
+ * DELETE /api/competencies/{id} — removes a competency from the catalog.
+ *
+ * Access: administrators and HR Development (isAuthorizedCatalogEditor); anybody else gets 403.
+ * Path: id — the competency. A competency that does not exist is not an error (the answer is the same).
+ * Effects: audit `competency.delete`; the assessments of it go with it (database cascade).
+ * Returns: 200 `{ success: true, message }`.
+ * Errors: 403; 500.
+ */
 export async function DELETE(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }

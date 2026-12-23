@@ -10,6 +10,22 @@ import { EDITABLE_PLAN_STATUSES, PLAN_REVIEW_REQUIRED_MESSAGE } from "@/lib/plan
 import { GOAL_PROBLEM_MESSAGES, checkGoalResource } from "@/lib/self-learning";
 import { checkGoalKeyResult } from "@/lib/okr-access";
 
+/**
+ * POST /api/plans/{id}/goals — adds a goal (initiative) to a plan, then recalculates the plan's completion and spent budget.
+ *
+ * Access: administrators, HR and HR Development only (`isAuthorizedAdminOrHr`), and only while the plan is a draft or
+ * under review. Authorisation is checked after the body is read.
+ * Path: `id` — the plan id.
+ * Body: `{ title (required), frameworkCategory (default experiential_70), description, targetDate, status (default
+ * not_started), priority (default medium), successCriteria, evidenceNotes, estimatedHours (default 10), cost (default 0),
+ * resourceType, resourceCreator, resourceUrl, keyResultId }`. Resource fields are kept only for the `self_learning`
+ * category; `keyResultId` must be a key result of the same plan.
+ * Effects: plan `completionPercentage` and `budgetSpent` recalculated; audit `goal.create`.
+ * Returns: 201 with the created goal.
+ * Errors: 403 not an administrator / HR role; 400 "Goal title is required"; 404 plan not found (also for a
+ * non-numeric id); 409 `plan_review_required`; 400 `category_invalid`, `resource_type_invalid`,
+ * `resource_url_invalid`, `resource_too_long`; 400 `key_result_invalid`; 500 (also for a body that is not valid JSON).
+ */
 export async function POST(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }

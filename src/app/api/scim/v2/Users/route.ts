@@ -15,7 +15,15 @@ import {
   userSelect,
 } from "@/lib/scim";
 
-/** Lists users (with the `eq` filters Entra uses to see whether a person already exists). */
+/**
+ * Lists users (with the `eq` filters Entra uses to see whether a person already exists).
+ *
+ * GET /scim/v2/Users?filter=&startIndex=&count=
+ * Access: SCIM bearer token (SCIM_TOKEN or SCIM_TOKEN_PREVIOUS) — scimAuthenticate. 404 when no token is configured, 401 for a wrong
+ * one, 429 after repeated wrong tokens from one IP address. Errors use the SCIM error schema.
+ * Query: filter — only `userName eq`, `externalId eq`, `id eq` (400 invalidFilter otherwise); startIndex (default 1); count (default 100, max 200).
+ * Returns: 200 ListResponse of User resources ordered by id.
+ */
 export async function GET(req: NextRequest) {
   const denied = await scimAuthenticate(req);
   if (denied) return denied;
@@ -61,7 +69,16 @@ export async function GET(req: NextRequest) {
   }
 }
 
-/** Creates an account (role employee). An existing userName is a 409: Entra then looks the person up and updates that account. */
+/**
+ * Creates an account (role employee). An existing userName is a 409: Entra then looks the person up and updates that account.
+ *
+ * POST /scim/v2/Users
+ * Access: SCIM bearer token (SCIM_TOKEN or SCIM_TOKEN_PREVIOUS) — scimAuthenticate. 404 when no token is configured, 401 for a wrong
+ * one, 429 after repeated wrong tokens from one IP address. Errors use the SCIM error schema.
+ * Body: a SCIM User (userName must be an email; displayName or name required). Audit "scim.user.create".
+ * Returns: 201 with the User.
+ * Errors: 400 invalidSyntax / invalidValue; 409 uniqueness for an existing userName or externalId.
+ */
 export async function POST(req: NextRequest) {
   const denied = await scimAuthenticate(req);
   if (denied) return denied;

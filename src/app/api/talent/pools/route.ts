@@ -7,6 +7,15 @@ import { recordAudit } from "@/lib/audit";
 import { logger } from "@/lib/logger";
 import { featureOffResponse, loadTalentPeople, privilegedOnly } from "@/lib/talent";
 
+/**
+ * GET /api/talent/pools — the talent pools with their members.
+ *
+ * Access: administrators, HR and HR Development (privilegedOnly); others get 403. Only while the
+ * talent-pools feature is on, otherwise 404 `feature_disabled`.
+ * Returns: 200, `{ pools }` — each with id, name, description and `members` (people with their ratings, active
+ * employees only).
+ * Errors: 401 not signed in; 403 not allowed; 404 `feature_disabled`; 500 unexpected failure.
+ */
 /** Talent pools (optional feature, HR and administrators): 404 `feature_disabled` while switched off. */
 export async function GET(req: NextRequest) {
   try {
@@ -38,6 +47,16 @@ export async function GET(req: NextRequest) {
   }
 }
 
+/**
+ * POST /api/talent/pools — creates a pool.
+ *
+ * Access: administrators, HR and HR Development (privilegedOnly); others get 403. Only while the
+ * talent-pools feature is on, otherwise 404 `feature_disabled`.
+ * Body: `name` (required, up to 150 characters, unique), `description` (optional, up to 2000).
+ * Effects: audit `talent_pool.create`.
+ * Returns: 201, `{ pool }` with no members.
+ * Errors: 400 invalid name or description; 403; 404 `feature_disabled`; 409 `name_taken`; 500 unexpected failure.
+ */
 export async function POST(req: NextRequest) {
   try {
     const auth = await requireSession(req);

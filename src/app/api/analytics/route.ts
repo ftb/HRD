@@ -15,6 +15,19 @@ import { eq, desc } from "drizzle-orm";
 import { daysLate, todayIso } from "@/lib/plan-lateness";
 import { isPrivilegedRole, requireSession, requirePrivileged } from "@/lib/auth-check";
 
+/**
+ * GET /api/analytics — the figures of the Analytics page, over the whole organization.
+ *
+ * Access: administrators, HR and HR Development (requirePrivileged).
+ * Returns: 200 `{ totalEmployees, totalPlans, activePlans (in progress or under review), completedPlans, totalBudgetAllocated,
+ * totalBudgetSpent, avgCompletion (rounded %), frameworkStats (goals total / completed for the 70-20-10 shares
+ * experiential, social and formal, plus selfLearning with its `byType` counts), statusCounts (draft, in_progress,
+ * under_review, completed), draftPlans, overduePlans, overduePlanList (the 8 plans most days past their end date),
+ * departmentBreakdown (headcount, plans, budget and average completion per department), skillGaps (the 5 competencies
+ * with the widest positive gap between average target and current score), recentReviews (the last 6 plan reviews,
+ * which name individual people: empty for HR Development) }`.
+ * Errors: 401 / 403 when not allowed; 500.
+ */
 export async function GET(req: NextRequest) {
   try {
     const auth = await requirePrivileged(req);

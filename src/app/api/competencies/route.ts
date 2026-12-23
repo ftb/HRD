@@ -9,6 +9,15 @@ import { readValidityChanges } from "@/lib/catalog-validity-route";
 import { withValidity } from "@/lib/catalog-validity";
 import { isAuthorizedCatalogEditor, requireSession, requirePrivileged } from "@/lib/auth-check";
 
+/**
+ * GET /api/competencies — the competency catalog with assessment statistics.
+ *
+ * Access: administrators, HR and HR Development (requirePrivileged).
+ * Returns: 200, every competency with its validity (`active`, `validFrom`, `validTo`, `validityStatus`, `inUse`) and, over
+ * all the assessments of it: `assessedEmployeesCount`, `avgCurrentScore`, `avgTargetScore` (one decimal) and `gapScore`
+ * (target minus current, never negative).
+ * Errors: 401 / 403 when not allowed; 500.
+ */
 export async function GET(req: NextRequest) {
   try {
     const auth = await requirePrivileged(req);
@@ -43,6 +52,17 @@ export async function GET(req: NextRequest) {
   }
 }
 
+/**
+ * POST /api/competencies — adds a competency to the catalog.
+ *
+ * Access: administrators and HR Development (isAuthorizedCatalogEditor); anybody else, signed in or not, gets 403.
+ * Body: `{ name, category, description }` (all required), `benchmarks?` (level guidelines, default ""), and the optional
+ * `active`, `validFrom`, `validTo` (see catalog-validity.ts).
+ * Effects: audit `competency.create`.
+ * Returns: 201 with the competency and its validity status.
+ * Errors: 403; 400 when name, category or description is missing, or `code` `active_invalid`, `from_invalid`,
+ * `to_invalid`, `to_before_from` for the validity fields; 500.
+ */
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();

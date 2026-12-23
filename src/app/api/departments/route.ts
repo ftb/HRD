@@ -7,6 +7,15 @@ import { departments, employees, developmentPlans } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { isAuthorizedCatalogEditor, requireSession, requirePrivileged } from "@/lib/auth-check";
 
+/**
+ * GET /api/departments — the departments with headcount, plan count, budget spent and average completion.
+ *
+ * Access: administrators, HR and HR Development (requirePrivileged); others get 403.
+ * Effects: none. The figures are computed from the employees of each department and their development plans.
+ * Returns: 200, an array of departments with `headcount`, `plansCount`, `totalBudgetSpent` and `avgCompletion`
+ * (rounded percentage, 0 when there are no plans).
+ * Errors: 401 not signed in; 403 not privileged; 500 unexpected failure.
+ */
 export async function GET(req: NextRequest) {
   try {
     const auth = await requirePrivileged(req);
@@ -43,6 +52,16 @@ export async function GET(req: NextRequest) {
   }
 }
 
+/**
+ * POST /api/departments — adds a department.
+ *
+ * Access: administrators and HR Development (isAuthorizedCatalogEditor); anyone else gets 403.
+ * Body: `name` and `code` (required; the code is stored trimmed and in upper case), `budget` (default 25000, also
+ * used when the value is 0 or not a number), `description`, `icon` (default "Briefcase").
+ * Effects: audit `department.create`.
+ * Returns: 201, the new department.
+ * Errors: 400 missing name or code; 403 not allowed; 500 unexpected failure (also an invalid JSON body).
+ */
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();

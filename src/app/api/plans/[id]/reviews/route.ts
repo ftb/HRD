@@ -10,6 +10,20 @@ import { getEmployeeRef } from "@/lib/employee-fields";
 import { planPermissions } from "@/lib/plan-permissions";
 import { employees } from "@/db/schema";
 
+/**
+ * POST /api/plans/{id}/reviews — records a review of a plan.
+ *
+ * Access: signed-in, and `canAddReview` on the plan: the employee's direct manager, or HR, HR Development and
+ * administrators; not while the plan is under review or completed (except for the HR roles).
+ * Path: `id` — the plan id.
+ * Body: `{ feedback (required), reviewerRole (default "Manager"), reviewDate (default today, YYYY-MM-DD),
+ * overallRating (default "On Track"), keyAchievements, employeeReflections, nextMilestones, status (default
+ * "completed") }`. The reviewer's name is always the signed-in person's; a name sent by the client is ignored.
+ * Effects: the plan's `updatedAt` is touched; audit `review.create`.
+ * Returns: 201 with the created review.
+ * Errors: 400 invalid plan id; 400 "Reviewer name and feedback are required"; 404 plan not found; 403 not allowed to
+ * add reviews; 401, 403 `PASSWORD_CHANGE_REQUIRED`; 500 (also for a body that is not valid JSON).
+ */
 export async function POST(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }

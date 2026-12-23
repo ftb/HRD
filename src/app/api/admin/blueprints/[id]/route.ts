@@ -10,6 +10,16 @@ import { eq } from "drizzle-orm";
 import { isAuthorizedCatalogEditor } from "@/lib/auth-check";
 import { GOAL_PROBLEM_MESSAGES, checkBlueprintGoals } from "@/lib/self-learning";
 
+/**
+ * PATCH /api/admin/blueprints/{id} — changes a career blueprint; only the fields sent are changed.
+ *
+ * Access: administrators and HR Development (isAuthorizedCatalogEditor).
+ * Body: any of name, targetRole, departmentName, period, careerVision, strengths, areasForGrowth, budgetAllocated,
+ * goals (or goalsJson; a list or JSON text, checked like on creation), active, validFrom, validTo.
+ * Effects: audit "blueprint.update" with the changed fields.
+ * Returns: 200 with the blueprint, its `goals` and validity status.
+ * Errors: 400 invalid goals or validity fields (code); 403; 404 unknown id; 500 (also for a body that is not JSON).
+ */
 export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
@@ -98,6 +108,14 @@ export async function PATCH(
   }
 }
 
+/**
+ * DELETE /api/admin/blueprints/{id} — deletes a career blueprint.
+ *
+ * Access: administrators and HR Development (isAuthorizedCatalogEditor).
+ * Effects: audit "blueprint.delete". An unknown id is not an error.
+ * Returns: 200 { success: true, message }.
+ * Errors: 403; 500.
+ */
 export async function DELETE(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }

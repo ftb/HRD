@@ -10,6 +10,13 @@ import { withValidity } from "@/lib/catalog-validity";
 import { isAuthorizedCatalogEditor, requireSession, requirePrivileged } from "@/lib/auth-check";
 import { GOAL_PROBLEM_MESSAGES, checkBlueprintGoals } from "@/lib/self-learning";
 
+/**
+ * GET /api/admin/blueprints — all career blueprints, newest first, with `goals` parsed and the validity status.
+ *
+ * Access: administrators, HR and HR Development (requirePrivileged); only editing is limited to the catalog editors.
+ * Returns: 200 [ blueprint + goals + validityStatus + inUse ].
+ * Errors: 401; 403; 500.
+ */
 export async function GET(req: NextRequest) {
   try {
     const auth = await requirePrivileged(req);
@@ -38,6 +45,17 @@ export async function GET(req: NextRequest) {
   }
 }
 
+/**
+ * POST /api/admin/blueprints — creates a career blueprint.
+ *
+ * Access: administrators and HR Development (isAuthorizedCatalogEditor). The body is read before the role is checked.
+ * Body: { name, targetRole, departmentName } required; optional period, careerVision, strengths, areasForGrowth,
+ * budgetAllocated (2500), goals (a list or JSON text, checked by checkBlueprintGoals), active / validFrom / validTo.
+ * Effects: audit "blueprint.create".
+ * Returns: 201 with the blueprint, its `goals` and validity status.
+ * Errors: 400 missing fields, goals that are not a list (goals_invalid) or invalid goals (code and goalIndex), invalid
+ * validity fields (code); 403; 500 (also for a body that is not JSON).
+ */
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();

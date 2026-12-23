@@ -8,6 +8,11 @@ import { scanPlans } from "@/lib/notifications";
  * POST: runs the plan reminders now (end date near or passed, check-in late) instead of waiting for the next
  * run (every three hours). Safe to repeat: what was notified before is not notified again.
  * Administrators only.
+ *
+ * Access: administrators (isAuthorizedAdministrator). Body: none.
+ * Effects: audit "notifications.scan".
+ * Returns: 200 { plans, created, ... } as returned by scanPlans().
+ * Errors: 403 for anyone else (a missing session is a 403 too); 500.
  */
 export async function POST(req: NextRequest) {
   try {
