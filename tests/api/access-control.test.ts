@@ -168,6 +168,17 @@ describe("reference data is managed in Administration, so by administrators only
     expect((await admin.delete(`/api/departments/${id}`)).status).toBeLessThan(300);
   });
 
+  it("deleting a department keeps its people, who are left without a department", async () => {
+    const admin = await loginAs(USERS.admin);
+    const dept = (await admin.post("/api/departments", { name: "Da chiudere", code: "CLS" })).body.id;
+    const person = await admin.post("/api/employees", { name: "Persona Reparto", email: `reparto.${Math.random().toString(36).slice(2)}@company.internal`, title: "Analyst", departmentId: dept });
+    expect(person.status).toBe(201);
+    expect((await admin.delete(`/api/departments/${dept}`)).status).toBeLessThan(300);
+    const after = await admin.get(`/api/employees/${person.body.id}`);
+    expect(after.status).toBe(200);
+    expect(after.body.departmentId).toBeNull();
+  });
+
   it("HR cannot change departments, competencies, blueprints or target roles", async () => {
     const admin = await loginAs(USERS.admin);
     const hr = await loginAs(USERS.hr);
