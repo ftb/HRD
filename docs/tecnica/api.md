@@ -195,6 +195,10 @@ Sotto `/api/scim/v2`, **senza** cookie: `Authorization: Bearer <SCIM_TOKEN>` (40
 
 Attributi usati: `userName`, `externalId`, `displayName`, `name.*`, `title`, `phoneNumbers`, `preferredLanguage` (solo se è una lingua selezionabile, altrimenti resta com'è), `active`, e dell'estensione enterprise `department` (nome o codice di un reparto esistente) e `manager.value` (id di un dipendente). Il ruolo non si imposta da qui. Gli altri attributi sono accettati e ignorati. Dettagli in [sso-scim.md](sso-scim.md).
 
+## API pubblica (`/api/v1`)
+
+Sola lettura, con chiave API (`Authorization: Bearer hrd_...`) e **senza** sessione; le chiavi si gestiscono con `GET/POST /api/admin/api-keys` e `DELETE /api/admin/api-keys/{id}` (solo amministratori; la chiave si vede solo nella risposta del `POST`). Elenco degli endpoint, ambiti, paginazione e limiti in [integrazioni.md](integrazioni.md); la descrizione OpenAPI è su `GET /api/v1/openapi.json`.
+
 ## Seed
 
 | Metodo e percorso | Chi | Descrizione |

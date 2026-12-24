@@ -54,6 +54,7 @@ Creare un file `.env` nella radice del progetto (non va committato).
 | `OIDC_LOGOUT_AT_IDP` | no | `true`: il logout porta anche all'uscita da Entra. |
 | `SCIM_TOKEN` | per il provisioning | Token (32+ caratteri casuali) che Entra invia a `/api/scim/v2`. Senza, SCIM risponde 404. |
 | `SCIM_TOKEN_PREVIOUS` | solo durante una rotazione | Token precedenti ancora accettati. |
+| `API_RATE_LIMIT_PER_MINUTE` | no | Richieste al minuto per ogni chiave dell'API pubblica (default 600). Vedere [integrazioni.md](integrazioni.md). |
 | `LOG_LEVEL`, `LOG_FORMAT` | no | Livello (`debug`, `info`, `warn`, `error`; default `info`) e formato (`json` in produzione, `text` altrove) del log su stdout. Vedere [docker-ci-osservabilita.md](docker-ci-osservabilita.md). |
 | `METRICS_TOKEN` | per le metriche | Token (32+ caratteri) per `GET /api/metrics` (formato Prometheus). Senza, l'endpoint risponde 404. |
 | `NODE_ENV` | impostata da Next.js | `development`, `production` o `test`. Cambia i controlli sopra. |

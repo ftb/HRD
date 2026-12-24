@@ -56,11 +56,11 @@ test("the administrator gives the role in the directory; the person gets the cat
     await page.waitForLoadState("networkidle");
     await expect(page.getByTestId("nav-tab-admin")).toHaveCount(0);
 
-    // the administrator still has all eight
+    // the administrator still has all nine
     await signIn(page, USERS.admin);
     await page.goto("/?tab=admin");
     await page.waitForLoadState("networkidle");
-    await expect(page.getByTestId("admin-subtabs").getByRole("button")).toHaveCount(8);
+    await expect(page.getByTestId("admin-subtabs").getByRole("button")).toHaveCount(9);
   } finally {
     await signIn(page, USERS.admin);
     await page.request.patch(`/api/employees/${david}`, { data: { role: "employee" } });

@@ -12,6 +12,7 @@ import { isCatalogEditorRole } from "@/lib/roles";
 import { useApp } from "@/context/AppContext";
 import { AuditLogView } from "@/components/AuditLogView";
 import { SsoStatusPanel } from "@/components/SsoStatusPanel";
+import { IntegrationsPanel } from "@/components/IntegrationsPanel";
 import {
   EMPTY_VALIDITY,
   ValidityBadge,
@@ -54,6 +55,7 @@ import {
   Globe,
   ScrollText,
   KeyRound,
+  Plug,
 } from "lucide-react";
 
 /**
@@ -74,7 +76,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
   const canManage = isCatalogEditorRole(role);
   const isAdministrator = role === "administrator";
 
-  const [activeSubTab, setActiveSubTab] = useState<"blueprints" | "targets" | "competencies" | "departments" | "courses" | "settings" | "sso" | "audit">("blueprints");
+  const [activeSubTab, setActiveSubTab] = useState<"blueprints" | "targets" | "competencies" | "departments" | "courses" | "settings" | "sso" | "integrations" | "audit">("blueprints");
   const [searchQuery, setSearchQuery] = useState<string>("");
   // Active switch and validity dates of the entry being edited (shared by the four catalogs), and the list filter.
   const [validityForm, setValidityForm] = useState<ValidityFormValue>(EMPTY_VALIDITY);
@@ -917,6 +919,22 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
           <button
             type="button"
+            data-testid="admin-subtab-integrations"
+            onClick={() => {
+              setActiveSubTab("integrations");
+              setSearchQuery("");
+              setValidityFilter("all");
+            }}
+            className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition flex items-center gap-1.5 ${
+              activeSubTab === "integrations" ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-xs font-bold" : "text-slate-600"
+            }`}
+          >
+            <Plug className="w-3.5 h-3.5" />
+            <span>{t.integrationsSubTab}</span>
+          </button>
+
+          <button
+            type="button"
             data-testid="admin-subtab-audit"
             onClick={() => {
               setActiveSubTab("audit");
@@ -1283,6 +1301,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
       {/* --- SECTION 6: SYSTEM SETTINGS & DEFAULT LANGUAGE --- */}
       {isAdministrator && activeSubTab === "sso" && <SsoStatusPanel />}
+      {isAdministrator && activeSubTab === "integrations" && <IntegrationsPanel />}
       {isAdministrator && activeSubTab === "audit" && <AuditLogView />}
 
       {isAdministrator && activeSubTab === "settings" && (

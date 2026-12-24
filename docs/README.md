@@ -11,6 +11,7 @@ Prima stesura. Descrive l'applicazione così com'è nel codice; dove una cosa è
 | [Database](tecnica/database.md) | Tabelle, relazioni, convenzioni e note su MariaDB |
 | [API](tecnica/api.md) | Tutti gli endpoint con chi può usarli |
 | [Accesso con Microsoft e SCIM](tecnica/sso-scim.md) | Come funzionano SSO (Entra ID, OpenID Connect) e provisioning SCIM, modalità `AUTH_MODE`, configurazione passo per passo in Entra, operazioni e limiti |
+| [Integrazioni](tecnica/integrazioni.md) | API pubblica di sola lettura con chiavi (ambiti, scadenza, revoca, limiti), come si crea e si usa |
 | [Docker, CI, log e metriche](tecnica/docker-ci-osservabilita.md) | Immagine e compose per più istanze, log JSON con request id, controlli di salute, metriche Prometheus, integrazione continua |
 | [Excel: esportazione e importazione dei cataloghi](tecnica/excel-catalogo.md) | Formato dei file, regole di riconoscimento e di aggiornamento, errori, limiti e sicurezza |
 | [Interfaccia e tema](tecnica/interfaccia-e-tema.md) | Barra di navigazione, menu del profilo, palette Tailwind, tema chiaro/scuro (come funziona, chi lo vede, come estenderlo) |
