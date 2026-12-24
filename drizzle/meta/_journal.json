@@ -99,6 +99,13 @@
       "when": 1797870423513,
       "tag": "0013_catalog_validity",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "5",
+      "when": 1798114453455,
+      "tag": "0014_department_delete_set_null",
+      "breakpoints": true
     }
   ]
 }

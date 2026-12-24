@@ -68,7 +68,8 @@ Sono stringhe libere nel database; il codice usa questi valori.
 ## Relazioni e cancellazioni
 
 - `competencies`, `training_courses`, `career_blueprints` e `target_roles` hanno `active` (booleano, predefinito vero) e `valid_from` / `valid_to` (testo `YYYY-MM-DD`, facoltativi). Una voce è in uso se è attiva e oggi (UTC) è tra le due date. Migrazione `0013`; le righe esistenti restano in uso.
-- `employees.department_id`, `development_plans.employee_id`, `plan_goals.plan_id`, `plan_reviews.plan_id` e le chiavi di `employee_competencies` sono chiavi esterne con `ON DELETE CASCADE`: cancellare un dipartimento cancella i suoi dipendenti, e cancellare un dipendente cancella piani, obiettivi, review e valutazioni.
+- `development_plans.employee_id`, `plan_goals.plan_id`, `plan_reviews.plan_id` e le chiavi di `employee_competencies` sono chiavi esterne con `ON DELETE CASCADE`: cancellare un dipendente cancella piani, obiettivi, review e valutazioni.
+- `employees.department_id` ha `ON DELETE SET NULL` (migrazione 0014): cancellare un dipartimento **non** cancella le persone, che restano senza dipartimento.
 - `employees.manager_id` **non** è una chiave esterna ed è **l'unico** legame che dà i poteri di manager (vedere [sicurezza-permessi.md](sicurezza-permessi.md)). `manager_name` è un'etichetta del tipo `"Sarah Jenkins (VP Engineering)"`: l'applicazione la scrive da sola quando si sceglie il manager e serve per mostrarlo nelle liste; con un manager esterno al sistema (per esempio il consiglio di amministrazione) resta un testo libero e non dà alcun accesso.
 - Le tabelle `login_throttle` e `audit_log` non hanno relazioni. Il seed le svuota insieme alle altre, e svuota anche `sessions`, `password_reset_tokens` e `sso_identities` (gli id dei dipendenti possono ripetersi dopo il ricaricamento: nulla di emesso per le vecchie righe deve restare valido).
 

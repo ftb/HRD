@@ -15,7 +15,7 @@ import { relations } from "drizzle-orm";
 
 /**
  * Departments. Each has a budget for the development plans of its people and an icon (the name of an icon, "Briefcase" by default) for the UI.
- * Deleting a department deletes its employees too (`employees.department_id` cascades).
+ * Deleting a department keeps its employees, who are left without a department (`employees.department_id` is set to null).
  */
 export const departments = mysqlTable("departments", {
   id: int("id").primaryKey().autoincrement(),
@@ -57,7 +57,7 @@ export const employees = mysqlTable("employees", {
   notifyEmail: boolean("notify_email").default(true).notNull(), // also send the notifications by email (they are always in the app)
   /** How the email copy of a notification arrives: `immediate`, `daily` or `weekly` (see src/lib/digest-rules.ts). */
   notifyEmailMode: varchar("notify_email_mode", { length: 12 }).default("immediate").notNull(), // how the email copy arrives: immediate | daily | weekly (see src/lib/digest-rules.ts)
-  departmentId: int("department_id").references(() => departments.id, { onDelete: "cascade" }),
+  departmentId: int("department_id").references(() => departments.id, { onDelete: "set null" }),
   title: text("title").notNull(),
   level: varchar("level", { length: 255 }).default("Mid-Level").notNull(), // Junior, Mid-Level, Senior, Lead, Manager, Director
   /** The person's manager (another row of this table). */
