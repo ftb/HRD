@@ -7,11 +7,17 @@ import { catalogStatus, type CatalogValidity } from "@/lib/catalog-validity";
 // Active switch and validity dates of the catalog entries: the badge in the lists, the fields of the edit forms and
 // the filter of the lists (see src/lib/catalog-validity.ts for the rule).
 
+/**
+ * The validity fields of an edit form: the on/off switch and the two optional days (YYYY-MM-DD, empty = no limit).
+ */
 export type ValidityFormValue = { active: boolean; validFrom: string; validTo: string };
+/** The filter of the catalog lists: everything, only entries in use, or only those not in use. */
 export type ValidityFilterValue = "all" | "in_use" | "not_in_use";
 
+/** Validity of a new entry: active, no dates. */
 export const EMPTY_VALIDITY: ValidityFormValue = { active: true, validFrom: "", validTo: "" };
 
+/** The form value of an existing entry (entries without the fields count as active, without dates). */
 export const validityOf = (item: { active?: boolean; validFrom?: string | null; validTo?: string | null }): ValidityFormValue => ({
   active: item.active !== false,
   validFrom: item.validFrom ?? "",
@@ -26,8 +32,10 @@ const statusOf = (item: { active?: boolean; validFrom?: string | null; validTo?:
   (item.validityStatus as ReturnType<typeof catalogStatus> | undefined) ??
   catalogStatus({ active: item.active !== false, validFrom: item.validFrom ?? null, validTo: item.validTo ?? null } as CatalogValidity);
 
+/** Whether the entry is inactive, not yet valid or expired (see catalogStatus in src/lib/catalog-validity.ts). */
 export const isNotInUse = (item: Parameters<typeof statusOf>[0]) => statusOf(item) !== "in_use";
 
+/** Whether the entry passes the list filter. */
 export const matchesValidityFilter = (item: Parameters<typeof statusOf>[0], filter: ValidityFilterValue) =>
   filter === "all" || (filter === "in_use") === !isNotInUse(item);
 

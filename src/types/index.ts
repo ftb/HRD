@@ -1,3 +1,6 @@
+/**
+ * A department as the API returns it; the counters (`headcount`, `plansCount`, ...) are filled in by the list route.
+ */
 export interface Department {
   id: number;
   name: string;
@@ -13,9 +16,12 @@ export interface Department {
   updatedAt?: string;
 }
 
+/** The roles of the app (same values as ROLES in src/lib/roles.ts). */
 export type RoleType = "administrator" | "hr_development" | "hr" | "manager" | "employee";
+/** The languages of the interface. */
 export type SupportedLocale = "en" | "es" | "fr" | "de" | "it";
 
+/** A job in the CV. The CV lists are stored as JSON text in the employee row. */
 export interface WorkExperienceItem {
   id: string;
   title: string;
@@ -27,6 +33,7 @@ export interface WorkExperienceItem {
   achievements?: string[];
 }
 
+/** A degree or course of study in the CV. */
 export interface EducationItem {
   id: string;
   degree: string; // e.g. "B.S. in Computer Science"
@@ -35,6 +42,7 @@ export interface EducationItem {
   gradeHonors?: string;
 }
 
+/** A certification in the CV. */
 export interface CertificationItem {
   id: string;
   name: string;
@@ -44,12 +52,16 @@ export interface CertificationItem {
   credentialUrl?: string;
 }
 
+/** A language the person speaks, with the level. */
 export interface SpokenLanguageItem {
   id: string;
   language: string;
   proficiency: "Native" | "Fluent" | "Professional" | "Intermediate" | "Elementary";
 }
 
+/**
+ * A person as the API returns it (never the password). The profile and CV fields are optional; the CV lists are JSON text.
+ */
 export interface Employee {
   id: number;
   name: string;
@@ -88,6 +100,7 @@ export interface Employee {
   updatedAt?: string;
 }
 
+/** A setting (text key and value). */
 export interface SystemSetting {
   id: number;
   key: string;
@@ -97,6 +110,7 @@ export interface SystemSetting {
   updatedAt?: string;
 }
 
+/** A competency of the catalog; the averages and the gap are filled in by the list route. */
 export interface Competency {
   id: number;
   name: string;
@@ -117,6 +131,7 @@ export interface Competency {
   updatedAt?: string;
 }
 
+/** The assessment of a person on a competency: current and target score (1-5). */
 export interface EmployeeCompetency {
   id: number;
   competencyId: number;
@@ -131,6 +146,7 @@ export interface EmployeeCompetency {
   updatedAt?: string;
 }
 
+/** A goal (initiative) of a plan, in one of the 70-20-10 categories or self-learning. */
 export interface PlanGoal {
   id: number;
   planId: number;
@@ -154,6 +170,7 @@ export interface PlanGoal {
   updatedAt?: string;
 }
 
+/** A check-in on a plan. */
 export interface PlanReview {
   id: number;
   planId: number;
@@ -182,16 +199,19 @@ export interface PlanPermissions {
   /** Change the plan status (draft, in progress, under review, ...). */
   canChangeStatus: boolean;
   canAddReview: boolean;
-  /** Plan fields, budget, vision, adding/editing/deleting goals: HR and administrators, while the plan is a draft or under review. */
+  /** Plan fields, budget, vision, adding/editing/deleting goals: the privileged roles (administrator, HR, HR Development), while the plan is a draft or under review. */
   canEditPlan: boolean;
-  /** The plan is under review: only HR and administrators can act on it. */
+  /** The plan is under review: only the privileged roles can act on it. */
   underReview: boolean;
-  /** The plan is completed (closed): employee and manager can only read it; HR and administrators can reopen it. */
+  /** The plan is completed (closed): employee and manager can only read it; the privileged roles can reopen it. */
   closed: boolean;
-  /** HR or an administrator who could edit the plan once it is put under review (it has started). */
+  /** A privileged role that could edit the plan once it is put under review (it has started). */
   needsReviewToEdit: boolean;
 }
 
+/**
+ * A development plan with the joined fields (person, department, goals, reviews) that the route sent; `permissions` says what the caller may do.
+ */
 export interface DevelopmentPlan {
   id: number;
   employeeId: number;
@@ -235,6 +255,7 @@ export interface DevelopmentPlan {
   permissions?: PlanPermissions;
 }
 
+/** A course of the catalog. */
 export interface TrainingCourse {
   id: number;
   title: string;
@@ -258,6 +279,7 @@ export interface TrainingCourse {
   updatedAt?: string;
 }
 
+/** A career blueprint (ready-made plan); `goalsJson` is the stored text, `goals` the parsed list. */
 export interface CareerBlueprint {
   id: number;
   name: string;
@@ -292,6 +314,7 @@ export interface CareerBlueprint {
   updatedAt?: string;
 }
 
+/** A target role with its benchmarks. */
 export interface TargetRole {
   id: number;
   title: string;
@@ -312,6 +335,7 @@ export interface TargetRole {
   updatedAt?: string;
 }
 
+/** The answer of /api/analytics, limited to what the caller may see. */
 export interface AnalyticsData {
   totalEmployees: number;
   totalPlans: number;

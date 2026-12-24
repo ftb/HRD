@@ -1,6 +1,7 @@
 import type { Employee, RoleType } from "@/types";
 import type { TranslationDictionary } from "@/lib/i18n";
 
+/** Name of a role in the language of `t`. */
 export function roleLabel(role: RoleType, t: TranslationDictionary): string {
   return role === "administrator"
     ? t.administratorRole

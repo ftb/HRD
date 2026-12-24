@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { AuthShell, inputClass, primaryButtonClass } from "@/components/AuthShell";
 
+/** The form to choose a new password with the `token` of the recovery link (POST /api/auth/reset-password). */
 function ResetForm() {
   const { t } = useApp();
   const token = useSearchParams().get("token") ?? "";
@@ -74,6 +75,9 @@ function ResetForm() {
   );
 }
 
+/**
+ * The page opened from the recovery email; Suspense is needed because the form reads the address (`useSearchParams`).
+ */
 export default function ResetPasswordPage() {
   return (
     <Suspense fallback={null}>

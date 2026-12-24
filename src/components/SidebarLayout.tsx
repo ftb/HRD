@@ -11,8 +11,10 @@ import BrandMark from "./shell/BrandMark";
 import UserMenu from "./shell/UserMenu";
 import NotificationBell from "./NotificationBell";
 
+/** An entry of the side navigation. */
 type Item = { id: string; label: string; icon: typeof Compass; href: string; count?: number };
 
+/** Icon of each section of the side navigation. */
 const SECTION_ICONS: Record<SectionTab, typeof Compass> = {
   analytics: BarChart3,
   talent: LayoutGrid,
@@ -22,6 +24,7 @@ const SECTION_ICONS: Record<SectionTab, typeof Compass> = {
   admin: Settings,
 };
 
+/** Classes of an entry, current or not (fixed grays and white: the side navigation is dark in every theme). */
 const itemTone = (current: boolean) =>
   current ? "bg-white/5 text-white" : "text-gray-400 hover:bg-white/5 hover:text-white";
 

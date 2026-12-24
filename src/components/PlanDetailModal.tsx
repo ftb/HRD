@@ -36,6 +36,9 @@ import {
   Headphones,
 } from "lucide-react";
 
+/**
+ * `planId` is the plan to show (null = closed); `onPlanUpdated` runs after any change so the lists behind reload.
+ */
 interface PlanDetailModalProps {
   planId: number | null;
   onClose: () => void;
@@ -47,12 +50,18 @@ import { formatPlanDate, formatSignedDate } from "@/lib/dates";
 import { allowedNextStatuses } from "@/lib/plan-status";
 import { ratingLabel } from "@/components/rating-labels";
 
+/** Loads a plan with its details from /api/plans/:id; throws when the request fails. */
 async function requestPlan(planId: number) {
   const res = await fetch(`/api/plans/${planId}`);
   if (!res.ok) throw new Error("Failed to load plan details");
   return res.json();
 }
 
+/**
+ * One plan in a dialog: data, goals (70-20-10), objectives and key results (PlanOkrPanel), check-ins, signatures and the
+ * status changes the life cycle allows to the caller (see allowedNextStatuses). Every action calls the API, which checks the
+ * permissions again.
+ */
 export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailModalProps) {
   const { t, locale, role } = useApp();
   const statusLabels: Record<string, string> = {
@@ -543,7 +552,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
               <p data-testid="draft-hint" className="px-6 pb-2 text-xs text-slate-500">{t.draftStartsOnSignatures}</p>
             )}
 
-            {/* Started plans are modified by HR and administrators only while they are under review */}
+            {/* Started plans are modified by the privileged roles (HR, HR Development, administrators) only while they are under review */}
             {updateError && (
               <div role="alert" data-testid="plan-update-error" className="mx-6 mt-3 rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-800 dark:text-amber-300">
                 {updateError}

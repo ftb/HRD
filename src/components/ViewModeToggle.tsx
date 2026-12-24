@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { LayoutGrid, List } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 
+/** How a list is shown: cards (`grid`) or rows (`table`). */
 export type ViewMode = "grid" | "table";
 
 /**

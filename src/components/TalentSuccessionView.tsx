@@ -8,13 +8,14 @@ import type { KeyRole, TalentPerson } from "@/types/talent";
 import { READINESS, type Readiness } from "@/lib/talent-rules";
 import { boxLabel, readinessLabel, RISK_TONE, riskLabel } from "@/components/talent-labels";
 
+/** Badge colors of how well a key role is covered by successors. */
 const COVERAGE_TONE = {
   covered: "bg-emerald-50 text-emerald-700 border-emerald-200",
   partial: "bg-amber-50 text-amber-700 border-amber-200",
   none: "bg-rose-50 text-rose-700 border-rose-200",
 } as const;
 
-/** Succession plans (optional feature, HR and administrators): key roles, who holds them and who could take over. */
+/** Succession plans (optional feature, privileged roles): key roles, who holds them and who could take over. */
 export default function TalentSuccessionView({
   people,
   departments,

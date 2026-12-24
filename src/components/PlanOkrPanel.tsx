@@ -4,6 +4,9 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Plus, Target, Trash2 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 
+/**
+ * A key result as the API returns it: values and `progress` (0-100, worked out on the server, see src/lib/okr.ts).
+ */
 export interface KeyResultItem {
   id: number;
   objectiveId: number;
@@ -14,6 +17,7 @@ export interface KeyResultItem {
   currentValue: number;
   progress: number;
 }
+/** An objective with its key results and its own progress (0-100). */
 export interface ObjectiveItem {
   id: number;
   title: string;
@@ -21,6 +25,9 @@ export interface ObjectiveItem {
   progress: number;
   keyResults: KeyResultItem[];
 }
+/**
+ * The answer of /api/plans/:id/okrs: the objectives, the progress of the whole plan and what the caller may do (`canEdit` the structure, `canUpdateValues` of the key results).
+ */
 export interface OkrData {
   objectives: ObjectiveItem[];
   progress: number;
@@ -28,6 +35,7 @@ export interface OkrData {
   canUpdateValues: boolean;
 }
 
+/** A progress bar, `value` being a percentage. */
 function Bar({ value, testId }: { value: number; testId?: string }) {
   return (
     <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/10" data-testid={testId} data-value={value}>
@@ -36,6 +44,7 @@ function Bar({ value, testId }: { value: number; testId?: string }) {
   );
 }
 
+/** Classes of the text fields of the panel. */
 const inputClass = "w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-hidden";
 
 /** The OKR of a plan: objectives with key results, their progress, and the form to add them. */

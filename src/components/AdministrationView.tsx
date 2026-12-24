@@ -56,11 +56,19 @@ import {
   KeyRound,
 } from "lucide-react";
 
+/**
+ * `departments` are the ones loaded by the page; `onDataChanged` runs when the catalogs or departments change so the rest of the app reloads.
+ */
 interface AdministrationViewProps {
   departments: Department[];
   onDataChanged: () => void;
 }
 
+/**
+ * The Administration section. Catalog editors (administrators and HR Development) manage blueprints, target roles, competencies,
+ * courses and departments; only administrators also see sign-in and synchronization, the audit log and the settings
+ * (language, optional modules, talent, notifications, AI).
+ */
 export function AdministrationView({ departments: initialDepts, onDataChanged }: AdministrationViewProps) {
   const { t, role, refreshSystemSettings, refreshModules } = useApp();
   const canManage = isCatalogEditorRole(role);

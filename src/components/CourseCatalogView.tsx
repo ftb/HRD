@@ -19,6 +19,7 @@ import {
   Building,
 } from "lucide-react";
 
+/** `plans` are the plans a course can be added to; `onCourseAddedToPlan` runs after a course became a goal. */
 interface CourseCatalogViewProps {
   plans: DevelopmentPlan[];
   onCourseAddedToPlan: () => void;
@@ -27,6 +28,9 @@ interface CourseCatalogViewProps {
 import { ValidityBadge, isNotInUse } from "@/components/CatalogValidity";
 import { useApp } from "@/context/AppContext";
 
+/**
+ * The training course catalog: search and filters, grid or table, validity badges and the "add to a plan" action (it warns for a course not in use). HR can also use Excel export and import.
+ */
 export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogViewProps) {
   const { t, role } = useApp();
   const [courses, setCourses] = useState<TrainingCourse[]>([]);

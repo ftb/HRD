@@ -4,19 +4,25 @@ import React, { useEffect, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, Loader2, Upload, X } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 
+/** The catalog that is exported or imported. */
 type Kind = "competencies" | "courses";
 
+/** What the import will do with one row of the file. */
 interface PreviewItem {
   row: number;
   action: "create" | "update" | "unchanged";
   label: string;
 }
+/** A problem found in the file: the row, the column when it is about one, an error code and optional detail. */
 interface Issue {
   row: number;
   column?: string;
   code: string;
   detail?: string;
 }
+/**
+ * The answer of the import check (dry run): totals, the rows (possibly cut), the problems and whether the import can go ahead.
+ */
 interface Preview {
   summary: { create: number; update: number; unchanged: number; total: number };
   items: PreviewItem[];
@@ -26,11 +32,14 @@ interface Preview {
   canImport: boolean;
 }
 
+/** Where the import dialog is: waiting for a file, checking it, showing the preview, or applying it. */
 type Phase = "idle" | "checking" | "preview" | "applying";
 
+/** Replaces `{name}` placeholders in a translated text with the given values. */
 const fill = (text: string, values: Record<string, string | number | undefined>) =>
   text.replace(/\{(\w+)\}/g, (_, k) => String(values[k] ?? ""));
 
+/** Classes shared by the buttons of the toolbar. */
 const BUTTON =
   "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white dark:bg-gray-800 text-slate-700 hover:bg-slate-50 transition cursor-pointer";
 

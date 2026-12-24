@@ -19,6 +19,7 @@ import {
   BookOpen,
 } from "lucide-react";
 
+/** `employees` are the people whose competencies can be assessed. */
 interface CompetencyMatrixViewProps {
   employees: Employee[];
 }
@@ -26,6 +27,9 @@ interface CompetencyMatrixViewProps {
 import { ValidityBadge, isNotInUse } from "@/components/CatalogValidity";
 import { useApp } from "@/context/AppContext";
 
+/**
+ * The competency matrix: the catalog (with validity badges) and the assessment of a person on each competency, current and target score.
+ */
 export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
   const { t } = useApp();
   const [competencies, setCompetencies] = useState<Competency[]>([]);

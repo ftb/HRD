@@ -4,6 +4,7 @@ import { Monitor, Moon, Sun } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { THEMES, type Theme } from "@/lib/theme";
 
+/** Icon of each theme choice. */
 const ICONS: Record<Theme, typeof Sun> = { system: Monitor, light: Sun, dark: Moon };
 
 /**

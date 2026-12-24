@@ -16,6 +16,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 
+/** `employees` are the people a plan can be created for; `onPlanCreated` runs after the plan was saved. */
 interface CreatePlanModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -25,6 +26,9 @@ interface CreatePlanModalProps {
 
 import { useApp } from "@/context/AppContext";
 
+/**
+ * Dialog to create a plan (HR, HR Development, administrators): choose the person, optionally start from a career blueprint, set role, vision, dates and budget. POST /api/plans.
+ */
 export function CreatePlanModal({
   isOpen,
   onClose,

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { LogOut, Monitor, Smartphone } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 
+/** A session as /api/sessions lists it (never the session id itself); `lastSeenAt` is in ms since epoch. */
 interface SessionInfo {
   id: number;
   current: boolean;

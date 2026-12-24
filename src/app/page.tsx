@@ -38,10 +38,15 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 
+/**
+ * The home page, for every role: the plans (cards or table) and, through `?tab=`, the sections of HR, HR Development and
+ * administrators (statistics, talent, competencies, catalog, personnel, administration; see canOpenSection in
+ * src/lib/shell.ts) and of managers (talent). It owns the data the sections share: plans, departments, employees.
+ */
 export default function HRDevelopmentPlansPage() {
   const { user, role, t } = useApp();
 
-  // The side navigation of HR and administrators links to `/?tab=<section>` from other pages (e.g. the profile). For
+  // The side navigation of the privileged roles (HR, HR Development, administrators) links to `/?tab=<section>` from other pages (e.g. the profile). For
   // anyone else the section is ignored (see currentTab below), so the first render is the same for every role.
   // useSearchParams (not window.location): during a client-side navigation the address is updated after the render.
   const searchParams = useSearchParams();
@@ -82,7 +87,7 @@ export default function HRDevelopmentPlansPage() {
 
   const fetchDataCore = async () => {
     try {
-      // Departments and the staff list are for HR and administrators; others only get their plans.
+      // Departments and the staff list are for the privileged roles; others only get their plans.
       const privileged = isPrivilegedRole(role);
       const [plansRes, deptsRes, empsRes] = await Promise.all([
         fetch("/api/plans"),
