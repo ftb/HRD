@@ -9,6 +9,15 @@ import { readValidityChanges } from "@/lib/catalog-validity-route";
 import { withValidity } from "@/lib/catalog-validity";
 import { isAuthorizedAdminOrHr, requireSession, requirePrivileged } from "@/lib/auth-check";
 
+/**
+ * GET /api/courses — the training course catalog, by title.
+ *
+ * Access: administrators, HR and HR Development (requirePrivileged).
+ * Query: `category` (exact match, "all" or none for every category) and `search` (case-insensitive, in the title, the provider
+ * or the skills covered).
+ * Returns: 200, the courses with their validity (`active`, `validFrom`, `validTo`, `validityStatus`, `inUse`).
+ * Errors: 401 / 403 when not allowed; 500.
+ */
 export async function GET(req: NextRequest) {
   try {
     const auth = await requirePrivileged(req);
@@ -42,6 +51,18 @@ export async function GET(req: NextRequest) {
   }
 }
 
+/**
+ * POST /api/courses — adds a course to the catalog.
+ *
+ * Access: administrators, HR and HR Development (isAuthorizedAdminOrHr, which accepts every privileged role); anybody else gets 403.
+ * Body: `{ title, provider }` (required) and, with their defaults, `category` ("Leadership"), `frameworkCategory`
+ * ("formal_10"), `durationHours` (10), `cost` (0), `level` ("Intermediate"), `description`, `skillsCovered` (comma separated),
+ * `certificationOffered` (true), `url`, plus the optional `active`, `validFrom`, `validTo`.
+ * Effects: audit `course.create`.
+ * Returns: 201 with the course and its validity status.
+ * Errors: 403; 400 when title or provider is missing, or `code` `active_invalid`, `from_invalid`, `to_invalid`,
+ * `to_before_from`; 500.
+ */
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();

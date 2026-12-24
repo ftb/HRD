@@ -11,6 +11,17 @@ import { eq, desc, and } from "drizzle-orm";
 import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
 import { planPermissions } from "@/lib/plan-permissions";
 
+/**
+ * GET /api/plans — the development plans the caller may see, most recently updated first.
+ *
+ * Access: any signed-in user, but only the plans they may view: their own, those of their direct reports, and all of them
+ * for administrators, HR and HR Development (see planPermissions).
+ * Query: `departmentId` (a number, or "all"), `status` ("all" or one plan status), `employeeId`, and `search` (case-insensitive, in
+ * the plan title, employee name, target role or department name).
+ * Returns: 200, the plans with the employee and department data, `totalGoals`, `completedGoals`, `completionPercentage`
+ * (worked out from the goals when there are any) and `permissions` (what the caller may do with each plan).
+ * Errors: 400 when `departmentId` or `employeeId` is not a number; 401; 403 `PASSWORD_CHANGE_REQUIRED`; 500.
+ */
 export async function GET(req: NextRequest) {
   try {
     const auth = await requireSession(req);
@@ -134,6 +145,19 @@ export async function GET(req: NextRequest) {
   }
 }
 
+/**
+ * POST /api/plans — creates a development plan, always as a draft.
+ *
+ * Access: administrators, HR and HR Development (isAuthorizedAdminOrHr, which accepts every privileged role); anybody else gets 403.
+ * Body: `{ employeeId, title, targetRole, targetCompletionDate (YYYY-MM-DD, required) }` and, with their defaults, `period` ("Annual 2026"),
+ * `priority` ("medium"), `careerVision`, `strengths`, `areasForGrowth`, `budgetAllocated` (2000), `mentorName`, `mentorTitle`, `startDate`
+ * (today, and not after the end date) and `goals` (starter goals from a plan model; each is checked before anything is created).
+ * Effects: the plan has no signatures and 0% completion and starts by itself when the employee and the manager have both signed;
+ * audit `plan.create`; notification of the creation.
+ * Returns: 201 with the plan.
+ * Errors: 403; 400 when employee, title or target role is missing, with `code` `end_required`, `end_invalid`, `start_invalid`
+ * or `end_before_start` for the dates, or a goal problem `code` with `goalIndex`; 500.
+ */
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();

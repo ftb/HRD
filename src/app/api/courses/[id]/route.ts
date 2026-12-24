@@ -9,6 +9,19 @@ import { readValidityChanges } from "@/lib/catalog-validity-route";
 import { withValidity } from "@/lib/catalog-validity";
 import { isAuthorizedCatalogEditor } from "@/lib/auth-check";
 
+/**
+ * PATCH /api/courses/{id} — changes a course.
+ *
+ * Access: administrators and HR Development (isAuthorizedCatalogEditor); anybody else gets 403.
+ * Path: id — the course.
+ * Body: any of `title`, `provider`, `category`, `frameworkCategory`, `durationHours`, `cost`, `level`, `description`,
+ * `skillsCovered`, `certificationOffered`, `url`, `active`, `validFrom`, `validTo` (a date is cleared with null or "");
+ * other fields are ignored.
+ * Effects: audit `course.update` with the names of the fields written.
+ * Returns: 200 with the course and its validity status.
+ * Errors: 403; 400 with `code` `active_invalid`, `from_invalid`, `to_invalid` or `to_before_from`; 404 when it does not
+ * exist; 500.
+ */
 export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
@@ -73,6 +86,15 @@ export async function PATCH(
   }
 }
 
+/**
+ * DELETE /api/courses/{id} — removes a course from the catalog.
+ *
+ * Access: administrators and HR Development (isAuthorizedCatalogEditor); anybody else gets 403.
+ * Path: id — the course. A course that does not exist is not an error (the answer is the same).
+ * Effects: audit `course.delete`.
+ * Returns: 200 `{ success: true, message }`.
+ * Errors: 403; 500.
+ */
 export async function DELETE(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }

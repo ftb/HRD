@@ -42,6 +42,17 @@ const ALLOWED_PLAN_FIELDS = [
   "employeeSignoff",
 ];
 
+/**
+ * GET /api/plans/{id} — one plan with its goals, reviews and the employee's competencies.
+ *
+ * Access: a signed-in user who may view the plan: its employee, the employee's direct manager, administrators, HR and HR Development.
+ * Path: id — the plan.
+ * Returns: 200 the plan with the employee and department data, `permissions` (what the caller may do now), `completionPercentage`
+ * (worked out from the goals), `calculatedBudgetSpent` (sum of the goal costs), `totalGoals`, `completedGoals`, `goals`, `reviews`
+ * (newest first) and `competencies` (a competency that is not in use is left out for managers and employees; the others see it
+ * with its `validityStatus`).
+ * Errors: 400 invalid id; 404 plan not found; 403 not allowed to view it, or `PASSWORD_CHANGE_REQUIRED`; 401; 500.
+ */
 export async function GET(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
@@ -169,6 +180,27 @@ export async function GET(
   }
 }
 
+/**
+ * PATCH /api/plans/{id} — changes a plan: its fields, its status, or one of the two signatures.
+ *
+ * Access: a signed-in user who may view the plan; each field needs its own permission (planPermissions): `status` needs
+ * canChangeStatus, `managerSignoff` canSignAsManager, `employeeSignoff` canSignAsEmployee, every other field canEditPlan
+ * (administrators, HR and HR Development, and only while the plan is a draft or under review). Others get 403.
+ * Path: id — the plan.
+ * Body: any of `title`, `period`, `targetRole`, `status`, `priority`, `careerVision`, `strengths`, `areasForGrowth`,
+ * `budgetAllocated`, `budgetSpent`, `mentorName`, `mentorTitle`, `completionPercentage`, `startDate`, `targetCompletionDate`,
+ * `managerSignoff`, `employeeSignoff`; other fields are ignored.
+ * Rules: the status changes follow src/lib/plan-status.ts; a signature given cannot be withdrawn and keeps its first date; a
+ * draft starts by itself (in_progress) when both signatures are in; the dates stay in order and the end date cannot be removed;
+ * a person has one plan in progress at a time (see plan-single.ts). A refused request records nothing.
+ * Effects: audit `plan.update`; notification when a plan starts or when someone signs.
+ * Returns: 200 with the updated plan row.
+ * Errors: 400 `invalid_status`, or a dates `code` (`end_required`, `end_invalid`, `start_invalid`, `end_before_start`), invalid id;
+ * 403 for a field the caller may not change, or `status_change_forbidden` (a step reserved to HR and administrators);
+ * 404 plan not found; 409 `plan_review_required` (a started plan must be put under review before it is edited),
+ * `invalid_status_transition`, a signature withdrawn, or `plan_in_progress_exists` with `otherPlanId` and `otherPlanTitle`;
+ * 401; 500.
+ */
 export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
@@ -340,6 +372,15 @@ export async function PATCH(
   }
 }
 
+/**
+ * DELETE /api/plans/{id} — deletes a plan with its goals and reviews.
+ *
+ * Access: administrators, HR and HR Development (isAuthorizedAdminOrHr); anybody else gets 403.
+ * Path: id — the plan. A plan that does not exist is not an error (the answer is the same).
+ * Effects: audit `plan.delete`.
+ * Returns: 200 `{ success: true, message }`.
+ * Errors: 403; 500.
+ */
 export async function DELETE(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }

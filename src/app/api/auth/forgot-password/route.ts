@@ -24,6 +24,11 @@ import { hashResetToken, RESET_TOKEN_TTL_MS } from "@/lib/password-reset";
  * The answer is always the same 200, whether or not the address exists, is rate limited or the mail
  * failed, so the endpoint cannot be used to find out who has an account. Requests are limited to 3 per
  * address and 10 per IP address per hour (beyond that nothing is sent), so it cannot be used to flood a mailbox.
+ *
+ * Access: public. Body: { email }.
+ * Effects: stores a hashed one-hour token (replacing any open one), sends the mail without waiting for it, audit
+ * "password.reset_requested" or "password.reset_email_failed". Nothing happens for unknown or deactivated accounts or when passwords are off for the address.
+ * Returns: 200 { success: true, message } in every case (errors are only logged).
  */
 export async function POST(req: NextRequest) {
   const generic = NextResponse.json({

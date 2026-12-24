@@ -8,6 +8,11 @@ import { sendDigest } from "@/lib/digest";
  * POST { kind: "daily" | "weekly" }: sends that summary now to everyone who chose it and has something unread,
  * instead of waiting for the hour set in the administration. What was sent is not sent again.
  * Administrators only.
+ *
+ * Access: administrators (isAuthorizedAdministrator). Body: { kind: "daily" | "weekly" }.
+ * Effects: audit "notifications.digest".
+ * Returns: 200 with the result of sendDigest(kind).
+ * Errors: 400 for any other kind; 403 for anyone else (a missing session is a 403 too); 500.
  */
 export async function POST(req: NextRequest) {
   try {

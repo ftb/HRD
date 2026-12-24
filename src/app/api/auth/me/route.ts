@@ -7,6 +7,14 @@ import { employeePublicSelect } from "@/lib/employee-fields";
 import { readSession, clearSessionCookie } from "@/lib/session";
 import { findActiveSession } from "@/lib/sessions";
 
+/**
+ * GET /api/auth/me — who is signed in: the current employee, without the password.
+ *
+ * Access: any signed-in user, including one who must still change a temporary password (it does not use requireSession).
+ * Returns: 200 { user } (employee public fields plus the department).
+ * Errors: 401 { error: "Not authenticated" } when there is no valid cookie, the server-side session is gone, the employee is
+ * missing or was deactivated (the cookie is cleared in the last three cases); 500 on an internal error.
+ */
 export async function GET(req: NextRequest) {
   try {
     const session = readSession(req);

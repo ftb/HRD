@@ -7,6 +7,16 @@ import { loadFeatures, loadTalentPeople } from "@/lib/talent";
  * The people with their talent ratings, for the 9-box and the flight-risk list.
  * HR and administrators see everybody; a manager sees the direct reports; an employee gets 403.
  */
+/**
+ * GET /api/talent — the people with their talent ratings (9-box and flight risk).
+ *
+ * Access: administrators, HR and HR Development see everybody (`scope` "all"); a manager sees the direct reports
+ * (`scope` "team"); employees get 403.
+ * Effects: none.
+ * Returns: 200, `{ scope, features, people }`. `features` tells which optional parts (pools, succession) are on;
+ * managers always get both as false.
+ * Errors: 401 not signed in; 403 employee; 500 unexpected failure.
+ */
 export async function GET(req: NextRequest) {
   try {
     const auth = await requireSession(req);

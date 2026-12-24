@@ -23,6 +23,15 @@ async function authorize(req: NextRequest, idParam: string) {
 }
 
 /** The sessions of an employee, for HR and administrators. */
+/**
+ * GET /api/employees/{id}/sessions — the person's sessions.
+ *
+ * Access: administrators for anyone; HR and HR Development only for people who are not administrators, HR or
+ * HR Development (canSetPasswordOf); others get 403.
+ * Path: `id` — the employee id.
+ * Returns: 200, `{ sessions }` (listSessions).
+ * Errors: 400 invalid id; 401 not signed in; 403 not allowed; 404 no such employee; 500 unexpected failure.
+ */
 export async function GET(req: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
     const a = await authorize(req, (await context.params).id);
@@ -35,6 +44,15 @@ export async function GET(req: NextRequest, context: { params: Promise<{ id: str
 }
 
 /** Signs the employee out everywhere, at once. */
+/**
+ * DELETE /api/employees/{id}/sessions — signs the person out everywhere.
+ *
+ * Access: same as GET (an administrator for anyone, HR and HR Development for people outside those roles).
+ * Path: `id` — the employee id.
+ * Effects: revokes all the person's sessions; audit `session.revoked_all` (reason `by_admin`, with the count).
+ * Returns: 200, `{ revoked }` — how many sessions were ended.
+ * Errors: 400 invalid id; 401 not signed in; 403 not allowed; 404 no such employee; 500 unexpected failure.
+ */
 export async function DELETE(req: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
     const a = await authorize(req, (await context.params).id);

@@ -12,6 +12,7 @@ import { logger } from "@/lib/logger";
 import { requireModule } from "@/lib/modules-db";
 import { DAILY_LIMIT, RECOGNITION_PROBLEM_MESSAGES, canDeleteRecognition, checkRecognition } from "@/lib/recognitions";
 
+// The same table twice, for the recipient and the giver of each recognition.
 const recipient = alias(employees, "recipient");
 const giver = alias(employees, "giver");
 
@@ -19,6 +20,17 @@ const giver = alias(employees, "giver");
  * Recognitions, newest first. ?scope=board (public ones, the default), `received` or `given` (the caller's own, public or
  * restricted), or `person` with ?employeeId= (the ones that person received and the caller may see). ?before=<id> and
  * ?limit= (at most 100) page through them.
+ *
+ * GET /api/recognitions
+ *
+ * Access: signed-in, "recognitions" module on (403 `module_disabled`). `person` scope shows a restricted
+ * recognition only to its giver, its recipient, the recipient's direct manager, and HR / HR Development / administrators.
+ * Query: `scope` (`board` default | `received` | `given` | `person`), `employeeId` (for `person`), `before` (an id:
+ * only older ones), `limit` (1-100, default 30).
+ * Returns: 200 `{ items: [{ id, recipientId, recipientName, giverId, giverName, message, value, visibility,
+ * createdAt, canDelete }], nextBefore }`; `nextBefore` is the id to pass as `before` for the next page, or null.
+ * Errors: 400 invalid scope; 404 `person` scope with an unknown employee; 403 `module_disabled`; 401, 403
+ * `PASSWORD_CHANGE_REQUIRED`, 500.
  */
 export async function GET(req: NextRequest) {
   try {
@@ -80,7 +92,19 @@ export async function GET(req: NextRequest) {
   }
 }
 
-/** Gives a recognition: { recipientId, message, value?, visibility: "public" | "restricted" }. Any signed-in person, to someone else. */
+/**
+ * POST /api/recognitions — gives a recognition to a colleague.
+ *
+ * Access: any signed-in person, module on; never to themselves, and only to active (not deactivated) people.
+ * Body: `{ recipientId, message (max 1000), value? (teamwork | innovation | customer | ownership | learning |
+ * leadership), visibility ("public" | "restricted", required) }`.
+ * Effects: audit `recognition.create` (who, to whom, visibility; never the message). At most 20 a day per giver
+ * (the last 24 hours).
+ * Returns: 201 with the created recognition.
+ * Errors: 400 `recipient_invalid` (also when the person is unknown or deactivated), `self_recognition`,
+ * `message_required`, `message_too_long`, `value_invalid`, `visibility_invalid`; 429 `daily_limit`; 403
+ * `module_disabled`; 401, 403 `PASSWORD_CHANGE_REQUIRED`, 500.
+ */
 export async function POST(req: NextRequest) {
   try {
     const auth = await requireSession(req);

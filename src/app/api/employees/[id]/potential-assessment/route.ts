@@ -18,8 +18,10 @@ import {
  *  - POST (multipart, field "file") and DELETE: the person themselves, HR and administrators.
  * Like the rest of the profile, a caller who is none of those gets 403 (so ids cannot be probed).
  */
+// Route context: the dynamic segment is the employee id.
 type Ctx = { params: Promise<{ id: string }> };
 
+// Columns returned as the file's details (never the content).
 const details = {
   fileName: potentialAssessments.fileName,
   mimeType: potentialAssessments.mimeType,
@@ -28,16 +30,30 @@ const details = {
   uploadedBy: potentialAssessments.uploadedBy,
 };
 
+// The employee id of the route as a positive integer, or null when it is not one.
 async function parseId(context: Ctx): Promise<number | null> {
   const { id } = await context.params;
   const n = Number(id);
   return Number.isInteger(n) && n > 0 ? n : null;
 }
 
+// The error response for a rejected file: the message of the problem code, with its `code`.
 function problem(code: keyof typeof ASSESSMENT_PROBLEM_MESSAGES, status: number) {
   return NextResponse.json({ error: ASSESSMENT_PROBLEM_MESSAGES[code], code }, { status });
 }
 
+/**
+ * GET /api/employees/{id}/potential-assessment — downloads the attached document, or only its details.
+ *
+ * Access: any signed-in user who passes canSeeSensitive for that employee (the person, their manager,
+ * administrators, HR, HR Development); anyone else gets 403.
+ * Path / Query: `id` — the employee id; `info` — when present, returns the details instead of the file.
+ * Effects: none.
+ * Returns: 200, with `?info=1` JSON `{ file }` (fileName, mimeType, size, uploadedAt, uploadedBy; `file` is null
+ * when nothing is attached); otherwise the file itself as an attachment download, never cached.
+ * Errors: 400 invalid id; 401 not signed in; 403 not allowed; 404 no such employee, or no file attached
+ * (download only); 500 unexpected failure.
+ */
 export async function GET(req: NextRequest, context: Ctx) {
   try {
     const auth = await requireSession(req);
@@ -76,6 +92,17 @@ export async function GET(req: NextRequest, context: Ctx) {
   }
 }
 
+/**
+ * POST /api/employees/{id}/potential-assessment — attaches (or replaces) the potential assessment document.
+ *
+ * Access: the person themselves, administrators, HR and HR Development; others get 403.
+ * Path / Body: `id` — the employee id; multipart form with the field `file` (a PDF or Word document, checked by
+ * checkAssessmentFile and limited to MAX_ASSESSMENT_BYTES).
+ * Effects: stores the content, replacing any previous file of that person; audit `potential_assessment.upload`.
+ * Returns: 200, `{ file }` with fileName, mimeType, size, uploadedAt and uploadedBy.
+ * Errors: 400 invalid id, or a rejected file (the `code` of the problem, e.g. `file_missing`); 403 not allowed;
+ * 404 no such employee; 413 `file_too_large`; 500 unexpected failure.
+ */
 export async function POST(req: NextRequest, context: Ctx) {
   try {
     const auth = await requireSession(req);
@@ -147,6 +174,15 @@ export async function POST(req: NextRequest, context: Ctx) {
   }
 }
 
+/**
+ * DELETE /api/employees/{id}/potential-assessment — removes the attached document.
+ *
+ * Access: the person themselves, administrators, HR and HR Development; others get 403.
+ * Path: `id` — the employee id.
+ * Effects: deletes the file; audit `potential_assessment.delete`.
+ * Returns: 200, `{ success: true }`.
+ * Errors: 400 invalid id; 403 not allowed; 404 no file attached; 500 unexpected failure.
+ */
 export async function DELETE(req: NextRequest, context: Ctx) {
   try {
     const auth = await requireSession(req);

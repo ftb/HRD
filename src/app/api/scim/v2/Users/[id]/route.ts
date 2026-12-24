@@ -15,11 +15,18 @@ import {
 
 type Ctx = { params: Promise<{ id: string }> };
 
+// The numeric id from the path (1 to 10 digits), or null so the caller answers 404.
 async function idOf(ctx: Ctx): Promise<number | null> {
   const { id } = await ctx.params;
   return /^\d{1,10}$/.test(id) ? parseInt(id, 10) : null;
 }
 
+/**
+ * GET /scim/v2/Users/{id}
+ * Access: SCIM bearer token (SCIM_TOKEN or SCIM_TOKEN_PREVIOUS) — scimAuthenticate. 404 when no token is configured, 401 for a wrong
+ * one, 429 after repeated wrong tokens from one IP address. Errors use the SCIM error schema.
+ * Returns: 200 with the User. Errors: 404 for an unknown or non-numeric id.
+ */
 export async function GET(req: NextRequest, ctx: Ctx) {
   const denied = await scimAuthenticate(req);
   if (denied) return denied;
@@ -33,7 +40,15 @@ export async function GET(req: NextRequest, ctx: Ctx) {
   }
 }
 
-/** Replaces the attributes the request carries; attributes it leaves out stay as they are. */
+/**
+ * Replaces the attributes the request carries; attributes it leaves out stay as they are.
+ *
+ * PUT /scim/v2/Users/{id}
+ * Access: SCIM bearer token (SCIM_TOKEN or SCIM_TOKEN_PREVIOUS) — scimAuthenticate. 404 when no token is configured, 401 for a wrong
+ * one, 429 after repeated wrong tokens from one IP address. Errors use the SCIM error schema.
+ * Body: a SCIM User. Audit "scim.user.update" / "deactivate" / "reactivate" (see updateUser).
+ * Returns: 200 with the User. Errors: 400 invalidSyntax; 404 unknown id; 409 uniqueness (userName or externalId used by another).
+ */
 export async function PUT(req: NextRequest, ctx: Ctx) {
   const denied = await scimAuthenticate(req);
   if (denied) return denied;
@@ -50,6 +65,14 @@ export async function PUT(req: NextRequest, ctx: Ctx) {
   }
 }
 
+/**
+ * PATCH /scim/v2/Users/{id}
+ * Access: SCIM bearer token (SCIM_TOKEN or SCIM_TOKEN_PREVIOUS) — scimAuthenticate. 404 when no token is configured, 401 for a wrong
+ * one, 429 after repeated wrong tokens from one IP address. Errors use the SCIM error schema.
+ * Body: { Operations: [...] } (add / replace / remove on the attributes the app keeps), applied like PUT.
+ * Returns: 200 with the User.
+ * Errors: 400 invalidSyntax when Operations is missing or an operation is not understood; 404; 409 uniqueness.
+ */
 export async function PATCH(req: NextRequest, ctx: Ctx) {
   const denied = await scimAuthenticate(req);
   if (denied) return denied;
@@ -69,7 +92,14 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   }
 }
 
-/** The account is switched off, never removed: plans, reviews and history belong to the organisation. */
+/**
+ * The account is switched off, never removed: plans, reviews and history belong to the organisation.
+ *
+ * DELETE /scim/v2/Users/{id}
+ * Access: SCIM bearer token (SCIM_TOKEN or SCIM_TOKEN_PREVIOUS) — scimAuthenticate. 404 when no token is configured, 401 for a wrong
+ * one, 429 after repeated wrong tokens from one IP address. Errors use the SCIM error schema.
+ * Effects: sets active=false (sessions end); audit "scim.user.deactivate". Returns: 204. Errors: 404 unknown id.
+ */
 export async function DELETE(req: NextRequest, ctx: Ctx) {
   const denied = await scimAuthenticate(req);
   if (denied) return denied;

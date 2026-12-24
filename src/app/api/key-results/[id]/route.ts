@@ -12,6 +12,21 @@ import { keyResultAccess, structureDenied } from "@/lib/okr-access";
 /**
  * Changes a key result. The current value is progress: whoever can update the progress of the plan (the person,
  * their manager, HR and administrators) can set it. Title, unit, start and target are the plan itself: plan editors only.
+ *
+ * PATCH /api/key-results/{id}
+ *
+ * Access: signed-in; the plan must be visible to the caller (the owner, their manager, HR, HR Development,
+ * administrators). Sending `currentValue` needs `canUpdateProgress` (visible plan that is not under review or
+ * completed, except for HR / administrators, who can always). Sending any of `title`, `unit`, `startValue`,
+ * `targetValue` needs the structure to be editable (HR, HR Development, administrators; plan draft or under review).
+ * Path: `id` — the key result id.
+ * Body: any of `{ title, unit, startValue, targetValue, currentValue }`; what is not sent stays as it is.
+ * Effects: audit `okr.key_result.update` (with the new current value and the progress).
+ * Returns: 200 with the updated key result.
+ * Errors: 400 invalid id; 400 `value_invalid` when the body changes nothing, plus `title_required`,
+ * `title_too_long`, `unit_too_long`, `value_invalid`, `start_equals_target`; 404 key result not found; 403 plan not
+ * visible, structure not editable, or progress not updatable now; 409 `plan_review_required`; 401, 403
+ * `PASSWORD_CHANGE_REQUIRED`, 500.
  */
 export async function PATCH(req: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
@@ -46,7 +61,16 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
   }
 }
 
-/** Deletes a key result (goals that pointed at it stay, unlinked). Plan editors only. */
+/**
+ * DELETE /api/key-results/{id} — deletes a key result (goals that pointed at it stay, unlinked).
+ *
+ * Access: the plan must be visible and its structure editable (HR, HR Development, administrators; draft or under review).
+ * Path: `id` — the key result id.
+ * Effects: audit `okr.key_result.delete`.
+ * Returns: 200 `{ success: true }`.
+ * Errors: 400 invalid id; 404 key result not found; 403 not visible / not editable; 409 `plan_review_required`;
+ * 401, 403 `PASSWORD_CHANGE_REQUIRED`, 500.
+ */
 export async function DELETE(req: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireSession(req);

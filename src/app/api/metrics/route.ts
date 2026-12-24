@@ -9,6 +9,13 @@ export const dynamic = "force-dynamic";
  * Prometheus metrics. Off (404) unless METRICS_TOKEN is set (at least 32 characters); the scraper sends it as
  * `Authorization: Bearer <token>`. Better still, do not publish this path on the public address at all
  * (the nginx example in docker/ only lets the internal network reach it).
+ *
+ * GET /api/metrics — Prometheus text exposition (version 0.0.4) of the application metrics.
+ *
+ * Access: no session; the bearer token must match METRICS_TOKEN (compared with `bearerMatches`).
+ * Returns: 200 `text/plain` with `cache-control: no-store`.
+ * Errors: 404 when METRICS_TOKEN is unset or shorter than 32 characters; 401 (with `WWW-Authenticate: Bearer`) when
+ * the token is missing or wrong; 500 when collecting the metrics fails.
  */
 export async function GET(req: NextRequest) {
   const token = process.env.METRICS_TOKEN?.trim() ?? "";

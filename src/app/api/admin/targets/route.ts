@@ -9,6 +9,13 @@ import { readValidityChanges } from "@/lib/catalog-validity-route";
 import { withValidity } from "@/lib/catalog-validity";
 import { isAuthorizedCatalogEditor, requireCatalogEditor, requireSession } from "@/lib/auth-check";
 
+/**
+ * GET /api/admin/targets — all target roles, newest first, each with its validity status.
+ *
+ * Access: administrators and HR Development (requireCatalogEditor).
+ * Returns: 200 [ target role + validityStatus + inUse ].
+ * Errors: 401; 403; 500.
+ */
 export async function GET(req: NextRequest) {
   try {
     const auth = await requireCatalogEditor(req);
@@ -23,6 +30,16 @@ export async function GET(req: NextRequest) {
   }
 }
 
+/**
+ * POST /api/admin/targets — creates a target role.
+ *
+ * Access: administrators and HR Development (isAuthorizedCatalogEditor). The body is read before the role is checked.
+ * Body: { title, department } required; optional level ("Senior"), coreCompetencies, benchmarkTargetScore (4),
+ * targetAnnualBudget (2500), experienceYears, description, and active / validFrom / validTo (see catalog-validity).
+ * Effects: audit "target_role.create".
+ * Returns: 201 with the role and its validity status.
+ * Errors: 400 missing title or department, or invalid validity fields (code); 403; 500 (also for a body that is not JSON).
+ */
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();

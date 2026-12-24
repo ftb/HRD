@@ -6,6 +6,9 @@ import { buildSsoStatus } from "@/lib/sso-status";
 /**
  * How people sign in and whether the identity provider (Entra ID) is keeping accounts in step through SCIM.
  * Read only; administrators only. It never returns a secret or a token, only whether they are set and how many.
+ *
+ * Access: administrators (requireAdministrator). Returns: 200 with the status (cache-control: no-store).
+ * Errors: 401; 403; 500.
  */
 export async function GET(req: NextRequest) {
   try {

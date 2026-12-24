@@ -9,6 +9,11 @@ import { retentionMonths } from "@/lib/audit-retention";
 /**
  * Audit log, newest first. Administrators only.
  * Query: limit (1-200, default 50), before (an entry id, to page back), action, entity.
+ *
+ * Access: administrators (requireAdministrator).
+ * Returns: 200 { entries, nextBefore, retentionMonths } — `details` is parsed JSON when possible; nextBefore is the id to pass as
+ * `before` for the next page (null on the last page); retentionMonths 0 means never archived.
+ * Errors: 401; 403 for other roles; 500.
  */
 export async function GET(req: NextRequest) {
   try {
@@ -44,6 +49,7 @@ export async function GET(req: NextRequest) {
   }
 }
 
+// The stored details are JSON text; text that does not parse is returned as it is.
 function safeParse(text: string): unknown {
   try {
     return JSON.parse(text);

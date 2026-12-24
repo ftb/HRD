@@ -5,7 +5,15 @@ import { revokeSession } from "@/lib/sessions";
 import { clearSessionCookie } from "@/lib/session";
 import { recordAudit } from "@/lib/audit";
 
-/** Ends one of the caller's own sessions at once. If it is the current one, the cookie is cleared too (it is a sign-out). */
+/**
+ * Ends one of the caller's own sessions at once. If it is the current one, the cookie is cleared too (it is a sign-out).
+ *
+ * Access: any signed-in user, also one with a temporary password (requireSession with allowPasswordChange).
+ * Path: sessionId — numeric id of one of the caller's own sessions.
+ * Effects: audit "session.revoked".
+ * Returns: 200 { success: true, current } — `current` is true when it was the session making the request.
+ * Errors: 400 invalid id; 401; 404 when the id is not one of the caller's sessions; 500.
+ */
 export async function DELETE(req: NextRequest, context: { params: Promise<{ sessionId: string }> }) {
   try {
     const auth = await requireSession(req, { allowPasswordChange: true });

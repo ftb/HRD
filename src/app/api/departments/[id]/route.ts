@@ -7,6 +7,16 @@ import { departments } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { isAuthorizedCatalogEditor } from "@/lib/auth-check";
 
+/**
+ * PATCH /api/departments/{id} — edits a department.
+ *
+ * Access: administrators and HR Development (isAuthorizedCatalogEditor); anyone else gets 403.
+ * Path / Body: `id` — the department id; any of `name`, `code` (trimmed, upper case), `budget` (number),
+ * `description`, `icon`.
+ * Effects: audit `department.update` (changed fields).
+ * Returns: 200, the updated department.
+ * Errors: 403 not allowed; 404 no such department; 500 unexpected failure (also an invalid JSON body).
+ */
 export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
@@ -54,6 +64,15 @@ export async function PATCH(
   }
 }
 
+/**
+ * DELETE /api/departments/{id} — deletes a department.
+ *
+ * Access: administrators and HR Development (isAuthorizedCatalogEditor); anyone else gets 403.
+ * Path: `id` — the department id.
+ * Effects: deletes the row if it exists (no error when it does not); audit `department.delete`.
+ * Returns: 200, `{ success: true, message }`.
+ * Errors: 403 not allowed; 500 unexpected failure (for example when the database refuses the deletion).
+ */
 export async function DELETE(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }

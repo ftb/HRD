@@ -16,6 +16,17 @@ import { hashPassword } from "@/lib/password";
 import { passwordAllowedFor } from "@/lib/auth-mode";
 import { recordAudit } from "@/lib/audit";
 
+/**
+ * GET /api/employees — the staff directory, with how many plans each person has.
+ *
+ * Access: administrators, HR and HR Development (requirePrivileged); managers and employees get 403.
+ * Query: `departmentId` — a department id, or "all"/absent for everybody.
+ * Effects: none. Contact details and the active plan are returned only where canSeeSensitive allows it
+ * (always, for the privileged roles that can reach this route); otherwise they are blanked by stripSensitive.
+ * Returns: 200, an array of employees (no password) with `plansCount` and `activePlan` (the first plan in
+ * progress or under review).
+ * Errors: 400 invalid departmentId; 401 not signed in; 403 not privileged; 500 unexpected failure.
+ */
 export async function GET(req: NextRequest) {
   try {
     const auth = await requirePrivileged(req);
@@ -64,6 +75,21 @@ export async function GET(req: NextRequest) {
   }
 }
 
+/**
+ * POST /api/employees — onboards a new team member.
+ *
+ * Access: administrators, HR and HR Development (requirePrivileged); anyone else gets 403.
+ * Body: `name`, `email`, `title` (required); `departmentId`, `level` (default "Mid-Level"), `managerId`
+ * (an existing employee id, or empty), `managerName` (free-text label, used only without a managerId),
+ * `bio`, `password` (at least 8 characters, optional).
+ * Effects: the email is stored in lower case and the account is created active with a placeholder avatar.
+ * With password sign-in allowed, a password is set (the one supplied, or a random temporary one) and the person
+ * must change it at the first sign-in; with single sign-on only, the account gets a random password nobody
+ * knows. Writes the audit entry `employee.create`.
+ * Returns: 201, the new employee without its password, plus `temporaryPassword` (shown once) when one was generated.
+ * Errors: 400 missing name/email/title, short password, or invalid manager; 403 not privileged;
+ * 409 `SSO_ONLY` when a password is sent for an email that signs in through single sign-on; 500 unexpected failure.
+ */
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();

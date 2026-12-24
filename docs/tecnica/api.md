@@ -4,6 +4,8 @@ Tutti gli endpoint sono sotto `/api`, rispondono in JSON e usano il cookie di se
 
 Codici usati: `200` ok, `201` creato, `400` richiesta non valida, `401` non autenticato, `403` non autorizzato, `404` non trovato, `409` seed già in corso piano avviato da mettere prima in revisione (`plan_review_required`) passaggio di stato non ammesso (`invalid_status_transition`) o persona che ha già un altro piano in corso (`plan_in_progress_exists`), `429` troppi accessi falliti, `500` errore interno.
 
+**Nel codice.** Ogni handler (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) di `src/app/api/**/route.ts` ha un blocco JSDoc in inglese, nella stessa forma: riga di scopo (`PATCH /api/plans/{id} — …`), poi `Access` (chi può chiamarlo e con quale controllo), `Path` / `Query` / `Body`, `Effects` (audit, notifiche, regole), `Returns` ed `Errors` (stati e `code`). Chi cambia una route aggiorna il suo blocco insieme al codice; questa pagina ne è il riassunto.
+
 Legenda dei ruoli: **A** = administrator, **HR** = hr, **M** = manager, **E** = employee. "Privilegiati" = A e HR.
 
 ## Autenticazione

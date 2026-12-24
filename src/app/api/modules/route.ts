@@ -3,7 +3,13 @@ import { requireSession } from "@/lib/auth-check";
 import { logger } from "@/lib/logger";
 import { readModules } from "@/lib/modules-db";
 
-/** Which optional modules are on, for the menus and pages. Any signed-in person. */
+/**
+ * GET /api/modules — which optional modules (1:1 meetings, recognitions) are on, for the menus and pages.
+ *
+ * Access: any signed-in person (`requireSession`).
+ * Returns: 200 with the object produced by `readModules()`.
+ * Errors: 401 without a valid session, 403 `PASSWORD_CHANGE_REQUIRED` while a temporary password is in use, 500.
+ */
 export async function GET(req: NextRequest) {
   try {
     const auth = await requireSession(req);

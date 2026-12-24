@@ -25,6 +25,7 @@ import { passwordAllowedFor } from "@/lib/auth-mode";
 
 const INVALID_CREDENTIALS = "Invalid email or password.";
 
+// The 429 of a locked account or blocked address, with Retry-After and the wait in seconds.
 function lockedResponse(retryAfterSeconds: number) {
   const minutes = Math.max(1, Math.ceil(retryAfterSeconds / 60));
   return NextResponse.json(
@@ -40,6 +41,18 @@ function lockedResponse(retryAfterSeconds: number) {
 // Used to spend the same hashing time when the email does not exist.
 let dummyHash: Promise<string> | null = null;
 
+/**
+ * POST /api/auth/login — signs in with email and password and opens a session.
+ *
+ * Access: public. Refused with 403 SSO_REQUIRED when passwords are turned off for that address (AUTH_MODE sso, except local administrators).
+ * Body: { email, password } (email is trimmed and lowercased).
+ * Effects: attempts are serialized and throttled per account and per IP address (lock after MAX_LOGIN_ATTEMPTS failures); audit
+ * "login.success", "login.failed", "login.locked", "login.ip_blocked"; a legacy plaintext password is re-stored as a hash;
+ * the session cookie is set. Unknown emails take the same hashing time and are not audited.
+ * Returns: 200 { success, user, message } (user without the password).
+ * Errors: 400 missing email or password; 401 wrong credentials or a deactivated account (same message); 403 SSO_REQUIRED;
+ * 429 { locked, retryAfterSeconds } while locked; 500.
+ */
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));

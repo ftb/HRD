@@ -9,6 +9,20 @@ import { eq, and } from "drizzle-orm";
 import { requireSession } from "@/lib/auth-check";
 import { getEmployeeRef, canManageEmployee } from "@/lib/employee-fields";
 
+/**
+ * POST /api/employees/{id}/competencies — records (or updates) the assessment of one competency for a person.
+ *
+ * Access: the person's manager (by managerId), administrators, HR and HR Development (canManageEmployee). The
+ * person cannot assess themselves: they get 403.
+ * Path / Body: `id` — the employee id; `competencyId` and `currentScore` (required), `targetScore` (default 4 for
+ * a new assessment, otherwise unchanged), `notes`.
+ * Effects: creates the assessment, or updates the existing one for that person and competency; sets the
+ * assessment date to today; audit `assessment.create` / `assessment.update`.
+ * Returns: 201 with the new assessment, or 200 with the updated one.
+ * Errors: 400 invalid id or missing competencyId/currentScore; 401 not signed in; 403 not allowed; 404 no such
+ * employee or competency; 409 `catalog_item_not_in_use` when the competency is inactive or outside its validity
+ * dates; 500 unexpected failure.
+ */
 export async function POST(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }

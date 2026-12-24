@@ -6,7 +6,15 @@ import { requireSession } from "@/lib/auth-check";
 import { logger } from "@/lib/logger";
 import { requireModule } from "@/lib/modules-db";
 
-/** Colleagues to recognise: ?q= searches active people by name (at least 2 letters, 20 at most). Only names and titles, never contact details. */
+/**
+ * GET /api/recognitions/people — colleagues to recognise: active people searched by name. Only names and titles,
+ * never contact details.
+ *
+ * Access: any signed-in person, module on.
+ * Query: `q` — at least 2 characters after trimming (max 100), otherwise the list is empty. The caller is left out.
+ * Returns: 200 `[{ id, name, title }]` ordered by name, 20 at most.
+ * Errors: 403 `module_disabled`, 401, 403 `PASSWORD_CHANGE_REQUIRED`, 500.
+ */
 export async function GET(req: NextRequest) {
   try {
     const auth = await requireSession(req);

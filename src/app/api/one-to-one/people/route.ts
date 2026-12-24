@@ -10,6 +10,14 @@ import { requireModule } from "@/lib/modules-db";
 /**
  * The people whose 1:1 meetings the caller can open: a manager's direct reports; for HR and administrators anyone
  * (?q= searches by name, 50 at most); for everyone else, nobody (they open their own).
+ *
+ * GET /api/one-to-one/people
+ *
+ * Access: signed-in, module on. Managers get their direct reports; administrators, HR and HR Development get anyone;
+ * employees get an empty list.
+ * Query: `q` — name search (trimmed, max 100 characters); only for the HR roles, otherwise ignored.
+ * Returns: 200 `[{ id, name, title, departmentName }]` ordered by name (managers: all the reports; HR roles: at most 50).
+ * Errors: 403 `module_disabled`, 401, 403 `PASSWORD_CHANGE_REQUIRED`, 500.
  */
 export async function GET(req: NextRequest) {
   try {

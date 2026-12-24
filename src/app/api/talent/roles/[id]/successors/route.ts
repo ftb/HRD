@@ -9,8 +9,10 @@ import { featureOffResponse, privilegedOnly } from "@/lib/talent";
 import { loadKeyRoles } from "@/lib/succession";
 import { parseReadiness } from "@/lib/talent-rules";
 
+// Route context: the dynamic segment is the key role id.
 type Ctx = { params: Promise<{ id: string }> };
 
+// Checks access and the feature switch, and loads the key role of the route (id and incumbent), or returns the error response.
 async function authorize(req: NextRequest, context: Ctx) {
   const auth = await requireSession(req);
   if ("response" in auth) return { response: auth.response };
@@ -23,6 +25,18 @@ async function authorize(req: NextRequest, context: Ctx) {
   return { session: auth.session, role };
 }
 
+/**
+ * POST /api/talent/roles/{id}/successors — names a successor for a key role, or updates the one already named.
+ *
+ * Access: administrators, HR and HR Development (privilegedOnly); others get 403. Only while the
+ * succession-plans feature is on, otherwise 404 `feature_disabled`.
+ * Path / Body: `id` — the key role id; `employeeId` (an active employee, not the person in the role), `readiness`
+ * (ready_now | 1_2_years | 3_plus_years), `notes` (optional, up to 1000 characters).
+ * Effects: creates or updates the candidate; audit `key_role.set_successor`.
+ * Returns: 201, `{ role }` (also when an existing successor was updated).
+ * Errors: 400 invalid id, employeeId, readiness or notes, or `incumbent` (the incumbent as own successor);
+ * 403; 404 no such role, no such active employee or `feature_disabled`; 500 unexpected failure.
+ */
 /** Names a successor, or changes the readiness and notes of one already named: body { employeeId, readiness, notes? }. */
 export async function POST(req: NextRequest, context: Ctx) {
   try {
@@ -56,6 +70,17 @@ export async function POST(req: NextRequest, context: Ctx) {
   }
 }
 
+/**
+ * DELETE /api/talent/roles/{id}/successors — removes a successor from a key role.
+ *
+ * Access: administrators, HR and HR Development (privilegedOnly); others get 403. Only while the
+ * succession-plans feature is on, otherwise 404 `feature_disabled`.
+ * Path / Query: `id` — the key role id; `employeeId` — the successor to remove.
+ * Effects: audit `key_role.remove_successor`.
+ * Returns: 200, `{ role }`.
+ * Errors: 400 invalid id or missing employeeId; 403; 404 no such role, the person is not a successor, or
+ * `feature_disabled`; 500 unexpected failure.
+ */
 /** Removes a successor: ?employeeId=. */
 export async function DELETE(req: NextRequest, context: Ctx) {
   try {

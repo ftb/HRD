@@ -8,6 +8,17 @@ import { seedDatabase, SeedInProgressError } from "@/lib/seed-data";
 import { requireSession } from "@/lib/auth-check";
 
 // Seeding truncates every table, so there is deliberately no GET handler.
+/**
+ * POST /api/seed — empties every table and loads the demo data (a fresh demo database).
+ *
+ * Access: refused in production unless ALLOW_SEED=true. On a database with no employees at all (first run) it is open to
+ * anyone; once there are employees it needs a signed-in administrator (requireSession, then role "administrator").
+ * Body: none.
+ * Effects: seedDatabase() truncates everything, then writes the first audit entry "seed.run" (no actor).
+ * Returns: 200 { success: true, message }.
+ * Errors: 403 in production without ALLOW_SEED, or for a signed-in non-administrator; 401 when employees exist and the
+ * caller is not signed in; 409 when another seeding is already running; 500 when seeding fails. All as { success: false, error }.
+ */
 export async function POST(req: NextRequest) {
   try {
     // Disabled in production unless explicitly enabled.

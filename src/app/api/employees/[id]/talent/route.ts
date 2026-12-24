@@ -16,8 +16,10 @@ import { parseRatings } from "@/lib/talent-rules";
  *  - PUT: sets the ratings; each value 1-3 or empty, at least one thing set.
  *  - DELETE: removes them.
  */
+// Route context: the dynamic segment is the employee id.
 type Ctx = { params: Promise<{ id: string }> };
 
+// Checks the caller may manage this person (canManageEmployee) and returns the session and employee id, or the error response.
 async function authorize(req: NextRequest, context: Ctx) {
   const auth = await requireSession(req);
   if ("response" in auth) return { response: auth.response };
@@ -32,6 +34,15 @@ async function authorize(req: NextRequest, context: Ctx) {
   return { session: auth.session, employeeId };
 }
 
+/**
+ * GET /api/employees/{id}/talent — the person with their talent ratings.
+ *
+ * Access: administrators, HR, HR Development and the person's manager (canManageEmployee); the person themselves
+ * gets 403.
+ * Path: `id` — the employee id.
+ * Returns: 200, `{ person }` (loadTalentPeople), or `{ person: null }` when there is nothing to show.
+ * Errors: 400 invalid id; 401 not signed in; 403 not allowed; 404 no such employee; 500 unexpected failure.
+ */
 export async function GET(req: NextRequest, context: Ctx) {
   try {
     const a = await authorize(req, context);
@@ -44,6 +55,17 @@ export async function GET(req: NextRequest, context: Ctx) {
   }
 }
 
+/**
+ * PUT /api/employees/{id}/talent — sets (replaces) the person's talent ratings.
+ *
+ * Access: same as GET (administrators, HR, HR Development, the person's manager).
+ * Path / Body: `id` — the employee id; `performance`, `potential`, `flightRisk`, `lossImpact` — each 1-3 or
+ * empty, and `notes` (text, at most 2000 characters); at least one value or the notes must be set.
+ * Effects: creates or updates the ratings, remembering who saved them and when; audit `talent.rate`.
+ * Returns: 200, `{ person }`.
+ * Errors: 400 `Invalid ratings` with `code` `invalid_level`, `invalid_notes` or `empty`, or invalid id; 403 not
+ * allowed; 404 no such employee; 500 unexpected failure.
+ */
 export async function PUT(req: NextRequest, context: Ctx) {
   try {
     const a = await authorize(req, context);
@@ -71,6 +93,15 @@ export async function PUT(req: NextRequest, context: Ctx) {
   }
 }
 
+/**
+ * DELETE /api/employees/{id}/talent — removes the person's talent ratings.
+ *
+ * Access: same as GET.
+ * Path: `id` — the employee id.
+ * Effects: deletes the ratings; audit `talent.clear`.
+ * Returns: 200, `{ success: true }`.
+ * Errors: 400 invalid id; 403 not allowed; 404 no such employee, or no ratings for this person; 500 unexpected failure.
+ */
 export async function DELETE(req: NextRequest, context: Ctx) {
   try {
     const a = await authorize(req, context);

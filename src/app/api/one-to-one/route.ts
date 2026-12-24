@@ -11,7 +11,18 @@ import { MEETING_PROBLEM_MESSAGES, canWriteMeetings, checkMeeting, checkPrivateN
 import { personAccess } from "@/lib/one-to-one-access";
 import { saveOwnPrivateNote } from "@/lib/one-to-one-notes";
 
-/** The 1:1 meetings of a person, newest first: ?employeeId= (default: the caller). Includes the caller's own private note on each. */
+/**
+ * GET /api/one-to-one — the 1:1 meetings of a person, newest first, each with the caller's own private note.
+ *
+ * Access: signed-in, and the "1:1 meetings" module must be on (403 `module_disabled`). The caller needs a part in the
+ * person's meetings (`personAccess`): the person, their direct manager, or HR / administrators (read-only "viewer";
+ * HR Development has no part). Private notes are read only for the person and the manager, and only their own.
+ * Query: `employeeId` — default: the caller.
+ * Returns: 200 `{ person: { id, name, title }, meetings: [{ id, employeeId, heldOn, topic, notes, nextSteps,
+ * createdBy, createdByName, updatedAt, privateNote, canDelete }], canWrite, role }` (`role` is `employee`, `manager` or `viewer`).
+ * Errors: 400 invalid employee id; 404 employee not found; 403 `module_disabled` or no part in that person's
+ * meetings; 401, 403 `PASSWORD_CHANGE_REQUIRED`, 500.
+ */
 export async function GET(req: NextRequest) {
   try {
     const auth = await requireSession(req);
@@ -51,7 +62,19 @@ export async function GET(req: NextRequest) {
   }
 }
 
-/** Adds a meeting: { employeeId? (default: the caller), heldOn, topic, notes?, nextSteps?, privateNote? }. Only the person and their manager. */
+/**
+ * POST /api/one-to-one — adds a meeting for a person.
+ *
+ * Access: signed-in, module on, and the caller is the person or their direct manager (HR and administrators can read
+ * but not write).
+ * Body: `{ employeeId? (default: the caller), heldOn (YYYY-MM-DD), topic (max 200), notes?, nextSteps? (max 10000, empty = none),
+ * privateNote? (max 10000; saved as the caller's own private note) }`.
+ * Effects: audit `one_to_one.create` (who and which meeting, never the text).
+ * Returns: 201 with the meeting and `privateNote`.
+ * Errors: 400 invalid employee id; 400 `date_invalid`, `topic_required`, `topic_too_long`, `text_too_long`,
+ * `text_invalid`; 404 employee not found; 403 `module_disabled`, no part in the meetings or read-only role;
+ * 401, 403 `PASSWORD_CHANGE_REQUIRED`, 500.
+ */
 export async function POST(req: NextRequest) {
   try {
     const auth = await requireSession(req);
