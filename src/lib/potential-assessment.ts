@@ -7,16 +7,28 @@ export const MAX_ASSESSMENT_BYTES = 5 * 1024 * 1024;
 /** Accepted extensions, for the file picker and the messages. */
 export const ASSESSMENT_ACCEPT = ".pdf,.doc,.docx";
 
+/**
+ * The document kinds accepted for the potential assessment.
+ */
 export type AssessmentKind = "pdf" | "doc" | "docx";
 
+/**
+ * The MIME type each kind is stored and served with.
+ */
 export const ASSESSMENT_MIME: Record<AssessmentKind, string> = {
   pdf: "application/pdf",
   doc: "application/msword",
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 };
 
+/**
+ * What can be wrong with an uploaded assessment file (the `code` of a 400 answer).
+ */
 export type AssessmentProblem = "file_missing" | "file_empty" | "file_too_large" | "file_type_not_allowed";
 
+/**
+ * The message of each AssessmentProblem, as returned by the API.
+ */
 export const ASSESSMENT_PROBLEM_MESSAGES: Record<AssessmentProblem, string> = {
   file_missing: "Attach a file in the field \"file\".",
   file_empty: "The file is empty.",
@@ -52,6 +64,9 @@ export function cleanFileName(raw: string, kind: AssessmentKind): string {
   return `${stem}.${kind}`;
 }
 
+/**
+ * Checks an upload: not empty, within MAX_ASSESSMENT_BYTES, a real PDF / .doc / .docx by content whose extension agrees. Returns the kind, MIME type and a cleaned file name, or the problem.
+ */
 export function checkAssessmentFile(
   fileName: string,
   content: Buffer

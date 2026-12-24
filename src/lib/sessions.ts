@@ -14,8 +14,14 @@ import { SESSION_TTL_SECONDS } from "@/lib/session";
 /** How often last-seen is written, so reading a page does not mean a write on every request. */
 const TOUCH_EVERY_MS = 60 * 1000;
 
+/**
+ * SHA-256 of a session id, the only form in which it is stored.
+ */
 export const hashSid = (sid: string) => createHash("sha256").update(sid).digest("hex");
 
+/**
+ * A live session as listed to its owner (never contains the session id or its hash).
+ */
 export interface SessionInfo {
   id: number;
   current: boolean;
@@ -53,6 +59,9 @@ export async function findActiveSession(sid: string, employeeId: number, now = D
   return row.id;
 }
 
+/**
+ * The employee's sessions that have not expired, most recently used first; `current` marks the one making the request.
+ */
 export async function listSessions(employeeId: number, currentSessionId?: number, now = Date.now()): Promise<SessionInfo[]> {
   const rows = await db.select().from(sessions).where(eq(sessions.employeeId, employeeId));
   return rows

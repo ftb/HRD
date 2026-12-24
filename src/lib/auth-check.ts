@@ -9,6 +9,14 @@ import { isCatalogEditorRole, isPrivilegedRole } from "@/lib/roles";
 export { isPrivilegedRole };
 
 /**
+ * Authentication and authorization helpers of the API handlers.
+ *
+ * requireSession is the only way a handler learns who the caller is; the require* / isAuthorized* functions below add a
+ * role check on top of it: "privileged" is administrator, HR and HR Development (isPrivilegedRole), "catalog editor" is
+ * administrator and HR Development, and "administrator" is the administrator alone. The role always comes from the database.
+ */
+
+/**
  * Returns the caller's session, or a 401 response to return from the handler.
  *
  * The signed cookie only proves who the caller is. The role is read from the database on every
@@ -61,15 +69,15 @@ export async function requireSession(
   return { session: { ...cookie, sessionId, role: user.role, mustChangePassword: user.mustChangePassword } };
 }
 
-/** Deny by default: true only for a signed-in user who is currently an administrator or hr. */
+/** Deny by default: true only for a signed-in user who is currently a privileged role: administrator, HR or HR Development. */
 export async function isAuthorizedAdminOrHr(req: NextRequest): Promise<boolean> {
   const auth = await requireSession(req);
   return "session" in auth && isPrivilegedRole(auth.session.role);
 }
 
 /**
- * Like requireSession, but also demands an administrator or hr (403 otherwise).
- * For endpoints behind the sections only HR and administrators can open: analytics, competency
+ * Like requireSession, but also demands a privileged role: administrator, HR or HR Development (403 otherwise).
+ * For endpoints behind the sections only these roles can open: analytics, competency
  * matrix, course catalog, staff directory and administration.
  */
 export async function requirePrivileged(
@@ -83,7 +91,7 @@ export async function requirePrivileged(
   return auth;
 }
 
-/** Deny by default: true only for a signed-in user who is currently an administrator (HR does not count). */
+/** Deny by default: true only for a signed-in user who is currently an administrator (HR and HR Development do not count). */
 export async function isAuthorizedAdministrator(req: NextRequest): Promise<boolean> {
   const auth = await requireSession(req);
   return "session" in auth && auth.session.role === "administrator";
@@ -91,7 +99,7 @@ export async function isAuthorizedAdministrator(req: NextRequest): Promise<boole
 
 /**
  * Like requireSession, but also demands an administrator (403 otherwise).
- * For endpoints behind the Administration section, which HR does not have: settings, audit log, identity provider
+ * For endpoints behind the parts of the Administration section that HR Development and HR do not have: settings, audit log, identity provider
  * status, notification jobs, and the catalogs managed there (departments, competencies, blueprints, target roles).
  */
 export async function requireAdministrator(

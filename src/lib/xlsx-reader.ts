@@ -1,6 +1,9 @@
 import readXlsxFile from "read-excel-file/universal-single-thread";
 import { unzipSync } from "fflate";
 
+/**
+ * Thrown when the file is not a usable .xlsx (not a zip, unreadable, or too large once unpacked).
+ */
 export class InvalidWorkbookError extends Error {}
 
 /** An .xlsx is a zip: refuse one that would inflate to far more than a catalog can need (a "zip bomb"). */

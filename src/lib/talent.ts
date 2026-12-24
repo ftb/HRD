@@ -16,6 +16,9 @@ import {
 
 export type { TalentPerson, TalentRatings } from "@/types/talent";
 
+/**
+ * Reads which parts of the talent area (9-box, retention, succession, ...) are switched on in the settings.
+ */
 export async function loadFeatures(): Promise<TalentFeatures> {
   const rows = await db
     .select({ key: systemSettings.key, value: systemSettings.value })

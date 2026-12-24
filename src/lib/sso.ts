@@ -18,8 +18,14 @@ import { hashPassword } from "@/lib/password";
  * Nothing else: an unknown person gets "no_account", never a half-made one.
  */
 
+/**
+ * Why a verified sign-in is refused.
+ */
 export type SsoFailure = "no_account" | "deactivated" | "email_missing" | "domain_not_allowed" | "identity_conflict";
 
+/**
+ * The outcome of resolveSsoEmployee: the account and how it was found (`identity`, `scim`, `email`, `created`), or the reason for refusing.
+ */
 export type SsoResult =
   | { ok: true; employee: { id: number; name: string; role: string }; how: "identity" | "scim" | "email" | "created" }
   | { ok: false; reason: SsoFailure; email: string | null };
@@ -63,6 +69,9 @@ async function link(found: Found, issuer: string, subject: string): Promise<bool
   return true;
 }
 
+/**
+ * Finds the account for a verified id token, in the order described at the top of the file. Links or creates accounts as a side effect; never makes a half-made account.
+ */
 export async function resolveSsoEmployee(cfg: SsoConfig, claims: IdClaims): Promise<SsoResult> {
   const subject = subjectOf(claims);
   // An address the provider says is not verified is never used to match or create an account.

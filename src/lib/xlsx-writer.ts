@@ -6,8 +6,14 @@ import { strToU8, zipSync } from "fflate";
  * dependency beyond the zip library.
  */
 
+/**
+ * A cell: text, number or empty.
+ */
 export type XlsxCell = string | number | null | undefined;
 
+/**
+ * A column: its title, width in characters and, optionally, the allowed values as a drop-down list.
+ */
 export interface XlsxColumn {
   header: string;
   width: number;
@@ -15,6 +21,9 @@ export interface XlsxColumn {
   list?: string[];
 }
 
+/**
+ * A sheet to write: name, columns and rows, plus the optional range of the drop-down lists and whether the first row is styled as a header.
+ */
 export interface XlsxSheet {
   name: string;
   columns: XlsxColumn[];
@@ -33,6 +42,9 @@ const DECL = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 // Characters XML 1.0 cannot carry at all.
 const INVALID_XML = /[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g;
 
+/**
+ * Escapes text for XML: drops the characters XML 1.0 cannot carry and escapes & < > and quotes.
+ */
 export function escapeXml(value: string): string {
   return value
     .replace(INVALID_XML, "")
@@ -191,4 +203,7 @@ export function buildXlsx(sheets: XlsxSheet[]): Uint8Array {
   return zipSync(files, { level: 6 });
 }
 
+/**
+ * The MIME type of an .xlsx download.
+ */
 export const XLSX_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";

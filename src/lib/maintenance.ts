@@ -11,9 +11,15 @@ import { LOCK_MS } from "@/lib/login-throttle";
  * Rows are removed in small batches so no single DELETE holds locks for long.
  */
 
+// Rows removed by one DELETE; a table is emptied of its expired rows batch after batch.
 const BATCH = 5000;
+// Name of the MariaDB advisory lock (GET_LOCK) that lets one instance at a time run the cleanup.
 const LOCK_NAME = "hrd_maintenance";
 
+/**
+ * What one run of cleanupExpired removed: the number of rows per table, or `skipped: "locked"` (and zeros) when
+ * another instance was already cleaning.
+ */
 export interface CleanupResult {
   skipped?: "locked";
   sessions: number;
@@ -23,6 +29,8 @@ export interface CleanupResult {
   aiSummaries: number;
 }
 
+// Runs `sqlText` (a DELETE) with `LIMIT BATCH` until a batch removes fewer rows than that; returns the rows removed.
+// Several short DELETEs instead of one long one, so no lock is held for long.
 async function deleteInBatches(conn: Awaited<ReturnType<typeof pool.getConnection>>, sqlText: string, params: unknown[]): Promise<number> {
   let total = 0;
   for (;;) {
@@ -33,6 +41,11 @@ async function deleteInBatches(conn: Awaited<ReturnType<typeof pool.getConnectio
   }
 }
 
+/**
+ * Removes the rows that are no longer of use: expired sessions and reset links, finished login counters, notifications
+ * (read ones after 90 days, any after a year) and saved AI summaries older than 30 days. `now` is for the tests.
+ * Takes the advisory lock without waiting: if another instance holds it, nothing is done and `skipped` is "locked".
+ */
 export async function cleanupExpired(now: number = Date.now()): Promise<CleanupResult> {
   const result: CleanupResult = { sessions: 0, resetTokens: 0, throttle: 0, notifications: 0, aiSummaries: 0 };
   const conn = await pool.getConnection();
@@ -70,8 +83,13 @@ export async function cleanupExpired(now: number = Date.now()): Promise<CleanupR
 // Scheduling: hourly, started from src/instrumentation.ts. The first run is spread out at random so that
 // instances started together (a rolling deploy of six) do not all hit the database in the same second.
 
+// Flag on `globalThis` (not a module variable) so a reloaded module cannot start a second timer in the same process.
 const g = globalThis as typeof globalThis & { __hrdCleanup?: boolean };
 
+/**
+ * Starts the hourly cleanup in this process (once, however often it is called); the first run comes 3 to 8 minutes
+ * after the start. A failed run is logged and the next hour tries again. Called from src/instrumentation.ts.
+ */
 export function startCleanup(): void {
   if (g.__hrdCleanup) return;
   g.__hrdCleanup = true;

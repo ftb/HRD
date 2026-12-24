@@ -1,3 +1,6 @@
+/**
+ * The text of the summary email (daily or weekly), built from the queued notifications of one person.
+ */
 import { appBaseUrl } from "@/lib/mail";
 import { translations } from "@/lib/i18n";
 import { isLanguageCode } from "@/lib/languages";
@@ -5,6 +8,7 @@ import { notificationText, type NotificationParams } from "@/lib/notifications-t
 import type { NotificationKind } from "@/lib/notification-rules";
 import { DIGEST_MAX_ITEMS, type DigestKind } from "@/lib/digest-rules";
 
+/** Reads the JSON `params` stored with a notification; anything missing or malformed becomes empty params instead of an error. */
 function parseParams(text: string | null): NotificationParams {
   try {
     const v = text ? JSON.parse(text) : null;
@@ -14,6 +18,10 @@ function parseParams(text: string | null): NotificationParams {
   }
 }
 
+/**
+ * A queued notification with the data of the person who receives it, as sendDigest (digest.ts) reads it. `readAt` is set when
+ * the person has already read it in the app.
+ */
 export interface QueuedRow {
   id: number;
   employeeId: number;

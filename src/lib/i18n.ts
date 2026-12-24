@@ -1,5 +1,8 @@
 import { SupportedLocale } from "@/types";
 
+/**
+ * Every text of the interface; each language must provide all of them (the type makes a missing one a compile error).
+ */
 export interface TranslationDictionary {
   appName: string;
   appSubtitle: string;
@@ -687,6 +690,9 @@ export interface TranslationDictionary {
   proficiencyLabel: string;
 }
 
+/**
+ * The texts of the interface in each supported language (en, it, es, fr, de).
+ */
 export const translations: Record<SupportedLocale, TranslationDictionary> = {
   en: {
     appName: "TalentForge",

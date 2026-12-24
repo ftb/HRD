@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { careerBlueprints, competencies, targetRoles, trainingCourses } from "@/db/schema";
 import { CatalogValidity, parseValidity } from "@/lib/catalog-validity";
 
+/** The four catalog tables that have an active switch and validity dates (see catalog-validity.ts). */
 type CatalogTable = typeof competencies | typeof trainingCourses | typeof careerBlueprints | typeof targetRoles;
 
 /**

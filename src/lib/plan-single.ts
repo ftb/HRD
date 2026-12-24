@@ -27,6 +27,9 @@ export async function findOtherPlanInProgress(
   return other ?? null;
 }
 
+/**
+ * The error message for ANOTHER_PLAN_IN_PROGRESS_CODE, naming the plan already in progress.
+ */
 export function anotherPlanInProgressMessage(title: string): string {
   return `This person already has a plan in progress ("${title}"). Only one plan can be in progress at a time: complete it or put it under review first.`;
 }

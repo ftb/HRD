@@ -1,3 +1,6 @@
+/**
+ * A ready-made plan (role, vision, budget and goals) from which a new plan can be started.
+ */
 export interface PlanTemplate {
   id: string;
   name: string;
@@ -19,6 +22,9 @@ export interface PlanTemplate {
   }>;
 }
 
+/**
+ * The built-in plan templates.
+ */
 export const PLAN_TEMPLATES: PlanTemplate[] = [
   {
     id: "tech-lead",

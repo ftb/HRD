@@ -9,8 +9,14 @@
  * - manager, employee.
  */
 export const ROLES = ["administrator", "hr_development", "hr", "manager", "employee"] as const;
+/**
+ * One of ROLES.
+ */
 export type Role = (typeof ROLES)[number];
 
+/**
+ * Type guard: the value is one of ROLES.
+ */
 export function isRole(value: unknown): value is Role {
   return typeof value === "string" && (ROLES as readonly string[]).includes(value);
 }

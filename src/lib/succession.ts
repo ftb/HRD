@@ -5,6 +5,9 @@ import { compareReadiness, coverageOf, parseReadiness } from "@/lib/talent-rules
 import { loadTalentPeople } from "@/lib/talent";
 import type { KeyRole } from "@/types/talent";
 
+/**
+ * A key role as shown: incumbent, successors ordered by readiness, coverage and whether the incumbent is a flight risk.
+ */
 export type KeyRoleView = KeyRole;
 
 /** Key roles with the incumbent and the successors, best prepared successor first. `ids` limits the list. */

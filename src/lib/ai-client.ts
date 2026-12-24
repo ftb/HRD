@@ -1,3 +1,6 @@
+// The request to the AI provider (Anthropic or an OpenAI-compatible one) that writes the summaries: build it, send it
+// with a time limit, and read the text out of the answer. It never logs or returns the key or the provider's answer.
+// Used by /api/ai/summaries (see ai-prompts.ts for the text sent and ai-config.ts for the settings).
 import type { AiConfig } from "@/lib/ai-config";
 
 /** Why a request to the provider did not give a text. The message never carries the key or the provider's answer. */
@@ -7,14 +10,18 @@ export class AiError extends Error {
   }
 }
 
+/** Longest answer asked of the provider (`max_tokens`). */
 export const MAX_OUTPUT_TOKENS = 700;
+/** How long to wait for the provider before giving up with a `timeout` AiError, in milliseconds. */
 export const REQUEST_TIMEOUT_MS = 45_000;
 
+/** The two texts of a request: the instructions (`system`) and the data to work on (`user`). */
 export interface Prompt {
   system: string;
   user: string;
 }
 
+// The shape of `fetch`, so the tests can pass a stand-in.
 type Fetch = typeof fetch;
 
 /** The request the provider gets (exported for the tests). */

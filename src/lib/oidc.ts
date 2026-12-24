@@ -8,6 +8,9 @@ import type { SsoConfig } from "@/lib/auth-mode";
  * expiry, the nonce we sent and, for Entra ID, the tenant (`tid`).
  */
 
+/**
+ * The fields of the provider's discovery document that the sign-in uses.
+ */
 export interface DiscoveryDoc {
   issuer: string;
   authorization_endpoint: string;
@@ -38,9 +41,18 @@ export async function discover(cfg: SsoConfig, now = Date.now()): Promise<Discov
   return doc;
 }
 
+/**
+ * A random URL-safe token (state, nonce or PKCE verifier), 32 random bytes by default.
+ */
 export const newToken = (bytes = 32) => randomBytes(bytes).toString("base64url");
+/**
+ * The PKCE code challenge (S256) of a verifier.
+ */
 export const challengeFor = (verifier: string) => createHash("sha256").update(verifier).digest("base64url");
 
+/**
+ * The address the browser is sent to for signing in at the provider: authorization code flow with PKCE, the state and the nonce.
+ */
 export function authorizeUrl(cfg: SsoConfig, doc: DiscoveryDoc, p: { state: string; nonce: string; verifier: string; loginHint?: string }): string {
   const url = new URL(doc.authorization_endpoint);
   url.searchParams.set("client_id", cfg.clientId);
@@ -76,6 +88,9 @@ export async function exchangeCode(cfg: SsoConfig, doc: DiscoveryDoc, code: stri
   return body.id_token;
 }
 
+/**
+ * The claims of an id token that the app reads (Entra ID flavour: `oid`, `tid`, `upn`, ...).
+ */
 export interface IdClaims extends JWTPayload {
   oid?: string;
   tid?: string;
@@ -117,6 +132,9 @@ export function emailOf(c: IdClaims): string | null {
   return null;
 }
 
+/**
+ * The provider's sign-out address, or null when the provider has none or sign-out at the provider is switched off (`logoutAtIdp`).
+ */
 export function logoutUrl(cfg: SsoConfig, doc: DiscoveryDoc, postLogoutRedirect: string): string | null {
   if (!cfg.logoutAtIdp || !doc.end_session_endpoint) return null;
   const url = new URL(doc.end_session_endpoint);

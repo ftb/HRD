@@ -20,12 +20,15 @@ import { XLSX_CONTENT_TYPE } from "@/lib/xlsx-writer";
 
 /** Shared by the export/import routes of the competency catalog and the course catalog. */
 
+// The table of each catalog the Excel routes work on.
 const TABLES = { competencies, courses: trainingCourses } as const;
+// How each catalog is named in the audit log: the entity, and the prefix of its actions (`competency.export`, `course.import`).
 const AUDIT = {
   competencies: { entity: "competency", prefix: "competency" },
   courses: { entity: "course", prefix: "course" },
 } as const;
 
+// Every row of a catalog in the order of the export; `runner` is the transaction when the import plans inside one.
 async function loadAll(kind: CatalogKind, runner: Pick<typeof db, "select"> = db) {
   return kind === "competencies"
     ? runner.select().from(competencies).orderBy(asc(competencies.category), asc(competencies.name))
@@ -62,9 +65,11 @@ export async function exportCatalog(req: NextRequest, kind: CatalogKind): Promis
   }
 }
 
+// Most rows and most errors listed in the answer of an import preview (the counts always cover everything).
 const PREVIEW_ITEMS = 300;
 const PREVIEW_ERRORS = 200;
 
+// A planned row as the preview shows it: file row, create / update / unchanged, label, and the fields that change.
 const describe = (item: ImportItem) => ({ row: item.row, action: item.action, label: item.label, changed: Object.keys(item.data) });
 
 /**
@@ -141,6 +146,7 @@ export async function importCatalog(req: NextRequest, kind: CatalogKind): Promis
   }
 }
 
+// `id = ...` for either catalog table (the two tables have different types, so the comparison is built here).
 function eqId(table: (typeof TABLES)[CatalogKind], id: number) {
   return eq(table.id, id);
 }

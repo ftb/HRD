@@ -6,10 +6,14 @@
  * "No email" is the separate switch notifyEmail. Pure functions (no database), so the rules are easy to test.
  */
 
+/** The ways the email copy of a notification can reach a person. */
 export const EMAIL_MODES = ["immediate", "daily", "weekly"] as const;
+/** One of EMAIL_MODES. */
 export type EmailMode = (typeof EMAIL_MODES)[number];
+/** The modes that send a summary: `daily` or `weekly` (immediate emails are not summaries). */
 export type DigestKind = Exclude<EmailMode, "immediate">;
 
+/** Type guard: whether `v` is one of EMAIL_MODES. */
 export const isEmailMode = (v: unknown): v is EmailMode => typeof v === "string" && (EMAIL_MODES as readonly string[]).includes(v);
 
 /** The hour of the day (0-23, in the digest time zone) from which the summaries are sent: the administration can change it. */
@@ -29,14 +33,17 @@ export function digestTimeZone(env: Record<string, string | undefined> = process
   }
 }
 
+/** A moment as read in a time zone: the day, the hour and the weekday. */
 export interface ZonedParts {
   date: string; // YYYY-MM-DD in the zone
   hour: number;
   weekday: number; // 1 = Monday ... 7 = Sunday
 }
 
+/** Short English weekday names, as Intl gives them, to ISO numbers. */
 const WEEKDAYS: Record<string, number> = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 };
 
+/** The day (YYYY-MM-DD), the hour (0-23) and the weekday (1 = Monday ... 7 = Sunday) of `now` in `timeZone`. */
 export function zonedParts(now: Date, timeZone: string): ZonedParts {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone,
@@ -55,6 +62,7 @@ export function zonedParts(now: Date, timeZone: string): ZonedParts {
   };
 }
 
+/** The day each kind of summary was last sent, kept in the settings table (see digest.ts). */
 export interface DigestRuns {
   /** Day (YYYY-MM-DD in the zone) the daily summary was last sent, or null. */
   lastDaily: string | null;

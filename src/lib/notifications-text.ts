@@ -2,6 +2,7 @@ import { translations } from "@/lib/i18n";
 import { isLanguageCode } from "@/lib/languages";
 import type { NotificationKind } from "@/lib/notification-rules";
 
+/** The values a notification text can show: the plan, an optional date and number of days, and the other person (for the signatures). */
 export interface NotificationParams {
   planTitle: string;
   date?: string;

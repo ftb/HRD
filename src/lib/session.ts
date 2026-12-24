@@ -1,9 +1,18 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 
+/**
+ * Name of the signed session cookie.
+ */
 export const SESSION_COOKIE = "hrd_session";
+/**
+ * Lifetime of a session cookie, in seconds (8 hours).
+ */
 export const SESSION_TTL_SECONDS = 60 * 60 * 8; // 8 hours
 
+/**
+ * What the signed session cookie carries. The fields marked as filled in from the database are never trusted from the cookie.
+ */
 export interface SessionData {
   uid: number;
   role: string;
@@ -71,6 +80,9 @@ export function signForPurpose(purpose: string, value: string): string {
   return signWith(getSecret(), `${purpose}\0${value}`);
 }
 
+/**
+ * Checks a signature made by signForPurpose. Also accepts the previous secrets (SESSION_SECRET_PREVIOUS), so rotation signs nobody out.
+ */
 export function verifyForPurpose(purpose: string, value: string, signature: string): boolean {
   return signatureMatches(`${purpose}\0${value}`, signature);
 }
@@ -111,6 +123,9 @@ export function readSession(req: NextRequest): SessionData | null {
   return decodeSession(req.cookies.get(SESSION_COOKIE)?.value);
 }
 
+/**
+ * Sets the signed session cookie on a response: httpOnly, SameSite=Lax, Secure in production, valid for SESSION_TTL_SECONDS.
+ */
 export function setSessionCookie(res: NextResponse, uid: number, role: string, sid: string): void {
   const token = encodeSession({
     uid,
@@ -128,6 +143,9 @@ export function setSessionCookie(res: NextResponse, uid: number, role: string, s
   });
 }
 
+/**
+ * Expires the session cookie on a response (sign-out).
+ */
 export function clearSessionCookie(res: NextResponse): void {
   res.cookies.set(SESSION_COOKIE, "", {
     httpOnly: true,

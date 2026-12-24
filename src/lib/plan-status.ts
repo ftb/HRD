@@ -11,11 +11,22 @@
  *  - under_review: only back to in_progress (HR and administrators only)
  *  - completed (closed): only back to in_progress, by HR and administrators only
  *  - needs_attention: no longer a status that can be chosen; a plan still in it can only go to in_progress
+ *
+ * "HR and administrators" means every privileged role (see isPrivilegedRole): HR Development included.
  */
 
+/**
+ * Every status a plan can have. `needs_attention` is a legacy value that can no longer be chosen.
+ */
 export const PLAN_STATUSES = ["draft", "in_progress", "under_review", "completed", "needs_attention"] as const;
+/**
+ * One of PLAN_STATUSES.
+ */
 export type PlanStatus = (typeof PLAN_STATUSES)[number];
 
+/**
+ * Type guard: the value is one of PLAN_STATUSES.
+ */
 export function isPlanStatus(value: unknown): value is PlanStatus {
   return typeof value === "string" && (PLAN_STATUSES as readonly string[]).includes(value);
 }
@@ -52,5 +63,8 @@ export function allowedNextStatuses(from: string, privileged: boolean): PlanStat
   return STEPS[from].filter((s) => privileged || !s.privilegedOnly).map((s) => s.to);
 }
 
+/**
+ * Error returned for a status change the life cycle does not allow.
+ */
 export const INVALID_TRANSITION_MESSAGE =
   "This status change is not allowed: a draft goes to in progress, an in-progress plan to completed or under review, and under review or completed go back to in progress.";

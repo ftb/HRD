@@ -10,12 +10,24 @@
  */
 export type Theme = "system" | "light" | "dark";
 
+/**
+ * The accepted themes.
+ */
 export const THEMES: readonly Theme[] = ["system", "light", "dark"];
+/**
+ * Name of the cookie that holds the theme choice.
+ */
 export const THEME_COOKIE = "hrd_theme";
+/**
+ * The theme used until a choice is made: follow the device.
+ */
 export const DEFAULT_THEME: Theme = "system";
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
+/**
+ * A valid Theme from a cookie value; anything else gives DEFAULT_THEME.
+ */
 export function parseTheme(value: unknown): Theme {
   return typeof value === "string" && (THEMES as readonly string[]).includes(value) ? (value as Theme) : DEFAULT_THEME;
 }

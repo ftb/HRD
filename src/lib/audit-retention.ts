@@ -20,6 +20,9 @@ import { recordAudit } from "@/lib/audit";
  *  - the archive holds personal data (names, actions): the folder is created readable by the app user only.
  */
 
+/**
+ * Months kept in the table when AUDIT_RETENTION_MONTHS is not set (or not valid).
+ */
 export const DEFAULT_RETENTION_MONTHS = 3;
 const BATCH_SIZE = 2000;
 const LOCK_NAME = "hrd_audit_archive";
@@ -31,6 +34,7 @@ export function retentionMonths(env: Record<string, string | undefined> = proces
   return /^\d{1,3}$/.test(raw) ? parseInt(raw, 10) : DEFAULT_RETENTION_MONTHS;
 }
 
+/** Folder of the archive files: AUDIT_ARCHIVE_DIR, or `audit-archive` under the working directory. Resolved to an absolute path. */
 export function archiveDir(env: Record<string, string | undefined> = process.env): string {
   return path.resolve(/* turbopackIgnore: true */ env.AUDIT_ARCHIVE_DIR?.trim() || "audit-archive");
 }
@@ -45,22 +49,34 @@ export function cutoffDate(now: Date, months: number): Date {
   return target;
 }
 
+/** Overrides for one archiving run; every field defaults to the environment (used by the tests). */
 export interface ArchiveOptions {
+  /** The moment the cutoff is counted from (default: now). */
   now?: Date;
+  /** Months to keep (default: retentionMonths()). */
   months?: number;
+  /** Archive folder (default: archiveDir()). */
   dir?: string;
+  /** Entries per archive file and per delete (default 2000). */
   batchSize?: number;
 }
 
+/** What an archiving run did. */
 export interface ArchiveResult {
+  /** Why nothing was done: archiving is off (0 months), or another instance holds the lock. */
   skipped?: "disabled" | "locked";
+  /** Entries written to files and removed from the table. */
   archived: number;
+  /** Paths of the files written, oldest batch first. */
   files: string[];
+  /** Entries older than this were archived; null when the run was skipped as disabled. */
   cutoff: Date | null;
 }
 
+// The date part (YYYY-MM-DD, UTC) of a moment, for the archive file names.
 const day = (d: Date) => d.toISOString().slice(0, 10);
 
+// The `details` column holds JSON text; keep it as an object in the archive, or as the raw text when it is not valid JSON.
 function parseDetails(text: string | null): unknown {
   if (text === null) return null;
   try {
@@ -70,6 +86,7 @@ function parseDetails(text: string | null): unknown {
   }
 }
 
+// One row of the audit_log table.
 type Row = typeof auditLog.$inferSelect;
 
 /** Writes one batch to disk atomically and checks it by reading it back. Returns the file path. */
@@ -170,6 +187,11 @@ const EVERY_MS = 24 * 60 * 60 * 1000;
 
 const g = globalThis as typeof globalThis & { __hrdAuditArchiver?: boolean };
 
+/**
+ * Starts the daily archiving: the first run 2 minutes after the server starts, then every 24 hours.
+ * Called once from src/instrumentation.ts; does nothing when archiving is off (0 months) or when it already started in this process.
+ * A failed run is logged and the entries stay in the table for the next one.
+ */
 export function startAuditArchiver(): void {
   if (g.__hrdAuditArchiver) return; // dev hot reload must not stack timers
   g.__hrdAuditArchiver = true;

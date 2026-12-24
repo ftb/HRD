@@ -11,11 +11,23 @@ import { translations } from "@/lib/i18n";
  * provider), created when new and updated when it exists. Nothing is ever deleted by an import.
  */
 
+/**
+ * The two catalogs that can be imported and exported.
+ */
 export type CatalogKind = "competencies" | "courses";
 
+/**
+ * Most data rows accepted in one import.
+ */
 export const MAX_IMPORT_ROWS = 2000;
+/**
+ * Largest import file accepted, in bytes (2 MiB).
+ */
 export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 
+/**
+ * What can be wrong with a row, a column or the file as a whole.
+ */
 export type ImportErrorCode =
   | "required"
   | "invalid_number"
@@ -28,6 +40,9 @@ export type ImportErrorCode =
   | "no_rows"
   | "too_many_rows";
 
+/**
+ * One problem found while reading an import file; the import reports all of them, not just the first.
+ */
 export interface ImportIssue {
   /** Spreadsheet row (the header is row 1); 0 for problems with the file as a whole. */
   row: number;
@@ -366,20 +381,35 @@ const columnAliases = (kind: CatalogKind) => {
   return map;
 };
 
+/**
+ * The title of a column in the given language (the key itself when unknown).
+ */
 export const headerLabel = (key: string, locale: SupportedLocale) => HEADERS[key]?.[locale] ?? key;
+/**
+ * The field keys of a catalog, in column order.
+ */
 export const catalogFields = (kind: CatalogKind) => SPECS[kind].map((s) => s.key);
 
 // ---------------------------------------------------------------------------------------------------------------
 // Reading
 
+/**
+ * A cell value once read: text, number or boolean.
+ */
 export type ImportValue = string | number | boolean;
 
+/**
+ * A row of the file that passed the checks.
+ */
 export interface ParsedRow {
   row: number;
   /** Only the fields to write: those whose column is in the file and that have a value to apply. */
   data: Record<string, ImportValue>;
 }
 
+/**
+ * The result of parseCatalogSheet: valid rows, the problems and the columns found.
+ */
 export interface ParsedSheet {
   rows: ParsedRow[];
   errors: ImportIssue[];
@@ -490,6 +520,9 @@ export function parseCatalogSheet(kind: CatalogKind, cells: unknown[][]): Parsed
 // ---------------------------------------------------------------------------------------------------------------
 // Planning
 
+/**
+ * What an import will do with one row: create the item, update it (only the changed fields) or leave it unchanged.
+ */
 export interface ImportItem {
   row: number;
   action: "create" | "update" | "unchanged";
@@ -501,6 +534,9 @@ export interface ImportItem {
   data: Record<string, ImportValue>;
 }
 
+/**
+ * The result of planCatalogImport: the item actions, the problems and the totals. Nothing is deleted.
+ */
 export interface ImportPlan {
   items: ImportItem[];
   errors: ImportIssue[];
@@ -664,10 +700,16 @@ export function buildCatalogWorkbook(
   ]);
 }
 
+/**
+ * Type guard: the value is one of the five languages of the app.
+ */
 export function isSupportedLocale(value: string | null | undefined): value is SupportedLocale {
   return !!value && (LOCALES as string[]).includes(value);
 }
 
+/**
+ * File name of an export: the catalog name in the language, a dash and the day (YYYY-MM-DD).
+ */
 export function exportFilename(kind: CatalogKind, locale: SupportedLocale, date = new Date()): string {
   const base = norm(SHEET_NAMES[kind][locale]);
   return `${base}-${date.toISOString().slice(0, 10)}.xlsx`;

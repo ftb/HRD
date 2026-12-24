@@ -10,13 +10,20 @@
  * feature on (setting `ai_enabled`).
  */
 
+/** Name of the system setting that holds the administrators' on/off switch for the AI summaries (read by isAiEnabled). */
 export const AI_ENABLED_KEY = "ai_enabled";
+/** The two kinds of provider the client can talk to: Anthropic's messages API, or an OpenAI-compatible chat completions endpoint. */
 export type AiProvider = "anthropic" | "openai_compatible";
 
+/**
+ * The provider settings found in the environment. `configured: true` carries what a request needs (`model`, full `url`,
+ * `apiKey`, and the header style `auth`); `configured: false` says what is missing or wrong in `problem`.
+ */
 export type AiConfig =
   | { provider: AiProvider; configured: true; model: string; url: string; apiKey: string; auth: "bearer" | "api-key" | "x-api-key" }
   | { provider: AiProvider | null; configured: false; problem: "no_provider" | "provider_invalid" | "key_missing" | "url_missing" | "url_invalid" };
 
+/** Model used with Anthropic when ANTHROPIC_MODEL is not set. */
 const DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-5-5";
 
 /** https everywhere; plain http only for the machine itself (local models, tests). */
@@ -30,6 +37,12 @@ export function isAllowedUrl(value: string): boolean {
   }
 }
 
+/**
+ * Works out the provider configuration from `env` (default: process.env), following the rules in the header of this file.
+ * Never throws: an unknown AI_PROVIDER, a missing key or URL, or a URL that is not allowed (see isAllowedUrl) comes back as
+ * `configured: false` with the reason. Anthropic uses the `x-api-key` header and `<base>/v1/messages`; the OpenAI-compatible
+ * provider uses the URL as given and `bearer` unless AI_OPENAI_AUTH is `api-key`; its model may be empty (Azure names it in the URL).
+ */
 export function aiConfigFromEnv(env: Record<string, string | undefined> = process.env): AiConfig {
   const wanted = env.AI_PROVIDER?.trim().toLowerCase();
   const provider: AiProvider | null =

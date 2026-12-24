@@ -5,6 +5,7 @@ import { daysLate, todayIso } from "@/lib/plan-lateness";
  * notifications.ts applies them to every running plan.
  */
 
+/** The reasons a notification is sent for a plan. */
 export type NotificationKind =
   | "sign_requested" // the plan waits for your signature
   | "sign_waiting" // the other person has signed, yours is missing
@@ -13,6 +14,7 @@ export type NotificationKind =
   | "plan_overdue" // the planned end date has passed
   | "checkin_late"; // no check-in for too long
 
+/** Every NotificationKind. */
 export const NOTIFICATION_KINDS: readonly NotificationKind[] = [
   "sign_requested",
   "sign_waiting",
@@ -24,8 +26,12 @@ export const NOTIFICATION_KINDS: readonly NotificationKind[] = [
 
 /** Defaults and limits of the two thresholds the administration can change. */
 export const DUE_SOON_DAYS = { key: "notify_due_soon_days", default: 14, min: 1, max: 60 } as const;
+/**
+ * Settings key, default and limits of the days without a check-in after which a reminder is sent.
+ */
 export const CHECKIN_DAYS = { key: "notify_checkin_days", default: 30, min: 7, max: 90 } as const;
 
+/** `value` as a whole number inside the limits of `spec`, or its default when it is not a number, not whole, or out of range. */
 export function clampSetting(value: unknown, spec: { default: number; min: number; max: number }): number {
   const n = Number(value);
   return Number.isInteger(n) && n >= spec.min && n <= spec.max ? n : spec.default;
@@ -34,7 +40,9 @@ export function clampSetting(value: unknown, spec: { default: number; min: numbe
 /** Statuses in which a plan is running: a draft has not started, a completed plan is done. */
 const NOT_RUNNING = new Set(["draft", "completed"]);
 
+// Milliseconds in a day, for dayNumber.
 const DAY_MS = 24 * 60 * 60 * 1000;
+// The day of a `YYYY-MM-DD` text counted in whole days since 1970 (UTC), or null when it is not a date; any text after the date is ignored.
 function dayNumber(iso: string | null | undefined): number | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec((iso ?? "").trim());
   if (!m) return null;
@@ -42,6 +50,7 @@ function dayNumber(iso: string | null | undefined): number | null {
   return Number.isNaN(ms) ? null : Math.round(ms / DAY_MS);
 }
 
+/** The fields of a plan the reminder rules look at. */
 export interface PlanForReminders {
   status: string;
   startDate?: string | null;

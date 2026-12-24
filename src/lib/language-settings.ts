@@ -1,3 +1,4 @@
+// The language settings as stored in `system_settings` (server side); the pure rules are in languages.ts.
 import { db } from "@/db";
 import { systemSettings } from "@/db/schema";
 import { inArray } from "drizzle-orm";
@@ -10,6 +11,7 @@ import {
   type LanguageCode,
 } from "@/lib/languages";
 
+/** The languages people can pick, and the one used when a person has not picked (or picked one no longer selectable). */
 export interface LanguageSettings {
   enabled: LanguageCode[];
   defaultLanguage: LanguageCode;

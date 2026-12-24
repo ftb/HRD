@@ -1,23 +1,54 @@
 // Initiatives of a plan: the four categories and, for self-learning, the resource to read, watch or listen to.
 
+/**
+ * The categories of an initiative: the 70-20-10 shares (`experiential_70`, `social_20`, `formal_10`) and `self_learning`,
+ * which sits outside the shares.
+ */
 export const GOAL_CATEGORIES = ["experiential_70", "social_20", "formal_10", "self_learning"] as const;
+/**
+ * One of GOAL_CATEGORIES.
+ */
 export type GoalCategory = (typeof GOAL_CATEGORIES)[number];
 
+/**
+ * The kinds of resource a self-learning initiative can point to.
+ */
 export const RESOURCE_TYPES = ["book", "film", "video", "podcast"] as const;
+/**
+ * One of RESOURCE_TYPES.
+ */
 export type ResourceType = (typeof RESOURCE_TYPES)[number];
 
+/**
+ * Type guard: the value is one of GOAL_CATEGORIES.
+ */
 export const isGoalCategory = (v: unknown): v is GoalCategory => typeof v === "string" && (GOAL_CATEGORIES as readonly string[]).includes(v);
+/**
+ * Type guard: the value is one of RESOURCE_TYPES.
+ */
 export const isResourceType = (v: unknown): v is ResourceType => typeof v === "string" && (RESOURCE_TYPES as readonly string[]).includes(v);
 
+/**
+ * Longest author / channel name accepted for a resource, in characters.
+ */
 export const MAX_RESOURCE_CREATOR = 300;
+/**
+ * Longest resource link accepted, in characters.
+ */
 export const MAX_RESOURCE_URL = 2000;
 
+/**
+ * What can be wrong with the category or the resource of an initiative (the `code` of a 400 answer).
+ */
 export type GoalProblem =
   | "category_invalid"
   | "resource_type_invalid"
   | "resource_url_invalid"
   | "resource_too_long";
 
+/**
+ * The message of each GoalProblem, as returned by the API.
+ */
 export const GOAL_PROBLEM_MESSAGES: Record<GoalProblem, string> = {
   category_invalid: "Unknown category (use experiential_70, social_20, formal_10 or self_learning).",
   resource_type_invalid: "Unknown type of resource (use book, film, video or podcast).",
@@ -35,6 +66,9 @@ export function isWebUrl(value: string): boolean {
   }
 }
 
+/**
+ * The resource columns of a goal as stored; all null for anything but a self-learning initiative.
+ */
 export interface GoalResourceFields {
   resourceType: ResourceType | null;
   resourceCreator: string | null;

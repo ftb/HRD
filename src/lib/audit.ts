@@ -6,12 +6,19 @@ import { employees } from "@/db/schema";
 import { readSession, type SessionData } from "@/lib/session";
 import type { NextRequest } from "next/server";
 
+/**
+ * The audit log: who did what, when, written by the API handlers (recordAudit, auditFromRequest) and read in the
+ * Administration section. Secrets never reach the details (scrub hides them) and sensitive records log only the names
+ * of the fields they changed (changedFields); old entries are archived to files by audit-retention.ts.
+ */
+
 /** `id: null` with a name is a system actor that is not a person, such as the identity provider's provisioning service. */
 type Actor = { id: number | null; name?: string | null } | null;
 
 /** Keys whose values must never reach the log, at any depth. */
 const SECRET_KEYS = /pass(word)?|hash|secret|token/i;
 
+// Copy of a details object that is safe to store: secrets hidden, long text cut to 300 characters, lists to 50 items, depth to 4 levels.
 function scrub(value: unknown, depth = 0): unknown {
   if (depth > 4) return "[truncated]";
   if (Array.isArray(value)) return value.slice(0, 50).map((v) => scrub(v, depth + 1));
