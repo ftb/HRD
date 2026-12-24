@@ -61,6 +61,9 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
+/**
+ * Runs the proxy on every page and API request except static assets and prefetches (it sets the CSP nonce and the request id).
+ */
 export const config = {
   matcher: [{ source: "/((?!_next/static|_next/image|favicon.ico).*)", missing: [{ type: "header", key: "next-router-prefetch" }, { type: "header", key: "purpose", value: "prefetch" }] }],
 };

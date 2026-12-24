@@ -49,6 +49,10 @@ import {
   X,
 } from "lucide-react";
 
+/**
+ * The profile of the signed-in person in four tabs: CV, personal data, preferences (language, notification emails)
+ * and security (password, sessions). Reads and saves through /api/employees/:id.
+ */
 export default function UserProfilePage() {
   const router = useRouter();
   const {
@@ -1954,6 +1958,7 @@ export default function UserProfilePage() {
   );
 }
 
+/** LinkedIn logo as an inline SVG, for the profile link. */
 function LinkedinIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
@@ -1962,6 +1967,7 @@ function LinkedinIcon(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
+/** GitHub logo as an inline SVG, for the profile link. */
 function GithubIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" {...props}>

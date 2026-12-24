@@ -9,6 +9,9 @@ import ThemeScope from "@/components/ThemeScope";
 import OneToOneView from "@/components/OneToOneView";
 import { usesSidebarShell } from "@/lib/shell";
 
+/**
+ * The 1:1 meetings page. Without a session it goes to /login; if an administrator has not switched the module on it says so.
+ */
 export default function OneToOnePage() {
   const router = useRouter();
   const { user, t, isLoadingAuth, modules, modulesLoaded } = useApp();

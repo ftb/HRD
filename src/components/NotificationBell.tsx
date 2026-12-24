@@ -7,6 +7,7 @@ import { useApp } from "@/context/AppContext";
 import { notificationText } from "@/lib/notifications-text";
 import type { NotificationKind } from "@/lib/notification-rules";
 
+/** A notification as /api/notifications returns it; `params` fill the translated text (see notificationText). */
 interface Item {
   id: number;
   kind: NotificationKind;
@@ -16,6 +17,7 @@ interface Item {
   read: boolean;
 }
 
+/** How often the bell asks the server for new notifications (2 minutes). */
 const POLL_MS = 2 * 60 * 1000;
 
 /** How long ago, in the person's language ("3 h ago"): rounded to the minute, hour or day. */

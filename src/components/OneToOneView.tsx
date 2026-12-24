@@ -7,12 +7,16 @@ import { useApp } from "@/context/AppContext";
 import { formatPlanDate } from "@/lib/dates";
 import AiSummaryButton from "@/components/AiSummaryButton";
 
+/** A person whose meetings can be opened (manager's report or search result). */
 interface Person {
   id: number;
   name: string;
   title: string | null;
   departmentName?: string | null;
 }
+/**
+ * A meeting as returned by the API; `privateNote` is the caller's own note and `canDelete` whether they may delete it.
+ */
 interface Meeting {
   id: number;
   heldOn: string;
@@ -23,13 +27,16 @@ interface Meeting {
   privateNote: string | null;
   canDelete: boolean;
 }
+/** The meetings of one person and whether the caller may add or change them. */
 interface MeetingsData {
   person: { id: number; name: string };
   meetings: Meeting[];
   canWrite: boolean;
 }
 
+/** Classes of the text fields of the page. */
 const inputClass = "w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden";
+/** Today as YYYY-MM-DD (UTC), the default date of a new meeting. */
 const today = () => new Date().toISOString().slice(0, 10);
 
 /**

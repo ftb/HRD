@@ -9,6 +9,9 @@ import ThemeScope from "@/components/ThemeScope";
 import RecognitionsView from "@/components/RecognitionsView";
 import { usesSidebarShell } from "@/lib/shell";
 
+/**
+ * The recognitions page. Without a session it goes to /login; if an administrator has not switched the module on it says so.
+ */
 export default function RecognitionsPage() {
   const router = useRouter();
   const { user, t, isLoadingAuth, modules, modulesLoaded } = useApp();

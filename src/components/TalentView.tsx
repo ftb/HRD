@@ -12,8 +12,10 @@ import TalentPoolsView from "@/components/TalentPoolsView";
 import TalentSuccessionView from "@/components/TalentSuccessionView";
 import { boxLabel, levelLabel, RISK_TONE, riskLabel } from "@/components/talent-labels";
 
+/** The tabs of the talent area (pools and succession exist only when their feature is switched on). */
 type SubTab = "ninebox" | "risk" | "pools" | "succession";
 
+/** Background and border of each box of the 9-box grid. */
 const BOX_TONE: Record<BoxKey, string> = {
   "33": "bg-emerald-50 border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-400/30",
   "32": "bg-emerald-50/60 border-emerald-100 dark:bg-emerald-500/5 dark:border-emerald-400/20",
@@ -26,6 +28,7 @@ const BOX_TONE: Record<BoxKey, string> = {
   "11": "bg-rose-50 border-rose-100 dark:bg-rose-500/5 dark:border-rose-400/20",
 };
 
+/** A person as a clickable chip (name, title and, optionally, flight risk) that opens their rating. */
 function PersonChip({ person, onOpen, showRisk = true }: { person: TalentPerson; onOpen: (p: TalentPerson) => void; showRisk?: boolean }) {
   const { t } = useApp();
   return (
@@ -46,6 +49,7 @@ function PersonChip({ person, onOpen, showRisk = true }: { person: TalentPerson;
   );
 }
 
+/** Dialog with the rating panel of one person; `onChanged` runs after a save so the view reloads. */
 function RatingDialog({ person, onClose, onChanged }: { person: TalentPerson; onClose: () => void; onChanged: () => void }) {
   const { t } = useApp();
   return (
@@ -121,6 +125,10 @@ function BoxMembersDialog({ boxKey, members, onClose, onOpen }: { boxKey: BoxKey
   );
 }
 
+/**
+ * The talent area (HR, HR Development, administrators and managers for their team): 9-box grid, flight risk list, talent pools
+ * and succession, with an optional department filter. Reads /api/talent, which decides who is in scope and which parts are on.
+ */
 export default function TalentView({ departments }: { departments: Department[] }) {
   const { t } = useApp();
   const [data, setData] = useState<{ scope: "all" | "team"; features: TalentFeaturesState; people: TalentPerson[] } | null>(null);

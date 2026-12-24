@@ -9,37 +9,72 @@ import { Theme, parseTheme, themeCookie } from "@/lib/theme";
 import { LANGUAGE_CODES, effectiveLanguage, parseEnabledLanguages } from "@/lib/languages";
 import type { Modules } from "@/lib/modules";
 
+/**
+ * What every screen gets from `useApp()`: who is signed in, language and theme, the optional modules, and the actions that
+ * change them. The role always comes from the signed-in user; the server checks it again on every request.
+ */
 interface AppContextType {
+  /** The signed-in person, or null (not signed in, or still loading: see `isLoadingAuth`). */
   user: Employee | null;
+  /** Role of the signed-in person; "employee" while nobody is signed in. */
   role: RoleType;
+  /**
+   * Language on screen: the person's choice while the administrator still allows it, otherwise the site default.
+   */
   locale: SupportedLocale;
+  /** Default language of the site, set by an administrator. */
   systemDefaultLanguage: SupportedLocale;
   /** Languages the administrator made selectable (always includes the default language). */
   enabledLanguages: SupportedLocale[];
   /** Company name set by administrators (Administration > Settings); empty until loaded. */
   organizationName: string;
+  /** The texts of the interface in `locale`. */
   t: TranslationDictionary;
   /** Color theme chosen by the user (cookie); the same for every role. */
   theme: Theme;
   setTheme: (theme: Theme) => void;
   setLocale: (locale: SupportedLocale) => void;
   setUser: (user: Employee | null) => void;
+  /**
+   * Signs in through /api/auth/login (password sign-in). Resolves with the person on success, or the error message.
+   */
   login: (email: string, password?: string) => Promise<{ success: boolean; error?: string; user?: Employee }>;
+  /**
+   * Signs out. With single sign-on and sign-out at the identity provider, the browser is then sent to the provider.
+   */
   logout: () => void;
+  /**
+   * Demo mode only: signs in as one of the seeded accounts without typing the password. False outside demo mode.
+   */
   quickLoginAsPersona: (roleOrEmail: string) => Promise<boolean>;
+  /** Sets the language on screen and saves it as the person's preferred language. */
   updateUserLanguage: (newLocale: SupportedLocale) => Promise<void>;
+  /**
+   * Saves changes to the signed-in person's own profile (PATCH /api/employees/:id) and merges the answer into `user`.
+   */
   updateUserProfile: (updates: Partial<Employee> & { password?: string }) => Promise<{ success: boolean; error?: string }>;
+  /**
+   * Reads the organization name, the default language and the enabled languages again (after an administrator changes them).
+   */
   refreshSystemSettings: () => Promise<void>;
   /** Optional modules (1:1 meetings, recognitions) an administrator switched on; both off until loaded. */
   modules: Modules;
   /** True once the modules are known for the signed-in person (before that a module page must not say "not enabled"). */
   modulesLoaded: boolean;
   refreshModules: () => Promise<void>;
+  /** True until the first check of the server session has finished; pages wait for it before redirecting. */
   isLoadingAuth: boolean;
 }
 
+/** The React context behind `useApp`; undefined outside an AppProvider. */
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
+/**
+ * Provides the app state to every page (see AppContextType). On mount it reads the site settings and the server session
+ * (/api/auth/me, the only source of identity and role). It also sends people with a temporary password to /change-password,
+ * and while someone is signed in it checks the session once a minute (and when the tab becomes visible) so that a revoked
+ * session redirects to /login. `initialTheme` is the theme read from the cookie on the server, to render the right one first.
+ */
 export function AppProvider({ children, initialTheme = "system" }: { children: React.ReactNode; initialTheme?: Theme }) {
   const [theme, setThemeState] = useState<Theme>(parseTheme(initialTheme));
   const [user, setUser] = useState<Employee | null>(null);
@@ -321,6 +356,7 @@ export function AppProvider({ children, initialTheme = "system" }: { children: R
   );
 }
 
+/** The app state: `const { user, t, role } = useApp()`. Throws when used outside an AppProvider. */
 export function useApp() {
   const context = useContext(AppContext);
   if (!context) {

@@ -17,11 +17,15 @@ import {
   FileCheck,
 } from "lucide-react";
 
+/** `onSelect` opens the plan (the detail dialog). */
 interface PlanCardProps {
   plan: DevelopmentPlan;
   onSelect: (plan: DevelopmentPlan) => void;
 }
 
+/**
+ * A plan as a card of the plans list: person, title, status, dates, completion, budget and the state of the two signatures.
+ */
 export function PlanCard({ plan, onSelect }: PlanCardProps) {
   const { t, locale } = useApp();
 

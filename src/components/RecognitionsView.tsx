@@ -5,6 +5,7 @@ import { Award, Lock, Trash2 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { RECOGNITION_VALUES } from "@/lib/recognitions";
 
+/** A recognition as returned by the API; `canDelete` is worked out on the server. */
 interface Item {
   id: number;
   recipientId: number;
@@ -16,12 +17,15 @@ interface Item {
   createdAt: string;
   canDelete: boolean;
 }
+/** A page of recognitions; `nextBefore` is the id to ask for the next (older) page, null at the end. */
 interface Page {
   items: Item[];
   nextBefore: number | null;
 }
+/** Which list is shown: the company board, the ones received or the ones given by the caller. */
 type Scope = "board" | "received" | "given";
 
+/** Classes of the text fields of the page. */
 const inputClass = "w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden";
 
 /** The recognitions: the company board, the ones received and the ones given, and the form to thank a colleague. */

@@ -23,6 +23,9 @@ import {
   Settings,
 } from "lucide-react";
 
+/**
+ * Sign-in page: password form, single sign-on button when enabled (/api/auth/config) and, in demo mode only, the quick sign-in as one of the sample people. Shows the reason of a failed single sign-on (`?sso_error=`).
+ */
 export default function LoginPage() {
   const router = useRouter();
   const { user, login, quickLoginAsPersona, locale, setLocale, enabledLanguages, t, organizationName } = useApp();

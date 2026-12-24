@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useApp } from "@/context/AppContext";
 import { AuthShell, inputClass, primaryButtonClass } from "@/components/AuthShell";
 
+/**
+ * Asks for the email to send a recovery link to. The answer is always the same, so the page does not reveal which emails exist.
+ */
 export default function ForgotPasswordPage() {
   const { t } = useApp();
   const [email, setEmail] = useState("");

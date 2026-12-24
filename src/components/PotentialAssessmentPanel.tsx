@@ -5,8 +5,10 @@ import { Download, FileText, Paperclip, Trash2 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { ASSESSMENT_ACCEPT, MAX_ASSESSMENT_BYTES } from "@/lib/potential-assessment";
 
+/** The attached file as the API describes it (not its content). */
 type FileInfo = { fileName: string; size: number; uploadedAt: string };
 
+/** File size for people: "340 KB", or "1.2 MB" from one megabyte. */
 function formatSize(bytes: number): string {
   return bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }

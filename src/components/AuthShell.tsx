@@ -27,7 +27,9 @@ export function AuthShell({ title, intro, children }: { title: string; intro?: s
   );
 }
 
+/** Classes of the text fields of the sign-in helper pages. */
 export const inputClass =
   "w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white dark:bg-white/5 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden font-medium text-xs";
+/** Classes of the main (submit) button of the sign-in helper pages. */
 export const primaryButtonClass =
   "w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md shadow-indigo-600/30 transition disabled:opacity-60 cursor-pointer disabled:cursor-not-allowed";

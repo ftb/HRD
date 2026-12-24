@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { ScrollText, RefreshCw } from "lucide-react";
 
+/** An audit log row as /api/admin/audit returns it (`details` is parsed JSON). */
 interface AuditEntry {
   id: number;
   createdAt: string;
@@ -15,6 +16,7 @@ interface AuditEntry {
   details: unknown;
 }
 
+/** The details of an entry as one line of `key: value` pairs. */
 function formatDetails(details: unknown): string {
   if (details === null || details === undefined) return "";
   if (typeof details === "string") return details;
@@ -23,6 +25,9 @@ function formatDetails(details: unknown): string {
     .join(" · ");
 }
 
+/**
+ * The audit log page of the administration (administrators only): newest first, 50 at a time with "load more" (keyset by id).
+ */
 export function AuditLogView() {
   const { t, locale } = useApp();
   const [entries, setEntries] = useState<AuditEntry[]>([]);

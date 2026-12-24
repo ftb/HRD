@@ -6,7 +6,7 @@ import { useApp } from "@/context/AppContext";
 import type { TalentPerson, TalentPool } from "@/types/talent";
 import { boxLabel, RISK_TONE, riskLabel } from "@/components/talent-labels";
 
-/** Talent pools (optional feature, HR and administrators): named groups of people, with their 9-box position and risk. */
+/** Talent pools (optional feature, privileged roles): named groups of people, with their 9-box position and risk. */
 export default function TalentPoolsView({ people, onRate }: { people: TalentPerson[]; onRate: (p: TalentPerson) => void }) {
   const { t } = useApp();
   const [pools, setPools] = useState<TalentPool[] | null>(null);

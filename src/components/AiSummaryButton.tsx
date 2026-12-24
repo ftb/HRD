@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 
+/** What is summarised: a development plan, a 1:1 meeting or the path of a person. */
 type Kind = "plan" | "meeting" | "path";
 
 /**

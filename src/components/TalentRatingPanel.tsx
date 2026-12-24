@@ -7,9 +7,12 @@ import { boxOf, parseLevel, riskLevel, type Level } from "@/lib/talent-rules";
 import type { TalentPerson } from "@/types/talent";
 import { boxLabel } from "@/components/talent-labels";
 
+/** The rating form: every field as text (select values), empty meaning "not set". */
 type Form = { performance: string; potential: string; flightRisk: string; lossImpact: string; notes: string };
+/** A form with nothing set. */
 const EMPTY: Form = { performance: "", potential: "", flightRisk: "", lossImpact: "", notes: "" };
 
+/** The form values of a person's current ratings (empty when they have none). */
 function formOf(person: TalentPerson | null): Form {
   const r = person?.ratings;
   return r

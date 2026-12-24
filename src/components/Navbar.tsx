@@ -12,18 +12,21 @@ import NotificationBell from "./NotificationBell";
 import ThemeChoice from "./shell/ThemeChoice";
 import { Avatar, roleLabel } from "./shell/user-bits";
 
+/** A role (kept for the components that still import this name). */
 export type RoleView = RoleType;
 
+/** What the navigation needs to know about the page; shared with SidebarLayout. */
 export interface NavbarProps {
-  /** Section on screen: "plans", a section of HR and administrators, or "profile". */
+  /** Section on screen: "plans", a section of the privileged roles, or "profile". */
   currentTab: string;
   /** Switches section on the home page. Without it (profile page) the navigation only links to pages. */
   onSelectTab?: (tab: string) => void;
-  /** "New plan" action of HR and administrators (shown in the top bar of their layout). */
+  /** "New plan" action of the privileged roles (shown in the top bar of their layout). */
   onOpenCreatePlan?: () => void;
   totalPlansCount?: number;
 }
 
+/** An entry of the bar: link target, icon and optional badge. */
 type Item = {
   id: string;
   label: string;
@@ -32,11 +35,12 @@ type Item = {
   badge?: React.ReactNode;
 };
 
+/** Classes of an entry, current or not. */
 const linkTone = (current: boolean) =>
   current ? "bg-shell-active text-white" : "text-shell-ink hover:bg-white/5 hover:text-white";
 
 /**
- * Navigation bar of employees and managers (HR and administrators get the side navigation, see SidebarLayout and
+ * Navigation bar of employees and managers (HR, HR Development and administrators get the side navigation, see SidebarLayout and
  * AppFrame): dark bar, Plans and Profile on the left, profile menu on the right, hamburger panel below the `lg`
  * breakpoint. Always dark, in light and dark theme alike (so it only uses fixed grays and white, never the neutral
  * scale that the dark theme inverts).

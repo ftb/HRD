@@ -22,6 +22,9 @@ import {
   Briefcase,
 } from "lucide-react";
 
+/**
+ * Statistics read from /api/analytics (which limits them to what the caller may see): the totals, an overview by department, the competency gaps and the feed of the latest check-ins.
+ */
 export function AnalyticsView() {
   const { t, locale } = useApp();
   const [data, setData] = useState<AnalyticsData | null>(null);
@@ -502,6 +505,7 @@ export function AnalyticsView() {
   );
 }
 
+/** A compass drawn inline, the icon of the "active plans" KPI card. */
 function CompassIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg

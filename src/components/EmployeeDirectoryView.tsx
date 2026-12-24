@@ -28,6 +28,9 @@ import {
   ExternalLink,
 } from "lucide-react";
 
+/**
+ * `employees` and `departments` are already loaded by the page; the callbacks open a plan, start a new one for the person, or reload the people after one was added.
+ */
 interface EmployeeDirectoryViewProps {
   employees: Employee[];
   departments: Department[];
@@ -44,6 +47,9 @@ import TalentRatingPanel from "@/components/TalentRatingPanel";
 import AiSummaryButton from "@/components/AiSummaryButton";
 import ViewModeToggle, { useViewMode } from "@/components/ViewModeToggle";
 
+/**
+ * The personnel directory (grid or table): search and department filter, a person\'s profile / CV with their plans, and the creation of people. Privileged roles (administrator, HR, HR Development) can also reset a password and see sessions, the potential assessment and the talent rating; only administrators change roles.
+ */
 export function EmployeeDirectoryView({
   employees,
   departments,

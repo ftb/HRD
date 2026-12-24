@@ -5,6 +5,7 @@ import { AlertTriangle, CheckCircle2, KeyRound, RefreshCw } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import type { SsoStatus, StatusWarning } from "@/lib/sso-status";
 
+/** A label and value line of a card. */
 function Row({ label, children, testId }: { label: string; children: React.ReactNode; testId?: string }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-1.5 text-sm" data-testid={testId}>
@@ -14,6 +15,7 @@ function Row({ label, children, testId }: { label: string; children: React.React
   );
 }
 
+/** A titled group of rows. */
 function Card({ title, children, testId }: { title: string; children: React.ReactNode; testId?: string }) {
   return (
     <section data-testid={testId} className="space-y-1 rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-gray-800">
@@ -23,6 +25,7 @@ function Card({ title, children, testId }: { title: string; children: React.Reac
   );
 }
 
+/** Badge colors of each provisioning state (see ScimHealth in src/lib/sso-status.ts). */
 const HEALTH_TONE: Record<string, string> = {
   ok: "bg-emerald-50 text-emerald-700 border-emerald-200",
   waiting: "bg-amber-50 text-amber-700 border-amber-200",
@@ -30,6 +33,9 @@ const HEALTH_TONE: Record<string, string> = {
   off: "bg-slate-100 text-slate-600 border-slate-200",
 };
 
+/**
+ * The "Sign-in and synchronization" page of the administration: sign-in mode, SCIM state and activity, people counts and warnings, read from /api/admin/sso-status (administrators only).
+ */
 export function SsoStatusPanel() {
   const { t, locale } = useApp();
   const [status, setStatus] = useState<SsoStatus | null>(null);
