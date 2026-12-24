@@ -15,7 +15,7 @@ import { saveOwnPrivateNote } from "@/lib/one-to-one-notes";
  * GET /api/one-to-one — the 1:1 meetings of a person, newest first, each with the caller's own private note.
  *
  * Access: signed-in, and the "1:1 meetings" module must be on (403 `module_disabled`). The caller needs a part in the
- * person's meetings (`personAccess`): the person, their direct manager, or HR / administrators (read-only "viewer";
+ * person's meetings (`personAccess`): the person, their direct manager, or a privileged role (HR, HR Development, administrators: read-only "viewer";
  * HR Development has no part). Private notes are read only for the person and the manager, and only their own.
  * Query: `employeeId` — default: the caller.
  * Returns: 200 `{ person: { id, name, title }, meetings: [{ id, employeeId, heldOn, topic, notes, nextSteps,
@@ -65,7 +65,7 @@ export async function GET(req: NextRequest) {
 /**
  * POST /api/one-to-one — adds a meeting for a person.
  *
- * Access: signed-in, module on, and the caller is the person or their direct manager (HR and administrators can read
+ * Access: signed-in, module on, and the caller is the person or their direct manager (the privileged roles can read
  * but not write).
  * Body: `{ employeeId? (default: the caller), heldOn (YYYY-MM-DD), topic (max 200), notes?, nextSteps? (max 10000, empty = none),
  * privateNote? (max 10000; saved as the caller's own private note) }`.

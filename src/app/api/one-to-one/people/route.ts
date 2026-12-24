@@ -8,7 +8,7 @@ import { logger } from "@/lib/logger";
 import { requireModule } from "@/lib/modules-db";
 
 /**
- * The people whose 1:1 meetings the caller can open: a manager's direct reports; for HR and administrators anyone
+ * The people whose 1:1 meetings the caller can open: a manager's direct reports; for the privileged roles anyone
  * (?q= searches by name, 50 at most); for everyone else, nobody (they open their own).
  *
  * GET /api/one-to-one/people

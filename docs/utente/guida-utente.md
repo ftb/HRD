@@ -155,11 +155,11 @@ Questa sezione è **spenta finché un amministratore non la accende** in Amminis
 
 La voce **"Incontri 1:1"** del menu raccoglie le note degli incontri uno-a-uno tra una persona e il suo manager. Ogni incontro ha una **data**, un **argomento**, le **note condivise**, i **prossimi passi** e una **nota privata**.
 
-- **Chi legge le note condivise:** la persona, il suo manager, HR e amministratori.
-- **Chi scrive:** solo la persona e il suo manager (**"Aggiungi incontro"**, matita per modificare). HR e amministratori leggono e possono eliminare un incontro, non scriverlo.
-- **Nota privata:** ciascuno dei due ha la propria e solo chi l'ha scritta la legge: non l'altra persona, non HR, non gli amministratori.
-- **Eliminare:** chi ha creato l'incontro, HR e amministratori; l'incontro sparisce con tutte le note.
-- Un manager sceglie uno dei suoi collaboratori diretti; HR e amministratori cercano una persona per nome; chi non è manager vede i propri incontri.
+- **Chi legge le note condivise:** la persona, il suo manager, HR, HR Development e amministratori.
+- **Chi scrive:** solo la persona e il suo manager (**"Aggiungi incontro"**, matita per modificare). HR, HR Development e amministratori leggono e possono eliminare un incontro, non scriverlo.
+- **Nota privata:** ciascuno dei due ha la propria e solo chi l'ha scritta la legge: non l'altra persona, non HR, non HR Development, non gli amministratori.
+- **Eliminare:** chi ha creato l'incontro, HR, HR Development e amministratori; l'incontro sparisce con tutte le note.
+- Un manager sceglie uno dei suoi collaboratori diretti; HR, HR Development e amministratori cercano una persona per nome; chi non è manager vede i propri incontri.
 
 ## Riconoscimenti (da attivare)
 

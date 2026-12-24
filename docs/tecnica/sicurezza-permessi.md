@@ -84,7 +84,7 @@ Leggere gli OKR è consentito a chi può vedere il piano. Creare, modificare o e
 
 ## Incontri 1:1
 
-Le note condivise le leggono la persona, il suo manager (ruolo `manager` e `manager_id` della persona), HR e amministratori; le scrivono solo la persona e il suo manager. Le note private stanno in una tabella a parte e l'API restituisce soltanto quella di chi chiede, per tutti i ruoli, amministratori compresi. Il registro delle attività non salva il testo delle note. Eliminare spetta a chi ha creato l'incontro, a HR e agli amministratori.
+Le note condivise le leggono la persona, il suo manager (ruolo `manager` e `manager_id` della persona), HR, HR Development e amministratori; le scrivono solo la persona e il suo manager. Le note private stanno in una tabella a parte e l'API restituisce soltanto quella di chi chiede, per tutti i ruoli, amministratori compresi. Il registro delle attività non salva il testo delle note. Eliminare spetta a chi ha creato l'incontro e ai ruoli privilegiati (HR, HR Development, amministratori).
 
 ## Riconoscimenti
 

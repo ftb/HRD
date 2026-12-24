@@ -4,11 +4,12 @@ import { canDeleteMeeting, canReadMeetings, canWriteMeetings, checkMeeting, chec
 const person = { id: 10, managerId: 20 };
 
 describe("who has a part in the 1:1 meetings of a person", () => {
-  it("is the person, their manager, or a viewer (HR, administrator)", () => {
+  it("is the person, their manager, or a viewer (HR, HR Development, administrator)", () => {
     expect(meetingRole({ uid: 10, role: "employee" }, person)).toBe("employee");
     expect(meetingRole({ uid: 20, role: "manager" }, person)).toBe("manager");
     expect(meetingRole({ uid: 1, role: "hr" }, person)).toBe("viewer");
     expect(meetingRole({ uid: 2, role: "administrator" }, person)).toBe("viewer");
+    expect(meetingRole({ uid: 3, role: "hr_development" }, person)).toBe("viewer");
   });
   it("is nobody else: another manager, a colleague, a manager only by role", () => {
     expect(meetingRole({ uid: 21, role: "manager" }, person)).toBeNull();

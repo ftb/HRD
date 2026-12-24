@@ -1,17 +1,19 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { Client, USERS, employeeIdByEmail, loginAs, reseed, setModules } from "./helpers";
 
-/** 1:1 meetings: shared notes for the person, their manager, HR and administrators; private notes only for their author. */
+/** 1:1 meetings: shared notes for the person, their manager, HR, HR Development and administrators; private notes only for their author. */
 
-let admin: Client, hr: Client, sarah: Client, marcus: Client, alex: Client, priya: Client;
-let alexId: number, priyaId: number;
+let admin: Client, hr: Client, dev: Client, sarah: Client, marcus: Client, alex: Client, priya: Client;
+let alexId: number, priyaId: number, devId: number;
 
 beforeAll(async () => {
   await reseed();
-  [admin, hr, sarah, marcus, alex, priya] = await Promise.all([USERS.admin, USERS.hr, USERS.sarah, USERS.marcus, USERS.alex, USERS.priya].map(loginAs));
+  [admin, hr, dev, sarah, marcus, alex, priya] = await Promise.all([USERS.admin, USERS.hr, USERS.david, USERS.sarah, USERS.marcus, USERS.alex, USERS.priya].map(loginAs));
   await setModules(admin, { oneToOne: true });
   alexId = await employeeIdByEmail(admin, USERS.alex);
   priyaId = await employeeIdByEmail(admin, USERS.priya);
+  devId = await employeeIdByEmail(admin, USERS.david);
+  await admin.patch(`/api/employees/${devId}`, { role: "hr_development" });
 });
 
 const draft = (over: Record<string, unknown> = {}) => ({ employeeId: alexId, heldOn: "2026-03-10", topic: "Prime settimane", notes: "Condivisa", nextSteps: "Rivederci", ...over });
@@ -99,6 +101,21 @@ describe("changes, checks and deletion", () => {
     expect((await sarah.delete(`/api/one-to-one/${a}`)).status).toBe(200);
     expect((await hr.delete(`/api/one-to-one/${b}`)).status).toBe(200);
     expect((await sarah.delete(`/api/one-to-one/${b}`)).status).toBe(404);
+  });
+});
+
+describe("HR Development", () => {
+  it("reads like HR: the shared notes and the people search, never the private notes, no writing", async () => {
+    const id = (await sarah.post("/api/one-to-one", draft({ notes: "Visibile a tutti i ruoli privilegiati", privateNote: "Solo per Sarah" }))).body.id;
+    const res = await dev.get(`/api/one-to-one?employeeId=${alexId}`);
+    expect(res.status).toBe(200);
+    expect(res.body.canWrite).toBe(false);
+    expect(res.body.meetings.some((m: any) => m.id === id && m.notes === "Visibile a tutti i ruoli privilegiati")).toBe(true);
+    expect(JSON.stringify(res.body)).not.toContain("Solo per Sarah");
+    expect((await dev.post("/api/one-to-one", draft())).status).toBe(403);
+    expect((await dev.patch(`/api/one-to-one/${id}`, { topic: "Cambiato" })).status).toBe(403);
+    expect((await dev.get("/api/one-to-one/people?q=alex")).body.some((p: any) => p.id === alexId)).toBe(true);
+    expect((await dev.delete(`/api/one-to-one/${id}`)).status).toBe(200);
   });
 });
 
