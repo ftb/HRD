@@ -1,6 +1,7 @@
 // Connection settings shared by the app (src/db/index.ts) and the scripts in scripts/ (plain Node, no build).
 import fs from "node:fs";
 
+/** The connection string used in development when DATABASE_URL is not set. */
 export const DEFAULT_DATABASE_URL = "mysql://root:root@127.0.0.1:3306/app_db";
 
 /** DATABASE_URL, or the development default. */

@@ -33,10 +33,12 @@ function createPool(): mysql.Pool {
   return created;
 }
 
+/** The MariaDB connection pool of this app instance, shared by hot reloads in development. */
 export const pool = globalForDb.__hrdMariadbPool ?? createPool();
 
 if (process.env.NODE_ENV !== "production") {
   globalForDb.__hrdMariadbPool = pool;
 }
 
+/** The Drizzle client (all tables of schema.ts), on top of `pool`. This is what the rest of the app queries. */
 export const db = drizzle(pool, { schema, mode: "default" });

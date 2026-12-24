@@ -2,7 +2,11 @@ import { eq } from "drizzle-orm";
 import type { AnyMySqlTable, MySqlColumn } from "drizzle-orm/mysql-core";
 import { db } from "@/db";
 
-// MariaDB has no INSERT/UPDATE ... RETURNING in Drizzle, so these helpers write and then re-read the row by id.
+/**
+ * Write helpers for tables with an integer `id`.
+ * MariaDB has no INSERT/UPDATE ... RETURNING in Drizzle, so these helpers write and then re-read the row by id
+ * (two statements, not one transaction: a concurrent change in between shows in the returned row).
+ */
 
 type TableWithId = AnyMySqlTable & { id: MySqlColumn };
 
