@@ -61,7 +61,7 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
 /**
  * DELETE /api/one-to-one/{id} — deletes a meeting with all the notes on it.
  *
- * Access: signed-in, module on, and either HR / administrators (viewers) or the person / manager who created it.
+ * Access: signed-in, module on, and either a privileged role (viewer) or the person / manager who created it.
  * Path: `id` — the meeting id.
  * Effects: audit `one_to_one.delete`.
  * Returns: 200 `{ success: true }`.

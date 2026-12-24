@@ -40,7 +40,7 @@ const inputClass = "w-full px-3 py-2 rounded-lg border border-slate-300 bg-white
 const today = () => new Date().toISOString().slice(0, 10);
 
 /**
- * The 1:1 meetings: the person sees their own; a manager picks one of their reports; HR and administrators search anyone
+ * The 1:1 meetings: the person sees their own; a manager picks one of their reports; the privileged roles search anyone
  * (read only). Each meeting has shared notes, next steps and, for the two participants, a private note.
  */
 export default function OneToOneView() {

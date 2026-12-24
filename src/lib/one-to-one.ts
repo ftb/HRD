@@ -1,10 +1,10 @@
 /**
  * 1:1 meetings between a person and their manager. Pure functions (no database): who may do what, and the checks.
  *
- * - Read the shared notes: the person, their manager, HR and administrators.
+ * - Read the shared notes: the person, their manager, and the privileged roles (HR, HR Development, administrators).
  * - Write (add, change): the two participants, the person and their manager.
- * - Private notes: each participant has their own; only the author reads it (not HR, not administrators).
- * - Delete: whoever created the meeting, HR and administrators.
+ * - Private notes: each participant has their own; only the author reads it (not HR, not HR Development, not administrators).
+ * - Delete: whoever created the meeting, and the privileged roles.
  */
 import { isPrivilegedRole } from "@/lib/roles";
 import { isIsoDate } from "@/lib/plan-dates";
@@ -23,11 +23,11 @@ export const MAX_NOTES = 10000;
  */
 export type MeetingRole = "employee" | "manager" | "viewer" | null;
 
-/** The caller's part in the meetings of a person: `employee` (the person), `manager` (their manager), `viewer` (the `hr` and `administrator` roles only; HR Development is not a viewer here), or null (none). */
+/** The caller's part in the meetings of a person: `employee` (the person), `manager` (their manager), `viewer` (any privileged role: administrator, HR, HR Development), or null (none). */
 export function meetingRole(caller: { uid: number; role: string }, person: { id: number; managerId: number | null }): MeetingRole {
   if (caller.uid === person.id) return "employee";
   if (caller.role === "manager" && person.managerId !== null && person.managerId === caller.uid) return "manager";
-  if (caller.role === "hr" || caller.role === "administrator") return "viewer";
+  if (isPrivilegedRole(caller.role)) return "viewer";
   return null;
 }
 
@@ -40,7 +40,7 @@ export const canWriteMeetings = (role: MeetingRole): boolean => role === "employ
 /** A private note exists only for the participants. */
 export const hasPrivateNote = canWriteMeetings;
 /**
- * Whether the role may delete a meeting: a viewer (`hr` or `administrator`), or a participant who created it.
+ * Whether the role may delete a meeting: a viewer (a privileged role), or a participant who created it.
  */
 export function canDeleteMeeting(role: MeetingRole, createdBy: number | null, callerId: number): boolean {
   return role === "viewer" || (canWriteMeetings(role) && createdBy === callerId);
