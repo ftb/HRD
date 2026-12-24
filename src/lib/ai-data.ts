@@ -27,9 +27,16 @@ import { canSeeRecognition } from "@/lib/recognitions";
 import type { Modules } from "@/lib/modules";
 import type { SessionData } from "@/lib/session";
 
+/** What a loader returns: the data to summarize with the id of its subject, or the error response to send back. */
 type Loaded = { data: unknown; subjectId: number } | { response: NextResponse };
+/** Builds the error response of a loader. */
 const deny = (status: number, error: string): { response: NextResponse } => ({ response: NextResponse.json({ error }, { status }) });
 
+/**
+ * One plan as the text sent to the provider: its fields, up to 60 goals, up to 20 objectives with their key results and
+ * progress, and its last 5 check-ins (plan reviews), every text cut to a fixed length. Does not check who is asking:
+ * the callers (loadPlan, loadPath) do.
+ */
 async function planBlock(planId: number) {
   const [plan] = await db.select().from(developmentPlans).where(eq(developmentPlans.id, planId));
   const goals = await db.select().from(planGoals).where(eq(planGoals.planId, planId)).orderBy(asc(planGoals.id)).limit(60);
@@ -60,6 +67,10 @@ async function planBlock(planId: number) {
   };
 }
 
+/**
+ * Data for the summary of one plan. Answers 400 for an invalid id, 404 when the plan does not exist and 403 when the
+ * caller may not view it (planPermissions); otherwise the person's name and the plan block.
+ */
 export async function loadPlan(session: SessionData, planId: number): Promise<Loaded> {
   if (!Number.isInteger(planId) || planId < 1) return deny(400, "Invalid subject");
   const [plan] = await db.select({ employeeId: developmentPlans.employeeId, status: developmentPlans.status }).from(developmentPlans).where(eq(developmentPlans.id, planId));
@@ -70,6 +81,10 @@ export async function loadPlan(session: SessionData, planId: number): Promise<Lo
   return { subjectId: planId, data: { person: person?.name, plan: await planBlock(planId) } };
 }
 
+/**
+ * Data for the summary of one 1:1 meeting: date, topic and the shared notes and next steps only, never a private note.
+ * Answers 400, 404, or 403 when the caller has no part in that person's meetings (meetingRole).
+ */
 export async function loadMeeting(session: SessionData, meetingId: number): Promise<Loaded> {
   if (!Number.isInteger(meetingId) || meetingId < 1) return deny(400, "Invalid subject");
   const [meeting] = await db.select().from(oneToOneMeetings).where(eq(oneToOneMeetings.id, meetingId));
@@ -81,6 +96,12 @@ export async function loadMeeting(session: SessionData, meetingId: number): Prom
   return { subjectId: meetingId, data: { person: row?.name, date: meeting.heldOn, topic: clip(meeting.topic, 200), notes: clip(meeting.notes, 6000), nextSteps: clip(meeting.nextSteps, 2000) } };
 }
 
+/**
+ * Data for the development path of a person: their profile (name, title, level, department), up to 5 plans the caller may
+ * view, up to 5 recent 1:1 meetings (only with the 1:1 module on and a part in the meetings) and up to 10 recent recognitions
+ * the caller may see (only with the recognitions module on). Allowed to the person, their manager and the privileged roles;
+ * answers 400, 404 or 403 otherwise.
+ */
 export async function loadPath(session: SessionData, employeeId: number, modules: Modules): Promise<Loaded> {
   if (!Number.isInteger(employeeId) || employeeId < 1) return deny(400, "Invalid subject");
   const person = await getEmployeeRef(employeeId);

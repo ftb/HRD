@@ -16,6 +16,10 @@ export async function personAccess(session: SessionData, employeeId: number): Pr
   return { employeeId, role };
 }
 
+/**
+ * The meeting and the caller's part in it, or the response to send: 400 for an invalid id, 404 when the meeting does not exist,
+ * and the 404 / 403 of the person's own access check.
+ */
 export async function meetingAccess(session: SessionData, meetingId: number) {
   if (!Number.isInteger(meetingId) || meetingId < 1) return { response: NextResponse.json({ error: "Invalid id" }, { status: 400 }) };
   const [meeting] = await db.select().from(oneToOneMeetings).where(eq(oneToOneMeetings.id, meetingId));

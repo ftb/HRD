@@ -13,8 +13,14 @@ export function usesSidebarShell(role: RoleType | null | undefined): boolean {
 
 /** Sections of the home page reachable from the side navigation (HR does not get "admin"; see canOpenSection) (the page reads `?tab=` to open one). */
 export const SECTION_TABS = ["analytics", "talent", "competencies", "catalog", "employees", "admin"] as const;
+/**
+ * One of SECTION_TABS.
+ */
 export type SectionTab = (typeof SECTION_TABS)[number];
 
+/**
+ * The section named by a `?tab=` value, or null when it is not one of SECTION_TABS ("plans" is the default view and is not in the list).
+ */
 export function parseSectionTab(value: unknown): SectionTab | null {
   return typeof value === "string" && (SECTION_TABS as readonly string[]).includes(value) ? (value as SectionTab) : null;
 }

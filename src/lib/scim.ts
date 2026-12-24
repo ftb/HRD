@@ -30,18 +30,37 @@ import { revokeAllSessions } from "@/lib/sessions";
  * accepts the old one while the new one is rolled out.
  */
 
+/**
+ * SCIM schema URNs: the core User resource, the enterprise extension (department, manager), list responses and errors.
+ */
 export const SCHEMA_USER = "urn:ietf:params:scim:schemas:core:2.0:User";
+/**
+ * SCIM enterprise extension of the User resource: department and manager.
+ */
 export const SCHEMA_ENTERPRISE = "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User";
+/**
+ * SCIM schema of a list response (`totalResults`, `Resources`).
+ */
 export const SCHEMA_LIST = "urn:ietf:params:scim:api:messages:2.0:ListResponse";
+/**
+ * SCIM schema of an error response.
+ */
 export const SCHEMA_ERROR = "urn:ietf:params:scim:api:messages:2.0:Error";
 const SYSTEM_ACTOR = { id: null, name: "SCIM (identity provider)" };
 
 type Env = Record<string, string | undefined>;
 
+/**
+ * The bearer tokens that are accepted: SCIM_TOKEN plus the comma separated SCIM_TOKEN_PREVIOUS (kept while a new token
+ * is rolled out). A token shorter than 32 characters is ignored, so a weak or empty setting cannot open the endpoint.
+ */
 export function scimTokens(env: Env = process.env): string[] {
   return [env.SCIM_TOKEN, ...(env.SCIM_TOKEN_PREVIOUS ?? "").split(",")].map((t) => t?.trim() ?? "").filter((t) => t.length >= 32);
 }
 
+/**
+ * True when at least one usable token is configured; otherwise SCIM answers 404 as if it did not exist.
+ */
 export const scimEnabled = (env: Env = process.env) => scimTokens(env).length > 0;
 
 const digest = (v: string) => createHash("sha256").update(v).digest();
@@ -56,6 +75,11 @@ export function bearerMatches(header: string | null, tokens: string[]): boolean 
   return ok;
 }
 
+/**
+ * A SCIM response: `application/scim+json`, never cached. Status 204 has no body.
+ * @param body the resource, list or error to send
+ * @param status HTTP status (default 200)
+ */
 export function scimJson(body: unknown, status = 200): NextResponse {
   return new NextResponse(status === 204 ? null : JSON.stringify(body), {
     status,
@@ -63,6 +87,10 @@ export function scimJson(body: unknown, status = 200): NextResponse {
   });
 }
 
+/**
+ * A SCIM error response (RFC 7644): `{ schemas, status, scimType?, detail }`.
+ * @param scimType optional SCIM error type, e.g. "invalidValue", "uniqueness", "invalidFilter"
+ */
 export function scimError(status: number, detail: string, scimType?: string): NextResponse {
   return scimJson({ schemas: [SCHEMA_ERROR], status: String(status), ...(scimType ? { scimType } : {}), detail }, status);
 }
@@ -90,6 +118,9 @@ export async function scimAuthenticate(req: NextRequest): Promise<NextResponse |
 // ---------------------------------------------------------------------------------------------
 // Resource <-> row
 
+/**
+ * An employee row as the SCIM resources need it: identity, contact data, language, manager id and department name, with `deactivatedAt` (epoch ms) null while the account is on.
+ */
 export interface UserRow {
   id: number;
   name: string;
@@ -105,6 +136,9 @@ export interface UserRow {
   updatedAt: Date;
 }
 
+/**
+ * The columns that fill a UserRow (use with a left join on departments for the department name).
+ */
 export const userSelect = {
   id: employees.id,
   name: employees.name,
@@ -120,11 +154,18 @@ export const userSelect = {
   updatedAt: employees.updatedAt,
 };
 
+/**
+ * Splits a full name at the first space: the first word is the given name, the rest the family name.
+ */
 export function splitName(name: string): { givenName: string; familyName: string } {
   const [given, ...rest] = name.trim().split(/\s+/);
   return { givenName: given ?? "", familyName: rest.join(" ") };
 }
 
+/**
+ * The SCIM User resource of a row: userName is the email, `active` is false once the account is switched off, the
+ * enterprise extension carries the department and the manager id, and `meta.location` is the absolute URL of the user.
+ */
 export function toResource(u: UserRow) {
   const { givenName, familyName } = splitName(u.name);
   const enterprise: Record<string, unknown> = {};
@@ -152,6 +193,9 @@ export function toResource(u: UserRow) {
   };
 }
 
+/**
+ * The user with this id as a UserRow (department name included), or null when there is none.
+ */
 export async function loadUser(id: number): Promise<UserRow | null> {
   const [row] = await db.select(userSelect).from(employees).leftJoin(departments, eq(employees.departmentId, departments.id)).where(eq(employees.id, id));
   return row ?? null;
@@ -160,6 +204,10 @@ export async function loadUser(id: number): Promise<UserRow | null> {
 // ---------------------------------------------------------------------------------------------
 // What a request asks for, whether it comes as a full resource (POST, PUT) or as PATCH operations
 
+/**
+ * What a request asks to change, whatever its shape. A field left undefined is not touched; null clears it.
+ * Built by changesFromResource (POST, PUT) or changesFromPatch (PATCH).
+ */
 export interface Changes {
   userName?: string | null;
   externalId?: string | null;
@@ -243,6 +291,9 @@ export function applyAttribute(c: Changes, rawKey: string, value: unknown, remov
   else c.ignored.push(key);
 }
 
+/**
+ * A Changes with nothing to change.
+ */
 export const emptyChanges = (): Changes => ({ ignored: [] });
 
 /** A full resource (POST body, PUT body). */
@@ -258,6 +309,9 @@ export function changesFromResource(body: Record<string, unknown>): Changes {
   return c;
 }
 
+/**
+ * One operation of a PATCH request, as received (nothing is trusted yet).
+ */
 export interface PatchOp {
   op?: unknown;
   path?: unknown;
@@ -288,6 +342,9 @@ export function changesFromPatch(ops: PatchOp[]): Changes | { error: string } {
 // ---------------------------------------------------------------------------------------------
 // Writing
 
+/**
+ * The outcome of createUser / updateUser: the stored user, or the SCIM error response to send.
+ */
 export type WriteResult = { ok: true; user: UserRow; created?: boolean } | { ok: false; response: NextResponse };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -345,6 +402,12 @@ async function profileColumns(c: Changes, employeeId?: number): Promise<Columns>
   return set;
 }
 
+/**
+ * Creates an account from SCIM changes. The userName must be an email and a name is required (400); a userName or
+ * externalId already in use is a 409 `uniqueness`. The account is always an `employee` with a password nobody knows (people
+ * sign in through the identity provider), and is created switched off when `active` is false. Audit `scim.user.create`.
+ * Unknown departments, languages and managers are left alone, not errors.
+ */
 export async function createUser(c: Changes): Promise<WriteResult> {
   const email = c.userName?.toLowerCase() ?? "";
   if (!EMAIL_RE.test(email) || email.length > 255) return fail(400, "userName must be an email address", "invalidValue");
@@ -384,6 +447,12 @@ export async function createUser(c: Changes): Promise<WriteResult> {
   return { ok: true, user, created: true };
 }
 
+/**
+ * Applies SCIM changes to an existing user (404 when missing; 400 / 409 for an invalid or taken userName or externalId).
+ * `active: false` switches the account off and ends every session of the person (audit `scim.user.deactivate`);
+ * `active: true` switches it on again (audit `scim.user.reactivate`); other changes are audited as `scim.user.update` with
+ * the names of the fields. Roles are never touched.
+ */
 export async function updateUser(id: number, c: Changes): Promise<WriteResult> {
   const current = await loadUser(id);
   if (!current) return fail(404, "User not found");
@@ -450,6 +519,9 @@ export async function deactivateUser(id: number): Promise<WriteResult> {
 // ---------------------------------------------------------------------------------------------
 // Listing
 
+/**
+ * A parsed SCIM filter: one attribute compared with `eq` to a value.
+ */
 export type Filter = { attr: "username" | "externalid" | "id"; value: string };
 
 /** The only filters Entra uses: `<attribute> eq "<value>"` on userName, externalId or id. */

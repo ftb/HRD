@@ -3,16 +3,34 @@
  * the succession readiness and the on/off switches of the optional parts.
  */
 
+/**
+ * A rating on the 3-point scale (1 low, 3 high) used for performance, potential, flight risk and loss impact.
+ */
 export type Level = 1 | 2 | 3;
 
+/**
+ * The levels in ascending order.
+ */
 export const LEVELS: readonly Level[] = [1, 2, 3];
 
-/** The optional parts. Both are off until an administrator or HR switches them on (Administration > settings). */
+/** The optional parts. Both are off until an administrator switches them on (Administration > settings). */
 export const FEATURE_POOLS_KEY = "feature_talent_pools";
+/**
+ * Setting key of the succession planning switch (stored as text, "true" = on).
+ */
 export const FEATURE_SUCCESSION_KEY = "feature_succession";
+/**
+ * One of the optional parts of talent management.
+ */
 export type TalentFeature = "pools" | "succession";
+/**
+ * The setting key of each optional part.
+ */
 export const FEATURE_KEYS: Record<TalentFeature, string> = { pools: FEATURE_POOLS_KEY, succession: FEATURE_SUCCESSION_KEY };
 
+/**
+ * Whether each optional part is on.
+ */
 export type TalentFeatures = Record<TalentFeature, boolean>;
 
 /** Settings are stored as text: only the exact word "true" switches a part on. */
@@ -29,6 +47,9 @@ export function parseLevel(value: unknown): Level | null {
   return n === 1 || n === 2 || n === 3 ? n : null;
 }
 
+/**
+ * The four ratings of a person; null means not rated yet.
+ */
 export type Ratings = {
   performance: Level | null;
   potential: Level | null;
@@ -36,8 +57,14 @@ export type Ratings = {
   lossImpact: Level | null;
 };
 
+/**
+ * Longest note accepted with a rating, in characters.
+ */
 export const MAX_NOTES_LENGTH = 2000;
 
+/**
+ * The ratings as they are stored: the four levels plus an optional free-text note (null when empty).
+ */
 export type RatingsInput = Ratings & { notes: string | null };
 
 /**
@@ -75,6 +102,9 @@ export function parseRatings(body: unknown): { value: RatingsInput } | { error: 
  */
 export type BoxKey = `${Level}${Level}`; // potential then performance, e.g. "33" = top right
 
+/**
+ * The 9-box position of a person, or null while performance or potential is missing (only a person rated on both is in the grid).
+ */
 export function boxOf(r: Pick<Ratings, "performance" | "potential">): BoxKey | null {
   if (r.performance === null || r.potential === null) return null;
   return `${r.potential}${r.performance}` as BoxKey;
@@ -83,6 +113,9 @@ export function boxOf(r: Pick<Ratings, "performance" | "potential">): BoxKey | n
 /** Rows from top to bottom (high potential first), the way the grid is drawn. */
 export const BOX_ROWS: readonly Level[] = [3, 2, 1];
 
+/**
+ * The nine boxes in drawing order: top row first, left to right.
+ */
 export const BOX_KEYS: readonly BoxKey[] = BOX_ROWS.flatMap((p) => LEVELS.map((f) => `${p}${f}` as BoxKey));
 
 /** Top right and the two boxes next to it: the people to hold on to and to develop first. */
@@ -95,6 +128,9 @@ export function isLowBox(box: BoxKey | null): boolean {
   return box === "11";
 }
 
+/**
+ * Flight-risk priority derived from the risk and impact ratings (see riskLevel).
+ */
 export type RiskLevel = "high" | "medium" | "low";
 
 /** Impact of losing the person is taken as medium while it is not filled in. */
@@ -120,9 +156,18 @@ export function compareRisk(a: Ratings, b: Ratings): number {
   return sb - sa || (b.flightRisk ?? 0) - (a.flightRisk ?? 0);
 }
 
+/**
+ * How soon a successor could take the role, from soonest to latest.
+ */
 export const READINESS = ["ready_now", "1_2_years", "3_plus_years"] as const;
+/**
+ * One of READINESS: `ready_now`, `1_2_years` or `3_plus_years`.
+ */
 export type Readiness = (typeof READINESS)[number];
 
+/**
+ * The value as a Readiness when it is one of READINESS, otherwise null.
+ */
 export function parseReadiness(value: unknown): Readiness | null {
   return typeof value === "string" && (READINESS as readonly string[]).includes(value) ? (value as Readiness) : null;
 }
@@ -132,6 +177,9 @@ export function compareReadiness(a: Readiness, b: Readiness): number {
   return READINESS.indexOf(a) - READINESS.indexOf(b);
 }
 
+/**
+ * How well a role is covered by its named successors (see coverageOf).
+ */
 export type Coverage = "covered" | "partial" | "none";
 
 /** covered: someone can take over now; partial: successors exist but none is ready; none: no successor named. */

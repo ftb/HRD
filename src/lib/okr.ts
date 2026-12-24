@@ -5,8 +5,17 @@
  * its progress is how far the current value is on that way, from 0 to 100 and never outside.
  */
 
+/**
+ * Longest objective or key result title accepted, in characters.
+ */
 export const MAX_TITLE = 200;
+/**
+ * Longest objective description accepted, in characters.
+ */
 export const MAX_DESCRIPTION = 2000;
+/**
+ * Longest key result unit accepted, in characters.
+ */
 export const MAX_UNIT = 32;
 
 /** Progress of a key result, as a whole percentage from 0 to 100. Start equal to target counts as 0. */
@@ -23,8 +32,14 @@ export function objectiveProgress(keyResults: { startValue: number; targetValue:
   return Math.round(sum / keyResults.length);
 }
 
+/**
+ * What can be wrong with an objective or a key result (the `code` of a 400 answer).
+ */
 export type OkrProblem = "title_required" | "title_too_long" | "description_too_long" | "unit_too_long" | "value_invalid" | "start_equals_target";
 
+/**
+ * The message of each OkrProblem, as returned by the API.
+ */
 export const OKR_PROBLEM_MESSAGES: Record<OkrProblem, string> = {
   title_required: "A title is required",
   title_too_long: `The title is longer than ${MAX_TITLE} characters`,
@@ -34,6 +49,9 @@ export const OKR_PROBLEM_MESSAGES: Record<OkrProblem, string> = {
   start_equals_target: "The target must be different from the start value",
 };
 
+/**
+ * Checks an objective. A new one (`partial` false) needs a title; a change only checks what is sent. An empty description becomes null.
+ */
 export function checkObjective(input: { title?: unknown; description?: unknown }, partial = false): { problem: OkrProblem } | { title?: string; description?: string | null } {
   const out: { title?: string; description?: string | null } = {};
   if (input.title !== undefined || !partial) {
@@ -52,6 +70,9 @@ export function checkObjective(input: { title?: unknown; description?: unknown }
 
 const num = (v: unknown): number | null => (typeof v === "number" || (typeof v === "string" && v.trim() !== "") ? (Number.isFinite(Number(v)) ? Number(v) : null) : null);
 
+/**
+ * A checked key result, ready to store.
+ */
 export interface KeyResultValues {
   title: string;
   unit: string;

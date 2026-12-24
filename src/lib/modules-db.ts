@@ -1,3 +1,4 @@
+// The optional modules (1:1 meetings, recognitions) in the database: reading the switches and refusing a module that is off. The names and the pure rules are in modules.ts.
 import { NextResponse } from "next/server";
 import { inArray } from "drizzle-orm";
 import { db } from "@/db";

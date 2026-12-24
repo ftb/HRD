@@ -17,16 +17,28 @@ const DAY = 24 * 60 * MINUTE;
 /** Entra syncs about every 40 minutes; a day of silence means provisioning stopped. */
 export const SCIM_STALE_AFTER_MS = DAY;
 
+/**
+ * State of provisioning: `off` (SCIM not enabled), `waiting` (enabled, no request yet), `ok`, `stale` (silent for more than SCIM_STALE_AFTER_MS).
+ */
 export type ScimHealth = "off" | "waiting" | "ok" | "stale";
 
+/**
+ * Classifies provisioning from the time of the last SCIM request (ms since epoch, null if none).
+ */
 export function scimHealth(enabled: boolean, lastContactAt: number | null, now: number): ScimHealth {
   if (!enabled) return "off";
   if (lastContactAt === null) return "waiting";
   return now - lastContactAt > SCIM_STALE_AFTER_MS ? "stale" : "ok";
 }
 
+/**
+ * Things the administration page flags as needing attention.
+ */
 export type StatusWarning = "auth_mode_invalid" | "scim_token_short" | "sso_not_usable" | "no_local_admin" | "scim_waiting" | "scim_stale" | "unlinked_people" | "domains_open";
 
+/**
+ * The data of the "Sign-in and synchronization" page: sign-in mode and settings, SCIM state and activity, people counts, warnings and the latest SCIM audit entries. Never contains a secret.
+ */
 export interface SsoStatus {
   mode: AuthMode;
   sso: {
@@ -84,6 +96,9 @@ function parseDetails(text: string | null): unknown {
   }
 }
 
+/**
+ * Builds the SsoStatus from the environment (injectable for tests), the people table, the sign-in identities, the SCIM contact setting and the audit log.
+ */
 export async function buildSsoStatus(env: Record<string, string | undefined> = process.env, now: number = Date.now()): Promise<SsoStatus> {
   let mode: AuthMode = "password";
   let modeInvalid = false;

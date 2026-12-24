@@ -6,16 +6,20 @@
 import { isIsoDate } from "@/lib/plan-dates";
 import { isPrivilegedRole } from "@/lib/roles";
 
+/** Where an entry stands today: `in_use`, `inactive` (the switch is off), `scheduled` (starts later) or `expired` (ended). */
 export type CatalogValidityStatus = "in_use" | "inactive" | "scheduled" | "expired";
 
+/** The fields every catalog table has for validity: the switch and the optional first and last day (`YYYY-MM-DD`). */
 export interface CatalogValidity {
   active: boolean;
   validFrom: string | null;
   validTo: string | null;
 }
 
+/** The `code` of the 409 answer when something new is built on an entry that is not in use. */
 export const NOT_IN_USE_CODE = "catalog_item_not_in_use";
 
+/** Today as `YYYY-MM-DD` in UTC (`now` is for the tests): the day validity is judged on. */
 export const utcToday = (now: Date = new Date()): string => now.toISOString().slice(0, 10);
 
 /** Why an entry is or is not in use today. The switch wins over the dates. */
@@ -26,6 +30,7 @@ export function catalogStatus(item: CatalogValidity, today: string = utcToday())
   return "in_use";
 }
 
+/** True when the entry is in use today (see catalogStatus). */
 export const isInUse = (item: CatalogValidity, today: string = utcToday()): boolean => catalogStatus(item, today) === "in_use";
 
 /** The row as the API returns it: the stored fields plus the status for today. */
@@ -34,8 +39,10 @@ export function withValidity<T extends CatalogValidity>(item: T, today: string =
   return { ...item, validityStatus, inUse: validityStatus === "in_use" };
 }
 
+/** What can be wrong with the validity fields of a request; the value is also the `code` of the 400 answer. */
 export type ValidityProblem = "active_invalid" | "from_invalid" | "to_invalid" | "to_before_from";
 
+/** The English message of each ValidityProblem. */
 export const VALIDITY_MESSAGES: Record<ValidityProblem, string> = {
   active_invalid: "active must be true or false.",
   from_invalid: "The start date must be a valid date (YYYY-MM-DD).",
@@ -43,6 +50,7 @@ export const VALIDITY_MESSAGES: Record<ValidityProblem, string> = {
   to_before_from: "The end date cannot be before the start date.",
 };
 
+// A date sent as null or "" means "clear it".
 const blank = (v: unknown) => v === null || v === "";
 
 /**

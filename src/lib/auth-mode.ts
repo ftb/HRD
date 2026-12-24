@@ -19,15 +19,22 @@
  *   OIDC_LOGOUT_AT_IDP   (default false) sign out of the provider too, not only of this app
  */
 
+/** The sign-in mode chosen with AUTH_MODE. */
 export type AuthMode = "password" | "both" | "sso";
+/** The environment, or a stand-in for it (tests pass their own). */
 type Env = Record<string, string | undefined>;
 
+/** The sign-in mode from AUTH_MODE (default `password`, case and spaces ignored). Throws for any other value, so a typo stops the start-up. */
 export function authMode(env: Env = process.env): AuthMode {
   const raw = (env.AUTH_MODE ?? "password").trim().toLowerCase();
   if (raw === "password" || raw === "both" || raw === "sso") return raw;
   throw new Error(`AUTH_MODE must be password, both or sso (got "${env.AUTH_MODE}")`);
 }
 
+/**
+ * The settings of the OpenID Connect sign-in, worked out by ssoConfig. `tenantId` is set only when the issuer comes from
+ * OIDC_TENANT_ID; `redirectUri` is the callback address to register at the provider.
+ */
 export interface SsoConfig {
   issuer: string;
   clientId: string;
@@ -41,6 +48,7 @@ export interface SsoConfig {
   logoutAtIdp: boolean;
 }
 
+/** Reads a true/false setting: `true`, `1` or `yes` are true, anything else false, and unset or empty gives `fallback`. */
 const flag = (v: string | undefined, fallback: boolean) => {
   const s = v?.trim().toLowerCase();
   if (s === undefined || s === "") return fallback;
@@ -78,6 +86,7 @@ export function ssoConfig(env: Env = process.env): SsoConfig | null {
   };
 }
 
+/** Whether single sign-on can be used (see ssoConfig). */
 export function ssoEnabled(env: Env = process.env): boolean {
   return ssoConfig(env) !== null;
 }
@@ -98,6 +107,10 @@ export function passwordAllowedFor(email: string, env: Env = process.env): boole
   return localAdminEmails(env).has(email.trim().toLowerCase());
 }
 
+/**
+ * Whether `email` is in one of the `allowed` domains (compared in lower case); an empty list allows every domain, and an
+ * address without a domain is never allowed.
+ */
 export function domainAllowed(email: string, allowed: string[]): boolean {
   if (allowed.length === 0) return true;
   const domain = email.trim().toLowerCase().split("@")[1];

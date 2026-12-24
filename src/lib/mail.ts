@@ -3,6 +3,12 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import nodemailer from "nodemailer";
 
+/**
+ * Outgoing email: one transport (sendMail) that delivers by SMTP, or writes to an outbox folder or the console outside
+ * production, and the texts of the password-recovery message in the five languages.
+ */
+
+/** A plain-text message; the sender comes from MAIL_FROM. */
 export interface Mail {
   to: string;
   subject: string;
@@ -48,6 +54,7 @@ export function appBaseUrl(): string {
   return "http://localhost:3000";
 }
 
+// Subject and body of the password-recovery email by language code; a language without a text uses English.
 const TEXTS: Record<string, { subject: string; body: (name: string, link: string) => string }> = {
   it: {
     subject: "Reimposta la tua password",
@@ -76,6 +83,7 @@ const TEXTS: Record<string, { subject: string; body: (name: string, link: string
   },
 };
 
+/** The recovery email for `to`: the text in `language` (English when unknown) with the link to /reset-password carrying the token. */
 export function passwordResetMail(to: string, name: string, language: string, token: string): Mail {
   const text = TEXTS[language] ?? TEXTS.en;
   const link = `${appBaseUrl()}/reset-password?token=${encodeURIComponent(token)}`;

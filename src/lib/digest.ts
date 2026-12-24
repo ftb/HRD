@@ -15,10 +15,14 @@ import { DIGEST_HOUR, digestTimeZone, digestsDue, zonedParts, type DigestKind } 
  * and, with the lock, only one does.
  */
 
+/** Setting that holds the day the daily summary was last sent. */
 export const LAST_DAILY_KEY = "digest_last_daily";
+/** Setting that holds the day the weekly summary was last sent. */
 export const LAST_WEEKLY_KEY = "digest_last_weekly";
+/** Name of the database lock that lets only one instance send the summaries at a time. */
 const LOCK_NAME = "hrd_digest";
 
+/** What a run of sendDigest did, with the meaning of each count in the comments. */
 export interface DigestResult {
   people: number; // summaries sent
   notifications: number; // notifications they hold
@@ -26,6 +30,7 @@ export interface DigestResult {
   skipped: number; // notifications already read, left out
 }
 
+/** A result with every count at zero. */
 const empty = (): DigestResult => ({ people: 0, notifications: 0, failed: 0, skipped: 0 });
 
 /** Sends the summary of one kind to everyone who chose it and has something unread. */
@@ -92,11 +97,13 @@ async function settleOrphans(): Promise<void> {
     .where(and(eq(notifications.emailStatus, "queued"), sql`${notifications.employeeId} NOT IN (${eligible})`));
 }
 
+/** The value of a system setting, or null when it does not exist. */
 async function readSetting(key: string): Promise<string | null> {
   const [row] = await db.select({ value: systemSettings.value }).from(systemSettings).where(eq(systemSettings.key, key));
   return row?.value ?? null;
 }
 
+/** Stores a system setting (creates it or updates its value); used for the "last sent" days. */
 async function writeSetting(key: string, value: string): Promise<void> {
   await db
     .insert(systemSettings)
@@ -104,6 +111,7 @@ async function writeSetting(key: string, value: string): Promise<void> {
     .onDuplicateKeyUpdate({ set: { value } });
 }
 
+/** What runDueDigests did: `skipped: "locked"` when another instance holds the lock, otherwise the result of each kind that was due. */
 export interface DueResult {
   skipped?: "locked";
   ran: Partial<Record<DigestKind, DigestResult>>;
@@ -139,6 +147,11 @@ export async function runDueDigests(now: Date = new Date()): Promise<DueResult> 
 // Checked every ten minutes, started from src/instrumentation.ts; the first check is spread out at random.
 const g = globalThis as typeof globalThis & { __hrdDigest?: boolean };
 
+/**
+ * Starts the periodic check (every ten minutes, the first one after one to three minutes, chosen at random so that
+ * several instances do not start together). Safe to call more than once: only the first call has an effect. Errors are logged and
+ * the check is tried again at the next turn.
+ */
 export function startDigest(): void {
   if (g.__hrdDigest) return;
   g.__hrdDigest = true;

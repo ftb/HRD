@@ -4,6 +4,14 @@ import { employees, departments } from "@/db/schema";
 import { SessionData } from "@/lib/session";
 import { isPrivilegedRole } from "@/lib/auth-check";
 
+/**
+ * Who may see and manage an employee record, and which columns of it may leave the server.
+ *
+ * The rules live here so every handler applies the same ones: the person themselves, their direct manager (by
+ * manager_id only) and the privileged roles (administrator, HR, HR Development) see the sensitive fields; the password
+ * hash and the identity provider's id never go to the client.
+ */
+
 // The identity provider's id for the person (scimExternalId) is as little the client's business as the password.
 const { password: _password, scimExternalId: _scimExternalId, ...employeeColumns } = getTableColumns(employees);
 
@@ -14,9 +22,10 @@ export const employeePublicSelect = {
   departmentCode: departments.code,
 };
 
-/** Fields shown only to the employee themselves, their manager, administrators and HR directors. */
+/** Fields shown only to the employee themselves, their manager, administrators, HR and HR Development. */
 export const SENSITIVE_EMPLOYEE_FIELDS = ["phone", "location"] as const;
 
+/** The part of an employee row the permission checks need: the id and the id of the direct manager. */
 export type EmployeeRef = { id: number; managerId: number | null };
 
 /**
@@ -27,21 +36,21 @@ export function isManagerOf(session: SessionData, emp: EmployeeRef): boolean {
   return session.role === "manager" && emp.managerId !== null && emp.managerId === session.uid && emp.id !== session.uid;
 }
 
-/** Self, their manager, administrators and HR directors. */
+/** Self, their manager, administrators, HR and HR Development. */
 export function canSeeSensitive(session: SessionData, emp: EmployeeRef): boolean {
   if (isPrivilegedRole(session.role)) return true;
   if (emp.id === session.uid) return true;
   return isManagerOf(session, emp);
 }
 
-/** Administrators, HR directors and the employee's manager (not the employee). */
+/** Administrators, HR, HR Development and the employee's manager (not the employee). */
 export function canManageEmployee(session: SessionData, emp: EmployeeRef): boolean {
   return isPrivilegedRole(session.role) || isManagerOf(session, emp);
 }
 
 /**
- * Who may set another person's password: administrators for anyone, HR directors only for people who
- * are not administrators or HR (otherwise an HR director could take over an administrator account).
+ * Who may set another person's password: administrators for anyone, HR and HR Development only for people who
+ * are not administrators, HR or HR Development (otherwise they could take over a privileged account).
  * Anyone may change their own password from the profile.
  */
 export function canSetPasswordOf(session: SessionData, target: { id: number; role: string }): boolean {
@@ -72,6 +81,7 @@ export async function resolveManager(
   return { managerId: id, managerName: managerLabel(m) };
 }
 
+/** The id and manager id of an employee, for the permission checks, or null when there is no such employee. */
 export async function getEmployeeRef(id: number): Promise<EmployeeRef | null> {
   const [row] = await db
     .select({ id: employees.id, managerId: employees.managerId })
@@ -80,6 +90,7 @@ export async function getEmployeeRef(id: number): Promise<EmployeeRef | null> {
   return row ?? null;
 }
 
+/** Copy of an employee row with the sensitive fields (phone, location) blanked, for callers who may not see them. */
 export function stripSensitive<T extends Record<string, unknown>>(row: T): T {
   const copy: Record<string, unknown> = { ...row };
   for (const key of SENSITIVE_EMPLOYEE_FIELDS) copy[key] = null;

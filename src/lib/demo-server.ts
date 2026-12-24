@@ -1,5 +1,10 @@
 import { DEMO_MODE } from "@/lib/demo";
 
+/**
+ * Server-side side of demo mode (see demo.ts for the flag): the password of the seeded accounts and what the login
+ * screen may show of it.
+ */
+
 /** Password given to the seeded demo accounts in development when SEED_DEMO_PASSWORD is not set. */
 const DEV_DEFAULT_PASSWORD = "password123";
 

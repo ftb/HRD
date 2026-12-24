@@ -10,6 +10,9 @@ export function isIsoDate(value: unknown): value is string {
   return date.getUTCFullYear() === y && date.getUTCMonth() === mo - 1 && date.getUTCDate() === d;
 }
 
+/**
+ * What can be wrong with the start and planned end dates of a plan.
+ */
 export type PlanDatesProblem = "end_required" | "end_invalid" | "start_invalid" | "end_before_start";
 
 /**
@@ -26,6 +29,9 @@ export function planDatesProblem(startDate: unknown, targetCompletionDate: unkno
   return null;
 }
 
+/**
+ * The message of each PlanDatesProblem, as returned by the API.
+ */
 export const PLAN_DATES_MESSAGES: Record<PlanDatesProblem, string> = {
   end_required: "The planned end date is required.",
   end_invalid: "The planned end date must be a valid date (YYYY-MM-DD).",

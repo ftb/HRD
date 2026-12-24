@@ -9,9 +9,13 @@
  */
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
+/** What isCrossSiteWrite needs to know about a request (taken from its headers by src/proxy.ts). */
 export interface CsrfContext {
+  /** The HTTP method; GET, HEAD and OPTIONS are never refused. */
   method: string;
+  /** The Origin header, or null when the request has none. */
   origin: string | null;
+  /** The Sec-Fetch-Site header (`same-origin`, `same-site`, `cross-site` or `none`), or null when absent. */
   secFetchSite: string | null;
   /** The Host header of the request (what the browser typed). */
   host: string | null;

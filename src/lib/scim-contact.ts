@@ -3,6 +3,9 @@ import { db } from "@/db";
 import { systemSettings } from "@/db/schema";
 import { logger } from "@/lib/logger";
 
+/**
+ * Settings key that holds the time (ms since epoch) of the last SCIM request.
+ */
 export const SCIM_CONTACT_KEY = "scim_last_contact";
 const MINUTE = 60 * 1000;
 

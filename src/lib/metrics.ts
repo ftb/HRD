@@ -11,6 +11,7 @@ import { loginThrottle, sessions } from "@/db/schema";
  * reverse proxy's job (nginx, the cloud load balancer), which sees every request.
  */
 
+/** One metric: its name, help text, type and values (one, or one per set of labels). */
 export interface Sample {
   name: string;
   help: string;
@@ -19,8 +20,10 @@ export interface Sample {
   values: { labels?: Record<string, string>; value: number }[];
 }
 
+// A label value as the Prometheus text format wants it: backslash, double quote and newline escaped.
 const escapeLabel = (v: string) => v.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n");
 
+/** The samples in the Prometheus text format (`# HELP`, `# TYPE`, one line per value); a value that is not finite is written as 0. */
 export function formatMetrics(samples: Sample[]): string {
   const out: string[] = [];
   for (const s of samples) {
@@ -33,8 +36,10 @@ export function formatMetrics(samples: Sample[]): string {
   return out.join("\n") + "\n";
 }
 
+// A sample with a single unlabelled value (a gauge unless said otherwise).
 const one = (name: string, help: string, value: number, type: Sample["type"] = "gauge"): Sample => ({ name, help, type, values: [{ value }] });
 
+// The event loop delay recorder of this process, created on the first scrape.
 let loopDelay: ReturnType<typeof monitorEventLoopDelay> | null = null;
 
 /** The pool of connections of this instance, read from the driver; null when the driver changes its internals. */
@@ -48,9 +53,11 @@ function poolState(): { total: number; free: number; queued: number } | null {
 }
 
 // Shared data is counted at most every 15 seconds per instance, however often it is scraped.
+// The shared (database) figures are counted at most every 15 seconds per instance, however often it is scraped.
 const SHARED_TTL_MS = 15_000;
 let sharedCache: { at: number; samples: Sample[] } | null = null;
 
+// The figures every instance shares: active sessions, locked sign-in counters, accounts by state, audit log size. Cached for SHARED_TTL_MS.
 async function sharedSamples(now: number): Promise<Sample[]> {
   if (sharedCache && now - sharedCache.at < SHARED_TTL_MS) return sharedCache.samples;
   const [{ active }] = await db.select({ active: sql<number>`count(*)` }).from(sessions).where(gt(sessions.expiresAt, now));
@@ -80,6 +87,10 @@ async function sharedSamples(now: number): Promise<Sample[]> {
   return samples;
 }
 
+/**
+ * The metrics text of this instance: process figures, the database pool and a ping, plus the shared data figures.
+ * If the database does not answer, only `hrd_db_up 0` is added to the process figures. `now` is for the tests.
+ */
 export async function collectMetrics(now = Date.now()): Promise<string> {
   loopDelay ??= monitorEventLoopDelay({ resolution: 20 });
   loopDelay.enable();

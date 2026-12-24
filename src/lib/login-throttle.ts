@@ -3,6 +3,13 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { loginThrottle } from "@/db/schema";
 
+/**
+ * Throttling of repeated events per key, stored in the login_throttle table so every app instance counts together:
+ * failed sign-ins per account and per IP address, password-recovery requests, and SCIM requests with a wrong token.
+ * A key is the hash of a scope and a value (scopedKey), so nothing readable is stored. The pure rules (lockRemainingMs,
+ * stateAfterFailure) are separate from the database functions to be tested alone.
+ */
+
 /** Failed attempts allowed before the account is locked. */
 export const MAX_LOGIN_ATTEMPTS = 3;
 /** The lock lasts one hour from the failure that triggered it (the third one). */
@@ -28,6 +35,7 @@ export function ipPolicy(): Policy {
 
 /** Password-recovery emails: 3 requests per address and 10 per IP address per hour. */
 export const FORGOT_EMAIL_POLICY: Policy = { max: 3, lockMs: LOCK_MS };
+/** The same limit counted per IP address (10 requests per hour). */
 export const FORGOT_IP_POLICY: Policy = { max: 10, lockMs: LOCK_MS };
 
 /** SCIM requests with a wrong token, per IP address: 10 per hour. */
@@ -36,16 +44,19 @@ export const SCIM_IP_POLICY: Policy = { max: 10, lockMs: LOCK_MS };
 /** Counters live in one table; the scope keeps an email typed by an attacker from colliding with another kind of key. */
 export type Scope = "account" | "ip" | "forgot-email" | "forgot-ip" | "scim-ip";
 
+/** The table key of a counter: SHA-256 of the scope and the trimmed, lowercased value, so equal values of different scopes never collide. */
 export function scopedKey(scope: Scope, value: string): string {
   return createHash("sha256").update(`${scope}\0${value.trim().toLowerCase()}`).digest("hex");
 }
 
+/** The counter of one key, as stored. */
 export interface ThrottleState {
   attempts: number;
   firstAttemptAt: number; // epoch ms of the first failure in the current streak
   lockedUntil: number | null; // epoch ms
 }
 
+/** Table key of the sign-in counter of an account (its email). */
 export function throttleKey(email: string): string {
   return scopedKey("account", email);
 }
@@ -80,6 +91,7 @@ export function stateAfterFailure(
 // server processes the database row still counts every failure; only the strict ordering is per process.)
 const queues = new Map<string, Promise<unknown>>();
 
+// Runs `task` after the tasks already queued for `key`; a failing task does not stop the ones behind it.
 async function serialize<T>(key: string, task: () => Promise<T>): Promise<T> {
   const previous = queues.get(key) ?? Promise.resolve();
   const run = previous.then(task, task);
@@ -92,10 +104,12 @@ async function serialize<T>(key: string, task: () => Promise<T>): Promise<T> {
   }
 }
 
+/** Runs `task` one at a time with the others of the same account (email): the sign-in checks of the login route. */
 export function serializeByAccount<T>(email: string, task: () => Promise<T>): Promise<T> {
   return serialize(throttleKey(email), task);
 }
 
+/** Runs `task` one at a time with the others of the same scope and value (for example the IP address or the recovery email). */
 export function serializeBy<T>(scope: Scope, value: string, task: () => Promise<T>): Promise<T> {
   return serialize(scopedKey(scope, value), task);
 }
@@ -125,6 +139,7 @@ export async function registerEventFor(
   return { attempts: next.attempts, lockedNow: next.lockedUntil !== null };
 }
 
+/** Forgets the counter of a key (after a success), whatever its state. */
 export async function clearThrottleFor(scope: Scope, value: string): Promise<void> {
   await db.delete(loginThrottle).where(eq(loginThrottle.key, scopedKey(scope, value)));
 }

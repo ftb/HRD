@@ -24,6 +24,9 @@ import { todayIso } from "@/lib/plan-lateness";
  * instance or run notices it first. That is also what makes a scan safe to repeat.
  */
 
+/**
+ * A notification to create. `dedupeKey` is unique per person: the same key is never notified twice.
+ */
 export interface NewNotification {
   employeeId: number;
   kind: NotificationKind;
@@ -138,6 +141,9 @@ export async function planParties(planId: number) {
   return { plan, employeeId: plan.employeeId, managerId, employeeName: nameOf(plan.employeeId), managerName: nameOf(managerId) };
 }
 
+/**
+ * An event in the life of a plan that calls for a notification.
+ */
 export type PlanEvent =
   | { type: "created" } // the plan exists as a draft: both must sign
   | { type: "signed"; by: "employee" | "manager"; otherAlreadySigned: boolean } // one signature came in
@@ -179,11 +185,17 @@ export function notifyPlanEvent(planId: number, event: PlanEvent): void {
 // ---------------------------------------------------------------------------------------------
 // The scan for dates
 
+/**
+ * The thresholds of the date scan, in days, as configured in the system settings and clamped to their limits.
+ */
 export interface NotificationSettings {
   dueSoonDays: number;
   checkInDays: number;
 }
 
+/**
+ * Reads the date-scan thresholds from the system settings (the defaults when unset or out of range).
+ */
 export async function loadNotificationSettings(): Promise<NotificationSettings> {
   const rows = await db
     .select({ key: systemSettings.key, value: systemSettings.value })
@@ -196,6 +208,9 @@ export async function loadNotificationSettings(): Promise<NotificationSettings> 
   };
 }
 
+/**
+ * Outcome of scanPlans: `skipped: "locked"` when another instance was scanning, else the plans examined and the notifications created.
+ */
 export interface ScanResult {
   skipped?: "locked";
   plans: number;
@@ -286,6 +301,9 @@ export async function scanPlans(now: Date = new Date()): Promise<ScanResult> {
 
 const g = globalThis as typeof globalThis & { __hrdNotifier?: boolean };
 
+/**
+ * Starts the periodic scan (every three hours, once per process). The first run is delayed by 4 to 10 minutes at random so instances started together do not hit the database at once.
+ */
 export function startNotifier(): void {
   if (g.__hrdNotifier) return;
   g.__hrdNotifier = true;

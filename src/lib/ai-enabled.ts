@@ -1,3 +1,6 @@
+/**
+ * The administrators' on/off switch for the AI summaries, kept in the system settings (key `ai_enabled`).
+ */
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { systemSettings } from "@/db/schema";

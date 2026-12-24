@@ -9,12 +9,21 @@
 import { isPrivilegedRole } from "@/lib/roles";
 import { isIsoDate } from "@/lib/plan-dates";
 
+/**
+ * Longest meeting topic accepted, in characters.
+ */
 export const MAX_TOPIC = 200;
+/**
+ * Longest note (shared, next steps or private) accepted, in characters.
+ */
 export const MAX_NOTES = 10000;
 
+/**
+ * The caller's part in the meetings of a person; see `meetingRole`.
+ */
 export type MeetingRole = "employee" | "manager" | "viewer" | null;
 
-/** The caller's part in the meetings of a person: `employee` (the person), `manager` (their manager), `viewer` (HR or administrator), or null (none). */
+/** The caller's part in the meetings of a person: `employee` (the person), `manager` (their manager), `viewer` (the `hr` and `administrator` roles only; HR Development is not a viewer here), or null (none). */
 export function meetingRole(caller: { uid: number; role: string }, person: { id: number; managerId: number | null }): MeetingRole {
   if (caller.uid === person.id) return "employee";
   if (caller.role === "manager" && person.managerId !== null && person.managerId === caller.uid) return "manager";
@@ -22,17 +31,29 @@ export function meetingRole(caller: { uid: number; role: string }, person: { id:
   return null;
 }
 
+/**
+ * Whether the role may read the shared part of the meetings (any role but null).
+ */
 export const canReadMeetings = (role: MeetingRole): boolean => role !== null;
 /** Adding and changing: only the two who hold the meeting. */
 export const canWriteMeetings = (role: MeetingRole): boolean => role === "employee" || role === "manager";
 /** A private note exists only for the participants. */
 export const hasPrivateNote = canWriteMeetings;
+/**
+ * Whether the role may delete a meeting: a viewer (`hr` or `administrator`), or a participant who created it.
+ */
 export function canDeleteMeeting(role: MeetingRole, createdBy: number | null, callerId: number): boolean {
   return role === "viewer" || (canWriteMeetings(role) && createdBy === callerId);
 }
 
+/**
+ * What can be wrong with a meeting or a private note (the `code` of a 400 answer).
+ */
 export type MeetingProblem = "date_invalid" | "topic_required" | "topic_too_long" | "text_too_long" | "text_invalid";
 
+/**
+ * The message of each MeetingProblem, as returned by the API.
+ */
 export const MEETING_PROBLEM_MESSAGES: Record<MeetingProblem, string> = {
   date_invalid: "The date must be a valid day (YYYY-MM-DD).",
   topic_required: "The topic is required.",
@@ -41,6 +62,9 @@ export const MEETING_PROBLEM_MESSAGES: Record<MeetingProblem, string> = {
   text_invalid: "Notes must be text.",
 };
 
+/**
+ * The checked fields of a meeting; only the ones that were sent are present.
+ */
 export interface MeetingValues {
   heldOn?: string;
   topic?: string;

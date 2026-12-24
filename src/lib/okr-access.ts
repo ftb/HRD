@@ -25,6 +25,10 @@ export function structureDenied(perms: PlanPermissions): NextResponse | null {
   return null;
 }
 
+/**
+ * The objective and the caller's permissions on its plan, or the response to send: 400 for an invalid id, 404 when the objective
+ * does not exist, 403 when the caller may not view the plan.
+ */
 export async function objectiveAccess(session: SessionData, objectiveId: number) {
   if (!Number.isInteger(objectiveId) || objectiveId < 1) return { response: NextResponse.json({ error: "Invalid id" }, { status: 400 }) };
   const [objective] = await db.select().from(planObjectives).where(eq(planObjectives.id, objectiveId));
@@ -34,6 +38,10 @@ export async function objectiveAccess(session: SessionData, objectiveId: number)
   return { objective, perms: access.perms };
 }
 
+/**
+ * The key result, its plan id and the caller's permissions on that plan, or the response to send: 400 for an invalid id, 404 when
+ * the key result does not exist, 403 when the caller may not view the plan.
+ */
 export async function keyResultAccess(session: SessionData, keyResultId: number) {
   if (!Number.isInteger(keyResultId) || keyResultId < 1) return { response: NextResponse.json({ error: "Invalid id" }, { status: 400 }) };
   const [row] = await db

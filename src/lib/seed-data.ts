@@ -17,6 +17,9 @@ import { sql, eq } from "drizzle-orm";
 import { hashPassword } from "@/lib/password";
 import { getSeedPassword } from "@/lib/demo-server";
 
+/**
+ * Thrown when a seed is requested while another one holds the lock.
+ */
 export class SeedInProgressError extends Error {
   constructor() {
     super("Seeding is already in progress");

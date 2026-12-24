@@ -33,6 +33,9 @@ export function daysLate(
   return Math.max(0, now - due);
 }
 
+/**
+ * Whether the plan is late (see daysLate).
+ */
 export const isPlanLate = (
   plan: { status: string; targetCompletionDate?: string | null },
   today?: string
