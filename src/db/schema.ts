@@ -13,7 +13,10 @@ import {
 } from "drizzle-orm/mysql-core";
 import { relations } from "drizzle-orm";
 
-// 1. Departments Table
+/**
+ * Departments. Each has a budget for the development plans of its people and an icon (the name of an icon, "Briefcase" by default) for the UI.
+ * Deleting a department deletes its employees too (`employees.department_id` cascades).
+ */
 export const departments = mysqlTable("departments", {
   id: int("id").primaryKey().autoincrement(),
   name: text("name").notNull(),
@@ -25,24 +28,39 @@ export const departments = mysqlTable("departments", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 2. Employees Table
+/**
+ * People: one row per account and per person in the directory.
+ * - `role` is one of the app roles (see src/lib/roles.ts); `password` is a scrypt hash.
+ * - `managerId` points at another row of this table (not enforced by a foreign key); `managerName` is a stored copy of the label.
+ * - A person switched off by the identity provider is not deleted: `deactivatedAt` is set (see src/lib/scim.ts).
+ * - The profile / CV fields marked "JSON array string" hold JSON text, parsed by src/lib/employee-fields.ts.
+ */
 export const employees = mysqlTable("employees", {
   id: int("id").primaryKey().autoincrement(),
   name: text("name").notNull(),
   email: varchar("email", { length: 255 }).notNull().unique(),
   password: varchar("password", { length: 255 }).notNull(), // scrypt hash, never plaintext
+  /** True after a temporary password was set: the person has to choose their own at the next sign-in. */
   mustChangePassword: boolean("must_change_password").default(false).notNull(), // true after a temporary password
-  // Set when the identity provider (SCIM) switches the person off: no sign-in, no sessions, data kept. null = active.
+  /**
+   * Set (epoch ms) when the identity provider (SCIM) switches the person off: no sign-in, no sessions, the data is kept.
+   * Null while the person is active.
+   */
   deactivatedAt: bigint("deactivated_at", { mode: "number" }), // epoch ms
-  // The identifier the identity provider uses for this person (SCIM externalId); with Entra ID it is the object id.
+  /**
+   * The identifier the identity provider uses for this person (SCIM `externalId`); with Entra ID it is the object id.
+   */
   scimExternalId: varchar("scim_external_id", { length: 255 }).unique(),
+  /** One of ROLES in src/lib/roles.ts: administrator, hr_development, hr, manager, employee. */
   role: varchar("role", { length: 255 }).default("employee").notNull(), // administrator, hr, manager, employee
   preferredLanguage: varchar("preferred_language", { length: 255 }).default("it").notNull(), // it, en, es, fr, de
   notifyEmail: boolean("notify_email").default(true).notNull(), // also send the notifications by email (they are always in the app)
+  /** How the email copy of a notification arrives: `immediate`, `daily` or `weekly` (see src/lib/digest-rules.ts). */
   notifyEmailMode: varchar("notify_email_mode", { length: 12 }).default("immediate").notNull(), // how the email copy arrives: immediate | daily | weekly (see src/lib/digest-rules.ts)
   departmentId: int("department_id").references(() => departments.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
   level: varchar("level", { length: 255 }).default("Mid-Level").notNull(), // Junior, Mid-Level, Senior, Lead, Manager, Director
+  /** The person's manager (another row of this table). */
   managerId: int("manager_id"),
   managerName: text("manager_name"),
   avatarUrl: text("avatar_url"),
@@ -58,12 +76,16 @@ export const employees = mysqlTable("employees", {
   certifications: text("certifications"), // JSON array string
   skills: text("skills"), // JSON array string
   spokenLanguages: text("spoken_languages"), // JSON array string
+  /** `active` or `on_leave`. Not the same as deactivation, which is `deactivatedAt`. */
   status: varchar("status", { length: 255 }).default("active").notNull(), // active, on_leave
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 3. System Settings Table
+/**
+ * Settings and feature switches as text key/value pairs (optional modules, talent features, notification thresholds,
+ * AI provider, the time of the last SCIM contact...). Only an administrator changes them.
+ */
 export const systemSettings = mysqlTable("system_settings", {
   id: int("id").primaryKey().autoincrement(),
   key: varchar("key", { length: 255 }).notNull().unique(),
@@ -73,14 +95,20 @@ export const systemSettings = mysqlTable("system_settings", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 4. Competencies Framework Table
+/**
+ * The competency catalog (competency matrix). `benchmarks` describes what each level 1-5 looks like.
+ * Validity (`active`, `validFrom`, `validTo`) decides whether the item can be chosen; see src/lib/catalog-validity.ts.
+ */
 export const competencies = mysqlTable("competencies", {
   id: int("id").primaryKey().autoincrement(),
   name: text("name").notNull(),
   category: text("category").notNull(), // Technical, Leadership, Communication, Strategic, Execution
   description: text("description").notNull(),
   benchmarks: text("benchmarks"), // guidelines for levels 1-5
-  // In use only while active and today is inside [validFrom, validTo] (calendar days YYYY-MM-DD, both optional).
+  /**
+   * In use only while `active` and today is inside [`validFrom`, `validTo`] (calendar days YYYY-MM-DD, both optional).
+   * The same three columns exist on the other catalogs.
+   */
   active: boolean("active").default(true).notNull(),
   validFrom: text("valid_from"),
   validTo: text("valid_to"),
@@ -88,7 +116,9 @@ export const competencies = mysqlTable("competencies", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 5. Employee Competency Assessments Table
+/**
+ * The assessment of one person on one competency: current and target score (1 to 5), with notes and the date of the last assessment.
+ */
 export const employeeCompetencies = mysqlTable("employee_competencies", {
   id: int("id").primaryKey().autoincrement(),
   employeeId: int("employee_id").references(() => employees.id, { onDelete: "cascade" }).notNull(),
@@ -101,13 +131,20 @@ export const employeeCompetencies = mysqlTable("employee_competencies", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 6. Development Plans Table (70-20-10 Architecture)
+/**
+ * Development plans (70-20-10), many per person; at most one can be `in_progress` at a time (see src/lib/plan-single.ts).
+ * The status life cycle is in src/lib/plan-status.ts. `budgetSpent` and `completionPercentage` are totals worked out from the
+ * goals and kept up to date by the goals routes. The plan starts when both signatures are in.
+ */
 export const developmentPlans = mysqlTable("development_plans", {
   id: int("id").primaryKey().autoincrement(),
   employeeId: int("employee_id").references(() => employees.id, { onDelete: "cascade" }).notNull(),
   title: text("title").notNull(),
   period: text("period").notNull(), // e.g. "Annual 2026", "H1 2026"
   targetRole: text("target_role").notNull(),
+  /**
+   * `draft` (a new plan, until both signatures are in), `in_progress`, `under_review`, `completed`, or the legacy `needs_attention`.
+   */
   status: varchar("status", { length: 255 }).default("in_progress").notNull(), // draft (new plan, until both signatures), in_progress, under_review, completed, needs_attention
   priority: varchar("priority", { length: 255 }).default("medium").notNull(), // high, medium, low
   careerVision: text("career_vision"),
@@ -122,16 +159,20 @@ export const developmentPlans = mysqlTable("development_plans", {
   targetCompletionDate: text("target_completion_date"),
   managerSignoff: boolean("manager_signoff").default(false).notNull(),
   employeeSignoff: boolean("employee_signoff").default(false).notNull(),
-  // When each signature was given. A signature is final: once set it is never withdrawn or re-dated.
-  // Null for a signature that is pending, or that was given before the date was recorded.
+  /**
+   * When each signature was given (epoch ms). A signature is final: once set it is never withdrawn or re-dated.
+   * Null for a signature that is pending, or that was given before the date was recorded.
+   */
   managerSignedAt: bigint("manager_signed_at", { mode: "number" }), // epoch ms
   employeeSignedAt: bigint("employee_signed_at", { mode: "number" }), // epoch ms
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 6b. OKR of a plan: objectives with measurable key results (start, current and target value).
-// The goals of the plan can point at a key result (plan_goals.key_result_id): what they achieve moves it forward.
+/**
+ * The objectives of a plan (OKR): each has measurable key results. Goals can point at a key result
+ * (`plan_goals.key_result_id`) so that what they achieve moves it forward. Progress rules are in src/lib/okr.ts.
+ */
 export const planObjectives = mysqlTable("plan_objectives", {
   id: int("id").primaryKey().autoincrement(),
   planId: int("plan_id").references(() => developmentPlans.id, { onDelete: "cascade" }).notNull(),
@@ -141,10 +182,14 @@ export const planObjectives = mysqlTable("plan_objectives", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+/**
+ * A measurable result of an objective: it goes from `startValue` to `targetValue`, and `currentValue` says where it is now.
+ */
 export const planKeyResults = mysqlTable("plan_key_results", {
   id: int("id").primaryKey().autoincrement(),
   objectiveId: int("objective_id").references(() => planObjectives.id, { onDelete: "cascade" }).notNull(),
   title: text("title").notNull(),
+  /** Free label such as "%", "clients", "hours"; may be empty. */
   unit: varchar("unit", { length: 32 }).default("").notNull(), // "%", "clienti", "ore"... (free label, may be empty)
   startValue: double("start_value").default(0).notNull(),
   targetValue: double("target_value").notNull(),
@@ -153,7 +198,10 @@ export const planKeyResults = mysqlTable("plan_key_results", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 7. Plan Goals Table (70% Experiential, 20% Social, 10% Formal)
+/**
+ * The goals (initiatives) of a plan. `frameworkCategory` is `experiential_70`, `social_20`, `formal_10` or `self_learning`;
+ * the `resource*` columns are used only by self-learning initiatives (see src/lib/self-learning.ts).
+ */
 export const planGoals = mysqlTable("plan_goals", {
   id: int("id").primaryKey().autoincrement(),
   planId: int("plan_id").references(() => developmentPlans.id, { onDelete: "cascade" }).notNull(),
@@ -167,24 +215,26 @@ export const planGoals = mysqlTable("plan_goals", {
   evidenceNotes: text("evidence_notes"),
   estimatedHours: int("estimated_hours").default(10),
   cost: int("cost").default(0),
-  // Self-learning initiatives (frameworkCategory "self_learning"): what is to be read, watched or listened to.
-  // Null for every other category.
+  /** `book`, `film`, `video` or `podcast`; set only for self-learning initiatives, null otherwise. */
   resourceType: varchar("resource_type", { length: 32 }), // "book" | "film" | "video" | "podcast"
   resourceCreator: text("resource_creator"), // author, director, channel or host
   resourceUrl: text("resource_url"), // link (video, podcast, page of the book...)
-  // The key result this goal contributes to (see plan_key_results); null when it is not tied to one.
+  /**
+   * The key result this goal contributes to; null when it is not tied to one. Deleting the key result keeps the goal.
+   */
   keyResultId: int("key_result_id").references(() => planKeyResults.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 8. Plan Reviews Table
+/** Check-ins on a plan: who reviewed it, when, how it is going and what was said. */
 export const planReviews = mysqlTable("plan_reviews", {
   id: int("id").primaryKey().autoincrement(),
   planId: int("plan_id").references(() => developmentPlans.id, { onDelete: "cascade" }).notNull(),
   reviewerName: text("reviewer_name").notNull(),
   reviewerRole: text("reviewer_role").notNull(), // "Manager", "HR Business Partner", "Mentor"
   reviewDate: text("review_date").notNull(),
+  /** "Exceeding Expectations", "On Track", "Needs Attention" or "Blocked". */
   overallRating: varchar("overall_rating", { length: 255 }).default("On Track").notNull(), // "Exceeding Expectations", "On Track", "Needs Attention", "Blocked"
   keyAchievements: text("key_achievements"),
   feedback: text("feedback").notNull(),
@@ -195,7 +245,10 @@ export const planReviews = mysqlTable("plan_reviews", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 9. Training Courses Catalog Table
+/**
+ * The training course catalog. Validity (`active`, `validFrom`, `validTo`) decides whether a course can be added to a plan;
+ * see src/lib/catalog-validity.ts.
+ */
 export const trainingCourses = mysqlTable("training_courses", {
   id: int("id").primaryKey().autoincrement(),
   title: text("title").notNull(),
@@ -217,7 +270,10 @@ export const trainingCourses = mysqlTable("training_courses", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 10. Career Blueprints Table (Templates)
+/**
+ * Career blueprints: ready-made plans (role, vision, budget and the goals as JSON) from which a new plan can be created.
+ * Validity works as for the other catalogs.
+ */
 export const careerBlueprints = mysqlTable("career_blueprints", {
   id: int("id").primaryKey().autoincrement(),
   name: text("name").notNull(),
@@ -237,7 +293,10 @@ export const careerBlueprints = mysqlTable("career_blueprints", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 11. Target Roles Table (Benchmarks)
+/**
+ * Target roles with their benchmarks (core competencies, target score, yearly budget, years of experience).
+ * Validity works as for the other catalogs.
+ */
 export const targetRoles = mysqlTable("target_roles", {
   id: int("id").primaryKey().autoincrement(),
   title: text("title").notNull(),
@@ -256,7 +315,10 @@ export const targetRoles = mysqlTable("target_roles", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 12. Login throttle: failed sign-in attempts per account (key is the SHA-256 of the lower-case email)
+/**
+ * Failed sign-in attempts. A key is the SHA-256 of a scope and a value (an account's email, or an address), so nothing readable
+ * is stored; see src/lib/login-throttle.ts.
+ */
 export const loginThrottle = mysqlTable("login_throttle", {
   key: varchar("key", { length: 64 }).primaryKey(),
   attempts: int("attempts").default(0).notNull(),
@@ -264,19 +326,24 @@ export const loginThrottle = mysqlTable("login_throttle", {
   lockedUntil: bigint("locked_until", { mode: "number" }), // epoch ms, null when not locked
 });
 
-// 13. Audit log: who did what and when (never stores passwords or their hashes)
+/**
+ * Audit log: who did what and when. Never holds passwords or their hashes. Entries older than the retention period are
+ * archived to files and removed (src/lib/audit-retention.ts).
+ */
 export const auditLog = mysqlTable("audit_log", {
   id: int("id").primaryKey().autoincrement(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   actorId: int("actor_id"),
   actorName: text("actor_name"),
+  /** What happened, as `entity.verb`, for example `plan.update` or `login.locked`. */
   action: varchar("action", { length: 255 }).notNull(), // e.g. plan.update, login.locked
   entity: varchar("entity", { length: 255 }), // e.g. plan, goal, employee
   entityId: int("entity_id"),
+  /** JSON text with the details of the action; never contains secrets. */
   details: text("details"), // JSON string
 });
 
-// 14. Password reset tokens: one-hour links sent by email (only the SHA-256 of the token is stored)
+/** Password recovery links: valid for one hour, sent by email. Only the SHA-256 of the token is stored. */
 export const passwordResetTokens = mysqlTable("password_reset_tokens", {
   id: int("id").primaryKey().autoincrement(),
   employeeId: int("employee_id")
@@ -287,7 +354,10 @@ export const passwordResetTokens = mysqlTable("password_reset_tokens", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// 15. Sessions: one row per sign-in, so a single session can be revoked at once (only the SHA-256 of its id is stored)
+/**
+ * Sessions: one row per sign-in, so a single session can be ended at once. Only the SHA-256 of the session id is stored
+ * (see src/lib/sessions.ts).
+ */
 export const sessions = mysqlTable("sessions", {
   id: int("id").primaryKey().autoincrement(),
   tokenHash: varchar("token_hash", { length: 64 }).notNull().unique(),
@@ -301,9 +371,10 @@ export const sessions = mysqlTable("sessions", {
   ip: varchar("ip", { length: 45 }),
 });
 
-// Relations
-// 16. Single sign-on identities: which person a sign-in from the identity provider belongs to.
-// `subject` is the provider's stable id for the person (Entra ID: the object id, `oid`), never the email.
+/**
+ * Single sign-on identities: which person a sign-in at the identity provider belongs to. `subject` is the provider's stable
+ * id for the person (Entra ID: the object id, `oid`), never the email. A person has one identity per issuer.
+ */
 export const ssoIdentities = mysqlTable(
   "sso_identities",
   {
@@ -319,10 +390,12 @@ export const ssoIdentities = mysqlTable(
   (t) => [uniqueIndex("sso_identity_unique").on(t.issuer, t.subject), uniqueIndex("sso_identity_employee").on(t.employeeId, t.issuer)]
 );
 
+/** Drizzle relations: a department has many employees. */
 export const departmentsRelations = relations(departments, ({ many }) => ({
   employees: many(employees),
 }));
 
+/** Drizzle relations: an employee belongs to a department and has plans and competency assessments. */
 export const employeesRelations = relations(employees, ({ one, many }) => ({
   department: one(departments, {
     fields: [employees.departmentId],
@@ -332,6 +405,7 @@ export const employeesRelations = relations(employees, ({ one, many }) => ({
   competencies: many(employeeCompetencies),
 }));
 
+/** Drizzle relations: a plan belongs to an employee and has goals and reviews. */
 export const developmentPlansRelations = relations(developmentPlans, ({ one, many }) => ({
   employee: one(employees, {
     fields: [developmentPlans.employeeId],
@@ -341,6 +415,7 @@ export const developmentPlansRelations = relations(developmentPlans, ({ one, man
   reviews: many(planReviews),
 }));
 
+/** Drizzle relations: a goal belongs to a plan. */
 export const planGoalsRelations = relations(planGoals, ({ one }) => ({
   plan: one(developmentPlans, {
     fields: [planGoals.planId],
@@ -348,6 +423,7 @@ export const planGoalsRelations = relations(planGoals, ({ one }) => ({
   }),
 }));
 
+/** Drizzle relations: a review belongs to a plan. */
 export const planReviewsRelations = relations(planReviews, ({ one }) => ({
   plan: one(developmentPlans, {
     fields: [planReviews.planId],
@@ -355,6 +431,7 @@ export const planReviewsRelations = relations(planReviews, ({ one }) => ({
   }),
 }));
 
+/** Drizzle relations: an assessment belongs to an employee and to a competency. */
 export const employeeCompetenciesRelations = relations(employeeCompetencies, ({ one }) => ({
   employee: one(employees, {
     fields: [employeeCompetencies.employeeId],
@@ -366,13 +443,17 @@ export const employeeCompetenciesRelations = relations(employeeCompetencies, ({ 
   }),
 }));
 
-// 16. Potential assessment: one PDF or Word document per person (the file itself, so that every app instance sees it)
+// MariaDB LONGBLOB column for the stored documents (Drizzle has no built-in one).
 const longblob = customType<{ data: Buffer; driverData: Buffer }>({
   dataType() {
     return "longblob";
   },
 });
 
+/**
+ * The potential assessment: one PDF or Word document per person, stored in the database itself so that every app instance sees it
+ * (see src/lib/potential-assessment.ts).
+ */
 export const potentialAssessments = mysqlTable("potential_assessments", {
   id: int("id").primaryKey().autoincrement(),
   employeeId: int("employee_id")
@@ -387,8 +468,11 @@ export const potentialAssessments = mysqlTable("potential_assessments", {
   uploadedAt: timestamp("uploaded_at").defaultNow().notNull(),
 });
 
-// 17. Notifications for the person (the bell in the app, and an email unless they switched it off).
-// (employee_id, dedupe_key) is unique: whatever instance or run notices an event first creates the row, the others find it there.
+/**
+ * Notifications for a person: the bell in the app, and an email unless they switched it off.
+ * (`employee_id`, `dedupe_key`) is unique: whichever instance or run notices an event first creates the row and the others
+ * find it there, so nothing is notified twice (see src/lib/notifications.ts).
+ */
 export const notifications = mysqlTable(
   "notifications",
   {
@@ -396,12 +480,18 @@ export const notifications = mysqlTable(
     employeeId: int("employee_id")
       .notNull()
       .references(() => employees.id, { onDelete: "cascade" }),
+    /**
+     * `sign_requested`, `sign_waiting`, `plan_started`, `plan_due_soon`, `plan_overdue` or `checkin_late` (see src/lib/notification-rules.ts).
+     */
     kind: varchar("kind", { length: 40 }).notNull(), // sign_requested | sign_waiting | plan_started | plan_due_soon | plan_overdue | checkin_late
     planId: int("plan_id").references(() => developmentPlans.id, { onDelete: "cascade" }),
     dedupeKey: varchar("dedupe_key", { length: 160 }).notNull(),
     params: text("params"), // JSON: what the text needs (plan title, date, days, name)
     createdAt: timestamp("created_at").defaultNow().notNull(),
     readAt: timestamp("read_at"),
+    /**
+     * Null = not tried yet; `sent`, `failed`, `skipped` (the person switched emails off) or `queued` (waits for the next summary).
+     */
     emailStatus: varchar("email_status", { length: 16 }), // null = not tried yet, sent | failed | skipped
   },
   (t) => [
@@ -410,8 +500,10 @@ export const notifications = mysqlTable(
   ]
 );
 
-// 18. Talent ratings of one person (9-box and flight risk). One row per person; changes are traced in the audit log.
-// Every scale is 1-3 and may be empty: the person is in the 9-box when performance and potential are both set.
+/**
+ * Talent ratings of one person (9-box and flight risk), one row per person; changes are traced in the audit log.
+ * Every scale is 1-3 and may be empty: the person is in the 9-box when performance and potential are both set.
+ */
 export const talentAssessments = mysqlTable("talent_assessments", {
   id: int("id").primaryKey().autoincrement(),
   employeeId: int("employee_id")
@@ -420,14 +512,16 @@ export const talentAssessments = mysqlTable("talent_assessments", {
     .references(() => employees.id, { onDelete: "cascade" }),
   performance: int("performance"), // 1 low, 2 medium, 3 high
   potential: int("potential"), // 1 low, 2 medium, 3 high
+  /** How likely the person is to leave: 1 low, 2 medium, 3 high. */
   flightRisk: int("flight_risk"), // how likely the person is to leave: 1 low, 2 medium, 3 high
+  /** How much it would hurt if the person left: 1 low, 2 medium, 3 high. */
   lossImpact: int("loss_impact"), // how much leaving would hurt: 1 low, 2 medium, 3 high
   notes: text("notes"),
   updatedBy: int("updated_by"), // employee id of whoever rated last
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 19. Talent pools (optional feature): named groups of people to develop together.
+/** Talent pools (optional feature): named groups of people to develop together. */
 export const talentPools = mysqlTable("talent_pools", {
   id: int("id").primaryKey().autoincrement(),
   name: varchar("name", { length: 150 }).notNull().unique(),
@@ -435,6 +529,7 @@ export const talentPools = mysqlTable("talent_pools", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+/** Who is in which talent pool (a person once per pool). */
 export const talentPoolMembers = mysqlTable(
   "talent_pool_members",
   {
@@ -450,7 +545,7 @@ export const talentPoolMembers = mysqlTable(
   (t) => [uniqueIndex("talent_pool_members_unique").on(t.poolId, t.employeeId)]
 );
 
-// 20. Key roles and their successors (optional feature: succession planning).
+/** Key roles (optional feature: succession planning), with the current holder. */
 export const keyRoles = mysqlTable("key_roles", {
   id: int("id").primaryKey().autoincrement(),
   title: varchar("title", { length: 200 }).notNull(),
@@ -460,6 +555,9 @@ export const keyRoles = mysqlTable("key_roles", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+/**
+ * The possible successors of a key role, with how soon each is ready (`ready_now`, `1_2_years`, `3_plus_years`).
+ */
 export const successionCandidates = mysqlTable(
   "succession_candidates",
   {
@@ -477,7 +575,10 @@ export const successionCandidates = mysqlTable(
   (t) => [uniqueIndex("succession_candidates_unique").on(t.roleId, t.employeeId)]
 );
 
-// 1:1 meetings between a person and their manager. Readable by the person, their manager, HR and administrators.
+/**
+ * 1:1 meetings between a person and their manager, with the shared notes. Read by the person, their manager and
+ * HR / administrators; written by the two participants (see src/lib/one-to-one.ts).
+ */
 export const oneToOneMeetings = mysqlTable(
   "one_to_one_meetings",
   {
@@ -496,7 +597,9 @@ export const oneToOneMeetings = mysqlTable(
   (t) => [index("one_to_one_employee_idx").on(t.employeeId, t.heldOn)]
 );
 
-// A participant's private note on a meeting: only its author ever reads it, not even HR or administrators.
+/**
+ * A participant's private note on a meeting: only its author ever reads it, not even HR or administrators. One per author and meeting.
+ */
 export const oneToOnePrivateNotes = mysqlTable(
   "one_to_one_private_notes",
   {
@@ -513,8 +616,10 @@ export const oneToOnePrivateNotes = mysqlTable(
   (t) => [uniqueIndex("one_to_one_private_author_uq").on(t.meetingId, t.authorId)]
 );
 
-// Recognitions (kudos): a thank-you from one person to another. The giver chooses who sees it: everyone on the company
-// board ("public") or only the recipient, their manager, HR and administrators ("restricted").
+/**
+ * Recognitions (kudos): a thank-you from one person to another. The giver chooses who sees it: everyone on the company board
+ * (`public`) or only the recipient, their manager, HR and administrators (`restricted`); see src/lib/recognitions.ts.
+ */
 export const recognitions = mysqlTable(
   "recognitions",
   {
@@ -531,14 +636,17 @@ export const recognitions = mysqlTable(
   (t) => [index("recognitions_recipient_idx").on(t.recipientId, t.createdAt), index("recognitions_visibility_idx").on(t.visibility, t.id), index("recognitions_giver_idx").on(t.giverId, t.createdAt)]
 );
 
-// Summaries written by the AI provider (off until an administrator enables it). A summary is kept only to avoid asking
-// again for the same thing: the key is the kind, the subject, the language and a hash of exactly what was sent, so a
-// change in the data (or a caller who sees less) never gets an old text. Removed after 30 days by the cleanup.
+/**
+ * Summaries written by the AI provider (off until an administrator enables it). A summary is kept only to avoid asking again for
+ * the same thing: the key is the kind, the subject, the language and a hash of exactly what was sent, so a change in the data (or a
+ * caller who sees less) never gets an old text. Removed after 30 days by the cleanup.
+ */
 export const aiSummaries = mysqlTable(
   "ai_summaries",
   {
     id: int("id").primaryKey().autoincrement(),
     kind: varchar("kind", { length: 16 }).notNull(), // plan | meeting | path
+    /** Plan id, meeting id or employee id, depending on `kind` (`plan`, `meeting`, `path`). */
     subjectId: int("subject_id").notNull(), // plan id, meeting id or employee id, by kind
     language: varchar("language", { length: 8 }).notNull(),
     inputHash: varchar("input_hash", { length: 64 }).notNull(),
