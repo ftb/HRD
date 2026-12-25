@@ -27,6 +27,7 @@ export interface CleanupResult {
   throttle: number;
   notifications: number;
   aiSummaries: number;
+  webhookDeliveries: number;
 }
 
 // Runs `sqlText` (a DELETE) with `LIMIT BATCH` until a batch removes fewer rows than that; returns the rows removed.
@@ -43,11 +44,11 @@ async function deleteInBatches(conn: Awaited<ReturnType<typeof pool.getConnectio
 
 /**
  * Removes the rows that are no longer of use: expired sessions and reset links, finished login counters, notifications
- * (read ones after 90 days, any after a year) and saved AI summaries older than 30 days. `now` is for the tests.
+ * (read ones after 90 days, any after a year), saved AI summaries and webhook deliveries older than 30 days. `now` is for the tests.
  * Takes the advisory lock without waiting: if another instance holds it, nothing is done and `skipped` is "locked".
  */
 export async function cleanupExpired(now: number = Date.now()): Promise<CleanupResult> {
-  const result: CleanupResult = { sessions: 0, resetTokens: 0, throttle: 0, notifications: 0, aiSummaries: 0 };
+  const result: CleanupResult = { sessions: 0, resetTokens: 0, throttle: 0, notifications: 0, aiSummaries: 0, webhookDeliveries: 0 };
   const conn = await pool.getConnection();
   try {
     const [lock] = await conn.query("SELECT GET_LOCK(?, 0) AS got", [LOCK_NAME]);
@@ -70,6 +71,8 @@ export async function cleanupExpired(now: number = Date.now()): Promise<CleanupR
       );
       // Saved AI summaries only avoid asking again: they do not stay longer than 30 days (they hold text about people).
       result.aiSummaries = await deleteInBatches(conn, "DELETE FROM ai_summaries WHERE created_at < ?", [new Date(now - 30 * 86400000)]);
+      // The log of webhook deliveries (sent, failed or still waiting for a paused webhook) is kept for 30 days.
+      result.webhookDeliveries = await deleteInBatches(conn, "DELETE FROM webhook_deliveries WHERE created_at < ?", [new Date(now - 30 * 86400000)]);
     } finally {
       await conn.query("SELECT RELEASE_LOCK(?)", [LOCK_NAME]);
     }
@@ -97,8 +100,8 @@ export function startCleanup(): void {
   const run = async () => {
     try {
       const r = await cleanupExpired();
-      const removed = r.sessions + r.resetTokens + r.throttle + r.notifications + r.aiSummaries;
-      if (removed > 0) logger.info("Cleanup of expired rows", { sessions: r.sessions, resetLinks: r.resetTokens, loginCounters: r.throttle, notifications: r.notifications, aiSummaries: r.aiSummaries });
+      const removed = r.sessions + r.resetTokens + r.throttle + r.notifications + r.aiSummaries + r.webhookDeliveries;
+      if (removed > 0) logger.info("Cleanup of expired rows", { sessions: r.sessions, resetLinks: r.resetTokens, loginCounters: r.throttle, notifications: r.notifications, aiSummaries: r.aiSummaries, webhookDeliveries: r.webhookDeliveries });
     } catch (err) {
       logger.error("Cleanup of expired rows failed (they stay until the next run)", err);
     }

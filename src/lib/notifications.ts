@@ -15,6 +15,7 @@ import {
   type NotificationKind,
 } from "@/lib/notification-rules";
 import { todayIso } from "@/lib/plan-lateness";
+import { enqueueEventsInBackground } from "@/lib/webhook-delivery";
 
 /**
  * Notifications about development plans: in the app (always) and by email (unless the person switched it off).
@@ -92,6 +93,7 @@ export async function notify(items: NewNotification[]): Promise<number> {
   if (items.length === 0) return 0;
   const people = await loadPeople(items.map((i) => i.employeeId));
   let created = 0;
+  const createdItems: NewNotification[] = [];
   const emails: Promise<void>[] = [];
   for (const item of items) {
     const person = people.get(item.employeeId); // a deactivated person gets nothing
@@ -108,6 +110,7 @@ export async function notify(items: NewNotification[]): Promise<number> {
       });
     if (res.affectedRows === 0) continue; // already notified
     created += 1;
+    createdItems.push(item);
     const [row] = await db
       .select({ id: notifications.id })
       .from(notifications)
@@ -116,6 +119,8 @@ export async function notify(items: NewNotification[]): Promise<number> {
     if (emails.length >= 10) await Promise.all(emails.splice(0));
   }
   await Promise.all(emails);
+  // Outgoing webhooks hear about the same events (once per event, not once per person notified).
+  enqueueEventsInBackground(createdItems);
   return created;
 }
 

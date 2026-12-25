@@ -2,6 +2,9 @@
 
 Come l'applicazione si collega ad altri sistemi. Le integrazioni si gestiscono in **Amministrazione > Integrazioni**, sezione riservata agli amministratori.
 
+- [API pubblica con chiavi](#api-pubblica-con-chiavi-apiv1): altri sistemi leggono persone, piani e cataloghi.
+- [Webhook in uscita e avvisi in un canale Teams](#webhook-in-uscita-e-avvisi-in-un-canale-teams): l'app avvisa altri sistemi, o un canale di Microsoft Teams, quando succede qualcosa a un piano.
+
 ## API pubblica con chiavi (`/api/v1`)
 
 Un'API **di sola lettura** per leggere persone, piani e cataloghi da fuori (un cruscotto di BI, un sistema HR, uno script). Non usa la sessione dell'interfaccia: ogni chiamata porta una **chiave API**.
@@ -54,3 +57,78 @@ Ogni risorsa elenca i campi uno per uno, quindi una colonna aggiunta in futuro n
 ### Aggiungere un endpoint
 
 Una route in `src/app/api/v1/...` che chiama `authenticateApiKey(req, "<ambito>")` come prima cosa, una funzione in `src/lib/api-v1.ts` che sceglie i campi, e la voce in `src/lib/api-openapi.ts`: il test `tests/api/public-api.test.ts` chiama tutti i percorsi della descrizione e fallisce se uno non risponde.
+
+## Webhook in uscita e avvisi in un canale Teams
+
+Un **webhook** è un indirizzo che l'app chiama quando succede qualcosa a un piano di sviluppo. Ce ne sono di due tipi, scelti alla creazione in **Amministrazione > Integrazioni > Webhook**:
+
+- **Canale Teams**: l'app pubblica una **scheda** (Adaptive Card) in un canale. In Teams si crea un flusso **Workflows** con il modello «Pubblica in un canale quando si riceve una richiesta webhook» (o il trigger «Alla ricezione di una richiesta webhook di Teams»), si copia l'indirizzo che il flusso genera e lo si incolla qui. L'indirizzo **è la credenziale**: chi lo conosce può scrivere nel canale, quindi l'app non lo mostra più dopo averlo salvato (nell'elenco compare solo il dominio) e non lo scrive nel registro attività.
+- **JSON firmato**: l'app invia il corpo JSON qui sotto al vostro sistema, con una **firma** che permette di verificare che arrivi da lei.
+
+### Eventi
+
+Sono gli stessi momenti che producono le notifiche nell'app. Ogni webhook sceglie quali ricevere.
+
+| Evento | Quando |
+|---|---|
+| `plan.sign_requested` | il piano è stato creato e aspetta le firme |
+| `plan.sign_waiting` | una delle due persone ha firmato, manca l'altra (`data.otherName` è chi ha firmato) |
+| `plan.started` | le due firme ci sono, il piano parte |
+| `plan.due_soon` | la data di fine prevista è vicina (`data.date`) |
+| `plan.overdue` | la data di fine prevista è passata (`data.date`) |
+| `plan.checkin_late` | nessun check-in da troppo tempo (`data.days`) |
+
+Un evento arriva **una volta sola per webhook**, anche se le persone avvisate nell'app sono due (la persona e il suo responsabile): lo garantisce la chiave unica (`webhook_id`, `event_key`) con la stessa chiave di deduplica della notifica. Le soglie di «in scadenza» e «check-in in ritardo» sono quelle delle notifiche (Amministrazione > Impostazioni).
+
+### Il messaggio JSON
+
+```
+POST <indirizzo>
+Content-Type: application/json
+X-HRD-Event: plan.due_soon
+X-HRD-Delivery: 3f2c...            (lo stesso id del corpo)
+X-HRD-Timestamp: 1766650000        (secondi dal 1970)
+X-HRD-Signature: sha256=9a1b...
+
+{
+  "id": "3f2c...",
+  "type": "plan.due_soon",
+  "createdAt": "2026-12-25T10:00:00.000Z",
+  "data": {
+    "plan": { "id": 7, "title": "Leadership", "status": "in_progress", "targetCompletionDate": "2027-01-05" },
+    "employee": { "id": 3, "name": "Alex Rivera" },
+    "date": "2027-01-05"
+  }
+}
+```
+
+Del dipendente escono solo **id e nome** (niente email, ruolo, valutazioni, note). Il test (`ping`) ha `data: {}`.
+
+**Verificare la firma.** Il segreto (`whsec_...`) è mostrato **una sola volta**, alla creazione. La firma è l'HMAC-SHA256, in esadecimale, della stringa `<X-HRD-Timestamp>.<corpo esatto come ricevuto>`, con il segreto come chiave. Chi riceve ricalcola la firma, la confronta in tempo costante e rifiuta le richieste con un timestamp lontano più di qualche minuto (contro chi rimanda una richiesta già intercettata); `X-HRD-Delivery` permette di scartare un messaggio già gestito (un tentativo ripetuto porta lo stesso id).
+
+```js
+const expected = "sha256=" + crypto.createHmac("sha256", secret).update(`${timestamp}.${rawBody}`).digest("hex");
+const ok = crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(signatureHeader));
+```
+
+Il segreto è nel database **cifrato** (AES-256-GCM, chiave derivata da `SESSION_SECRET`; `SESSION_SECRET_PREVIOUS` permette ancora di leggerlo durante una rotazione). Non si può rileggere dall'interfaccia: per cambiarlo si crea un altro webhook e si elimina il vecchio. Una scheda Teams non ha firma.
+
+### Consegna e nuovi tentativi
+
+- L'evento viene scritto in `webhook_deliveries` (migrazione `0016`) e inviato subito; una consegna parte anche ogni minuto da ogni istanza, ma **una alla volta** grazie a un blocco su MariaDB (`GET_LOCK('hrd_webhooks')`), fino a 50 per giro e 5 in parallelo.
+- Vale come riuscita una risposta **2xx** entro 10 secondi. Altrimenti si riprova dopo 1 minuto, 5 minuti, 30 minuti, 2 ore e 6 ore (sei tentativi in tutto); poi la consegna è **«Non riuscita»** e un amministratore può premere **«Riprova»** nel registro dei suoi invii (50 più recenti per webhook, senza il corpo).
+- Un webhook **in pausa** non riceve nulla: ciò che era già in coda aspetta e parte alla ripresa. Un webhook eliminato porta via con sé il suo registro.
+- Il registro delle consegne si conserva **30 giorni** (pulizia oraria).
+- **Prova**: il pulsante «Invia prova» manda subito un messaggio `ping` (anche a un webhook in pausa) e mostra l'esito. L'esito è anche l'«ultimo invio» dell'elenco.
+
+### Protezioni
+
+- Solo **https**. Il `http` semplice e gli indirizzi su reti private si ammettono solo con `WEBHOOK_ALLOW_PRIVATE_NETWORK=1` (per un sistema interno raggiungibile solo dalla rete aziendale, e per i test).
+- Per impostazione predefinita il server **non chiama indirizzi interni**: loopback, reti private (10/8, 172.16/12, 192.168/16), link-local (compreso il servizio dei metadati del cloud, 169.254.169.254), CGNAT, multicast e le forme IPv6 e IPv4 mappate equivalenti. Il controllo è sull'indirizzo a cui la connessione si collega davvero (non solo sul nome), quindi un nome che cambia risposta tra il controllo e la chiamata non lo aggira. Un amministratore non può quindi usare un webhook per esplorare la rete interna.
+- Le **redirezioni non si seguono** (una 3xx è un fallimento), non si accettano indirizzi con utente e password, e l'errore mostrato nel registro è sempre una frase breve («HTTP 500», «timeout», «connection failed (ECONNREFUSED)») mai il testo di rete grezzo.
+- Creare, mettere in pausa, riprendere, cambiare gli eventi, eliminare, provare e riprovare finiscono nel registro attività (`webhook.create`, `webhook.update`, `webhook.delete`, `webhook.test`, `webhook.retry`) con nome, tipo e dominio, mai con l'indirizzo o il segreto.
+- L'indirizzo e il tipo non si cambiano dopo la creazione: si crea un altro webhook.
+
+### Aggiungere un evento
+
+Un nuovo tipo di notifica entra in `NotificationKind` (`notification-rules.ts`); `EVENT_OF_KIND` in `webhooks.ts` gli dà il nome dell'evento (il test unitario fallisce se manca) e le tre stringhe `whEvent_*` danno il nome nelle cinque lingue.

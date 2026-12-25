@@ -678,3 +678,56 @@ export const apiKeys = mysqlTable("api_keys", {
   revokedAt: bigint("revoked_at", { mode: "number" }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+/**
+ * Outgoing webhooks: an address the app calls when something happens to a development plan.
+ * - `kind` is "generic" (a JSON body signed with HMAC-SHA256 using the secret) or "teams" (an Adaptive Card for a Microsoft
+ *   Teams channel workflow; the address itself is the credential, so no signature is sent).
+ * - `secretEnc` is the signing secret encrypted with a key derived from SESSION_SECRET (see src/lib/webhook-secret.ts);
+ *   it stays null for a Teams webhook. `events` is a comma separated list of event types (see src/lib/webhooks.ts).
+ * - `lastStatus` / `lastDeliveryAt` summarise the latest attempt for the list; the details are in `webhook_deliveries`.
+ */
+export const webhooks = mysqlTable("webhooks", {
+  id: int("id").primaryKey().autoincrement(),
+  name: varchar("name", { length: 120 }).notNull(),
+  kind: varchar("kind", { length: 16 }).notNull(),
+  url: varchar("url", { length: 1000 }).notNull(),
+  secretEnc: text("secret_enc"),
+  events: text("events").notNull(),
+  active: boolean("active").default(true).notNull(),
+  createdBy: int("created_by").references(() => employees.id, { onDelete: "set null" }),
+  createdByName: text("created_by_name"),
+  lastStatus: varchar("last_status", { length: 16 }),
+  lastDeliveryAt: bigint("last_delivery_at", { mode: "number" }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/**
+ * One event to deliver to one webhook. `eventKey` identifies the event (the dedupe key of the notification that caused it), so
+ * the same event is queued once per webhook however many instances or people notice it (unique with `webhook_id`).
+ * `status`: pending (waiting for `next_attempt_at`), sent, failed (attempts used up; an administrator can retry it).
+ * Deleted with its webhook; old ones are removed by the maintenance run.
+ */
+export const webhookDeliveries = mysqlTable(
+  "webhook_deliveries",
+  {
+    id: int("id").primaryKey().autoincrement(),
+    webhookId: int("webhook_id")
+      .notNull()
+      .references(() => webhooks.id, { onDelete: "cascade" }),
+    eventKey: varchar("event_key", { length: 191 }).notNull(),
+    eventType: varchar("event_type", { length: 48 }).notNull(),
+    payload: text("payload").notNull(),
+    status: varchar("status", { length: 16 }).default("pending").notNull(),
+    attempts: int("attempts").default(0).notNull(),
+    nextAttemptAt: bigint("next_attempt_at", { mode: "number" }).notNull(),
+    lastCode: int("last_code"),
+    lastError: varchar("last_error", { length: 300 }),
+    deliveredAt: bigint("delivered_at", { mode: "number" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("webhook_deliveries_event_idx").on(t.webhookId, t.eventKey),
+    index("webhook_deliveries_due_idx").on(t.status, t.nextAttemptAt),
+  ]
+);
