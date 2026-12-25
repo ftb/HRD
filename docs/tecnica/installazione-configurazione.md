@@ -54,6 +54,7 @@ Creare un file `.env` nella radice del progetto (non va committato).
 | `OIDC_LOGOUT_AT_IDP` | no | `true`: il logout porta anche all'uscita da Entra. |
 | `SCIM_TOKEN` | per il provisioning | Token (32+ caratteri casuali) che Entra invia a `/api/scim/v2`. Senza, SCIM risponde 404. |
 | `SCIM_TOKEN_PREVIOUS` | solo durante una rotazione | Token precedenti ancora accettati. |
+| `TEAMS_TENANT_ID`, `TEAMS_CLIENT_ID`, `TEAMS_CLIENT_SECRET` | no | La registrazione in Microsoft Entra con cui l'app manda gli avvisi personali nel feed attività di Teams (permesso applicativo `TeamsActivity.Send`). Servono tutte e tre (due GUID e il segreto); senza, la funzione è spenta. Vedere [integrazioni.md](integrazioni.md). |
 | `WEBHOOK_ALLOW_PRIVATE_NETWORK` | no | `1` permette ai webhook in uscita il `http` semplice e gli indirizzi su reti private (di norma rifiutati). Serve per un sistema interno o per i test; con Teams e un servizio pubblico resta spento. Vedere [integrazioni.md](integrazioni.md). |
 | `API_RATE_LIMIT_PER_MINUTE` | no | Richieste al minuto per ogni chiave dell'API pubblica (default 600). Vedere [integrazioni.md](integrazioni.md). |
 | `LOG_LEVEL`, `LOG_FORMAT` | no | Livello (`debug`, `info`, `warn`, `error`; default `info`) e formato (`json` in produzione, `text` altrove) del log su stdout. Vedere [docker-ci-osservabilita.md](docker-ci-osservabilita.md). |

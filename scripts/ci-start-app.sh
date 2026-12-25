@@ -11,6 +11,9 @@ export METRICS_TOKEN="${METRICS_TOKEN:-ci-metrics-token-ci-metrics-token-0123456
 export LOG_FORMAT=json
 # The webhook tests call a receiver on this machine (plain http, 127.0.0.1): refused unless private networks are allowed.
 export WEBHOOK_ALLOW_PRIVATE_NETWORK=1
+# The Teams tests answer Graph themselves (a test double on 127.0.0.1:4020, outside production only).
+export TEAMS_TENANT_ID=11111111-1111-4111-8111-111111111111 TEAMS_CLIENT_ID=22222222-2222-4222-8222-222222222222 TEAMS_CLIENT_SECRET=teams-test-secret
+export TEAMS_LOGIN_URL=http://127.0.0.1:4020/login TEAMS_GRAPH_URL=http://127.0.0.1:4020/graph
 
 case "$mode" in
   plain) ;;

@@ -117,7 +117,7 @@ export async function GET(
  * temporary password, but then only to set a new password for oneself. `status` and `managerId` are applied only
  * for privileged callers (silently skipped otherwise); `role` is for administrators only.
  * Path: `id` — the employee id.
- * Body: any of name, bio, title, preferredLanguage (one of the enabled languages), notifyEmail (boolean),
+ * Body: any of name, bio, title, preferredLanguage (one of the enabled languages), notifyEmail (boolean), notifyTeams (boolean),
  * notifyEmailMode (immediate | daily | weekly), password (at least 8 characters and different from the current
  * one), avatarUrl, status, phone, location, linkedinUrl, githubUrl, portfolioUrl, managerId, role, and the
  * lists workExperience, education, certifications, spokenLanguages and skills (stored as JSON).
@@ -171,6 +171,7 @@ export async function PATCH(
       "preferredLanguage",
       "notifyEmail",
       "notifyEmailMode",
+      "notifyTeams",
       "password",
       "avatarUrl",
       "status",
@@ -249,6 +250,11 @@ export async function PATCH(
           return NextResponse.json({ error: "notifyEmail must be true or false" }, { status: 400 });
         }
         updateData.notifyEmail = body.notifyEmail;
+      } else if (key === "notifyTeams") {
+        if (typeof body.notifyTeams !== "boolean") {
+          return NextResponse.json({ error: "notifyTeams must be true or false" }, { status: 400 });
+        }
+        updateData.notifyTeams = body.notifyTeams;
       } else if (key === "notifyEmailMode") {
         if (!isEmailMode(body.notifyEmailMode)) {
           return NextResponse.json({ error: "notifyEmailMode must be immediate, daily or weekly" }, { status: 400 });

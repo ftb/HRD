@@ -477,6 +477,24 @@ export interface TranslationDictionary {
   whStatusFailed: string;
   whRetry: string;
   whCreateError: string;
+  teamsTestText: string;
+  teamsTabText: string;
+  teamsTabOpen: string;
+  tmTitle: string;
+  tmIntro: string;
+  tmOn: string;
+  tmOff: string;
+  tmOffHint: string;
+  tmClient: string;
+  tmStats: string;
+  tmDownload: string;
+  tmDownloadHint: string;
+  tmTest: string;
+  tmTestOk: string;
+  tmTestFail: string;
+  tmDownloadError: string;
+  notifPrefTeams: string;
+  notifPrefTeamsHint: string;
   ssoTitle: string;
   ssoIntro: string;
   ssoRefresh: string;
@@ -1235,6 +1253,24 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     whStatusFailed: "Failed",
     whRetry: "Retry",
     whCreateError: "The webhook could not be created.",
+    teamsTestText: "This is a test alert from TalentForge: Teams alerts work.",
+    teamsTabText: "TalentForge sends you alerts about your development plans in the Teams activity feed. Open the app to see the plans.",
+    teamsTabOpen: "Open TalentForge",
+    tmTitle: "Alerts in Microsoft Teams",
+    tmIntro: "Each person gets the notifications about their plans also in the Teams activity feed (the bell), through Microsoft Graph. A Graph application cannot write chat messages on its own, so the alerts come from a small Teams app that you install for your people.",
+    tmOn: "Active",
+    tmOff: "Not set up",
+    tmOffHint: "Set TEAMS_TENANT_ID, TEAMS_CLIENT_ID and TEAMS_CLIENT_SECRET on the server (the app registration in Microsoft Entra with the application permission {permission}), then restart.",
+    tmClient: "Application (client) ID",
+    tmStats: "Last 30 days: {sent} alerts sent, {failed} failed.",
+    tmDownload: "Download the Teams app",
+    tmDownloadHint: "Upload the file in the Teams admin center (Teams apps > Manage apps), then install it for your people with a setup policy.",
+    tmTest: "Send me a test alert",
+    tmTestOk: "Test alert sent: look at your Teams activity feed.",
+    tmTestFail: "Test alert failed: {error}",
+    tmDownloadError: "The package could not be built: check that APP_BASE_URL is set to the public https address.",
+    notifPrefTeams: "Also alert me in Microsoft Teams",
+    notifPrefTeamsHint: "The same notifications appear in your Teams activity feed.",
     ssoTitle: "Sign-in and synchronization",
     ssoIntro: "How people sign in and whether Microsoft Entra ID keeps the accounts up to date (SCIM). Read only: the settings are in the server configuration.",
     ssoRefresh: "Refresh",
@@ -1988,6 +2024,24 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     whStatusFailed: "Fallido",
     whRetry: "Reintentar",
     whCreateError: "No se ha podido crear el webhook.",
+    teamsTestText: "Esta es una alerta de prueba de TalentForge: las alertas de Teams funcionan.",
+    teamsTabText: "TalentForge te envía alertas sobre tus planes de desarrollo en el feed de actividad de Teams. Abre la aplicación para ver los planes.",
+    teamsTabOpen: "Abrir TalentForge",
+    tmTitle: "Alertas en Microsoft Teams",
+    tmIntro: "Cada persona recibe las notificaciones de sus planes también en el feed de actividad de Teams (la campana), mediante Microsoft Graph. Una aplicación de Graph no puede escribir mensajes de chat por sí sola, por eso las alertas llegan de una pequeña aplicación de Teams que se instala para las personas.",
+    tmOn: "Activo",
+    tmOff: "No configurado",
+    tmOffHint: "Define TEAMS_TENANT_ID, TEAMS_CLIENT_ID y TEAMS_CLIENT_SECRET en el servidor (el registro de la aplicación en Microsoft Entra con el permiso de aplicación {permission}) y reinicia.",
+    tmClient: "ID de aplicación (cliente)",
+    tmStats: "Últimos 30 días: {sent} alertas enviadas, {failed} fallidas.",
+    tmDownload: "Descargar la aplicación de Teams",
+    tmDownloadHint: "Sube el archivo en el centro de administración de Teams (Aplicaciones de Teams > Administrar aplicaciones) e instálalo para las personas con una directiva de configuración.",
+    tmTest: "Enviarme una alerta de prueba",
+    tmTestOk: "Alerta de prueba enviada: mira tu feed de actividad de Teams.",
+    tmTestFail: "La alerta de prueba ha fallado: {error}",
+    tmDownloadError: "No se ha podido crear el paquete: comprueba que APP_BASE_URL sea la dirección https pública.",
+    notifPrefTeams: "Avisarme también en Microsoft Teams",
+    notifPrefTeamsHint: "Las mismas notificaciones aparecen en tu feed de actividad de Teams.",
     ssoTitle: "Acceso y sincronización",
     ssoIntro: "Cómo inician sesión las personas y si Microsoft Entra ID mantiene las cuentas al día (SCIM). Solo lectura: los ajustes están en la configuración del servidor.",
     ssoRefresh: "Actualizar",
@@ -2741,6 +2795,24 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     whStatusFailed: "Échec",
     whRetry: "Réessayer",
     whCreateError: "Impossible de créer le webhook.",
+    teamsTestText: "Ceci est une alerte de test de TalentForge : les alertes Teams fonctionnent.",
+    teamsTabText: "TalentForge vous envoie des alertes sur vos plans de développement dans le flux d'activité de Teams. Ouvrez l'application pour voir les plans.",
+    teamsTabOpen: "Ouvrir TalentForge",
+    tmTitle: "Alertes dans Microsoft Teams",
+    tmIntro: "Chaque personne reçoit aussi les notifications de ses plans dans le flux d'activité de Teams (la cloche), via Microsoft Graph. Une application Graph ne peut pas écrire de messages de chat seule : les alertes viennent donc d'une petite application Teams que vous installez pour vos collaborateurs.",
+    tmOn: "Actif",
+    tmOff: "Non configuré",
+    tmOffHint: "Définissez TEAMS_TENANT_ID, TEAMS_CLIENT_ID et TEAMS_CLIENT_SECRET sur le serveur (l'inscription de l'application dans Microsoft Entra avec l'autorisation d'application {permission}), puis redémarrez.",
+    tmClient: "ID d'application (client)",
+    tmStats: "30 derniers jours : {sent} alertes envoyées, {failed} échecs.",
+    tmDownload: "Télécharger l'application Teams",
+    tmDownloadHint: "Téléversez le fichier dans le centre d'administration Teams (Applications Teams > Gérer les applications), puis installez-le pour vos collaborateurs avec une stratégie de configuration.",
+    tmTest: "M'envoyer une alerte de test",
+    tmTestOk: "Alerte de test envoyée : regardez votre flux d'activité Teams.",
+    tmTestFail: "L'alerte de test a échoué : {error}",
+    tmDownloadError: "Le paquet n'a pas pu être créé : vérifiez qu'APP_BASE_URL est l'adresse https publique.",
+    notifPrefTeams: "M'alerter aussi dans Microsoft Teams",
+    notifPrefTeamsHint: "Les mêmes notifications apparaissent dans votre flux d'activité Teams.",
     ssoTitle: "Connexion et synchronisation",
     ssoIntro: "Comment les personnes se connectent et si Microsoft Entra ID tient les comptes à jour (SCIM). Lecture seule : les réglages sont dans la configuration du serveur.",
     ssoRefresh: "Actualiser",
@@ -3494,6 +3566,24 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     whStatusFailed: "Fehlgeschlagen",
     whRetry: "Erneut versuchen",
     whCreateError: "Der Webhook konnte nicht erstellt werden.",
+    teamsTestText: "Dies ist ein Testalarm von TalentForge: Die Teams-Benachrichtigungen funktionieren.",
+    teamsTabText: "TalentForge sendet Ihnen Hinweise zu Ihren Entwicklungsplänen im Teams-Aktivitätsfeed. Öffnen Sie die App, um die Pläne zu sehen.",
+    teamsTabOpen: "TalentForge öffnen",
+    tmTitle: "Benachrichtigungen in Microsoft Teams",
+    tmIntro: "Jede Person erhält die Benachrichtigungen zu ihren Plänen auch im Teams-Aktivitätsfeed (der Glocke), über Microsoft Graph. Eine Graph-Anwendung kann nicht selbst Chatnachrichten schreiben; die Hinweise kommen deshalb von einer kleinen Teams-App, die Sie für Ihre Mitarbeitenden installieren.",
+    tmOn: "Aktiv",
+    tmOff: "Nicht eingerichtet",
+    tmOffHint: "Setzen Sie TEAMS_TENANT_ID, TEAMS_CLIENT_ID und TEAMS_CLIENT_SECRET auf dem Server (die App-Registrierung in Microsoft Entra mit der Anwendungsberechtigung {permission}) und starten Sie neu.",
+    tmClient: "Anwendungs-ID (Client)",
+    tmStats: "Letzte 30 Tage: {sent} Hinweise gesendet, {failed} fehlgeschlagen.",
+    tmDownload: "Teams-App herunterladen",
+    tmDownloadHint: "Laden Sie die Datei im Teams-Admincenter hoch (Teams-Apps > Apps verwalten) und installieren Sie sie über eine Setuprichtlinie für Ihre Mitarbeitenden.",
+    tmTest: "Testhinweis an mich senden",
+    tmTestOk: "Testhinweis gesendet: Sehen Sie in Ihrem Teams-Aktivitätsfeed nach.",
+    tmTestFail: "Testhinweis fehlgeschlagen: {error}",
+    tmDownloadError: "Das Paket konnte nicht erstellt werden: Prüfen Sie, ob APP_BASE_URL die öffentliche https-Adresse ist.",
+    notifPrefTeams: "Mich auch in Microsoft Teams benachrichtigen",
+    notifPrefTeamsHint: "Dieselben Benachrichtigungen erscheinen in Ihrem Teams-Aktivitätsfeed.",
     ssoTitle: "Anmeldung und Abgleich",
     ssoIntro: "Wie sich Personen anmelden und ob Microsoft Entra ID die Konten aktuell hält (SCIM). Nur lesen: Die Einstellungen stehen in der Serverkonfiguration.",
     ssoRefresh: "Aktualisieren",
@@ -4247,6 +4337,24 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     whStatusFailed: "Non riuscito",
     whRetry: "Riprova",
     whCreateError: "Non è stato possibile creare il webhook.",
+    teamsTestText: "Questo è un avviso di prova di TalentForge: gli avvisi in Teams funzionano.",
+    teamsTabText: "TalentForge ti manda gli avvisi sui tuoi piani di sviluppo nel feed attività di Teams. Apri l'app per vedere i piani.",
+    teamsTabOpen: "Apri TalentForge",
+    tmTitle: "Avvisi personali in Microsoft Teams",
+    tmIntro: "Ogni persona riceve le notifiche dei suoi piani anche nel feed attività di Teams (la campanella), tramite Microsoft Graph. Un'applicazione Graph non può scrivere messaggi di chat da sola: gli avvisi arrivano quindi da una piccola app di Teams che installi per le persone.",
+    tmOn: "Attivo",
+    tmOff: "Non configurato",
+    tmOffHint: "Imposta TEAMS_TENANT_ID, TEAMS_CLIENT_ID e TEAMS_CLIENT_SECRET sul server (la registrazione dell'app in Microsoft Entra con il permesso applicativo {permission}) e riavvia.",
+    tmClient: "ID applicazione (client)",
+    tmStats: "Ultimi 30 giorni: {sent} avvisi inviati, {failed} non riusciti.",
+    tmDownload: "Scarica l'app di Teams",
+    tmDownloadHint: "Carica il file nell'interfaccia di amministrazione di Teams (App di Teams > Gestisci app) e installala per le persone con un criterio di configurazione.",
+    tmTest: "Mandami un avviso di prova",
+    tmTestOk: "Avviso di prova inviato: guarda il tuo feed attività di Teams.",
+    tmTestFail: "Avviso di prova non riuscito: {error}",
+    tmDownloadError: "Non è stato possibile creare il pacchetto: controlla che APP_BASE_URL sia l'indirizzo https pubblico.",
+    notifPrefTeams: "Avvisami anche in Microsoft Teams",
+    notifPrefTeamsHint: "Le stesse notifiche compaiono nel tuo feed attività di Teams.",
     ssoTitle: "Accesso e sincronizzazione",
     ssoIntro: "Come accedono le persone e se Microsoft Entra ID tiene aggiornati gli account (SCIM). Sola lettura: le impostazioni sono nella configurazione del server.",
     ssoRefresh: "Aggiorna",

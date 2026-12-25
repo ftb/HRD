@@ -16,9 +16,11 @@ import {
 } from "@/lib/notification-rules";
 import { todayIso } from "@/lib/plan-lateness";
 import { enqueueEventsInBackground } from "@/lib/webhook-delivery";
+import { sendTeamsAlert, teamsConfig } from "@/lib/teams-graph";
 
 /**
- * Notifications about development plans: in the app (always) and by email (unless the person switched it off).
+ * Notifications about development plans: in the app (always), by email (unless the person switched it off) and, when the
+ * Microsoft Teams integration is set up, as an alert in Teams (unless the person switched it off).
  *  - Events (a plan is created, signed, started) call notify() right away.
  *  - Dates (end date near or passed, check-in late) are found by scanPlans(), run every few hours.
  * Each notification has a key; (person, key) is unique, so the same thing is never notified twice, whichever
@@ -36,7 +38,16 @@ export interface NewNotification {
   params: NotificationParams;
 }
 
-type Person = { id: number; name: string; email: string; preferredLanguage: string; notifyEmail: boolean; notifyEmailMode: string };
+type Person = {
+  id: number;
+  name: string;
+  email: string;
+  preferredLanguage: string;
+  notifyEmail: boolean;
+  notifyEmailMode: string;
+  notifyTeams: boolean;
+  scimExternalId: string | null;
+};
 
 function mailFor(person: Person, n: NewNotification) {
   const language = isLanguageCode(person.preferredLanguage) ? person.preferredLanguage : "en";
@@ -51,8 +62,31 @@ function mailFor(person: Person, n: NewNotification) {
   };
 }
 
-/** Sends the email copy of a notification that was just created, and records what happened. Never throws. */
+/**
+ * Sends the Teams alert of a notification that was just created. Null when the integration is off (nothing was tried),
+ * `skipped` when the person switched it off, else `sent` or `failed` (the reason is in the log). Never throws.
+ */
+async function deliverTeams(person: Person, n: NewNotification): Promise<"sent" | "failed" | "skipped" | null> {
+  const cfg = teamsConfig();
+  if (!cfg) return null;
+  if (!person.notifyTeams) return "skipped";
+  try {
+    const language = isLanguageCode(person.preferredLanguage) ? person.preferredLanguage : "en";
+    const formatDate = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString(language, { timeZone: "UTC" });
+    const text = notificationText(n.kind, n.params, language, formatDate);
+    // The Entra object id (SCIM externalId) when known, else the work email as user principal name.
+    const result = await sendTeamsAlert(cfg, person.scimExternalId || person.email, { text, preview: n.params.planTitle });
+    if (!result.ok) logger.warn("Teams alert not sent", { kind: n.kind, planId: n.planId, reason: result.error });
+    return result.ok ? "sent" : "failed";
+  } catch (err) {
+    logger.error("Teams alert failed", err, { kind: n.kind, planId: n.planId });
+    return "failed";
+  }
+}
+
+/** Sends the email copy and the Teams alert of a notification that was just created, and records what happened. Never throws. */
 async function deliver(person: Person, id: number, n: NewNotification): Promise<void> {
+  const teams = deliverTeams(person, n);
   let status: "sent" | "failed" | "skipped" | "queued" = "skipped";
   if (person.notifyEmail && person.notifyEmailMode !== "immediate") {
     status = "queued"; // waits for the next summary (sendDigest)
@@ -65,8 +99,9 @@ async function deliver(person: Person, id: number, n: NewNotification): Promise<
       logger.error("Notification email not sent", err, { kind: n.kind, planId: n.planId });
     }
   }
+  const teamsStatus = await teams;
   try {
-    await db.update(notifications).set({ emailStatus: status }).where(eq(notifications.id, id));
+    await db.update(notifications).set({ emailStatus: status, teamsStatus }).where(eq(notifications.id, id));
   } catch (err) {
     logger.error("Could not record the email status of a notification", err);
   }
@@ -82,6 +117,8 @@ async function loadPeople(ids: number[]): Promise<Map<number, Person>> {
       preferredLanguage: employees.preferredLanguage,
       notifyEmail: employees.notifyEmail,
       notifyEmailMode: employees.notifyEmailMode,
+      notifyTeams: employees.notifyTeams,
+      scimExternalId: employees.scimExternalId,
     })
     .from(employees)
     .where(and(inArray(employees.id, [...new Set(ids)]), isNull(employees.deactivatedAt)));

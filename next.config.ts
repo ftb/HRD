@@ -12,10 +12,17 @@ const securityHeaders = [
     : []),
 ];
 
+// The one page Microsoft Teams may show in a frame (the personal tab of the Teams app): it has no X-Frame-Options, and the
+// Content-Security-Policy of src/proxy.ts lets only Microsoft 365 frame it. Every other path stays DENY.
+const withoutFrameDeny = securityHeaders.filter((h) => h.key !== "X-Frame-Options");
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/teams-tab", headers: withoutFrameDeny },
+      { source: "/:path((?!teams-tab$).*)", headers: securityHeaders },
+    ];
   },
 };
 

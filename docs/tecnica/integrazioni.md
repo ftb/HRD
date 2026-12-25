@@ -4,6 +4,7 @@ Come l'applicazione si collega ad altri sistemi. Le integrazioni si gestiscono i
 
 - [API pubblica con chiavi](#api-pubblica-con-chiavi-apiv1): altri sistemi leggono persone, piani e cataloghi.
 - [Webhook in uscita e avvisi in un canale Teams](#webhook-in-uscita-e-avvisi-in-un-canale-teams): l'app avvisa altri sistemi, o un canale di Microsoft Teams, quando succede qualcosa a un piano.
+- [Avvisi personali in Microsoft Teams](#avvisi-personali-in-microsoft-teams): ogni persona riceve le sue notifiche anche nel feed attività di Teams, tramite Microsoft Graph.
 
 ## API pubblica con chiavi (`/api/v1`)
 
@@ -132,3 +133,39 @@ Il segreto è nel database **cifrato** (AES-256-GCM, chiave derivata da `SESSION
 ### Aggiungere un evento
 
 Un nuovo tipo di notifica entra in `NotificationKind` (`notification-rules.ts`); `EVENT_OF_KIND` in `webhooks.ts` gli dà il nome dell'evento (il test unitario fallisce se manca) e le tre stringhe `whEvent_*` danno il nome nelle cinque lingue.
+
+## Avvisi personali in Microsoft Teams
+
+Le notifiche sui piani (firma richiesta o mancante, piano avviato, in scadenza, scaduto, check-in in ritardo) arrivano a ogni persona anche come **avviso nel feed attività di Teams** (la campanella di Teams), oltre che nell'app e per email. Sono gli stessi eventi e gli stessi destinatari delle notifiche (la persona e il suo responsabile), nella lingua di ciascuno.
+
+### Perché il feed attività e non un messaggio di chat
+
+Con i soli permessi applicativi di Microsoft Graph (nessun utente collegato) **non si possono scrivere messaggi di chat 1:1**: serve un utente o un bot. Quello che un'applicazione può fare è inviare una **notifica del feed attività** (`POST /users/{id}/teamwork/sendActivityNotification`, permesso applicativo `TeamsActivity.Send`). Perché arrivi, la persona deve avere **installata l'app Teams di TalentForge**: per questo l'amministrazione genera il pacchetto da distribuire.
+
+### Messa in funzione
+
+1. **Registrazione in Microsoft Entra.** Si può usare una registrazione nuova (consigliato: permessi separati da quelli dell'accesso) in cui si aggiunge il permesso applicativo Microsoft Graph **`TeamsActivity.Send`** e si dà il consenso dell'amministratore; poi si crea un segreto client.
+2. **Variabili d'ambiente sul server** (tutte e tre, altrimenti la funzione resta spenta e nulla cambia):
+
+| Variabile | Contenuto |
+|---|---|
+| `TEAMS_TENANT_ID` | l'ID della directory (GUID) |
+| `TEAMS_CLIENT_ID` | l'ID applicazione (client, GUID) della registrazione |
+| `TEAMS_CLIENT_SECRET` | il segreto client |
+
+   Poi si riavvia l'app. `APP_BASE_URL` deve essere l'indirizzo **https** pubblico (finisce nel pacchetto).
+3. **Pacchetto Teams.** In **Amministrazione > Integrazioni > Avvisi personali in Microsoft Teams** il pulsante «Scarica l'app di Teams» dà `talentforge-teams-app.zip` (manifest, icona a colori 192x192 e icona 32x32). Nell'**interfaccia di amministrazione di Teams** (App di Teams > Gestisci app) lo si carica e, con un **criterio di configurazione app**, lo si installa per le persone (o per tutte). Senza l'installazione Graph risponde 403 e l'avviso non arriva.
+4. **Prova.** «Mandami un avviso di prova» invia un avviso all'amministratore che preme il pulsante: se compare nel feed attività, tutto è a posto. Sotto si leggono gli avvisi inviati e non riusciti negli ultimi 30 giorni.
+
+Il pacchetto ha l'`id` della registrazione come id dell'app Teams, un tipo di avviso (`planAlert`, testo `{message}`) e una **scheda personale** che apre l'app: Teams ne ha bisogno e il clic sull'avviso porta lì. La scheda (`/teams-tab`) è una pagina senza dati e senza accesso, con un solo collegamento che apre TalentForge nel browser, perché l'app non può essere mostrata dentro un frame. È **l'unica pagina che si può incorniciare**, e solo da Microsoft 365: `X-Frame-Options` manca su quel percorso e la politica `frame-ancestors` elenca `teams.microsoft.com`, `*.teams.microsoft.com`, `*.office.com`, `*.microsoft365.com` e `*.cloud.microsoft`; tutte le altre pagine restano `DENY` / `frame-ancestors 'none'`.
+
+### Come funziona
+
+- A chi scrivere: l'**object id di Entra** della persona (`employees.scim_external_id`, lo mette SCIM) o, se manca, la sua **email di lavoro come nome principale** (UPN).
+- Token: credenziali client (`https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token`, ambito `https://graph.microsoft.com/.default`), tenuto in memoria fino a un minuto prima della scadenza e condiviso tra le richieste in corso.
+- Si ritenta **una volta** dopo un 401 (nuovo token) o un 429/5xx (aspettando il `Retry-After`, al massimo 5 secondi); poi l'avviso è «non riuscito». Non c'è una coda con ripetizioni: l'avviso di Teams è una copia comoda della notifica, che resta sempre nell'app e per email.
+- L'esito è in `notifications.teams_status` (`sent`, `failed`, `skipped`; vuoto se la funzione era spenta). Il motivo di un fallimento è nel log (`Teams alert not sent`), in frase breve: «not allowed: the Teams app is not installed…», «this person was not found in Microsoft 365», «Microsoft refused the client credentials», mai il testo grezzo di Microsoft.
+- **Chi non lo vuole**: nel profilo (Preferenze) compare «Avvisami anche in Microsoft Teams» solo se la funzione è accesa (`GET /api/teams/status`); togliendo la spunta (`employees.notify_teams`) l'esito è `skipped`.
+- I limiti noti: il clic sull'avviso apre l'app Teams (e da lì il collegamento a TalentForge), non il piano preciso; su iOS e Android le app di terze parti devono essere nell'elenco consentito del tenant.
+- I segreti non passano dall'interfaccia: il segreto client sta solo nell'ambiente del server e non esce mai (`GET /api/admin/teams` dice solo se la funzione è configurata).
+- `TEAMS_LOGIN_URL` e `TEAMS_GRAPH_URL` sostituiscono gli indirizzi di Microsoft per i test (un Graph finto) e sono **ignorate in produzione**.
