@@ -8,6 +8,7 @@ import { SessionsPanel } from "@/components/SessionsPanel";
 import PotentialAssessmentPanel from "@/components/PotentialAssessmentPanel";
 import AiSummaryButton from "@/components/AiSummaryButton";
 import NotificationEmailToggle from "@/components/NotificationEmailToggle";
+import NotificationTeamsToggle from "@/components/NotificationTeamsToggle";
 import AppFrame from "@/components/AppFrame";
 import PageHeader from "@/components/PageHeader";
 import ThemeScope from "@/components/ThemeScope";
@@ -1469,6 +1470,7 @@ export default function UserProfilePage() {
                 </div>
 
                 {user && <NotificationEmailToggle employeeId={user.id} />}
+                {user && <NotificationTeamsToggle employeeId={user.id} />}
               </div>
             )}
 

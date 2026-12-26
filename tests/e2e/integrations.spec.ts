@@ -98,6 +98,41 @@ test.describe("Administration > Integrations (API keys)", () => {
     }
   });
 
+  test("an administrator sees the state of the Teams alerts, downloads the app package and sends a test", async ({ page, request }) => {
+    await open(page, USERS.admin);
+    const status = await page.request.get("/api/teams/status");
+    test.skip(!(await status.json()).available, "the app is not started with the TEAMS_* settings");
+    await page.getByTestId("admin-subtab-integrations").click();
+    await expect(page.getByTestId("teams")).toBeVisible();
+    await expect(page.getByTestId("teams-state")).toContainText(/Active|Attivo/);
+    await expect(page.getByTestId("teams-stats")).toBeVisible();
+
+    const download = page.waitForEvent("download");
+    await page.getByTestId("teams-download").click();
+    expect((await download).suggestedFilename()).toBe("talentforge-teams-app.zip");
+
+    // the test alert answers one way or the other (there may be no Graph behind the app in this environment)
+    await page.getByTestId("teams-test").click();
+    await expect(page.getByTestId("teams-notice")).toBeVisible();
+  });
+
+  test("a person can switch the Teams alerts off and on in the profile", async ({ page }) => {
+    await open(page, USERS.alex);
+    const status = await page.request.get("/api/teams/status");
+    test.skip(!(await status.json()).available, "the app is not started with the TEAMS_* settings");
+    await page.goto("/profile");
+    await page.getByTestId("profile-tabs").getByRole("button").nth(2).click();
+    const toggle = page.getByTestId("notify-teams-toggle");
+    await expect(toggle).toBeChecked();
+    await toggle.click();
+    await expect(toggle).not.toBeChecked();
+    await page.reload();
+    await page.getByTestId("profile-tabs").getByRole("button").nth(2).click();
+    await expect(page.getByTestId("notify-teams-toggle")).not.toBeChecked();
+    await page.getByTestId("notify-teams-toggle").click();
+    await expect(page.getByTestId("notify-teams-toggle")).toBeChecked();
+  });
+
   test("HR Development and HR do not see the page", async ({ page }) => {
     await open(page, USERS.hr);
     await expect(page.getByTestId("admin-subtab-integrations")).toHaveCount(0);

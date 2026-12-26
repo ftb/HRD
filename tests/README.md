@@ -35,6 +35,8 @@ TEST_BASE_URL=http://localhost:3100 npm run test:e2e
 
 `tests/api/webhooks.test.ts` prova i webhook in uscita contro un ricevitore HTTP avviato dal test stesso. Per la parte di consegna l'app va avviata con `WEBHOOK_ALLOW_PRIVATE_NETWORK=1` (il ricevitore è su 127.0.0.1, in `http`) e i test lanciati con `TEST_WEBHOOK_LOCAL=1`; senza, quei test sono saltati e restano quelli di gestione e di rifiuto degli indirizzi privati.
 
+`tests/api/teams.test.ts` prova gli avvisi personali in Teams contro un Graph finto avviato dal test (porta 4020, `TEST_TEAMS_PORT`). L'app va avviata con `TEAMS_TENANT_ID`, `TEAMS_CLIENT_ID` (due GUID), `TEAMS_CLIENT_SECRET`, `TEAMS_LOGIN_URL=http://127.0.0.1:4020/login` e `TEAMS_GRAPH_URL=http://127.0.0.1:4020/graph` (gli ultimi due sono ignorati in produzione) e i test lanciati con `TEST_TEAMS_LOCAL=1`; `scripts/ci-start-app.sh` li imposta già. Senza, quei test sono saltati.
+
 `scripts/ci-start-app.sh plain|both|sso` avvia l'app nelle tre modalità come fa la CI (variabili comprese) e aspetta che risponda.
 
 ### Accesso con Microsoft e SCIM

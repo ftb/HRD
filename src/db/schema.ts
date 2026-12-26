@@ -57,6 +57,8 @@ export const employees = mysqlTable("employees", {
   notifyEmail: boolean("notify_email").default(true).notNull(), // also send the notifications by email (they are always in the app)
   /** How the email copy of a notification arrives: `immediate`, `daily` or `weekly` (see src/lib/digest-rules.ts). */
   notifyEmailMode: varchar("notify_email_mode", { length: 12 }).default("immediate").notNull(), // how the email copy arrives: immediate | daily | weekly (see src/lib/digest-rules.ts)
+  /** Also send the notifications as Microsoft Teams activity alerts, when that integration is set up (see src/lib/teams-graph.ts). */
+  notifyTeams: boolean("notify_teams").default(true).notNull(),
   departmentId: int("department_id").references(() => departments.id, { onDelete: "set null" }),
   title: text("title").notNull(),
   level: varchar("level", { length: 255 }).default("Mid-Level").notNull(), // Junior, Mid-Level, Senior, Lead, Manager, Director
@@ -493,6 +495,11 @@ export const notifications = mysqlTable(
      * Null = not tried yet; `sent`, `failed`, `skipped` (the person switched emails off) or `queued` (waits for the next summary).
      */
     emailStatus: varchar("email_status", { length: 16 }), // null = not tried yet, sent | failed | skipped
+    /**
+     * The Microsoft Teams alert: null = not tried (the integration is off, or the notification is older than it); `sent`,
+     * `failed` (the reason is in the server log) or `skipped` (the person switched Teams alerts off).
+     */
+    teamsStatus: varchar("teams_status", { length: 16 }),
   },
   (t) => [
     uniqueIndex("notifications_employee_dedupe").on(t.employeeId, t.dedupeKey),

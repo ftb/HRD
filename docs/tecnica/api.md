@@ -213,6 +213,18 @@ Solo amministratori. Dettagli (eventi, firma, nuovi tentativi, protezioni) in [i
 | `GET /api/admin/webhooks/{id}/deliveries` | Le ultime 50 consegne (`eventType`, `status`, `attempts`, `lastCode`, `lastError`, `nextAttemptAt`, `deliveredAt`), senza il corpo. |
 | `POST /api/admin/webhooks/{id}/deliveries/{deliveryId}/retry` | Rimette in coda una consegna `failed`. 409 se non era fallita. |
 
+## Avvisi personali in Teams
+
+| Metodo e percorso | Chi | Descrizione |
+|---|---|---|
+| `GET /api/teams/status` | qualsiasi utente | `{ available }`: la funzione è configurata (il profilo mostra l'interruttore solo se sì). |
+| `GET /api/admin/teams` | solo A | `{ configured, tenantId, clientId, permission, sent, failed }` (avvisi inviati e non riusciti negli ultimi 30 giorni); mai il segreto. |
+| `POST /api/admin/teams/test` | solo A | Invia un avviso di prova a chi chiede. 200 `{ ok, error }` (anche se Graph rifiuta); 409 `not_configured`. |
+| `GET /api/admin/teams/app-package` | solo A | Il pacchetto dell'app Teams (zip). 409 `not_configured` o `base_url_missing`. |
+| `PATCH /api/employees/{id}` | la persona e chi ha il permesso | accetta `notifyTeams` (booleano; altrimenti 400). |
+
+Dettagli in [integrazioni.md](integrazioni.md).
+
 ## Seed
 
 | Metodo e percorso | Chi | Descrizione |

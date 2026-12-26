@@ -78,6 +78,7 @@ jobs:
           TEST_BASE_URL: http://localhost:3100
           TEST_METRICS_TOKEN: ci-metrics-token-ci-metrics-token-0123456789
           TEST_WEBHOOK_LOCAL: "1"
+          TEST_TEAMS_LOCAL: "1"
         run: |
           case "${{ matrix.mode }}" in
             plain) npm run test:api ;;

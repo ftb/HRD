@@ -36,6 +36,11 @@ export class Client {
     return this.cookies.get(name);
   }
 
+  /** All the cookies of this client as a Cookie header, to make a request that needs the raw response (a file). */
+  cookieHeader(): string {
+    return [...this.cookies].map(([k, v]) => `${k}=${v}`).join("; ");
+  }
+
   /** A header sent with every request, for example X-Forwarded-For to act as a given IP address. */
   setHeader(name: string, value: string) {
     this.extraHeaders[name] = value;
