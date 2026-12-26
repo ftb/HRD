@@ -658,3 +658,23 @@ export const aiSummaries = mysqlTable(
   },
   (t) => [uniqueIndex("ai_summaries_key_uq").on(t.kind, t.subjectId, t.language, t.inputHash), index("ai_summaries_created_idx").on(t.createdAt), index("ai_summaries_user_idx").on(t.createdBy, t.createdAt)]
 );
+
+/**
+ * API keys of the public API (/api/v1): one row per key, created by an administrator. Only the SHA-256 of the key is stored
+ * (the key itself is shown once, at creation); `keyPrefix` is the first characters, to recognise a key in the list.
+ * `scopes` is a comma separated list (see API_SCOPES in src/lib/api-keys.ts). A key stops working when it is revoked
+ * (`revokedAt`) or past `expiresAt`; both and `lastUsedAt` are epoch ms. Deleting its creator keeps the key.
+ */
+export const apiKeys = mysqlTable("api_keys", {
+  id: int("id").primaryKey().autoincrement(),
+  name: varchar("name", { length: 120 }).notNull(),
+  keyPrefix: varchar("key_prefix", { length: 16 }).notNull(),
+  keyHash: varchar("key_hash", { length: 64 }).notNull().unique(),
+  scopes: text("scopes").notNull(),
+  createdBy: int("created_by").references(() => employees.id, { onDelete: "set null" }),
+  createdByName: text("created_by_name"),
+  expiresAt: bigint("expires_at", { mode: "number" }),
+  lastUsedAt: bigint("last_used_at", { mode: "number" }),
+  revokedAt: bigint("revoked_at", { mode: "number" }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
