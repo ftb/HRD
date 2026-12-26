@@ -199,6 +199,20 @@ Attributi usati: `userName`, `externalId`, `displayName`, `name.*`, `title`, `ph
 
 Sola lettura, con chiave API (`Authorization: Bearer hrd_...`) e **senza** sessione; le chiavi si gestiscono con `GET/POST /api/admin/api-keys` e `DELETE /api/admin/api-keys/{id}` (solo amministratori; la chiave si vede solo nella risposta del `POST`). Elenco degli endpoint, ambiti, paginazione e limiti in [integrazioni.md](integrazioni.md); la descrizione OpenAPI è su `GET /api/v1/openapi.json`.
 
+## Webhook in uscita (amministrazione)
+
+Solo amministratori. Dettagli (eventi, firma, nuovi tentativi, protezioni) in [integrazioni.md](integrazioni.md).
+
+| Metodo e percorso | Descrizione |
+|---|---|
+| `GET /api/admin/webhooks` | Elenco (`webhooks`, più recenti prima) e gli eventi esistenti (`events`). Di ogni webhook: `kind`, `host` (mai l'indirizzo intero), `events`, `active`, `lastStatus`, `lastDeliveryAt`. |
+| `POST /api/admin/webhooks` | Corpo `name`, `kind` (`generic` o `teams`), `url` (https), `events`. 201 con il webhook; per `generic` anche `secret`, mostrato solo qui. 400 con `code`: `name_required`, `name_too_long`, `kind_invalid`, `url_invalid`, `url_insecure`, `events_required`, `event_invalid`. |
+| `PATCH /api/admin/webhooks/{id}` | Uno o più di `active`, `name`, `events`. L'indirizzo non si cambia. 404 se non esiste. |
+| `DELETE /api/admin/webhooks/{id}` | Elimina il webhook e il suo registro. |
+| `POST /api/admin/webhooks/{id}/test` | Invia subito un `ping`. Risponde 200 con `{ ok, code, error }` anche se la destinazione rifiuta (la prova è stata fatta). |
+| `GET /api/admin/webhooks/{id}/deliveries` | Le ultime 50 consegne (`eventType`, `status`, `attempts`, `lastCode`, `lastError`, `nextAttemptAt`, `deliveredAt`), senza il corpo. |
+| `POST /api/admin/webhooks/{id}/deliveries/{deliveryId}/retry` | Rimette in coda una consegna `failed`. 409 se non era fallita. |
+
 ## Seed
 
 | Metodo e percorso | Chi | Descrizione |

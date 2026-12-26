@@ -43,6 +43,61 @@ test.describe("Administration > Integrations (API keys)", () => {
     expect(gone.status()).toBe(401);
   });
 
+  test("an administrator adds a Teams webhook and a signed one, sends a test, pauses and deletes them", async ({ page }) => {
+    await open(page, USERS.admin);
+    await page.getByTestId("admin-subtab-integrations").click();
+    await expect(page.getByTestId("webhooks")).toBeVisible();
+
+    // needs a name, an address and at least one event
+    await expect(page.getByTestId("webhook-create")).toBeDisabled();
+    const teamsName = `Canale Teams ${Date.now()}`;
+    await page.getByTestId("webhook-name").fill(teamsName);
+    await page.getByTestId("webhook-url").fill("https://prod-1.westeurope.logic.azure.com/workflows/abc?sig=e2e");
+    await page.getByTestId("webhook-create").click();
+    const teamsRow = page.locator('[data-testid^="webhook-row-"]', { hasText: teamsName });
+    await expect(teamsRow).toBeVisible();
+    await expect(teamsRow).toContainText("prod-1.westeurope.logic.azure.com");
+    await expect(teamsRow).not.toContainText("sig=e2e"); // the address is not shown again
+    await expect(page.getByTestId("webhook-secret")).toHaveCount(0); // a Teams webhook has no secret
+
+    // a signed one shows its secret once
+    const jsonName = `Sistema ${Date.now()}`;
+    await page.getByTestId("webhook-name").fill(jsonName);
+    await page.getByTestId("webhook-kind").selectOption("generic");
+    await page.getByTestId("webhook-url").fill("https://hooks.example.com/hrd");
+    await page.getByTestId("webhook-event-plan.checkin_late").uncheck();
+    await page.getByTestId("webhook-create").click();
+    expect((await page.getByTestId("webhook-secret").textContent())!.trim()).toMatch(/^whsec_/);
+    const jsonRow = page.locator('[data-testid^="webhook-row-"]', { hasText: jsonName });
+    await expect(jsonRow).toBeVisible();
+    await expect(jsonRow).not.toContainText(/Check-in in ritardo|Check-in late/);
+    await page.reload();
+    await page.getByTestId("admin-subtab-integrations").click();
+    await expect(page.getByTestId("webhook-secret")).toHaveCount(0);
+
+    // the test message to an address that cannot be reached says so (nothing leaves the machine: the name does not resolve)
+    await page.locator('[data-testid^="webhook-row-"]', { hasText: jsonName }).locator('[data-testid^="webhook-test-"]').click();
+    await expect(page.getByTestId("webhook-test-result")).toBeVisible();
+
+    // pause and resume
+    const row = () => page.locator('[data-testid^="webhook-row-"]', { hasText: jsonName });
+    await row().locator('[data-testid^="webhook-toggle-"]').click();
+    await expect(row()).toContainText(/Paused|In pausa/);
+    await row().locator('[data-testid^="webhook-toggle-"]').click();
+    await expect(row()).not.toContainText(/Paused|In pausa/);
+
+    // the log of deliveries opens (empty: nothing happened to a plan)
+    await row().locator('[data-testid^="webhook-deliveries-"]').click();
+    await expect(page.locator('[data-testid^="webhook-log-"]')).toBeVisible();
+
+    // delete both
+    for (const n of [jsonName, teamsName]) {
+      page.once("dialog", (d) => void d.accept());
+      await page.locator('[data-testid^="webhook-row-"]', { hasText: n }).locator('[data-testid^="webhook-delete-"]').click();
+      await expect(page.locator('[data-testid^="webhook-row-"]', { hasText: n })).toHaveCount(0);
+    }
+  });
+
   test("HR Development and HR do not see the page", async ({ page }) => {
     await open(page, USERS.hr);
     await expect(page.getByTestId("admin-subtab-integrations")).toHaveCount(0);

@@ -87,7 +87,7 @@ Le notifiche di firma richiesta, firma mancante e piano avviato nascono subito, 
 
 ### Pulizia periodica delle righe scadute
 
-Ogni ora il server toglie le righe che non servono più: sessioni scadute (`sessions`), link di reimpostazione scaduti (`password_reset_tokens`) notifiche (lette da più di 90 giorni, tutte dopo un anno) e contatori di login il cui blocco o la cui finestra di un'ora è finita (`login_throttle`; stessa regola per cui il contatore si azzera, quindi non cambia nessun comportamento). Lavora a blocchi di 5000 righe, con un blocco su MariaDB (`GET_LOCK('hrd_maintenance')`) perché con più istanze ne lavori una sola. Se fallisce, scrive l'errore nel log e riprova all'ora dopo; le righe scadute non danno comunque accesso. Per eseguirla subito basta riavviare l'app (parte dopo 3-8 minuti) o cancellare a mano con le stesse condizioni.
+Ogni ora il server toglie le righe che non servono più: sessioni scadute (`sessions`), link di reimpostazione scaduti (`password_reset_tokens`) notifiche (lette da più di 90 giorni, tutte dopo un anno), registro delle consegne dei webhook (30 giorni) e contatori di login il cui blocco o la cui finestra di un'ora è finita (`login_throttle`; stessa regola per cui il contatore si azzera, quindi non cambia nessun comportamento). Lavora a blocchi di 5000 righe, con un blocco su MariaDB (`GET_LOCK('hrd_maintenance')`) perché con più istanze ne lavori una sola. Se fallisce, scrive l'errore nel log e riprova all'ora dopo; le righe scadute non danno comunque accesso. Per eseguirla subito basta riavviare l'app (parte dopo 3-8 minuti) o cancellare a mano con le stesse condizioni.
 
 ### Sbloccare un account o recuperare una password
 

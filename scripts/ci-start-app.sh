@@ -9,6 +9,8 @@ mode="${1:-plain}"
 export DATABASE_URL="${DATABASE_URL:-mysql://root:root@127.0.0.1:3306/hrd_test}"
 export METRICS_TOKEN="${METRICS_TOKEN:-ci-metrics-token-ci-metrics-token-0123456789}"
 export LOG_FORMAT=json
+# The webhook tests call a receiver on this machine (plain http, 127.0.0.1): refused unless private networks are allowed.
+export WEBHOOK_ALLOW_PRIVATE_NETWORK=1
 
 case "$mode" in
   plain) ;;
