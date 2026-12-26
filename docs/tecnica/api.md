@@ -225,6 +225,17 @@ Solo amministratori. Dettagli (eventi, firma, nuovi tentativi, protezioni) in [i
 
 Dettagli in [integrazioni.md](integrazioni.md).
 
+## Calendario personale (iCalendar)
+
+| Metodo e percorso | Chi | Descrizione |
+|---|---|---|
+| `GET /api/calendar-feed` | qualsiasi utente, per sé | `{ exists, createdAt, lastFetchedAt }`; mai il link. |
+| `POST /api/calendar-feed` | idem | Crea il link o ne crea uno nuovo che sostituisce il vecchio. 201 `{ url, webcalUrl, createdAt }`: il link si vede solo qui. 409 `base_url_missing` se manca `APP_BASE_URL`. |
+| `DELETE /api/calendar-feed` | idem | Toglie il link (200 anche se non c'era). |
+| `GET /api/calendar/cal_<segreto>.ics` | chi ha il link, **senza sessione** | Il calendario in `text/calendar`. 404 per un link sbagliato; 429 dopo venti link sbagliati in un'ora dallo stesso IP. |
+
+Dettagli in [integrazioni.md](integrazioni.md).
+
 ## Seed
 
 | Metodo e percorso | Chi | Descrizione |

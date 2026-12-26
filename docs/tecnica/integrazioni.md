@@ -5,6 +5,7 @@ Come l'applicazione si collega ad altri sistemi. Le integrazioni si gestiscono i
 - [API pubblica con chiavi](#api-pubblica-con-chiavi-apiv1): altri sistemi leggono persone, piani e cataloghi.
 - [Webhook in uscita e avvisi in un canale Teams](#webhook-in-uscita-e-avvisi-in-un-canale-teams): l'app avvisa altri sistemi, o un canale di Microsoft Teams, quando succede qualcosa a un piano.
 - [Avvisi personali in Microsoft Teams](#avvisi-personali-in-microsoft-teams): ogni persona riceve le sue notifiche anche nel feed attività di Teams, tramite Microsoft Graph.
+- [Calendario personale per Outlook](#calendario-personale-per-outlook): un link privato (feed iCalendar) con scadenze dei piani, date degli obiettivi e 1:1.
 
 ## API pubblica con chiavi (`/api/v1`)
 
@@ -169,3 +170,38 @@ Il pacchetto ha l'`id` della registrazione come id dell'app Teams, un tipo di av
 - I limiti noti: il clic sull'avviso apre l'app Teams (e da lì il collegamento a TalentForge), non il piano preciso; su iOS e Android le app di terze parti devono essere nell'elenco consentito del tenant.
 - I segreti non passano dall'interfaccia: il segreto client sta solo nell'ambiente del server e non esce mai (`GET /api/admin/teams` dice solo se la funzione è configurata).
 - `TEAMS_LOGIN_URL` e `TEAMS_GRAPH_URL` sostituiscono gli indirizzi di Microsoft per i test (un Graph finto) e sono **ignorate in produzione**.
+
+## Calendario personale per Outlook
+
+Ogni persona può avere un **link privato al suo calendario** (un feed iCalendar, `.ics`) a cui Outlook, Google Calendar o l'app calendario del telefono si **abbonano**: le scadenze compaiono tra gli appuntamenti e si aggiornano da sole. Non servono permessi Microsoft né un'app registrata: è la persona stessa a incollare il link nel calendario.
+
+### Cosa contiene
+
+Eventi **di un giorno intero** (non occupano il tempo, `TRANSP:TRANSPARENT`):
+
+| Evento | Quando c'è |
+|---|---|
+| «Fine piano: {titolo}» | per ogni piano della persona **non completato** con una data di fine |
+| «Scadenza obiettivo: {titolo}» (la descrizione dice il piano) | per ogni obiettivo **non completato** con una data, nei piani non completati della persona |
+| «1:1 con {nome}: {argomento}» | per ogni incontro 1:1 della persona (con il suo responsabile) |
+| «Fine piano ({nome}): {titolo}» e «1:1 con {nome}: …» | per un **responsabile**, i piani e gli incontri dei suoi riporti diretti (non i loro obiettivi) |
+
+Compaiono gli eventi degli ultimi 30 giorni e quelli futuri. I testi sono nella lingua della persona. Ogni evento ha un `UID` stabile (`plan-{id}-end@talentforge`, `goal-{id}@…`, `meeting-{id}@…`), quindi se una data cambia il calendario **aggiorna** l'evento invece di aggiungerne un altro, e uno che sparisce (piano completato, obiettivo eliminato) sparisce anche dal calendario. Ogni evento di un piano ha il collegamento `?plan=<id>` (con `APP_BASE_URL`). Il feed chiede di essere riletto ogni 6 ore (`REFRESH-INTERVAL`, `X-PUBLISHED-TTL`); la frequenza vera la decide l'app calendario (Outlook di solito qualche ora).
+
+**Cosa non c'è**: note degli incontri (condivise e private), punti di forza e aree di crescita, valutazioni, commenti dei check-in, budget. Solo titoli e date.
+
+### Il link
+
+- Si crea in **Il mio profilo > Preferenze > Il mio calendario in Outlook** (qualsiasi ruolo, solo per sé). Il link è `https://<APP_BASE_URL>/api/calendar/cal_<43 caratteri>.ics`: 256 bit casuali, **mostrato una sola volta**. Nel database (`calendar_feeds`, migrazione `0018`) resta solo lo **SHA-256**, quindi non si può rileggere; il pulsante «Apri in Outlook» usa lo stesso indirizzo con `webcal://`.
+- **Un solo link per persona.** «Crea un nuovo link» sostituisce il vecchio, che **smette di funzionare subito**; «Rimuovi il link» lo ferma. Una persona disattivata dal provider non ha più calendario (404; torna se viene riattivata); eliminare la persona elimina il link.
+- Il link **è la credenziale**: l'app calendario lo legge senza sessione. Chi lo possiede legge titoli e date, quindi va trattato come una password; per questo non compare mai nell'elenco né nel registro attività (`calendar_feed.create` e `calendar_feed.revoke` senza segreto). La risposta ha `Cache-Control: no-store`, `X-Robots-Tag: noindex` e `Referrer-Policy: no-referrer`.
+- Nell'interfaccia si vede se c'è un link e quando è stato letto l'ultima volta (aggiornato al massimo una volta al minuto).
+
+### Protezioni
+
+- Un link sbagliato, rimosso, sostituito o di una persona disattivata dà sempre la stessa risposta `404`, senza dire quale. Venti link sbagliati in un'ora dallo stesso indirizzo IP (stessa regola dell'IP delle altre protezioni: `CLIENT_IP_HEADER`, `TRUSTED_PROXY_HOPS`) bloccano quell'indirizzo per un'ora (`429`, `Retry-After`; contatore `cal-ip` in `login_throttle`).
+- `APP_BASE_URL` serve a costruire il link: senza (in produzione) la creazione risponde `409 base_url_missing` e l'interfaccia lo dice.
+
+### Come si abbona in Outlook
+
+Outlook sul web: **Aggiungi calendario > Sottoscrivi dal Web**, si incolla il link e si dà un nome. Outlook desktop: **Aggiungi calendario > Da Internet**. Lo stesso link vale per Google Calendar («Da URL») e Apple Calendario («Nuovo abbonamento a calendario»). Gli abbonamenti sono in sola lettura: modificare un evento in Outlook non cambia il piano.

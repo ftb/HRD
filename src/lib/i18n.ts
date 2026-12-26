@@ -495,6 +495,28 @@ export interface TranslationDictionary {
   tmDownloadError: string;
   notifPrefTeams: string;
   notifPrefTeamsHint: string;
+  calName: string;
+  calPlanEnd: string;
+  calPlanEndOf: string;
+  calGoalDue: string;
+  calGoalPlan: string;
+  calMeeting: string;
+  calMeetingPlain: string;
+  cfTitle: string;
+  cfIntro: string;
+  cfNone: string;
+  cfActive: string;
+  cfLast: string;
+  cfNeverFetched: string;
+  cfCreate: string;
+  cfRotate: string;
+  cfRotateConfirm: string;
+  cfRemove: string;
+  cfRemoveConfirm: string;
+  cfCreated: string;
+  cfOpen: string;
+  cfHow: string;
+  cfError: string;
   ssoTitle: string;
   ssoIntro: string;
   ssoRefresh: string;
@@ -1271,6 +1293,28 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     tmDownloadError: "The package could not be built: check that APP_BASE_URL is set to the public https address.",
     notifPrefTeams: "Also alert me in Microsoft Teams",
     notifPrefTeamsHint: "The same notifications appear in your Teams activity feed.",
+    calName: "TalentForge: deadlines and 1:1s",
+    calPlanEnd: "Plan ends: {plan}",
+    calPlanEndOf: "Plan ends ({name}): {plan}",
+    calGoalDue: "Goal due: {goal}",
+    calGoalPlan: "Plan: {plan}",
+    calMeeting: "1:1 with {name}: {topic}",
+    calMeetingPlain: "1:1: {topic}",
+    cfTitle: "My calendar in Outlook",
+    cfIntro: "A private link that Outlook (or any calendar app) subscribes to: it shows the end dates of your plans, your goal dates and your 1:1 meetings (a manager also sees the end dates of their team's plans). It updates by itself.",
+    cfNone: "You have no calendar link yet.",
+    cfActive: "Your calendar link is active.",
+    cfLast: "Last fetched by a calendar app: {date}",
+    cfNeverFetched: "Not fetched yet.",
+    cfCreate: "Create my link",
+    cfRotate: "Make a new link",
+    cfRotateConfirm: "The old link will stop working. Make a new one?",
+    cfRemove: "Remove the link",
+    cfRemoveConfirm: "The calendar link will stop working. Remove it?",
+    cfCreated: "Your link is ready. Copy it now: it is shown only this once. Anyone who has it can read your calendar, so keep it private.",
+    cfOpen: "Open in Outlook",
+    cfHow: "In Outlook: Add calendar > Subscribe from web, and paste the link. Outlook checks it every few hours.",
+    cfError: "The calendar link could not be changed. If the problem continues, ask your administrator to check APP_BASE_URL.",
     ssoTitle: "Sign-in and synchronization",
     ssoIntro: "How people sign in and whether Microsoft Entra ID keeps the accounts up to date (SCIM). Read only: the settings are in the server configuration.",
     ssoRefresh: "Refresh",
@@ -2042,6 +2086,28 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     tmDownloadError: "No se ha podido crear el paquete: comprueba que APP_BASE_URL sea la dirección https pública.",
     notifPrefTeams: "Avisarme también en Microsoft Teams",
     notifPrefTeamsHint: "Las mismas notificaciones aparecen en tu feed de actividad de Teams.",
+    calName: "TalentForge: plazos y 1:1",
+    calPlanEnd: "Fin del plan: {plan}",
+    calPlanEndOf: "Fin del plan ({name}): {plan}",
+    calGoalDue: "Objetivo a entregar: {goal}",
+    calGoalPlan: "Plan: {plan}",
+    calMeeting: "1:1 con {name}: {topic}",
+    calMeetingPlain: "1:1: {topic}",
+    cfTitle: "Mi calendario en Outlook",
+    cfIntro: "Un enlace privado al que se suscribe Outlook (o cualquier aplicación de calendario): muestra las fechas de fin de tus planes, las de tus objetivos y tus reuniones 1:1 (un responsable ve también las fechas de fin de los planes de su equipo). Se actualiza solo.",
+    cfNone: "Aún no tienes un enlace de calendario.",
+    cfActive: "Tu enlace de calendario está activo.",
+    cfLast: "Última consulta de una aplicación de calendario: {date}",
+    cfNeverFetched: "Aún no se ha consultado.",
+    cfCreate: "Crear mi enlace",
+    cfRotate: "Crear un enlace nuevo",
+    cfRotateConfirm: "El enlace anterior dejará de funcionar. ¿Crear uno nuevo?",
+    cfRemove: "Eliminar el enlace",
+    cfRemoveConfirm: "El enlace de calendario dejará de funcionar. ¿Eliminarlo?",
+    cfCreated: "Tu enlace está listo. Cópialo ahora: solo se muestra esta vez. Quien lo tenga puede leer tu calendario, así que mantenlo privado.",
+    cfOpen: "Abrir en Outlook",
+    cfHow: "En Outlook: Agregar calendario > Suscribirse desde la web, y pega el enlace. Outlook lo consulta cada pocas horas.",
+    cfError: "No se ha podido cambiar el enlace del calendario. Si el problema continúa, pide a tu administrador que revise APP_BASE_URL.",
     ssoTitle: "Acceso y sincronización",
     ssoIntro: "Cómo inician sesión las personas y si Microsoft Entra ID mantiene las cuentas al día (SCIM). Solo lectura: los ajustes están en la configuración del servidor.",
     ssoRefresh: "Actualizar",
@@ -2813,6 +2879,28 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     tmDownloadError: "Le paquet n'a pas pu être créé : vérifiez qu'APP_BASE_URL est l'adresse https publique.",
     notifPrefTeams: "M'alerter aussi dans Microsoft Teams",
     notifPrefTeamsHint: "Les mêmes notifications apparaissent dans votre flux d'activité Teams.",
+    calName: "TalentForge : échéances et 1:1",
+    calPlanEnd: "Fin du plan : {plan}",
+    calPlanEndOf: "Fin du plan ({name}) : {plan}",
+    calGoalDue: "Objectif à atteindre : {goal}",
+    calGoalPlan: "Plan : {plan}",
+    calMeeting: "1:1 avec {name} : {topic}",
+    calMeetingPlain: "1:1 : {topic}",
+    cfTitle: "Mon calendrier dans Outlook",
+    cfIntro: "Un lien privé auquel Outlook (ou toute application de calendrier) s'abonne : il montre les dates de fin de vos plans, celles de vos objectifs et vos 1:1 (un responsable voit aussi les dates de fin des plans de son équipe). Il se met à jour tout seul.",
+    cfNone: "Vous n'avez pas encore de lien de calendrier.",
+    cfActive: "Votre lien de calendrier est actif.",
+    cfLast: "Dernière consultation par une application de calendrier : {date}",
+    cfNeverFetched: "Pas encore consulté.",
+    cfCreate: "Créer mon lien",
+    cfRotate: "Créer un nouveau lien",
+    cfRotateConfirm: "L'ancien lien cessera de fonctionner. En créer un nouveau ?",
+    cfRemove: "Supprimer le lien",
+    cfRemoveConfirm: "Le lien du calendrier cessera de fonctionner. Le supprimer ?",
+    cfCreated: "Votre lien est prêt. Copiez-le maintenant : il n'est affiché qu'une seule fois. Quiconque l'a peut lire votre calendrier, gardez-le privé.",
+    cfOpen: "Ouvrir dans Outlook",
+    cfHow: "Dans Outlook : Ajouter un calendrier > S'abonner à partir du web, et collez le lien. Outlook le consulte toutes les quelques heures.",
+    cfError: "Le lien du calendrier n'a pas pu être modifié. Si le problème persiste, demandez à votre administrateur de vérifier APP_BASE_URL.",
     ssoTitle: "Connexion et synchronisation",
     ssoIntro: "Comment les personnes se connectent et si Microsoft Entra ID tient les comptes à jour (SCIM). Lecture seule : les réglages sont dans la configuration du serveur.",
     ssoRefresh: "Actualiser",
@@ -3584,6 +3672,28 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     tmDownloadError: "Das Paket konnte nicht erstellt werden: Prüfen Sie, ob APP_BASE_URL die öffentliche https-Adresse ist.",
     notifPrefTeams: "Mich auch in Microsoft Teams benachrichtigen",
     notifPrefTeamsHint: "Dieselben Benachrichtigungen erscheinen in Ihrem Teams-Aktivitätsfeed.",
+    calName: "TalentForge: Termine und 1:1-Gespräche",
+    calPlanEnd: "Planende: {plan}",
+    calPlanEndOf: "Planende ({name}): {plan}",
+    calGoalDue: "Ziel fällig: {goal}",
+    calGoalPlan: "Plan: {plan}",
+    calMeeting: "1:1 mit {name}: {topic}",
+    calMeetingPlain: "1:1: {topic}",
+    cfTitle: "Mein Kalender in Outlook",
+    cfIntro: "Ein privater Link, den Outlook (oder jede Kalender-App) abonniert: Er zeigt die Enddaten Ihrer Pläne, die Termine Ihrer Ziele und Ihre 1:1-Gespräche (Führungskräfte sehen auch die Enddaten der Pläne ihres Teams). Er aktualisiert sich selbst.",
+    cfNone: "Sie haben noch keinen Kalenderlink.",
+    cfActive: "Ihr Kalenderlink ist aktiv.",
+    cfLast: "Zuletzt von einer Kalender-App abgerufen: {date}",
+    cfNeverFetched: "Noch nicht abgerufen.",
+    cfCreate: "Meinen Link erstellen",
+    cfRotate: "Neuen Link erstellen",
+    cfRotateConfirm: "Der alte Link funktioniert dann nicht mehr. Einen neuen erstellen?",
+    cfRemove: "Link entfernen",
+    cfRemoveConfirm: "Der Kalenderlink funktioniert dann nicht mehr. Entfernen?",
+    cfCreated: "Ihr Link ist fertig. Kopieren Sie ihn jetzt: Er wird nur dieses eine Mal angezeigt. Wer ihn hat, kann Ihren Kalender lesen; halten Sie ihn privat.",
+    cfOpen: "In Outlook öffnen",
+    cfHow: "In Outlook: Kalender hinzufügen > Aus dem Internet abonnieren, und fügen Sie den Link ein. Outlook ruft ihn alle paar Stunden ab.",
+    cfError: "Der Kalenderlink konnte nicht geändert werden. Bei weiteren Problemen bitten Sie Ihre Administration, APP_BASE_URL zu prüfen.",
     ssoTitle: "Anmeldung und Abgleich",
     ssoIntro: "Wie sich Personen anmelden und ob Microsoft Entra ID die Konten aktuell hält (SCIM). Nur lesen: Die Einstellungen stehen in der Serverkonfiguration.",
     ssoRefresh: "Aktualisieren",
@@ -4355,6 +4465,28 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     tmDownloadError: "Non è stato possibile creare il pacchetto: controlla che APP_BASE_URL sia l'indirizzo https pubblico.",
     notifPrefTeams: "Avvisami anche in Microsoft Teams",
     notifPrefTeamsHint: "Le stesse notifiche compaiono nel tuo feed attività di Teams.",
+    calName: "TalentForge: scadenze e 1:1",
+    calPlanEnd: "Fine piano: {plan}",
+    calPlanEndOf: "Fine piano ({name}): {plan}",
+    calGoalDue: "Scadenza obiettivo: {goal}",
+    calGoalPlan: "Piano: {plan}",
+    calMeeting: "1:1 con {name}: {topic}",
+    calMeetingPlain: "1:1: {topic}",
+    cfTitle: "Il mio calendario in Outlook",
+    cfIntro: "Un link privato a cui Outlook (o qualsiasi app di calendario) si abbona: mostra le date di fine dei tuoi piani, le date dei tuoi obiettivi e i tuoi 1:1 (un manager vede anche le date di fine dei piani del suo team). Si aggiorna da solo.",
+    cfNone: "Non hai ancora un link del calendario.",
+    cfActive: "Il tuo link del calendario è attivo.",
+    cfLast: "Ultima lettura da un'app di calendario: {date}",
+    cfNeverFetched: "Non ancora letto.",
+    cfCreate: "Crea il mio link",
+    cfRotate: "Crea un nuovo link",
+    cfRotateConfirm: "Il vecchio link smetterà di funzionare. Crearne uno nuovo?",
+    cfRemove: "Rimuovi il link",
+    cfRemoveConfirm: "Il link del calendario smetterà di funzionare. Rimuoverlo?",
+    cfCreated: "Il tuo link è pronto. Copialo ora: viene mostrato solo questa volta. Chi lo ha può leggere il tuo calendario, quindi tienilo privato.",
+    cfOpen: "Apri in Outlook",
+    cfHow: "In Outlook: Aggiungi calendario > Sottoscrivi dal Web, e incolla il link. Outlook lo legge ogni poche ore.",
+    cfError: "Non è stato possibile modificare il link del calendario. Se il problema continua, chiedi all'amministratore di controllare APP_BASE_URL.",
     ssoTitle: "Accesso e sincronizzazione",
     ssoIntro: "Come accedono le persone e se Microsoft Entra ID tiene aggiornati gli account (SCIM). Sola lettura: le impostazioni sono nella configurazione del server.",
     ssoRefresh: "Aggiorna",

@@ -738,3 +738,19 @@ export const webhookDeliveries = mysqlTable(
     index("webhook_deliveries_due_idx").on(t.status, t.nextAttemptAt),
   ]
 );
+
+/**
+ * The personal calendar link of a person (an iCalendar feed that Outlook or any calendar app subscribes to). One per person:
+ * making a new one replaces the old. Only the SHA-256 of the secret in the link is stored, so the link cannot be read back.
+ * Deleted with the person.
+ */
+export const calendarFeeds = mysqlTable("calendar_feeds", {
+  id: int("id").primaryKey().autoincrement(),
+  employeeId: int("employee_id")
+    .notNull()
+    .unique()
+    .references(() => employees.id, { onDelete: "cascade" }),
+  tokenHash: varchar("token_hash", { length: 64 }).notNull().unique(),
+  lastFetchedAt: bigint("last_fetched_at", { mode: "number" }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});

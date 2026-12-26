@@ -86,6 +86,7 @@ export const SEED_WIPE_TABLES = [
   "api_keys",
   "webhook_deliveries",
   "webhooks",
+  "calendar_feeds",
 ] as const;
 
 /** Demo data: a signature given `days` after the plan's start date, at 09:00 UTC. */
