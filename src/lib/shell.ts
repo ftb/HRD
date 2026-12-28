@@ -36,3 +36,11 @@ export function canOpenSection(role: RoleType | null | undefined, tab: string): 
   if (usesSidebarShell(role)) return true;
   return role === "manager" && tab === "talent";
 }
+
+/**
+ * Puts the "admin" entry last in a list of side-navigation entries, keeping the order of all the others. Administration
+ * is the last entry whichever pages sit beside the home-page sections (1:1 meetings, recognitions, and any added later).
+ */
+export function adminLast<T extends { id: string }>(items: readonly T[]): T[] {
+  return [...items.filter((i) => i.id !== "admin"), ...items.filter((i) => i.id === "admin")];
+}

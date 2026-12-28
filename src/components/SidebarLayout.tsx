@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Award, BarChart3, BookOpen, Compass, Layers, LayoutGrid, Menu as MenuIcon, MessagesSquare, PlusCircle, Settings, Users, X } from "lucide-react";
 import { useApp } from "@/context/AppContext";
-import { canOpenSection, SECTION_TABS, type SectionTab } from "@/lib/shell";
+import { adminLast, canOpenSection, SECTION_TABS, type SectionTab } from "@/lib/shell";
 import type { NavbarProps } from "./Navbar";
 import BrandMark from "./shell/BrandMark";
 import UserMenu from "./shell/UserMenu";
@@ -177,7 +177,7 @@ export default function SidebarLayout({
           <li>
             <div className="text-xs/6 font-semibold text-gray-400">{t.managementSection}</div>
             <ul role="list" className="-mx-2 mt-2 space-y-1">
-              {[...sections, ...(modules.oneToOne ? [oneToOneItem] : []), ...(modules.recognitions ? [recognitionsItem] : [])].map((item) => renderItem(item, size))}
+              {adminLast([...sections, ...(modules.oneToOne ? [oneToOneItem] : []), ...(modules.recognitions ? [recognitionsItem] : [])]).map((item) => renderItem(item, size))}
             </ul>
           </li>
         </ul>
