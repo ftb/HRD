@@ -166,8 +166,18 @@ describe.skipIf(!DATABASE_URL)("cleanup of expired rows", () => {
       ["plan", 1, "it", "h-new", "recente", "anthropic", "m", new Date(NOW - 5 * DAY)], // stays
     ]);
 
+    // Webhook deliveries are kept 30 days, whatever their status.
+    await conn.query("INSERT INTO webhooks (name, kind, url, events) VALUES ('w-cleanup', 'teams', 'https://example.com/hook', 'plan.started')");
+    const [[hook]] = (await conn.query("SELECT id FROM webhooks WHERE name = 'w-cleanup'")) as any[];
+    await ins("webhook_deliveries", "webhook_id, event_key, event_type, payload, status, next_attempt_at, created_at", [
+      [hook.id, "d-old", "plan.started", "{}", "sent", NOW, new Date(NOW - 40 * DAY)], // goes
+      [hook.id, "d-new", "plan.started", "{}", "pending", NOW, new Date(NOW - 5 * DAY)], // stays
+    ]);
+
     const r = await cleanupExpired(NOW);
-    expect(r).toEqual({ sessions: 1, resetTokens: 1, throttle: 2, notifications: 2, aiSummaries: 1 });
+    expect(r).toEqual({ sessions: 1, resetTokens: 1, throttle: 2, notifications: 2, aiSummaries: 1, webhookDeliveries: 1 });
+    expect(await count("SELECT COUNT(*) AS n FROM webhook_deliveries WHERE event_key = 'd-new'")).toBe(1);
+    await conn.query("DELETE FROM webhooks WHERE name = 'w-cleanup'");
     expect(await count("SELECT COUNT(*) AS n FROM ai_summaries WHERE input_hash = 'h-new'")).toBe(1);
     const kept = ((await conn.query("SELECT dedupe_key FROM notifications ORDER BY dedupe_key"))[0] as any[]).map((x) => x.dedupe_key);
     expect(kept).toEqual(["n-read-recent", "n-unread-recent"]);
@@ -178,7 +188,7 @@ describe.skipIf(!DATABASE_URL)("cleanup of expired rows", () => {
     expect(left).toEqual(["k-locked", "k-recent"]);
 
     // nothing left to do the second time
-    expect(await cleanupExpired(NOW)).toEqual({ sessions: 0, resetTokens: 0, throttle: 0, notifications: 0, aiSummaries: 0 });
+    expect(await cleanupExpired(NOW)).toEqual({ sessions: 0, resetTokens: 0, throttle: 0, notifications: 0, aiSummaries: 0, webhookDeliveries: 0 });
   });
 
   it("works through more rows than one batch", async () => {

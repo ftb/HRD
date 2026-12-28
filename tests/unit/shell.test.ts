@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canOpenSection, parseSectionTab, SECTION_TABS, usesSidebarShell } from "@/lib/shell";
+import { adminLast, canOpenSection, parseSectionTab, SECTION_TABS, usesSidebarShell } from "@/lib/shell";
 
 describe("layout by role", () => {
   it("HR and administrators get the side navigation, everyone else the navigation bar", () => {
@@ -38,5 +38,22 @@ describe("which sections a role may open", () => {
     expect(canOpenSection("employee", "plans")).toBe(true);
     for (const tab of SECTION_TABS) expect(canOpenSection("employee", tab)).toBe(false);
     expect(canOpenSection(null, "talent")).toBe(false);
+  });
+});
+
+describe("order of the side navigation", () => {
+  const ids = (items: { id: string }[]) => items.map((i) => i.id);
+
+  it("puts Administration last and keeps the order of the others", () => {
+    const items = [{ id: "analytics" }, { id: "admin" }, { id: "employees" }, { id: "one-to-one" }, { id: "recognitions" }];
+    expect(ids(adminLast(items))).toEqual(["analytics", "employees", "one-to-one", "recognitions", "admin"]);
+  });
+
+  it("leaves a list without Administration as it is, and does not change its input", () => {
+    const items = [{ id: "talent" }, { id: "catalog" }];
+    expect(ids(adminLast(items))).toEqual(["talent", "catalog"]);
+    const withAdmin = [{ id: "admin" }, { id: "talent" }];
+    adminLast(withAdmin);
+    expect(ids(withAdmin)).toEqual(["admin", "talent"]);
   });
 });

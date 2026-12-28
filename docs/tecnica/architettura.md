@@ -29,7 +29,7 @@ src/
     globals.css           Stili globali e regola del cursore
     api/                  Endpoint REST (vedi api.md)
   proxy.ts                Prima di ogni richiesta: CSP con nonce (pagine), rifiuto scritture da altri siti e no-store (API)
-  instrumentation.ts      All'avvio del server: avvia archiviazione del registro e pulizia oraria
+  instrumentation.ts      All'avvio del server: avvia archiviazione del registro, pulizia oraria e consegna dei webhook
   components/             Navbar, SidebarLayout, AppFrame, PlanCard, PlanDetailModal, CreatePlanModal,
                           AnalyticsView, CompetencyMatrixView, CourseCatalogView,
                           EmployeeDirectoryView, AdministrationView

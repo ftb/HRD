@@ -51,7 +51,7 @@ Anche il cambio password (proprio: restano solo le sessioni in uso; altrui o res
 | `GET /api/plans/{id}` | chi può vedere il piano | Dettaglio con `goals`, `reviews`, `competencies`, percentuale e spesa calcolate, `permissions`. |
 | `PATCH /api/plans/{id}` | chi può vedere il piano, **campo per campo** | Vedere la matrice nel documento sulla sicurezza. Su un piano avviato HR e amministratori possono cambiare i campi del piano solo dopo averlo messo in `under_review` (altrimenti 409 `plan_review_required`); gli stati seguono una sequenza fissa (bozza→in corso; in corso→completato o in revisione; in revisione→in corso; completato→in corso): altri passaggi 409 `invalid_status_transition`, stato inesistente 400, e mettere in revisione o riaprire un piano completato spetta solo a HR e amministratori (403); in revisione, e anche su un piano completato, manager e dipendente hanno solo la lettura (403 su tutto; `permissions.closed`). Una persona ha **al massimo un piano `in_progress`**: ogni richiesta che porterebbe un piano a `in_progress` (cambio di stato, fine revisione, riapertura di un completato, avvio automatico con la seconda firma) risponde **409** `plan_in_progress_exists` con `otherPlanId` e `otherPlanTitle` se ce n'è un altro, senza registrare nulla (nemmeno la firma); bozze, `under_review` e `completed` non contano; regola in `src/lib/plan-single.ts`. Un campo non consentito fa rispondere 403 e **non** viene applicato nessun campo della richiesta. Le firme sono definitive: `managerSignoff: false` o `employeeSignoff: false` su una firma già data risponde **409** (anche per HR e amministratori); rifirmare non cambia nulla. `targetCompletionDate` non si può svuotare né mettere prima di `startDate` (stessi `400`); un piano creato prima che fosse obbligatoria e senza data viene controllato solo quando se ne toccano le date. Ogni nuova firma registra la sua data in `managerSignedAt` / `employeeSignedAt` (millisecondi epoch, `null` se in sospeso o data non registrata), che il client non può impostare. |
 | `DELETE /api/plans/{id}` | A, HR | Elimina il piano. |
-| `POST /api/plans/{id}/goals` | A, HR | Aggiunge un obiettivo. `frameworkCategory`: `experiential_70` (predefinita), `social_20`, `formal_10`, `self_learning`; per `self_learning` si possono dare, tutti facoltativi, `resourceType` (`book`, `film`, `video`, `podcast`), `resourceCreator` e `resourceUrl` (solo `http`/`https`). Errori `400` con `code`: `category_invalid`, `resource_type_invalid`, `resource_url_invalid`, `resource_too_long` (regole in `src/lib/self-learning.ts`). Per le altre categorie i campi della risorsa sono ignorati. |
+| `POST /api/plans/{id}/goals` | A, HR | Aggiunge un obiettivo. `frameworkCategory`: `experiential_70` (predefinita), `social_20`, `formal_10`, `self_learning`; per `self_learning` si possono dare, tutti facoltativi, `resourceType` (`book`, `film`, `video`, `podcast`), `resourceCreator` e `resourceUrl` (solo `http`/`https`). Errori `400` con `code`: `category_invalid`, `resource_type_invalid`, `resource_url_invalid`, `resource_too_long` (regole in `src/lib/self-learning.ts`). Per le altre categorie i campi della risorsa sono ignorati. Al posto di `keyResultId` (risultato chiave esistente dello stesso piano) si può dare `newKeyResult`: `{ objectiveId` (obiettivo del piano) **oppure** `objectiveTitle` (+ `objectiveDescription`) per un obiettivo nuovo, `title`, `unit`, `startValue`, `targetValue`, `currentValue }`. Obiettivo, risultato chiave e azione sono scritti in un'unica transazione, con i controlli di `POST /api/plans/{id}/okrs` (`title_required`, `title_too_long`, `description_too_long`, `unit_too_long`, `value_invalid`, `start_equals_target`); `key_result_invalid` per `keyResultId` insieme a `newKeyResult`, per nessuno o entrambi tra `objectiveId`/`objectiveTitle`, o per un obiettivo di un altro piano. Audit `goal.create` e, se nasce un obiettivo, `okr.create`. |
 | `POST /api/plans/{id}/reviews` | manager del dipendente, A, HR | Aggiunge una review. Il nome del revisore è sempre quello dell'utente connesso; un nome inviato dal client viene ignorato. |
 | `PATCH /api/goals/{id}` | chi può vedere il piano | `status` (`not_started`, `in_progress`, `completed`) per tutti; ogni altro campo (anche `frameworkCategory`, `resourceType`, `resourceCreator`, `resourceUrl`, controllati insieme come in `POST`; cambiando categoria la risorsa si azzera) solo A e HR. Ricalcola percentuale e spesa del piano. |
 | `DELETE /api/goals/{id}` | A, HR | Elimina l'obiettivo e ricalcola il piano. |
@@ -198,6 +198,43 @@ Attributi usati: `userName`, `externalId`, `displayName`, `name.*`, `title`, `ph
 ## API pubblica (`/api/v1`)
 
 Sola lettura, con chiave API (`Authorization: Bearer hrd_...`) e **senza** sessione; le chiavi si gestiscono con `GET/POST /api/admin/api-keys` e `DELETE /api/admin/api-keys/{id}` (solo amministratori; la chiave si vede solo nella risposta del `POST`). Elenco degli endpoint, ambiti, paginazione e limiti in [integrazioni.md](integrazioni.md); la descrizione OpenAPI è su `GET /api/v1/openapi.json`.
+
+## Webhook in uscita (amministrazione)
+
+Solo amministratori. Dettagli (eventi, firma, nuovi tentativi, protezioni) in [integrazioni.md](integrazioni.md).
+
+| Metodo e percorso | Descrizione |
+|---|---|
+| `GET /api/admin/webhooks` | Elenco (`webhooks`, più recenti prima) e gli eventi esistenti (`events`). Di ogni webhook: `kind`, `host` (mai l'indirizzo intero), `events`, `active`, `lastStatus`, `lastDeliveryAt`. |
+| `POST /api/admin/webhooks` | Corpo `name`, `kind` (`generic` o `teams`), `url` (https), `events`. 201 con il webhook; per `generic` anche `secret`, mostrato solo qui. 400 con `code`: `name_required`, `name_too_long`, `kind_invalid`, `url_invalid`, `url_insecure`, `events_required`, `event_invalid`. |
+| `PATCH /api/admin/webhooks/{id}` | Uno o più di `active`, `name`, `events`. L'indirizzo non si cambia. 404 se non esiste. |
+| `DELETE /api/admin/webhooks/{id}` | Elimina il webhook e il suo registro. |
+| `POST /api/admin/webhooks/{id}/test` | Invia subito un `ping`. Risponde 200 con `{ ok, code, error }` anche se la destinazione rifiuta (la prova è stata fatta). |
+| `GET /api/admin/webhooks/{id}/deliveries` | Le ultime 50 consegne (`eventType`, `status`, `attempts`, `lastCode`, `lastError`, `nextAttemptAt`, `deliveredAt`), senza il corpo. |
+| `POST /api/admin/webhooks/{id}/deliveries/{deliveryId}/retry` | Rimette in coda una consegna `failed`. 409 se non era fallita. |
+
+## Avvisi personali in Teams
+
+| Metodo e percorso | Chi | Descrizione |
+|---|---|---|
+| `GET /api/teams/status` | qualsiasi utente | `{ available }`: la funzione è configurata (il profilo mostra l'interruttore solo se sì). |
+| `GET /api/admin/teams` | solo A | `{ configured, tenantId, clientId, permission, sent, failed }` (avvisi inviati e non riusciti negli ultimi 30 giorni); mai il segreto. |
+| `POST /api/admin/teams/test` | solo A | Invia un avviso di prova a chi chiede. 200 `{ ok, error }` (anche se Graph rifiuta); 409 `not_configured`. |
+| `GET /api/admin/teams/app-package` | solo A | Il pacchetto dell'app Teams (zip). 409 `not_configured` o `base_url_missing`. |
+| `PATCH /api/employees/{id}` | la persona e chi ha il permesso | accetta `notifyTeams` (booleano; altrimenti 400). |
+
+Dettagli in [integrazioni.md](integrazioni.md).
+
+## Calendario personale (iCalendar)
+
+| Metodo e percorso | Chi | Descrizione |
+|---|---|---|
+| `GET /api/calendar-feed` | qualsiasi utente, per sé | `{ exists, createdAt, lastFetchedAt }`; mai il link. |
+| `POST /api/calendar-feed` | idem | Crea il link o ne crea uno nuovo che sostituisce il vecchio. 201 `{ url, webcalUrl, createdAt }`: il link si vede solo qui. 409 `base_url_missing` se manca `APP_BASE_URL`. |
+| `DELETE /api/calendar-feed` | idem | Toglie il link (200 anche se non c'era). |
+| `GET /api/calendar/cal_<segreto>.ics` | chi ha il link, **senza sessione** | Il calendario in `text/calendar`. 404 per un link sbagliato; 429 dopo venti link sbagliati in un'ora dallo stesso IP. |
+
+Dettagli in [integrazioni.md](integrazioni.md).
 
 ## Seed
 

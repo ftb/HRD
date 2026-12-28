@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { configuredOrigins, isCrossSiteWrite } from "@/lib/csrf";
 import { requestIdFrom } from "@/lib/request-id";
 
+const TEAMS_FRAME_ANCESTORS = "https://teams.microsoft.com https://*.teams.microsoft.com https://*.office.com https://*.microsoft365.com https://*.cloud.microsoft";
+
 /**
  * Runs before every page and API request:
  *  - API: refuses writes that come from another site (CSRF) and keeps responses out of shared caches;
@@ -47,7 +49,8 @@ export function proxy(request: NextRequest) {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
-    "frame-ancestors 'none'",
+    // Only the Teams tab page may be framed, and only by Microsoft 365 (the personal tab of the Teams app).
+    pathname === "/teams-tab" ? `frame-ancestors ${TEAMS_FRAME_ANCESTORS}` : "frame-ancestors 'none'",
     ...(process.env.NODE_ENV === "production" ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
 

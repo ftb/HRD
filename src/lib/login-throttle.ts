@@ -43,9 +43,11 @@ export const SCIM_IP_POLICY: Policy = { max: 10, lockMs: LOCK_MS };
 
 /** Public API requests with an unknown, revoked or expired key, per IP address: 10 per hour. */
 export const API_IP_POLICY: Policy = { max: 10, lockMs: LOCK_MS };
+/** Wrong calendar links from one IP address (the feed is opened by calendar apps without a session): 20 per hour. */
+export const CAL_IP_POLICY: Policy = { max: 20, lockMs: LOCK_MS };
 
 /** Counters live in one table; the scope keeps an email typed by an attacker from colliding with another kind of key. */
-export type Scope = "account" | "ip" | "forgot-email" | "forgot-ip" | "scim-ip" | "api-ip" | "api-key";
+export type Scope = "account" | "ip" | "forgot-email" | "forgot-ip" | "scim-ip" | "api-ip" | "api-key" | "cal-ip";
 
 /** The table key of a counter: SHA-256 of the scope and the trimmed, lowercased value, so equal values of different scopes never collide. */
 export function scopedKey(scope: Scope, value: string): string {

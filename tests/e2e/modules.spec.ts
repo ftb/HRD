@@ -64,6 +64,21 @@ test("the administrator switches them on from the settings, and each one appears
   await expect(nav(page, "recognitions")).toHaveCount(0);
 });
 
+test("Administration is always the last entry of the side menu, with the optional modules on or off", async ({ page }) => {
+  for (const on of [true, false]) {
+    await setModules(page, { oneToOne: on, recognitions: on });
+    await signIn(page, USERS.admin);
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    const entries = page.getByTestId("app-sidebar").locator("nav ul ul li a");
+    const last = entries.last();
+    await expect(last).toHaveAttribute("data-testid", "nav-tab-admin");
+    // the optional pages, when on, sit before it
+    await expect(page.getByTestId("app-sidebar").locator('[data-testid="nav-one-to-one"], [data-testid="nav-tab-one-to-one"], [data-testid="nav-recognitions"], [data-testid="nav-tab-recognitions"]')).toHaveCount(on ? 2 : 0);
+  }
+  await setModules(page, { oneToOne: false, recognitions: false });
+});
+
 test("HR cannot reach the settings: no Administration in the menu", async ({ page }) => {
   await setModules(page, { oneToOne: false, recognitions: false });
   await signIn(page, USERS.hr);

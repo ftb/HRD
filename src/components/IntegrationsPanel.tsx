@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Check, Copy, KeyRound, Plug, Trash2 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
+import { WebhooksSection } from "@/components/WebhooksSection";
+import { TeamsSection } from "@/components/TeamsSection";
 
 /** An API key as /api/admin/api-keys lists it (never the secret). Dates are ms since epoch. */
 interface ApiKeyItem {
@@ -22,7 +24,8 @@ const inputClass = "rounded-xl border border-slate-200 bg-white px-3 py-2 text-s
 
 /**
  * The Integrations page of the Administration (administrators only). It holds the API keys of the public API (/api/v1):
- * create a key (name, scopes, optional expiry), see it once, list the keys with their last use and revoke them.
+ * create a key (name, scopes, optional expiry), see it once, list the keys with their last use and revoke them,
+ * the alerts in Microsoft Teams (TeamsSection) and the outgoing webhooks (WebhooksSection).
  */
 export function IntegrationsPanel() {
   const { t, locale } = useApp();
@@ -238,6 +241,10 @@ export function IntegrationsPanel() {
           </div>
         )}
       </section>
+
+      <TeamsSection />
+
+      <WebhooksSection />
     </div>
   );
 }

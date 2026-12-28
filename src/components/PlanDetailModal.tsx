@@ -62,6 +62,9 @@ async function requestPlan(planId: number) {
  * status changes the life cycle allows to the caller (see allowedNextStatuses). Every action calls the API, which checks the
  * permissions again.
  */
+/** Value of the key-result select that stands for "create a new key result together with this action". */
+const NEW_KEY_RESULT = "new";
+
 export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailModalProps) {
   const { t, locale, role } = useApp();
   const statusLabels: Record<string, string> = {
@@ -95,17 +98,25 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
     cost: 0,
     keyResultId: "",
   });
+  // Key result created together with the new action (goalForm.keyResultId === NEW_KEY_RESULT); objectiveId "" = new objective
+  const emptyNewKr = { objectiveId: "", objectiveTitle: "", title: "", unit: "", startValue: "0", targetValue: "" };
+  const [newKr, setNewKr] = useState(emptyNewKr);
+  const [goalError, setGoalError] = useState<string>("");
 
   // OKR of the plan: version bumps when they change, the key results are the choices of the goal form and its chips
   const [okrVersion, setOkrVersion] = useState<number>(0);
   const [krOptions, setKrOptions] = useState<{ id: number; title: string; objective: string }[]>([]);
+  const [objectiveOptions, setObjectiveOptions] = useState<{ id: number; title: string }[]>([]);
   React.useEffect(() => {
     if (!planId) return;
     let current = true;
     fetch(`/api/plans/${planId}/okrs`, { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
-        if (current && json) setKrOptions(json.objectives.flatMap((o: any) => o.keyResults.map((k: any) => ({ id: k.id, title: k.title, objective: o.title }))));
+        if (current && json) {
+          setKrOptions(json.objectives.flatMap((o: any) => o.keyResults.map((k: any) => ({ id: k.id, title: k.title, objective: o.title }))));
+          setObjectiveOptions(json.objectives.map((o: any) => ({ id: o.id, title: o.title })));
+        }
       })
       .catch(() => {});
     return () => {
@@ -247,14 +258,38 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
   const handleCreateGoal = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!goalForm.title.trim()) return;
+    const creatingKr = goalForm.keyResultId === NEW_KEY_RESULT;
     try {
       setIsSubmitting(true);
+      setGoalError("");
+      const { keyResultId: _link, ...rest } = goalForm;
       const res = await fetch(`/api/plans/${planId}/goals`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...goalForm, keyResultId: goalForm.keyResultId ? Number(goalForm.keyResultId) : undefined }),
+        body: JSON.stringify({
+          ...rest,
+          ...(creatingKr
+            ? {
+                newKeyResult: {
+                  ...(newKr.objectiveId ? { objectiveId: Number(newKr.objectiveId) } : { objectiveTitle: newKr.objectiveTitle }),
+                  title: newKr.title,
+                  unit: newKr.unit,
+                  startValue: newKr.startValue === "" ? undefined : Number(newKr.startValue),
+                  targetValue: newKr.targetValue === "" ? undefined : Number(newKr.targetValue),
+                },
+              }
+            : { keyResultId: goalForm.keyResultId ? Number(goalForm.keyResultId) : undefined }),
+        }),
       });
+      if (!res.ok && creatingKr) {
+        setGoalError(t.okrSaveError);
+        return;
+      }
       if (res.ok) {
+        if (creatingKr) {
+          setNewKr(emptyNewKr);
+          setOkrVersion((v) => v + 1);
+        }
         setIsAddingGoal(false);
         setGoalForm({
           title: "",
@@ -772,7 +807,10 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                     {canManagePlan && (
                       <button
                         type="button"
-                        onClick={() => setIsAddingGoal(true)}
+                        onClick={() => {
+                          setGoalError("");
+                          setIsAddingGoal(true);
+                        }}
                         className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition cursor-pointer"
                       >
                         <Plus className="w-4 h-4" /> Add Action Item
@@ -875,23 +913,115 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                           </div>
                         )}
 
-                        {krOptions.length > 0 && (
-                          <div className="sm:col-span-2">
-                            <label htmlFor="goal-key-result" className="block font-medium text-slate-700 mb-1">{t.okrGoalLinkLabel}</label>
-                            <select
-                              id="goal-key-result"
-                              data-testid="goal-key-result"
-                              value={goalForm.keyResultId}
-                              onChange={(e) => setGoalForm({ ...goalForm, keyResultId: e.target.value })}
-                              className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
-                            >
-                              <option value="">{t.okrGoalNoLink}</option>
-                              {krOptions.map((k) => (
-                                <option key={k.id} value={k.id}>
-                                  {k.objective} › {k.title}
-                                </option>
-                              ))}
-                            </select>
+                        <div className="sm:col-span-2">
+                          <label htmlFor="goal-key-result" className="block font-medium text-slate-700 mb-1">{t.okrGoalLinkLabel}</label>
+                          <select
+                            id="goal-key-result"
+                            data-testid="goal-key-result"
+                            value={goalForm.keyResultId}
+                            onChange={(e) => setGoalForm({ ...goalForm, keyResultId: e.target.value })}
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                          >
+                            <option value="">{t.okrGoalNoLink}</option>
+                            {krOptions.map((k) => (
+                              <option key={k.id} value={k.id}>
+                                {k.objective} › {k.title}
+                              </option>
+                            ))}
+                            <option value={NEW_KEY_RESULT}>{t.okrGoalCreateNew}</option>
+                          </select>
+                        </div>
+
+                        {goalForm.keyResultId === NEW_KEY_RESULT && (
+                          <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-lg border border-indigo-200 bg-indigo-50/40 dark:bg-gray-800/40 p-3" data-testid="goal-new-kr">
+                            <div className="sm:col-span-2">
+                              <label htmlFor="goal-new-kr-objective" className="block font-medium text-slate-700 mb-1">{t.okrObjectiveTitle}</label>
+                              <select
+                                id="goal-new-kr-objective"
+                                data-testid="goal-new-kr-objective"
+                                value={newKr.objectiveId}
+                                onChange={(e) => setNewKr({ ...newKr, objectiveId: e.target.value })}
+                                className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                              >
+                                <option value="">{t.okrGoalNewObjective}</option>
+                                {objectiveOptions.map((o) => (
+                                  <option key={o.id} value={o.id}>
+                                    {o.title}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                            {!newKr.objectiveId && (
+                              <div className="sm:col-span-2">
+                                <label htmlFor="goal-new-kr-objective-title" className="block font-medium text-slate-700 mb-1">{t.okrGoalNewObjective}</label>
+                                <input
+                                  id="goal-new-kr-objective-title"
+                                  data-testid="goal-new-kr-objective-title"
+                                  type="text"
+                                  required
+                                  maxLength={200}
+                                  value={newKr.objectiveTitle}
+                                  onChange={(e) => setNewKr({ ...newKr, objectiveTitle: e.target.value })}
+                                  className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                                />
+                              </div>
+                            )}
+                            <div className="sm:col-span-2">
+                              <label htmlFor="goal-new-kr-title" className="block font-medium text-slate-700 mb-1">{t.okrKeyResultTitle}</label>
+                              <input
+                                id="goal-new-kr-title"
+                                data-testid="goal-new-kr-title"
+                                type="text"
+                                required
+                                maxLength={200}
+                                value={newKr.title}
+                                onChange={(e) => setNewKr({ ...newKr, title: e.target.value })}
+                                className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                              />
+                            </div>
+                            <div>
+                              <label htmlFor="goal-new-kr-unit" className="block font-medium text-slate-700 mb-1">{t.okrUnit}</label>
+                              <input
+                                id="goal-new-kr-unit"
+                                data-testid="goal-new-kr-unit"
+                                type="text"
+                                maxLength={32}
+                                value={newKr.unit}
+                                onChange={(e) => setNewKr({ ...newKr, unit: e.target.value })}
+                                className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                              />
+                            </div>
+                            <div className="grid grid-cols-2 gap-3">
+                              <div>
+                                <label htmlFor="goal-new-kr-start" className="block font-medium text-slate-700 mb-1">{t.okrStart}</label>
+                                <input
+                                  id="goal-new-kr-start"
+                                  data-testid="goal-new-kr-start"
+                                  type="number"
+                                  step="any"
+                                  required
+                                  value={newKr.startValue}
+                                  onChange={(e) => setNewKr({ ...newKr, startValue: e.target.value })}
+                                  className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                                />
+                              </div>
+                              <div>
+                                <label htmlFor="goal-new-kr-target" className="block font-medium text-slate-700 mb-1">{t.okrTarget}</label>
+                                <input
+                                  id="goal-new-kr-target"
+                                  data-testid="goal-new-kr-target"
+                                  type="number"
+                                  step="any"
+                                  required
+                                  value={newKr.targetValue}
+                                  onChange={(e) => setNewKr({ ...newKr, targetValue: e.target.value })}
+                                  className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                                />
+                              </div>
+                            </div>
+                            {goalError && (
+                              <p role="alert" data-testid="goal-new-kr-error" className="sm:col-span-2 text-red-600">{goalError}</p>
+                            )}
                           </div>
                         )}
 
