@@ -3,12 +3,13 @@ import { auditFromRequest, recordAudit } from "@/lib/audit";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { insertReturning } from "@/db/helpers";
-import { planGoals, developmentPlans } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { planGoals, developmentPlans, planKeyResults, planObjectives } from "@/db/schema";
+import { and, eq } from "drizzle-orm";
 import { isAuthorizedAdminOrHr } from "@/lib/auth-check";
 import { EDITABLE_PLAN_STATUSES, PLAN_REVIEW_REQUIRED_MESSAGE } from "@/lib/plan-permissions";
 import { GOAL_PROBLEM_MESSAGES, checkGoalResource } from "@/lib/self-learning";
 import { checkGoalKeyResult } from "@/lib/okr-access";
+import { OKR_PROBLEM_MESSAGES, checkKeyResult, checkObjective, type KeyResultValues } from "@/lib/okr";
 
 /**
  * POST /api/plans/{id}/goals — adds a goal (initiative) to a plan, then recalculates the plan's completion and spent budget.
@@ -19,12 +20,19 @@ import { checkGoalKeyResult } from "@/lib/okr-access";
  * Body: `{ title (required), frameworkCategory (default experiential_70), description, targetDate, status (default
  * not_started), priority (default medium), successCriteria, evidenceNotes, estimatedHours (default 10), cost (default 0),
  * resourceType, resourceCreator, resourceUrl, keyResultId }`. Resource fields are kept only for the `self_learning`
- * category; `keyResultId` must be a key result of the same plan.
- * Effects: plan `completionPercentage` and `budgetSpent` recalculated; audit `goal.create`.
+ * category; `keyResultId` must be a key result of the same plan. Instead of `keyResultId` the body may carry
+ * `newKeyResult: { objectiveId | objectiveTitle, objectiveDescription?, title, unit?, startValue?, targetValue,
+ * currentValue? }`: the key result (and the objective, when `objectiveTitle` is given) is created together with the goal,
+ * in one transaction, and the goal is linked to it. `objectiveId` must be an objective of the same plan; exactly one of
+ * the two is required.
+ * Effects: plan `completionPercentage` and `budgetSpent` recalculated; audit `goal.create` (and `okr.create` when an
+ * objective is created).
  * Returns: 201 with the created goal.
  * Errors: 403 not an administrator / HR role; 400 "Goal title is required"; 404 plan not found (also for a
  * non-numeric id); 409 `plan_review_required`; 400 `category_invalid`, `resource_type_invalid`,
- * `resource_url_invalid`, `resource_too_long`; 400 `key_result_invalid`; 500 (also for a body that is not valid JSON).
+ * `resource_url_invalid`, `resource_too_long`; 400 `key_result_invalid` (also for `keyResultId` together with
+ * `newKeyResult`, or an unknown/foreign `objectiveId`); 400 the OKR codes of `POST /api/plans/{id}/okrs`
+ * (`title_required`, `title_too_long`, `description_too_long`, `unit_too_long`, `value_invalid`, `start_equals_target`); 500 (also for a body that is not valid JSON).
  */
 export async function POST(
   req: NextRequest,
@@ -84,21 +92,72 @@ export async function POST(
       keyResultId = link.keyResultId;
     }
 
-    const newGoal = await insertReturning(planGoals, {
-        planId,
-        title,
-        frameworkCategory,
-        ...checked.resource,
-        keyResultId,
-        description,
-        targetDate: targetDate || null,
-        status,
-        priority,
-        successCriteria,
-        evidenceNotes,
-        estimatedHours: Number(estimatedHours) || 0,
-        cost: Number(cost) || 0,
+    // A key result created together with the goal: checked first, written in the same transaction as the goal.
+    let newKr: { objectiveId: number | null; objective?: { title: string; description: string | null }; values: KeyResultValues } | null = null;
+    if (body.newKeyResult !== undefined && body.newKeyResult !== null) {
+      const raw = body.newKeyResult as Record<string, unknown>;
+      if (body.keyResultId !== undefined && body.keyResultId !== null) {
+        return NextResponse.json({ error: "Use either keyResultId or newKeyResult", code: "key_result_invalid" }, { status: 400 });
+      }
+      if (typeof raw !== "object" || Array.isArray(raw)) {
+        return NextResponse.json({ error: "newKeyResult must be an object", code: "key_result_invalid" }, { status: 400 });
+      }
+      const kr = checkKeyResult(raw);
+      if ("problem" in kr) return NextResponse.json({ error: OKR_PROBLEM_MESSAGES[kr.problem], code: kr.problem }, { status: 400 });
+      const hasId = raw.objectiveId !== undefined && raw.objectiveId !== null && raw.objectiveId !== "";
+      const hasTitle = typeof raw.objectiveTitle === "string" && raw.objectiveTitle.trim() !== "";
+      if (hasId === hasTitle) {
+        return NextResponse.json({ error: "Give either objectiveId or objectiveTitle", code: "key_result_invalid" }, { status: 400 });
+      }
+      if (hasId) {
+        const objectiveId = raw.objectiveId;
+        const [row] =
+          typeof objectiveId === "number" && Number.isInteger(objectiveId)
+            ? await db.select({ id: planObjectives.id }).from(planObjectives).where(and(eq(planObjectives.id, objectiveId), eq(planObjectives.planId, planId)))
+            : [];
+        if (!row) return NextResponse.json({ error: "That objective does not belong to this plan", code: "key_result_invalid" }, { status: 400 });
+        newKr = { objectiveId: row.id, values: kr.values };
+      } else {
+        const objective = checkObjective({ title: raw.objectiveTitle, description: raw.objectiveDescription });
+        if ("problem" in objective) return NextResponse.json({ error: OKR_PROBLEM_MESSAGES[objective.problem], code: objective.problem }, { status: 400 });
+        newKr = { objectiveId: null, objective: { title: objective.title!, description: objective.description ?? null }, values: kr.values };
+      }
+    }
+
+    const goalValues = {
+      planId,
+      title,
+      frameworkCategory,
+      ...checked.resource,
+      keyResultId,
+      description,
+      targetDate: targetDate || null,
+      status,
+      priority,
+      successCriteria,
+      evidenceNotes,
+      estimatedHours: Number(estimatedHours) || 0,
+      cost: Number(cost) || 0,
+    };
+    let newGoal;
+    let createdObjectiveId: number | null = null;
+    if (newKr) {
+      const kr = newKr;
+      const goalId = await db.transaction(async (tx) => {
+        let objectiveId = kr.objectiveId;
+        if (objectiveId === null) {
+          const [{ id }] = await tx.insert(planObjectives).values({ planId, title: kr.objective!.title, description: kr.objective!.description }).$returningId();
+          objectiveId = id;
+          createdObjectiveId = id;
+        }
+        const [{ id: krId }] = await tx.insert(planKeyResults).values({ objectiveId, ...kr.values }).$returningId();
+        const [{ id }] = await tx.insert(planGoals).values({ ...goalValues, keyResultId: krId }).$returningId();
+        return id;
       });
+      [newGoal] = await db.select().from(planGoals).where(eq(planGoals.id, goalId));
+    } else {
+      newGoal = await insertReturning(planGoals, goalValues);
+    }
 
     // Recalculate plan completion percentage
     const allGoals = await db.select().from(planGoals).where(eq(planGoals.planId, planId));
@@ -115,6 +174,7 @@ export async function POST(
       })
       .where(eq(developmentPlans.id, planId));
 
+    if (createdObjectiveId !== null) await auditFromRequest(req, "okr.create", "objective", createdObjectiveId, { planId, keyResults: 1 });
     await auditFromRequest(req, "goal.create", "goal", newGoal.id, { planId });
     return NextResponse.json(newGoal, { status: 201 });
   } catch (error: unknown) {
