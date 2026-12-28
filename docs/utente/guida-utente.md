@@ -91,9 +91,9 @@ Gli obiettivi sono raggruppati nelle tre categorie del modello più una quarta, 
 
 Solo HR e amministratori possono aggiungere, modificare o eliminare obiettivi (**"Aggiungi Azione"**), definire criteri di successo e budget.
 
-### "OKR"
+### "Obiettivi e risultati chiave"
 
-Gli **obiettivi (OKR)** della persona per il periodo del piano, ciascuno con i suoi **risultati chiave**: una misura con valore di **partenza**, **attuale** e **traguardo** (per esempio da 0 a 10 servizi migrati; il traguardo può anche essere più basso della partenza, per ridurre qualcosa). Il progresso di ogni risultato, di ogni obiettivo (media dei suoi risultati) e del piano è mostrato con una barra. HR e amministratori creano e modificano obiettivi e risultati (su un piano avviato dopo averlo messo in revisione); **la persona e il suo manager aggiornano il valore attuale** scrivendolo nel campo e premendo Invio. Nel modulo di una nuova azione, se il piano ha risultati chiave, si può **collegare l'azione a un risultato**: il collegamento compare come etichetta accanto all'azione.
+Gli **obiettivi e risultati chiave (OKR)** della persona per il periodo del piano, ciascuno con i suoi **risultati chiave**: una misura con valore di **partenza**, **attuale** e **traguardo** (per esempio da 0 a 10 servizi migrati; il traguardo può anche essere più basso della partenza, per ridurre qualcosa). Il progresso di ogni risultato, di ogni obiettivo (media dei suoi risultati) e del piano è mostrato con una barra. HR e amministratori creano e modificano obiettivi e risultati (su un piano avviato dopo averlo messo in revisione); **la persona e il suo manager aggiornano il valore attuale** scrivendolo nel campo e premendo Invio. Nel modulo di una nuova azione, se il piano ha risultati chiave, si può **collegare l'azione a un risultato**: il collegamento compare come etichetta accanto all'azione.
 
 ### "Allineamento Competenze"
 
@@ -176,9 +176,9 @@ Le schede **Bacheca aziendale**, **Ricevuti** e **Dati** elencano i riconoscimen
 
 Quando un amministratore le ha attivate (Amministrazione → Impostazioni) compare il pulsante **"Riassumi con l'IA"**:
 
-- nel **dettaglio di un piano**: obiettivi, OKR, check-in e avanzamento;
+- nel **dettaglio di un piano**: obiettivi e risultati chiave, check-in e avanzamento;
 - su un **incontro 1:1**: le note condivise e i prossimi passi (**la nota privata non viene mai inviata**);
-- sul **percorso di una persona** (il proprio profilo, la scheda in rubrica per HR e amministratori, il 9-box per i manager): piani, OKR, ultimi check-in e, se le relative sezioni sono attive, ultimi incontri 1:1 e riconoscimenti.
+- sul **percorso di una persona** (il proprio profilo, la scheda in rubrica per HR e amministratori, il 9-box per i manager): piani, obiettivi e risultati chiave, ultimi check-in e, se le relative sezioni sono attive, ultimi incontri 1:1 e riconoscimenti.
 
 Il testo, breve e nella tua lingua, è scritto da un'IA solo con ciò che puoi leggere tu: **controllalo prima di farci affidamento**; non dà giudizi né consigli su stipendio, promozioni o provvedimenti. Per scriverlo, i testi vengono inviati al fornitore scelto dall'azienda (fuori dall'azienda): per questo le sintesi sono spente finché un amministratore non le attiva. Lo stesso testo viene riproposto se i dati non cambiano; ci sono al massimo 30 nuove sintesi all'ora per persona.
 
