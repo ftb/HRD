@@ -57,6 +57,8 @@ export const employees = mysqlTable("employees", {
   notifyEmail: boolean("notify_email").default(true).notNull(), // also send the notifications by email (they are always in the app)
   /** How the email copy of a notification arrives: `immediate`, `daily` or `weekly` (see src/lib/digest-rules.ts). */
   notifyEmailMode: varchar("notify_email_mode", { length: 12 }).default("immediate").notNull(), // how the email copy arrives: immediate | daily | weekly (see src/lib/digest-rules.ts)
+  /** Also send the notifications as Microsoft Teams activity alerts, when that integration is set up (see src/lib/teams-graph.ts). */
+  notifyTeams: boolean("notify_teams").default(true).notNull(),
   departmentId: int("department_id").references(() => departments.id, { onDelete: "set null" }),
   title: text("title").notNull(),
   level: varchar("level", { length: 255 }).default("Mid-Level").notNull(), // Junior, Mid-Level, Senior, Lead, Manager, Director
@@ -493,6 +495,11 @@ export const notifications = mysqlTable(
      * Null = not tried yet; `sent`, `failed`, `skipped` (the person switched emails off) or `queued` (waits for the next summary).
      */
     emailStatus: varchar("email_status", { length: 16 }), // null = not tried yet, sent | failed | skipped
+    /**
+     * The Microsoft Teams alert: null = not tried (the integration is off, or the notification is older than it); `sent`,
+     * `failed` (the reason is in the server log) or `skipped` (the person switched Teams alerts off).
+     */
+    teamsStatus: varchar("teams_status", { length: 16 }),
   },
   (t) => [
     uniqueIndex("notifications_employee_dedupe").on(t.employeeId, t.dedupeKey),
@@ -676,5 +683,74 @@ export const apiKeys = mysqlTable("api_keys", {
   expiresAt: bigint("expires_at", { mode: "number" }),
   lastUsedAt: bigint("last_used_at", { mode: "number" }),
   revokedAt: bigint("revoked_at", { mode: "number" }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/**
+ * Outgoing webhooks: an address the app calls when something happens to a development plan.
+ * - `kind` is "generic" (a JSON body signed with HMAC-SHA256 using the secret) or "teams" (an Adaptive Card for a Microsoft
+ *   Teams channel workflow; the address itself is the credential, so no signature is sent).
+ * - `secretEnc` is the signing secret encrypted with a key derived from SESSION_SECRET (see src/lib/webhook-secret.ts);
+ *   it stays null for a Teams webhook. `events` is a comma separated list of event types (see src/lib/webhooks.ts).
+ * - `lastStatus` / `lastDeliveryAt` summarise the latest attempt for the list; the details are in `webhook_deliveries`.
+ */
+export const webhooks = mysqlTable("webhooks", {
+  id: int("id").primaryKey().autoincrement(),
+  name: varchar("name", { length: 120 }).notNull(),
+  kind: varchar("kind", { length: 16 }).notNull(),
+  url: varchar("url", { length: 1000 }).notNull(),
+  secretEnc: text("secret_enc"),
+  events: text("events").notNull(),
+  active: boolean("active").default(true).notNull(),
+  createdBy: int("created_by").references(() => employees.id, { onDelete: "set null" }),
+  createdByName: text("created_by_name"),
+  lastStatus: varchar("last_status", { length: 16 }),
+  lastDeliveryAt: bigint("last_delivery_at", { mode: "number" }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/**
+ * One event to deliver to one webhook. `eventKey` identifies the event (the dedupe key of the notification that caused it), so
+ * the same event is queued once per webhook however many instances or people notice it (unique with `webhook_id`).
+ * `status`: pending (waiting for `next_attempt_at`), sent, failed (attempts used up; an administrator can retry it).
+ * Deleted with its webhook; old ones are removed by the maintenance run.
+ */
+export const webhookDeliveries = mysqlTable(
+  "webhook_deliveries",
+  {
+    id: int("id").primaryKey().autoincrement(),
+    webhookId: int("webhook_id")
+      .notNull()
+      .references(() => webhooks.id, { onDelete: "cascade" }),
+    eventKey: varchar("event_key", { length: 191 }).notNull(),
+    eventType: varchar("event_type", { length: 48 }).notNull(),
+    payload: text("payload").notNull(),
+    status: varchar("status", { length: 16 }).default("pending").notNull(),
+    attempts: int("attempts").default(0).notNull(),
+    nextAttemptAt: bigint("next_attempt_at", { mode: "number" }).notNull(),
+    lastCode: int("last_code"),
+    lastError: varchar("last_error", { length: 300 }),
+    deliveredAt: bigint("delivered_at", { mode: "number" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("webhook_deliveries_event_idx").on(t.webhookId, t.eventKey),
+    index("webhook_deliveries_due_idx").on(t.status, t.nextAttemptAt),
+  ]
+);
+
+/**
+ * The personal calendar link of a person (an iCalendar feed that Outlook or any calendar app subscribes to). One per person:
+ * making a new one replaces the old. Only the SHA-256 of the secret in the link is stored, so the link cannot be read back.
+ * Deleted with the person.
+ */
+export const calendarFeeds = mysqlTable("calendar_feeds", {
+  id: int("id").primaryKey().autoincrement(),
+  employeeId: int("employee_id")
+    .notNull()
+    .unique()
+    .references(() => employees.id, { onDelete: "cascade" }),
+  tokenHash: varchar("token_hash", { length: 64 }).notNull().unique(),
+  lastFetchedAt: bigint("last_fetched_at", { mode: "number" }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

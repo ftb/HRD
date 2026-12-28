@@ -113,6 +113,27 @@
       "when": 1798133272382,
       "tag": "0015_api_keys",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "5",
+      "when": 1798185177839,
+      "tag": "0016_webhooks",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "5",
+      "when": 1798186240318,
+      "tag": "0017_teams_alerts",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "5",
+      "when": 1798237798162,
+      "tag": "0018_calendar_feeds",
+      "breakpoints": true
     }
   ]
 }
