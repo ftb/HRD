@@ -605,6 +605,8 @@ export interface TranslationDictionary {
   okrDeleteObjectiveConfirm: string;
   okrGoalLinkLabel: string;
   okrGoalNoLink: string;
+  okrGoalCreateNew: string;
+  okrGoalNewObjective: string;
   oneToOneTitle: string;
   oneToOneIntro: string;
   oneToOnePickPerson: string;
@@ -1314,6 +1316,8 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     okrDeleteObjectiveConfirm: "Delete this objective and its key results? The actions tied to them stay in the plan.",
     okrGoalLinkLabel: "Key result it contributes to (OKR)",
     okrGoalNoLink: "No link",
+    okrGoalCreateNew: "+ Create a new key result…",
+    okrGoalNewObjective: "New objective",
     oneToOneTitle: "1:1 meetings",
     oneToOneIntro: "Notes of the one-to-one meetings between a person and their manager. Shared notes are read by the person, their manager and HR; a private note is read only by whoever wrote it.",
     oneToOnePickPerson: "Choose a person",
@@ -2018,6 +2022,8 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     okrDeleteObjectiveConfirm: "¿Eliminar este objetivo y sus resultados clave? Las acciones vinculadas permanecen en el plan.",
     okrGoalLinkLabel: "Resultado clave al que contribuye (OKR)",
     okrGoalNoLink: "Sin vínculo",
+    okrGoalCreateNew: "+ Crear un nuevo resultado clave…",
+    okrGoalNewObjective: "Nuevo objetivo",
     oneToOneTitle: "Reuniones 1:1",
     oneToOneIntro: "Notas de las reuniones uno a uno entre una persona y su manager. Las notas compartidas las leen la persona, su manager y RR. HH.; una nota privada solo la lee quien la escribió.",
     oneToOnePickPerson: "Elige una persona",
@@ -2722,6 +2728,8 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     okrDeleteObjectiveConfirm: "Supprimer cet objectif et ses résultats clés ? Les actions liées restent dans le plan.",
     okrGoalLinkLabel: "Résultat clé auquel elle contribue (OKR)",
     okrGoalNoLink: "Aucun lien",
+    okrGoalCreateNew: "+ Créer un nouveau résultat clé…",
+    okrGoalNewObjective: "Nouvel objectif",
     oneToOneTitle: "Entretiens 1:1",
     oneToOneIntro: "Notes des entretiens individuels entre une personne et son manager. Les notes partagées sont lues par la personne, son manager et les RH ; une note privée n'est lue que par son auteur.",
     oneToOnePickPerson: "Choisissez une personne",
@@ -3426,6 +3434,8 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     okrDeleteObjectiveConfirm: "Dieses Ziel und seine Schlüsselergebnisse löschen? Die zugeordneten Maßnahmen bleiben im Plan.",
     okrGoalLinkLabel: "Schlüsselergebnis, zu dem sie beiträgt (OKR)",
     okrGoalNoLink: "Keine Zuordnung",
+    okrGoalCreateNew: "+ Neues Schlüsselergebnis anlegen …",
+    okrGoalNewObjective: "Neues Ziel",
     oneToOneTitle: "1:1-Gespräche",
     oneToOneIntro: "Notizen der Einzelgespräche zwischen einer Person und ihrer Führungskraft. Gemeinsame Notizen lesen die Person, ihre Führungskraft und HR; eine private Notiz liest nur, wer sie geschrieben hat.",
     oneToOnePickPerson: "Person auswählen",
@@ -4130,6 +4140,8 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     okrDeleteObjectiveConfirm: "Eliminare questo obiettivo e i suoi risultati chiave? Le azioni collegate restano nel piano.",
     okrGoalLinkLabel: "Risultato chiave a cui contribuisce (OKR)",
     okrGoalNoLink: "Nessun collegamento",
+    okrGoalCreateNew: "+ Crea un nuovo risultato chiave…",
+    okrGoalNewObjective: "Nuovo obiettivo",
     oneToOneTitle: "Incontri 1:1",
     oneToOneIntro: "Note degli incontri uno-a-uno tra una persona e il suo manager. Le note condivise le leggono la persona, il suo manager e HR; una nota privata la legge solo chi l'ha scritta.",
     oneToOnePickPerson: "Scegli una persona",

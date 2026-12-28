@@ -80,7 +80,7 @@ Sugli obiettivi (`PATCH /api/goals/{id}`): `status` richiede `canUpdateProgress`
 
 ## OKR del piano
 
-Leggere gli OKR è consentito a chi può vedere il piano. Creare, modificare o eliminare obiettivi e risultati chiave, e collegare un'azione a un risultato, spetta ad amministratori e HR con la stessa regola del piano (su un piano avviato solo in revisione, `409 plan_review_required`; manager e dipendente hanno solo la lettura in revisione e a piano completato). Il valore attuale di un risultato lo aggiorna chi può aggiornare l'avanzamento del piano. Un risultato chiave si può collegare solo a un'azione dello stesso piano.
+Leggere gli OKR è consentito a chi può vedere il piano. Creare, modificare o eliminare obiettivi e risultati chiave, e collegare un'azione a un risultato, spetta ad amministratori e HR con la stessa regola del piano (su un piano avviato solo in revisione, `409 plan_review_required`; manager e dipendente hanno solo la lettura in revisione e a piano completato). Il valore attuale di un risultato lo aggiorna chi può aggiornare l'avanzamento del piano. Un risultato chiave si può collegare solo a un'azione dello stesso piano. Creare obiettivo e risultato dal modulo di una nuova azione (`newKeyResult` in `POST /api/plans/{id}/goals`) richiede gli stessi permessi dell'aggiunta dell'azione (amministratori e HR, piano in bozza o in revisione): non apre un percorso più largo di `POST /api/plans/{id}/okrs`.
 
 ## Incontri 1:1
 

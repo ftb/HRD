@@ -73,3 +73,45 @@ test("the person sees the OKR and sets the current value; the structure is not t
     await deletePlan(page, id);
   }
 });
+
+test("HR creates the objective and key result while adding an action, and the action is tied to it", async ({ page }) => {
+  const title = `OKR azione ${Date.now()}`;
+  const id = await createDraftPlan(page, title);
+  try {
+    await signIn(page, USERS.hr);
+    await openPlan(page, title);
+
+    // first action: a new objective with its key result
+    await page.getByRole("button", { name: "Add Action Item" }).click();
+    await page.getByPlaceholder("e.g., Lead cross-functional migration to event-driven services").fill("Guidare il gruppo di studio");
+    await page.getByTestId("goal-key-result").selectOption("new");
+    await expect(page.getByTestId("goal-new-kr")).toBeVisible();
+    await page.getByTestId("goal-new-kr-objective-title").fill("Diventare riferimento");
+    await page.getByTestId("goal-new-kr-title").fill("Sessioni tenute");
+    await page.getByTestId("goal-new-kr-unit").fill("sessioni");
+    await page.getByTestId("goal-new-kr-target").fill("6");
+    await page.getByRole("button", { name: "Add Goal" }).click();
+    await expect(page.getByTestId("goal-new-kr")).toHaveCount(0);
+    await expect(page.getByText("OKR · Sessioni tenute")).toBeVisible();
+
+    // second action: a new key result under the objective just created, picked from the list
+    await page.getByRole("button", { name: "Add Action Item" }).click();
+    await page.getByPlaceholder("e.g., Lead cross-functional migration to event-driven services").fill("Preparare il materiale");
+    await page.getByTestId("goal-key-result").selectOption("new");
+    await expect(page.getByTestId("goal-new-kr-objective")).toContainText("Diventare riferimento");
+    await page.getByTestId("goal-new-kr-objective").selectOption({ label: "Diventare riferimento" });
+    await expect(page.getByTestId("goal-new-kr-objective-title")).toHaveCount(0);
+    await page.getByTestId("goal-new-kr-title").fill("Guide scritte");
+    await page.getByTestId("goal-new-kr-target").fill("3");
+    await page.getByRole("button", { name: "Add Goal" }).click();
+    await expect(page.getByText("OKR · Guide scritte")).toBeVisible();
+
+    const tree = (await (await page.request.get(`/api/plans/${id}/okrs`)).json()).objectives;
+    expect(tree).toHaveLength(1);
+    expect(tree[0].keyResults.map((k: { title: string }) => k.title)).toEqual(["Sessioni tenute", "Guide scritte"]);
+    const goals = (await (await page.request.get(`/api/plans/${id}`)).json()).goals;
+    expect(goals.filter((g: { keyResultId: number | null }) => g.keyResultId !== null)).toHaveLength(2);
+  } finally {
+    await deletePlan(page, id);
+  }
+});

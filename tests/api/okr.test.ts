@@ -171,6 +171,65 @@ describe("the goals of the plan", () => {
     await hr.delete(`/api/plans/${other}`);
   });
 
+  it("can create the objective and key result together with the goal, or add a key result to an objective of the plan", async () => {
+    const plan = await newPlan();
+    const other = await newPlan();
+    const foreignObjective = (await hr.post(`/api/plans/${other}/okrs`, { title: "Altrui", keyResults: [{ title: "K", targetValue: 5 }] })).body;
+
+    // new objective + new key result
+    const first = await hr.post(`/api/plans/${plan}/goals`, {
+      title: "Con OKR nuovo",
+      newKeyResult: { objectiveTitle: "Crescere", title: "Corsi seguiti", unit: "corsi", startValue: 0, targetValue: 4 },
+    });
+    expect(first.status).toBe(201);
+    const tree = (await okrs(hr, plan)).objectives;
+    expect(tree).toHaveLength(1);
+    expect(tree[0].title).toBe("Crescere");
+    expect(tree[0].keyResults).toHaveLength(1);
+    expect(tree[0].keyResults[0]).toMatchObject({ title: "Corsi seguiti", unit: "corsi", startValue: 0, targetValue: 4, currentValue: 0 });
+    expect(first.body.keyResultId).toBe(tree[0].keyResults[0].id);
+
+    // new key result under the objective just created
+    const second = await hr.post(`/api/plans/${plan}/goals`, {
+      title: "Sotto obiettivo esistente",
+      newKeyResult: { objectiveId: tree[0].id, title: "Mentoring", targetValue: 10 },
+    });
+    expect(second.status).toBe(201);
+    const after = (await okrs(hr, plan)).objectives;
+    expect(after).toHaveLength(1);
+    expect(after[0].keyResults.map((k: any) => k.title)).toEqual(["Corsi seguiti", "Mentoring"]);
+    expect(second.body.keyResultId).toBe(after[0].keyResults[1].id);
+
+    // nothing is written when something is wrong: no goal, no objective, no key result
+    const goalsBefore = (await hr.get(`/api/plans/${plan}`)).body.goals.length;
+    const bad = [
+      { objectiveTitle: "X", title: "", targetValue: 3 },
+      { objectiveTitle: "X", title: "K", startValue: 2, targetValue: 2 },
+      { objectiveTitle: "X", title: "K" },
+      { objectiveTitle: "", title: "K", targetValue: 3 },
+      { title: "K", targetValue: 3 },
+      { objectiveTitle: "X", objectiveId: tree[0].id, title: "K", targetValue: 3 },
+      { objectiveId: foreignObjective.id, title: "K", targetValue: 3 },
+      { objectiveId: "uno", title: "K", targetValue: 3 },
+    ];
+    for (const newKeyResult of bad) {
+      const res = await hr.post(`/api/plans/${plan}/goals`, { title: "Non creata", newKeyResult });
+      expect(res.status, JSON.stringify(newKeyResult)).toBe(400);
+    }
+    const both = await hr.post(`/api/plans/${plan}/goals`, { title: "Non creata", keyResultId: after[0].keyResults[0].id, newKeyResult: { objectiveTitle: "X", title: "K", targetValue: 3 } });
+    expect(both.status).toBe(400);
+    expect(both.body.code).toBe("key_result_invalid");
+    expect((await hr.get(`/api/plans/${plan}`)).body.goals.length).toBe(goalsBefore);
+    expect((await okrs(hr, plan)).objectives).toHaveLength(1);
+
+    // the same rules as the goal itself: people cannot add goals, so they cannot add OKR this way either
+    expect((await alex.post(`/api/plans/${plan}/goals`, { title: "No", newKeyResult: { objectiveTitle: "X", title: "K", targetValue: 3 } })).status).toBe(403);
+    expect((await okrs(hr, plan)).objectives).toHaveLength(1);
+
+    await hr.delete(`/api/plans/${plan}`);
+    await hr.delete(`/api/plans/${other}`);
+  });
+
   it("deleting an objective removes its key results", async () => {
     const plan = await newPlan();
     const o = (await hr.post(`/api/plans/${plan}/okrs`, { title: "O", keyResults: [{ title: "K", targetValue: 5 }] })).body;
