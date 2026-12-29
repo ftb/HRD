@@ -115,3 +115,21 @@ test("HR creates the objective and key result while adding an action, and the ac
     await deletePlan(page, id);
   }
 });
+
+test("the tab labels of a plan wrap instead of adding a scroll bar, even on a narrow window", async ({ page }) => {
+  const title = `Schede ${Date.now()}`;
+  const id = await createDraftPlan(page, title);
+  try {
+    await signIn(page, USERS.hr);
+    for (const width of [1280, 900, 700]) {
+      await page.setViewportSize({ width, height: 900 });
+      await openPlan(page, title);
+      const bar = page.getByTestId("plan-tabs");
+      await expect(page.getByTestId("tab-okr")).toBeVisible();
+      const { scroll, client } = await bar.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+      expect(scroll, `scroll bar at ${width}px`).toBeLessThanOrEqual(client);
+    }
+  } finally {
+    await deletePlan(page, id);
+  }
+});
