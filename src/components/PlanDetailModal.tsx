@@ -637,43 +637,43 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
             )}
 
             {/* Tab Navigation */}
-            <div className="flex border-b border-slate-200 px-6 bg-white dark:bg-gray-800 gap-6 shrink-0 overflow-x-auto text-sm font-medium">
+            <div data-testid="plan-tabs" className="flex border-b border-slate-200 px-6 bg-white dark:bg-gray-800 gap-6 shrink-0 text-sm font-medium">
               <button
                 type="button"
                 onClick={() => setActiveTab("goals")}
-                className={`py-3 flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 transition ${
+                className={`py-3 flex min-w-0 items-center gap-2 text-left border-b-2 transition ${
                   activeTab === "goals"
                     ? "border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold"
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
-                <Layers className="w-4 h-4" />
+                <Layers className="w-4 h-4 shrink-0" />
                 <span>{t.modalGoalsTab} ({goals.length})</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveTab("competencies")}
-                className={`py-3 flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 transition ${
+                className={`py-3 flex min-w-0 items-center gap-2 text-left border-b-2 transition ${
                   activeTab === "competencies"
                     ? "border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold"
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
-                <Sparkles className="w-4 h-4" />
+                <Sparkles className="w-4 h-4 shrink-0" />
                 <span>{t.modalSkillAlignmentTab} ({plan.competencies?.length || 0})</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveTab("reviews")}
-                className={`py-3 flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 transition ${
+                className={`py-3 flex min-w-0 items-center gap-2 text-left border-b-2 transition ${
                   activeTab === "reviews"
                     ? "border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold"
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
-                <MessageSquare className="w-4 h-4" />
+                <MessageSquare className="w-4 h-4 shrink-0" />
                 <span>{t.modalReviewsTab} ({plan.reviews?.length || 0})</span>
               </button>
 
@@ -681,13 +681,13 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                 type="button"
                 onClick={() => setActiveTab("vision")}
                 data-testid="tab-vision"
-                className={`py-3 flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 transition ${
+                className={`py-3 flex min-w-0 items-center gap-2 text-left border-b-2 transition ${
                   activeTab === "vision"
                     ? "border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold"
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
-                <Briefcase className="w-4 h-4" />
+                <Briefcase className="w-4 h-4 shrink-0" />
                 <span>{t.modalVisionTab}</span>
               </button>
 
@@ -695,13 +695,13 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                 type="button"
                 onClick={() => setActiveTab("okr")}
                 data-testid="tab-okr"
-                className={`py-3 flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 transition ${
+                className={`py-3 flex min-w-0 items-center gap-2 text-left border-b-2 transition ${
                   activeTab === "okr"
                     ? "border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold"
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
-                <Target className="w-4 h-4" />
+                <Target className="w-4 h-4 shrink-0" />
                 <span>
                   {t.okrTab}
                   {krOptions.length > 0 ? ` (${krOptions.length})` : ""}
