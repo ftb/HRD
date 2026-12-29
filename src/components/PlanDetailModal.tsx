@@ -637,11 +637,11 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
             )}
 
             {/* Tab Navigation */}
-            <div className="flex border-b border-slate-200 px-6 bg-white dark:bg-gray-800 gap-6 shrink-0 text-sm font-medium">
+            <div className="flex border-b border-slate-200 px-6 bg-white dark:bg-gray-800 gap-6 shrink-0 overflow-x-auto text-sm font-medium">
               <button
                 type="button"
                 onClick={() => setActiveTab("goals")}
-                className={`py-3 flex items-center gap-2 border-b-2 transition ${
+                className={`py-3 flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 transition ${
                   activeTab === "goals"
                     ? "border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold"
                     : "border-transparent text-slate-500 hover:text-slate-800"
@@ -654,7 +654,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
               <button
                 type="button"
                 onClick={() => setActiveTab("competencies")}
-                className={`py-3 flex items-center gap-2 border-b-2 transition ${
+                className={`py-3 flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 transition ${
                   activeTab === "competencies"
                     ? "border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold"
                     : "border-transparent text-slate-500 hover:text-slate-800"
@@ -667,7 +667,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
               <button
                 type="button"
                 onClick={() => setActiveTab("reviews")}
-                className={`py-3 flex items-center gap-2 border-b-2 transition ${
+                className={`py-3 flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 transition ${
                   activeTab === "reviews"
                     ? "border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold"
                     : "border-transparent text-slate-500 hover:text-slate-800"
@@ -681,7 +681,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                 type="button"
                 onClick={() => setActiveTab("vision")}
                 data-testid="tab-vision"
-                className={`py-3 flex items-center gap-2 border-b-2 transition ${
+                className={`py-3 flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 transition ${
                   activeTab === "vision"
                     ? "border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold"
                     : "border-transparent text-slate-500 hover:text-slate-800"
@@ -695,7 +695,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                 type="button"
                 onClick={() => setActiveTab("okr")}
                 data-testid="tab-okr"
-                className={`py-3 flex items-center gap-2 border-b-2 transition ${
+                className={`py-3 flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 transition ${
                   activeTab === "okr"
                     ? "border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold"
                     : "border-transparent text-slate-500 hover:text-slate-800"
