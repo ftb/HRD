@@ -589,7 +589,7 @@ export default function HRDevelopmentPlansPage() {
         employees={employees}
         onPlanCreated={() => {
           fetchData();
-          showToast("Development plan created successfully!");
+          showToast(t.npCreated);
         }}
       />
     </ThemeScope>

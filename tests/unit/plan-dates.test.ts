@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isIsoDate, planDatesProblem } from "@/lib/plan-dates";
+import { isIsoDate, planDatesProblem, addMonths } from "@/lib/plan-dates";
 import { formatPlanDate } from "@/lib/dates";
 
 describe("isIsoDate", () => {
@@ -45,5 +45,22 @@ describe("formatPlanDate", () => {
     expect(formatPlanDate("2026-06-15", "en-US")).toBe("06/15/2026");
     expect(formatPlanDate(null, "it")).toBe("");
     expect(formatPlanDate("soon", "it")).toBe("soon");
+  });
+});
+
+describe("addMonths", () => {
+  it("adds whole months", () => {
+    expect(addMonths("2026-01-15", 6)).toBe("2026-07-15");
+    expect(addMonths("2026-03-10", 12)).toBe("2027-03-10");
+  });
+
+  it("clamps to the last day of a shorter month", () => {
+    expect(addMonths("2026-08-31", 6)).toBe("2027-02-28");
+    expect(addMonths("2027-08-31", 6)).toBe("2028-02-29"); // leap year
+    expect(addMonths("2028-02-29", 12)).toBe("2029-02-28");
+  });
+
+  it("crosses the year", () => {
+    expect(addMonths("2026-12-31", 6)).toBe("2027-06-30");
   });
 });

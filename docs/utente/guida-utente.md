@@ -207,9 +207,15 @@ Ricordati di salvare le modifiche. Il ruolo e lo stato di impiego non si cambian
 
 ### Creare un piano
 
-1. Clicca **"Nuovo Piano"**.
-2. Scegli il dipendente, il ruolo obiettivo, il titolo e la **data di fine prevista** (obbligatori; la data di inizio è proposta a oggi e non può essere dopo la fine); aggiungi se vuoi periodo di valutazione, priorità, visione di carriera, punti di forza, aree di crescita, budget approvato e mentore.
-3. Salva: il piano compare nell'elenco in stato **Bozza**, con le due firme in sospeso. La persona lo vede subito nel proprio elenco.
+1. Clicca **"Nuovo Piano"**. Il modulo si apre vuoto, con il cursore già nella ricerca della persona.
+2. Compila quello che serve, in quattro passi:
+   - **Persona**: scrivi parte del nome, dell'email, della mansione o del reparto (maiuscole e accenti non contano) e scegli dall'elenco, con il mouse o con le frecce e Invio. **"Cambia"** permette di sceglierne un'altra.
+   - **Punto di partenza** (facoltativo): un modello di carriera attivo. Compila ruolo obiettivo, visione, punti di forza, aree di crescita e budget, e propone le sue azioni 70-20-10 (la casella le aggiunge al piano; si può togliere). Quello che hai già scritto tu non viene mai sovrascritto, nemmeno cambiando modello. Senza modello il piano parte vuoto.
+   - **Ruolo obiettivo** e **titolo**: il titolo è proposto (modello o ruolo, più il nome della persona) finché non lo scrivi tu.
+   - **Date**: la data di inizio è proposta a oggi e non può essere dopo la fine; la **data di fine prevista** è obbligatoria, e i pulsanti **"6 mesi"**, **"12 mesi"** e **"Fine anno"** la calcolano dall'inizio.
+   
+   Sotto **"Altri dettagli (facoltativi)"** (chiuso all'apertura) ci sono etichetta del periodo (se vuota, è ricavata dalle date), priorità, visione di carriera, punti di forza, aree di crescita, budget e mentore. Si possono compilare anche dopo.
+3. **"Crea piano"**: il piano compare nell'elenco in stato **Bozza**, con le due firme in sospeso. La persona lo vede subito nel proprio elenco.
 4. Quando la persona (**"Firma Dipendente"**) e il suo manager (**"Approvazione Manager"**) hanno firmato, in qualsiasi ordine, il piano passa da solo a **In Corso** e inizia. Finché manca una firma resta in bozza. HR e amministratori possono firmare al posto di entrambi o cambiare lo stato a mano. 
 
 #### Modificare un piano già avviato: la revisione

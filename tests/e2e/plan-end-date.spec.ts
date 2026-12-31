@@ -8,7 +8,12 @@ test("creating a plan needs the planned end date, which then shows on the plan",
   await page.request.post("/api/auth/login", { data: { email: USERS.hr, password: PASSWORD } });
   await page.goto("/");
   await page.getByTestId("app-topbar").getByTestId("nav-new-plan").click();
-  await expect(page.getByText("Create Human Resources Development Plan")).toBeVisible();
+  await expect(page.getByTestId("create-plan-dialog")).toBeVisible();
+
+  // person and role are filled in, the end date is not
+  await page.getByTestId("plan-employee-search").fill("alex");
+  await page.getByTestId("plan-employee-option").first().click();
+  await page.getByTestId("plan-target-role").fill("Staff Engineer");
 
   const end = page.getByTestId("plan-end-date");
   await expect(end).toHaveValue("");
@@ -19,7 +24,7 @@ test("creating a plan needs the planned end date, which then shows on the plan",
   let posted = 0;
   page.on("request", (r) => r.method() === "POST" && new URL(r.url()).pathname === "/api/plans" && posted++);
   await page.getByTestId("create-plan-submit").click();
-  await expect(page.getByText("Create Human Resources Development Plan")).toBeVisible();
+  await expect(page.getByTestId("create-plan-dialog")).toBeVisible();
   expect(posted).toBe(0);
 
   // With the date the plan is created and shows it.
