@@ -1,5 +1,10 @@
 import { expect, Page, test } from "@playwright/test";
 import { PASSWORD, USERS } from "../api/helpers";
+import { useEnglishUi } from "./locale";
+
+test.beforeEach(async ({ page }) => {
+  await useEnglishUi(page);
+});
 
 // Long lists come a page at a time from the server: the plans of the home page (24 at a time), the people of the
 // directory (30), and the plans offered when a course is added to one (20); search and filters are asked of the server.
