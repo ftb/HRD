@@ -205,7 +205,7 @@ export default function UserProfilePage() {
       });
       setTimeout(() => setToast(null), 3500);
     } catch {
-      setToast({ message: "Failed to update language", type: "error" });
+      setToast({ message: t.profLanguageFailed, type: "error" });
     }
   };
 
@@ -247,7 +247,7 @@ export default function UserProfilePage() {
     e.preventDefault();
     if (!newPassword) return;
     if (newPassword !== confirmPassword) {
-      setToast({ message: "Passwords do not match", type: "error" });
+      setToast({ message: t.profPasswordsMismatch, type: "error" });
       return;
     }
 
@@ -257,7 +257,7 @@ export default function UserProfilePage() {
       if (res.success) {
         setNewPassword("");
         setConfirmPassword("");
-        setToast({ message: "Password updated successfully!", type: "success" });
+        setToast({ message: t.profPasswordUpdated, type: "success" });
         setTimeout(() => setToast(null), 3500);
       } else {
         setToast({ message: res.error || "Failed to update password", type: "error" });
@@ -489,7 +489,7 @@ export default function UserProfilePage() {
         }`}
       >
         <FileText className="w-4 h-4" />
-        <span>{viewCvDocumentMode ? "Edit Mode" : t.previewCvBtn}</span>
+        <span>{viewCvDocumentMode ? t.profEditMode : t.previewCvBtn}</span>
       </button>
 
     </>
@@ -604,7 +604,7 @@ export default function UserProfilePage() {
             {bio && (
               <div className="space-y-2">
                 <h2 className="text-xs font-black uppercase tracking-widest text-slate-900 border-b border-slate-200 pb-1">
-                  Professional Executive Summary
+                  {t.profSummaryTitle}
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-normal">{bio}</p>
               </div>
@@ -616,7 +616,7 @@ export default function UserProfilePage() {
                 {t.workExperienceTitle}
               </h2>
               {workExperience.length === 0 ? (
-                <p className="text-xs text-slate-400 italic">No work experience listed.</p>
+                <p className="text-xs text-slate-400 italic">{t.profNoExperienceCv}</p>
               ) : (
                 <div className="space-y-5">
                   {workExperience.map((exp) => (
@@ -651,7 +651,7 @@ export default function UserProfilePage() {
                 {t.educationTitle}
               </h2>
               {education.length === 0 ? (
-                <p className="text-xs text-slate-400 italic">No education credentials listed.</p>
+                <p className="text-xs text-slate-400 italic">{t.profNoEducationCv}</p>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   {education.map((edu) => (
@@ -681,7 +681,7 @@ export default function UserProfilePage() {
                         <BadgeCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                         <span>{cert.name}</span>
                       </div>
-                      <p className="text-slate-600">Issuer: {cert.issuer} &bull; {cert.issueDate}</p>
+                      <p className="text-slate-600">{t.profIssuer} {cert.issuer} &bull; {cert.issueDate}</p>
                       {cert.credentialId && (
                         <p className="text-slate-400 text-[10px]">Credential ID: {cert.credentialId}</p>
                       )}
@@ -734,7 +734,7 @@ export default function UserProfilePage() {
                 onClick={() => setViewCvDocumentMode(false)}
                 className="px-5 py-2.5 bg-indigo-600 text-white font-bold text-xs rounded-xl shadow-md hover:bg-indigo-700 transition"
               >
-                Return to Profile Edit Mode
+                {t.profBackToEdit}
               </button>
             </div>
           </div>
@@ -768,16 +768,16 @@ export default function UserProfilePage() {
                       : t.employeeRole}
                   </span>
                   <span className="text-xs text-slate-400">
-                    {user?.departmentName || "Enterprise Team"}
+                    {user?.departmentName || t.profDefaultDept}
                   </span>
                 </div>
 
                 <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                  {name || user?.name || "Corporate User"}
+                  {name || user?.name || t.profDefaultName}
                 </h1>
 
                 <p className="text-xs text-indigo-200">
-                  {title || user?.title || "Team Member"} &bull; {user?.email}
+                  {title || user?.title || t.cardTeamMember} &bull; {user?.email}
                 </p>
 
                 {/* Quick Contact Chips */}
@@ -912,7 +912,7 @@ export default function UserProfilePage() {
 
                   {workExperience.length === 0 ? (
                     <div className="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-slate-400 text-xs">
-                      No work experience added yet. Click &ldquo;{t.addExperienceBtn}&rdquo; to add your previous positions.
+                      {t.profEmptyExperience.replace("{action}", t.addExperienceBtn)}
                     </div>
                   ) : (
                     <div className="space-y-4">
@@ -1012,7 +1012,7 @@ export default function UserProfilePage() {
 
                   {education.length === 0 ? (
                     <div className="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-slate-400 text-xs">
-                      No academic credentials added yet. Click &ldquo;{t.addEducationBtn}&rdquo; to add your university or degrees.
+                      {t.profEmptyEducation.replace("{action}", t.addEducationBtn)}
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -1082,7 +1082,7 @@ export default function UserProfilePage() {
 
                   {certifications.length === 0 ? (
                     <div className="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-slate-400 text-xs">
-                      No certifications listed. Click &ldquo;{t.addCertificationBtn}&rdquo; to add your professional licenses.
+                      {t.profEmptyCertifications.replace("{action}", t.addCertificationBtn)}
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -1114,7 +1114,7 @@ export default function UserProfilePage() {
                                 </button>
                               </div>
                             </div>
-                            <p className="text-slate-600">Issuer: <strong className="text-slate-800">{cert.issuer}</strong></p>
+                            <p className="text-slate-600">{t.profIssuer} <strong className="text-slate-800">{cert.issuer}</strong></p>
                           </div>
 
                           <div className="pt-2 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-slate-500">
@@ -1145,7 +1145,7 @@ export default function UserProfilePage() {
                       </div>
                       <div>
                         <h3 className="font-bold text-slate-900 text-sm">{t.skillsTitle}</h3>
-                        <span className="text-[11px] text-slate-400">Technical proficiencies, frameworks, and domain expertise</span>
+                        <span className="text-[11px] text-slate-400">{t.profSkillsHint}</span>
                       </div>
                     </div>
                   </div>
@@ -1154,7 +1154,7 @@ export default function UserProfilePage() {
                   <div className="flex gap-2 text-xs">
                     <input
                       type="text"
-                      placeholder="Type a skill (e.g. Next.js, Kubernetes, People Leadership) and press Enter..."
+                      placeholder={t.profSkillPh}
                       value={newSkillInput}
                       onChange={(e) => setNewSkillInput(e.target.value)}
                       onKeyDown={handleAddSkill}
@@ -1181,7 +1181,7 @@ export default function UserProfilePage() {
                           type="button"
                           onClick={() => handleRemoveSkill(skill)}
                           className="text-indigo-400 hover:text-rose-600 dark:hover:text-rose-400 transition"
-                          title="Remove skill"
+                          title={t.profRemoveSkill}
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -1214,7 +1214,7 @@ export default function UserProfilePage() {
 
                   {spokenLanguages.length === 0 ? (
                     <div className="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-slate-400 text-xs">
-                      No spoken languages added yet. Click &ldquo;{t.addLanguageBtn}&rdquo; to record your language capabilities.
+                      {t.profEmptyLanguages.replace("{action}", t.addLanguageBtn)}
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
@@ -1268,7 +1268,7 @@ export default function UserProfilePage() {
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block font-semibold text-slate-700 mb-1">Full Name *</label>
+                      <label className="block font-semibold text-slate-700 mb-1">{t.dirFullName}</label>
                       <input
                         type="text"
                         required
@@ -1279,7 +1279,7 @@ export default function UserProfilePage() {
                     </div>
 
                     <div>
-                      <label className="block font-semibold text-slate-700 mb-1">Corporate Email</label>
+                      <label className="block font-semibold text-slate-700 mb-1">{t.corporateEmail}</label>
                       <input
                         type="email"
                         disabled
@@ -1299,7 +1299,7 @@ export default function UserProfilePage() {
                     </div>
 
                     <div>
-                      <label className="block font-semibold text-slate-700 mb-1">Avatar Image URL</label>
+                      <label className="block font-semibold text-slate-700 mb-1">{t.profAvatarUrl}</label>
                       <input
                         type="url"
                         placeholder="https://..."
@@ -1329,7 +1329,7 @@ export default function UserProfilePage() {
                         <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                         <input
                           type="text"
-                          placeholder="City, Country (e.g. San Francisco, CA)"
+                          placeholder={t.profLocationPh}
                           value={location}
                           onChange={(e) => setLocation(e.target.value)}
                           className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-300 font-medium"
@@ -1381,11 +1381,11 @@ export default function UserProfilePage() {
 
                     <div className="sm:col-span-2">
                       <label className="block font-semibold text-slate-700 mb-1">
-                        Executive Bio & Professional Summary
+                        {t.profBioTitle}
                       </label>
                       <textarea
                         rows={3}
-                        placeholder="Write a comprehensive executive summary of your career focus, technical leadership, and background..."
+                        placeholder={t.profBioPh}
                         value={bio}
                         onChange={(e) => setBio(e.target.value)}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-medium"
@@ -1400,7 +1400,7 @@ export default function UserProfilePage() {
                       className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center gap-2 cursor-pointer disabled:opacity-50"
                     >
                       <Save className="w-4 h-4" />
-                      <span>{saving ? "Saving..." : t.saveChangesBtn}</span>
+                      <span>{saving ? t.profSaving : t.saveChangesBtn}</span>
                     </button>
                   </div>
                 </form>
@@ -1448,7 +1448,7 @@ export default function UserProfilePage() {
                               )}
                               {isDefault && (
                                 <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
-                                  Org Default
+                                  {t.profOrgDefault}
                                 </span>
                               )}
                             </div>
@@ -1462,7 +1462,7 @@ export default function UserProfilePage() {
                         </div>
 
                         <div className="pt-4 mt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                          <span>{isSelected ? "Active Preference" : "Switch to " + lang.label}</span>
+                          <span>{isSelected ? t.profActivePreference : t.profSwitchTo.replace("{language}", lang.label)}</span>
                           <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                         </div>
                       </div>
@@ -1481,12 +1481,12 @@ export default function UserProfilePage() {
               <div className="bg-white dark:bg-gray-800 rounded-3xl border border-slate-200 shadow-xs p-6 sm:p-8 space-y-6 animate-in fade-in duration-150">
                 <div>
                   <h2 className="text-lg font-bold text-slate-900">{t.changePasswordLabel}</h2>
-                  <p className="text-xs text-slate-500">Update your portal authentication credentials.</p>
+                  <p className="text-xs text-slate-500">{t.profPasswordHint}</p>
                 </div>
 
                 <form onSubmit={handleSavePassword} className="space-y-4 max-w-md text-xs">
                   <div>
-                    <label className="block font-semibold text-slate-700 mb-1">New Password</label>
+                    <label className="block font-semibold text-slate-700 mb-1">{t.profNewPassword}</label>
                     <input
                       type="password"
                       required
@@ -1498,7 +1498,7 @@ export default function UserProfilePage() {
                   </div>
 
                   <div>
-                    <label className="block font-semibold text-slate-700 mb-1">Confirm New Password</label>
+                    <label className="block font-semibold text-slate-700 mb-1">{t.profConfirmPassword}</label>
                     <input
                       type="password"
                       required
@@ -1516,7 +1516,7 @@ export default function UserProfilePage() {
                       className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center gap-2 cursor-pointer disabled:opacity-50"
                     >
                       <Lock className="w-4 h-4" />
-                      <span>{saving ? "Saving..." : "Update Password"}</span>
+                      <span>{saving ? t.profSaving : t.profUpdatePassword}</span>
                     </button>
                   </div>
                 </form>
@@ -1541,7 +1541,7 @@ export default function UserProfilePage() {
           <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-slate-200 w-full max-w-xl my-auto p-6 space-y-4 animate-in fade-in-50 duration-150 text-xs">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="font-bold text-slate-900 text-base">
-                {editingExpIndex !== null ? "Edit Position" : t.addExperienceBtn}
+                {editingExpIndex !== null ? t.profEditPosition : t.addExperienceBtn}
               </h3>
               <button
                 type="button"
@@ -1559,7 +1559,7 @@ export default function UserProfilePage() {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Senior Fullstack Engineer"
+                    placeholder={t.profPositionPh}
                     value={expForm.title}
                     onChange={(e) => setExpForm({ ...expForm, title: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -1571,7 +1571,7 @@ export default function UserProfilePage() {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. TalentForge Inc."
+                    placeholder={t.profCompanyPh}
                     value={expForm.company}
                     onChange={(e) => setExpForm({ ...expForm, company: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -1582,7 +1582,7 @@ export default function UserProfilePage() {
                   <label className="block font-semibold text-slate-700 mb-1">{t.locationLabel}</label>
                   <input
                     type="text"
-                    placeholder="e.g. San Francisco, CA"
+                    placeholder={t.profCityPh}
                     value={expForm.location || ""}
                     onChange={(e) => setExpForm({ ...expForm, location: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -1594,7 +1594,7 @@ export default function UserProfilePage() {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Mar 2023 - Present"
+                    placeholder={t.profPeriodPh}
                     value={expForm.period}
                     onChange={(e) => setExpForm({ ...expForm, period: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -1610,17 +1610,17 @@ export default function UserProfilePage() {
                     className="w-4 h-4 text-indigo-600 dark:text-indigo-400 rounded cursor-pointer"
                   />
                   <label htmlFor="currentExpRole" className="font-semibold text-slate-700 cursor-pointer">
-                    Current Active Role
+                    {t.profCurrentRole}
                   </label>
                 </div>
 
                 <div className="sm:col-span-2">
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Role Description & Core Responsibilities
+                    {t.profRoleDescription}
                   </label>
                   <textarea
                     rows={2}
-                    placeholder="Summary of responsibilities, technologies used, and team scope..."
+                    placeholder={t.profRoleDescriptionPh}
                     value={expForm.description}
                     onChange={(e) => setExpForm({ ...expForm, description: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -1636,7 +1636,7 @@ export default function UserProfilePage() {
                 <div className="flex gap-2 mb-2">
                   <input
                     type="text"
-                    placeholder="Add an achievement bullet..."
+                    placeholder={t.profAchievementPh}
                     value={expAchievementInput}
                     onChange={(e) => setExpAchievementInput(e.target.value)}
                     onKeyDown={(e) => {
@@ -1717,7 +1717,7 @@ export default function UserProfilePage() {
           <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md my-auto p-6 space-y-4 animate-in fade-in-50 duration-150 text-xs">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="font-bold text-slate-900 text-base">
-                {editingEduIndex !== null ? "Edit Education" : t.addEducationBtn}
+                {editingEduIndex !== null ? t.profEditEducation : t.addEducationBtn}
               </h3>
               <button
                 type="button"
@@ -1734,7 +1734,7 @@ export default function UserProfilePage() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. B.S. in Computer Science"
+                  placeholder={t.profDegreePh}
                   value={eduForm.degree}
                   onChange={(e) => setEduForm({ ...eduForm, degree: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -1746,7 +1746,7 @@ export default function UserProfilePage() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. UC Berkeley, Stanford"
+                  placeholder={t.profSchoolPh}
                   value={eduForm.institution}
                   onChange={(e) => setEduForm({ ...eduForm, institution: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -1766,10 +1766,10 @@ export default function UserProfilePage() {
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Honors / GPA / Awards</label>
+                  <label className="block font-semibold text-slate-700 mb-1">{t.profHonors}</label>
                   <input
                     type="text"
-                    placeholder="e.g. Magna Cum Laude"
+                    placeholder={t.profHonorsPh}
                     value={eduForm.gradeHonors || ""}
                     onChange={(e) => setEduForm({ ...eduForm, gradeHonors: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -1803,7 +1803,7 @@ export default function UserProfilePage() {
           <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md my-auto p-6 space-y-4 animate-in fade-in-50 duration-150 text-xs">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="font-bold text-slate-900 text-base">
-                {editingCertIndex !== null ? "Edit Certification" : t.addCertificationBtn}
+                {editingCertIndex !== null ? t.profEditCertification : t.addCertificationBtn}
               </h3>
               <button
                 type="button"
@@ -1816,11 +1816,11 @@ export default function UserProfilePage() {
 
             <form onSubmit={handleSaveCert} className="space-y-3">
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Certification Name *</label>
+                <label className="block font-semibold text-slate-700 mb-1">{t.profCertName}</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. AWS Certified Solutions Architect Professional"
+                  placeholder={t.profCertNamePh}
                   value={certForm.name}
                   onChange={(e) => setCertForm({ ...certForm, name: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -1828,11 +1828,11 @@ export default function UserProfilePage() {
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Issuing Authority / Organization *</label>
+                <label className="block font-semibold text-slate-700 mb-1">{t.profCertIssuer}</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Amazon Web Services, SHRM, Harvard"
+                  placeholder={t.profCertIssuerPh}
                   value={certForm.issuer}
                   onChange={(e) => setCertForm({ ...certForm, issuer: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -1841,10 +1841,10 @@ export default function UserProfilePage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Issue Date / Year</label>
+                  <label className="block font-semibold text-slate-700 mb-1">{t.profCertDate}</label>
                   <input
                     type="text"
-                    placeholder="e.g. Mar 2026"
+                    placeholder={t.profCertDatePh}
                     value={certForm.issueDate}
                     onChange={(e) => setCertForm({ ...certForm, issueDate: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -1852,7 +1852,7 @@ export default function UserProfilePage() {
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Credential ID (Optional)</label>
+                  <label className="block font-semibold text-slate-700 mb-1">{t.profCredentialId}</label>
                   <input
                     type="text"
                     placeholder="e.g. AWS-908124"
@@ -1864,7 +1864,7 @@ export default function UserProfilePage() {
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Verification URL (Optional)</label>
+                <label className="block font-semibold text-slate-700 mb-1">{t.profVerificationUrl}</label>
                 <input
                   type="url"
                   placeholder="https://..."
@@ -1900,7 +1900,7 @@ export default function UserProfilePage() {
           <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-slate-200 w-full max-w-sm my-auto p-6 space-y-4 animate-in fade-in-50 duration-150 text-xs">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="font-bold text-slate-900 text-base">
-                {editingLangIndex !== null ? "Edit Language" : t.addLanguageBtn}
+                {editingLangIndex !== null ? t.profEditLanguage : t.addLanguageBtn}
               </h3>
               <button
                 type="button"
@@ -1913,11 +1913,11 @@ export default function UserProfilePage() {
 
             <form onSubmit={handleSaveLang} className="space-y-3">
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Language *</label>
+                <label className="block font-semibold text-slate-700 mb-1">{t.profLanguage}</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. English, French, Spanish"
+                  placeholder={t.profLanguagePh}
                   value={langForm.language}
                   onChange={(e) => setLangForm({ ...langForm, language: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -1931,11 +1931,11 @@ export default function UserProfilePage() {
                   onChange={(e) => setLangForm({ ...langForm, proficiency: e.target.value as any })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold"
                 >
-                  <option value="Native">Native / Bilingual</option>
-                  <option value="Fluent">Fluent</option>
-                  <option value="Professional">Professional Working</option>
-                  <option value="Intermediate">Intermediate</option>
-                  <option value="Elementary">Elementary / Basic</option>
+                  <option value="Native">{t.profProfNative}</option>
+                  <option value="Fluent">{t.profProfFluent}</option>
+                  <option value="Professional">{t.profProfProfessional}</option>
+                  <option value="Intermediate">{t.profProfIntermediate}</option>
+                  <option value="Elementary">{t.profProfBasic}</option>
                 </select>
               </div>
 

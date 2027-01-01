@@ -1,6 +1,11 @@
 import { expect, test, Page } from "@playwright/test";
 import { PASSWORD, USERS } from "../api/helpers";
 import { createDraftPlan, deletePlan } from "./plan-fixture";
+import { useEnglishUi } from "./locale";
+
+test.beforeEach(async ({ page }) => {
+  await useEnglishUi(page);
+});
 
 /**
  * The buttons on the plan screens must match what the API allows for each role

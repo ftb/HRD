@@ -32,7 +32,7 @@ export default function ChangePasswordPage() {
       setUser({ ...user, mustChangePassword: false });
       router.replace("/");
     } catch {
-      setError("Network error");
+      setError(t.errNetwork);
     } finally {
       setLoading(false);
     }

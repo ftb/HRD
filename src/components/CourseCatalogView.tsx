@@ -1,5 +1,6 @@
 "use client";
 
+import { courseCategoryLabel } from "@/lib/value-labels";
 import React, { useState, useEffect } from "react";
 import { isPrivilegedRole } from "@/lib/roles";
 import ExcelCatalogActions from "@/components/ExcelCatalogActions";
@@ -255,7 +256,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              {cat === "all" ? "All Domains" : cat}
+              {cat === "all" ? t.allDomains : courseCategoryLabel(t, cat)}
             </button>
           ))}
         </div>
@@ -266,7 +267,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
             <input
               type="text"
               data-testid="courses-search"
-              placeholder="Search programs or skills..."
+              placeholder={t.catSearchPh}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
@@ -280,12 +281,12 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
       {loading ? (
         <div className="p-16 flex flex-col items-center justify-center text-slate-500 space-y-2">
           <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm font-medium">Loading training catalog...</p>
+          <p className="text-sm font-medium">{t.catLoading}</p>
         </div>
       ) : filtered.length === 0 ? (
         <div className="p-12 text-center text-slate-500 bg-white dark:bg-gray-800 rounded-2xl border border-slate-200">
           <BookOpen className="w-8 h-8 mx-auto text-slate-400 mb-2" />
-          <p className="font-semibold text-sm">No courses match the current filter.</p>
+          <p className="font-semibold text-sm">{t.catNoMatch}</p>
         </div>
       ) : viewMode === "table" ? (
         <div data-testid="courses-table" className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:bg-gray-800">
@@ -308,7 +309,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
                     {course.description && <div className="mt-0.5 line-clamp-2 max-w-md text-slate-500">{course.description}</div>}
                   </td>
                   <td className="px-4 py-3">
-                    <span className="rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">{course.category}</span>
+                    <span className="rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">{courseCategoryLabel(t, course.category)}</span>
                   </td>
                   <td className="px-4 py-3 text-slate-700">{course.level}</td>
                   <td className="px-4 py-3 font-semibold text-indigo-700 dark:text-indigo-300">{course.provider}</td>
@@ -328,7 +329,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
                       onClick={() => handleOpenAssign(course)}
                       className="inline-flex w-28 items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-left font-bold leading-tight text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-400/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
                     >
-                      <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> <span>Add to Employee Plan</span>
+                      <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> <span>{t.addToEmployeePlan}</span>
                     </button>
                   </td>
                 </tr>
@@ -346,7 +347,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
               <div>
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded">
-                    {course.category}
+                    {courseCategoryLabel(t, course.category)}
                   </span>
                   <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
                     {course.level}
@@ -401,7 +402,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
                   onClick={() => handleOpenAssign(course)}
                   className="w-full py-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold text-xs border border-indigo-200 dark:border-indigo-400/30 transition flex items-center justify-center gap-1.5"
                 >
-                  <Plus className="w-3.5 h-3.5" /> Add to Employee Plan
+                  <Plus className="w-3.5 h-3.5" /> {t.addToEmployeePlan}
                 </button>
               </div>
             </div>
@@ -414,7 +415,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs">
           <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4 animate-in fade-in duration-150">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-slate-900 text-base">Add Program to Development Plan</h3>
+              <h3 className="font-bold text-slate-900 text-base">{t.catAddProgramTitle}</h3>
               <button
                 type="button"
                 onClick={() => setIsAssigning(false)}
@@ -431,7 +432,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
 
             <form onSubmit={handleAssignToPlan} className="space-y-4 text-xs">
               <div>
-                <label className="block font-medium text-slate-700 mb-1">Select Employee Plan *</label>
+                <label className="block font-medium text-slate-700 mb-1">{t.catSelectPlan}</label>
                 <select
                   required
                   data-testid="assign-plan-select"
@@ -481,7 +482,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
                   disabled={isSubmitting || !selectedPlan || selectedBlocked}
                   className="px-4 py-1.5 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 disabled:opacity-50"
                 >
-                  {isSubmitting ? "Adding..." : "Confirm & Attach to Plan"}
+                  {isSubmitting ? "Adding..." : t.catConfirmAttach}
                 </button>
               </div>
             </form>
@@ -494,7 +495,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs">
           <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 animate-in fade-in duration-150">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-slate-900 text-base">Add New Course to Catalog</h3>
+              <h3 className="font-bold text-slate-900 text-base">{t.catAddCourseTitle}</h3>
               <button
                 type="button"
                 onClick={() => setIsCreatingCourse(false)}
@@ -506,11 +507,11 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
 
             <form onSubmit={handleCreateCourse} className="space-y-3 text-xs">
               <div>
-                <label className="block font-medium text-slate-700 mb-1">Course / Program Title *</label>
+                <label className="block font-medium text-slate-700 mb-1">{t.catCourseTitle}</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g., Executive Strategic Decision Making"
+                  placeholder={t.catCourseTitlePh}
                   value={newCourse.title}
                   onChange={(e) => setNewCourse({ ...newCourse, title: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -519,11 +520,11 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-medium text-slate-700 mb-1">Provider / Institution *</label>
+                  <label className="block font-medium text-slate-700 mb-1">{t.catProvider}</label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g., MIT Professional Education"
+                    placeholder={t.catProviderPh}
                     value={newCourse.provider}
                     onChange={(e) => setNewCourse({ ...newCourse, provider: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -531,24 +532,24 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
                 </div>
 
                 <div>
-                  <label className="block font-medium text-slate-700 mb-1">Domain Category</label>
+                  <label className="block font-medium text-slate-700 mb-1">{t.admColDomainCategory}</label>
                   <select
                     value={newCourse.category}
                     onChange={(e) => setNewCourse({ ...newCourse, category: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300"
                   >
-                    <option value="Leadership">Leadership</option>
-                    <option value="Tech & Engineering">Tech & Engineering</option>
-                    <option value="Product & Strategy">Product & Strategy</option>
-                    <option value="Communication">Communication</option>
-                    <option value="Data & AI">Data & AI</option>
+                    <option value="Leadership">{t.recognitionsValueLeadership}</option>
+                    <option value="Tech & Engineering">{t.courseCatTech}</option>
+                    <option value="Product & Strategy">{t.courseCatProduct}</option>
+                    <option value="Communication">{t.catCommunication}</option>
+                    <option value="Data & AI">{t.courseCatData}</option>
                   </select>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-medium text-slate-700 mb-1">Duration (Hours)</label>
+                  <label className="block font-medium text-slate-700 mb-1">{t.admDurationHours}</label>
                   <input
                     type="number"
                     value={newCourse.durationHours}
@@ -558,7 +559,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
                 </div>
 
                 <div>
-                  <label className="block font-medium text-slate-700 mb-1">Tuition / Cost ($)</label>
+                  <label className="block font-medium text-slate-700 mb-1">{t.catTuition}</label>
                   <input
                     type="number"
                     value={newCourse.cost}
@@ -569,10 +570,10 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
               </div>
 
               <div>
-                <label className="block font-medium text-slate-700 mb-1">Skills Covered (comma-separated)</label>
+                <label className="block font-medium text-slate-700 mb-1">{t.catSkillsCsv}</label>
                 <input
                   type="text"
-                  placeholder="e.g., Strategic Thinking, Negotiation, OKRs"
+                  placeholder={t.catSkillsPh}
                   value={newCourse.skillsCovered}
                   onChange={(e) => setNewCourse({ ...newCourse, skillsCovered: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -580,7 +581,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
               </div>
 
               <div>
-                <label className="block font-medium text-slate-700 mb-1">Description & Syllabus</label>
+                <label className="block font-medium text-slate-700 mb-1">{t.catSyllabus}</label>
                 <textarea
                   rows={2}
                   value={newCourse.description}
@@ -602,7 +603,7 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
                   disabled={isSubmitting}
                   className="px-4 py-1.5 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 disabled:opacity-50"
                 >
-                  {isSubmitting ? "Saving..." : "Add to Catalog"}
+                  {isSubmitting ? "Saving..." : t.catAddToCatalog}
                 </button>
               </div>
             </form>

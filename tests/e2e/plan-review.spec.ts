@@ -1,6 +1,11 @@
 import { expect, Page, test } from "@playwright/test";
 import { PASSWORD, USERS } from "../api/helpers";
 import { createDraftPlan, deletePlan } from "./plan-fixture";
+import { useEnglishUi } from "./locale";
+
+test.beforeEach(async ({ page }) => {
+  await useEnglishUi(page);
+});
 
 // A started plan is modified by HR and administrators only while it is under review; in that state the employee and
 // the manager can only look at it.

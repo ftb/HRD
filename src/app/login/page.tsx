@@ -147,10 +147,10 @@ export default function LoginPage() {
       if (res.success) {
         router.push("/");
       } else {
-        setError(res.error || "Authentication failed");
+        setError(res.error || t.loginAuthFailed);
       }
     } catch (err: any) {
-      setError(err.message || "Failed to sign in");
+      setError(err.message || t.loginSignInFailed);
     } finally {
       setLoading(false);
     }
@@ -164,7 +164,7 @@ export default function LoginPage() {
       if (ok) {
         router.push("/");
       } else {
-        setError("Could not login as this persona.");
+        setError(t.loginPersonaFailed);
       }
     } finally {
       setLoading(false);
@@ -221,7 +221,7 @@ export default function LoginPage() {
               </div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 mb-3 border border-indigo-200/60 dark:border-indigo-400/30">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Enterprise Authentication</span>
+                <span>{t.loginEnterpriseAuth}</span>
               </div>
               <h1 className="text-2xl font-black tracking-tight text-slate-900">{t.loginTitle}</h1>
               <p className="text-xs text-slate-500 mt-1">{t.loginSubtitle}</p>
@@ -322,13 +322,13 @@ export default function LoginPage() {
             )}
 
             <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-              <span>Security Level: Enterprise SSO</span>
+              <span>{t.loginSecurityLevel}</span>
               <button
                 type="button"
                 onClick={() => router.push("/")}
                 className="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline"
               >
-                Browse Portal as Guest ➔
+                {t.loginGuest}
               </button>
             </div>
           </div>
@@ -394,15 +394,15 @@ export default function LoginPage() {
             <div className="grid grid-cols-3 gap-3 pt-4 border-t border-indigo-900/50 text-xs">
               <div className="p-3 bg-indigo-950/40 rounded-xl border border-indigo-800/40 text-center">
                 <span className="font-bold text-indigo-300 block">70-20-10</span>
-                <span className="text-[11px] text-slate-400">Integrated learning logic</span>
+                <span className="text-[11px] text-slate-400">{t.loginLogic}</span>
               </div>
               <div className="p-3 bg-indigo-950/40 rounded-xl border border-indigo-800/40 text-center">
-                <span className="font-bold text-indigo-300 block">Multilingual</span>
+                <span className="font-bold text-indigo-300 block">{t.loginMultilingual}</span>
                 <span className="text-[11px] text-slate-400">EN &bull; ES &bull; FR &bull; DE &bull; IT</span>
               </div>
               <div className="p-3 bg-indigo-950/40 rounded-xl border border-indigo-800/40 text-center">
-                <span className="font-bold text-indigo-300 block">Full IDP</span>
-                <span className="text-[11px] text-slate-400">Reviews & Competencies</span>
+                <span className="font-bold text-indigo-300 block">{t.loginFullIdp}</span>
+                <span className="text-[11px] text-slate-400">{t.loginReviews}</span>
               </div>
             </div>
           </div>

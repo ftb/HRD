@@ -255,11 +255,11 @@ export default function HRDevelopmentPlansPage() {
               )}
               <div className="space-y-1">
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
-                  <Sparkles className="w-3 h-3" /> My Individual Development Roadmap (IDP)
+                  <Sparkles className="w-3 h-3" /> {t.homeMyIdp}
                 </span>
                 <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">{myPlan.title}</h2>
                 <p className="text-xs text-indigo-200 max-w-xl">
-                  Target Trajectory: <strong className="text-amber-300">{myPlan.targetRole}</strong> &bull; Period: {myPlan.period}
+                  {t.homeTrajectory} <strong className="text-amber-300">{myPlan.targetRole}</strong> &bull; {t.admColPeriod}: {myPlan.period}
                 </p>
               </div>
             </div>
@@ -269,8 +269,8 @@ export default function HRDevelopmentPlansPage() {
                 <div className="text-xs text-indigo-200">{t.overallProgress}</div>
                 <div className="text-2xl font-black text-white">{myPlan.completionPercentage}%</div>
                 <div className="text-[11px] text-emerald-300 font-medium">
-                  {myPlan.managerSignoff ? "✓ Mgr Signed" : "Mgr Pending"} &bull;{" "}
-                  {myPlan.employeeSignoff ? "✓ Emp Signed" : "Emp Pending"}
+                  {myPlan.managerSignoff ? t.homeMgrSigned : t.homeMgrPending} &bull;{" "}
+                  {myPlan.employeeSignoff ? t.homeEmpSigned : t.homeEmpPending}
                 </div>
               </div>
 
@@ -279,7 +279,7 @@ export default function HRDevelopmentPlansPage() {
                 onClick={() => setSelectedPlanId(myPlan.id)}
                 className="px-4 py-2.5 rounded-xl bg-white text-indigo-900 hover:bg-indigo-50 font-bold text-xs shadow-md transition flex items-center gap-1.5"
               >
-                <span>Open Roadmap Studio</span>
+                <span>{t.homeOpenStudio}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -360,7 +360,7 @@ export default function HRDevelopmentPlansPage() {
                   className={`p-1.5 rounded-lg transition ${
                     viewLayout === "grid" ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-xs" : "text-slate-500 hover:text-slate-800"
                   }`}
-                  title="Grid View"
+                  title={t.homeGridView}
                 >
                   <LayoutGrid className="w-4 h-4" />
                 </button>
@@ -371,7 +371,7 @@ export default function HRDevelopmentPlansPage() {
                   className={`p-1.5 rounded-lg transition ${
                     viewLayout === "table" ? "bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-xs" : "text-slate-500 hover:text-slate-800"
                   }`}
-                  title="Dense Table View"
+                  title={t.homeTableView}
                 >
                   <List className="w-4 h-4" />
                 </button>
@@ -438,7 +438,7 @@ export default function HRDevelopmentPlansPage() {
                         <th className="py-3.5 px-4">{t.plansTab} & {t.targetRoleLabel}</th>
                         <th className="py-3.5 px-4">{t.statusFilter}</th>
                         <th className="py-3.5 px-4">{t.goalCompletion}</th>
-                        <th className="py-3.5 px-4 text-right">Actions</th>
+                        <th className="py-3.5 px-4 text-right">{t.actionsLabel}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
@@ -516,7 +516,7 @@ export default function HRDevelopmentPlansPage() {
             plans={plans}
             onCourseAddedToPlan={() => {
               fetchData();
-              showToast("Course attached to development plan successfully!");
+              showToast(t.homeCourseAttached);
             }}
           />
         )}
@@ -532,7 +532,7 @@ export default function HRDevelopmentPlansPage() {
             }}
             onEmployeeCreated={() => {
               fetchData();
-              showToast("New employee added to the talent directory!");
+              showToast(t.homeEmployeeAdded);
             }}
           />
         )}
@@ -544,7 +544,7 @@ export default function HRDevelopmentPlansPage() {
               departments={departments}
               onDataChanged={() => {
                 fetchData();
-                showToast("Administration table updated successfully!");
+                showToast(t.homeAdminUpdated);
               }}
             />
           ) : (
@@ -553,7 +553,7 @@ export default function HRDevelopmentPlansPage() {
                 <ShieldCheck className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="font-bold text-slate-900 text-lg">Access Restricted</h3>
+                <h3 className="font-bold text-slate-900 text-lg">{t.homeAccessRestricted}</h3>
                 <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
                   {t.adminRestrictedNotice}
                 </p>
@@ -589,7 +589,7 @@ export default function HRDevelopmentPlansPage() {
         employees={employees}
         onPlanCreated={() => {
           fetchData();
-          showToast("Development plan created successfully!");
+          showToast(t.homePlanCreated);
         }}
       />
     </ThemeScope>

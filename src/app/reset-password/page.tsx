@@ -32,7 +32,7 @@ function ResetForm() {
       if (res.ok) setDone(true);
       else setError(data.error || "Error");
     } catch {
-      setError("Network error");
+      setError(t.errNetwork);
     } finally {
       setLoading(false);
     }

@@ -1,5 +1,10 @@
 import { expect, Page, test } from "@playwright/test";
 import { PASSWORD, USERS } from "../api/helpers";
+import { useEnglishUi } from "./locale";
+
+test.beforeEach(async ({ page }) => {
+  await useEnglishUi(page);
+});
 
 // Staff directory, competency matrix, course catalog and Administration: the search box sits below the tabs, and the tabs wrap instead of scrolling
 // sideways (no scroll bar under them).

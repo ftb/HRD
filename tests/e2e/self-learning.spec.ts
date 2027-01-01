@@ -1,6 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { PASSWORD, USERS } from "../api/helpers";
 import { createDraftPlan, deletePlan } from "./plan-fixture";
+import { useEnglishUi } from "./locale";
+
+test.beforeEach(async ({ page }) => {
+  await useEnglishUi(page);
+});
 
 // A plan can hold self-learning initiatives: a book, film, video or podcast, with its author/channel and link.
 

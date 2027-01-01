@@ -211,7 +211,7 @@ export function AppProvider({ children, initialTheme = "system" }: { children: R
 
   const updateUserProfile = async (updates: Partial<Employee> & { password?: string }) => {
     if (!user?.id) {
-      return { success: false, error: "No active user logged in" };
+      return { success: false, error: t.errNoActiveUser };
     }
 
     try {
@@ -223,7 +223,7 @@ export function AppProvider({ children, initialTheme = "system" }: { children: R
 
       if (!res.ok) {
         const data = await res.json();
-        return { success: false, error: data.error || "Failed to update profile" };
+        return { success: false, error: data.error || t.errUpdateProfile };
       }
 
       const updatedSafeUser = await res.json();
@@ -236,7 +236,7 @@ export function AppProvider({ children, initialTheme = "system" }: { children: R
 
       return { success: true };
     } catch (err: any) {
-      return { success: false, error: err.message || "Network error" };
+      return { success: false, error: err.message || t.errNetwork };
     }
   };
 
@@ -250,7 +250,7 @@ export function AppProvider({ children, initialTheme = "system" }: { children: R
 
       const data = await res.json();
       if (!res.ok) {
-        return { success: false, error: data.error || "Login failed" };
+        return { success: false, error: data.error || t.errLoginFailed };
       }
 
       const loggedUser = data.user;
@@ -262,7 +262,7 @@ export function AppProvider({ children, initialTheme = "system" }: { children: R
 
       return { success: true, user: loggedUser };
     } catch (err: any) {
-      return { success: false, error: err.message || "Network error" };
+      return { success: false, error: err.message || t.errNetwork };
     }
   };
 

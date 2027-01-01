@@ -1,5 +1,6 @@
 "use client";
 
+import { courseCategoryLabel, competencyCategoryLabel, seniorityLabel } from "@/lib/value-labels";
 import {
   LANGUAGE_CODES,
   LANGUAGE_INFO,
@@ -284,7 +285,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
       notify(t.systemSettingsSaved, "success");
       onDataChanged();
     } catch (err: any) {
-      notify(err?.message ? `Failed to save settings: ${err.message}` : "Failed to save settings", "error");
+      notify(err?.message ? `${t.errSaveSettingsFailed}: ${err.message}` : t.errSaveSettingsFailed, "error");
     } finally {
       setIsSavingSettings(false);
     }
@@ -373,15 +374,15 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
       if (res.ok) {
         setIsBlueprintModalOpen(false);
-        notify(editingBlueprint ? "Career Blueprint updated successfully!" : "New Career Blueprint created!");
+        notify(editingBlueprint ? t.admToastBpUpdated : t.admToastBpCreated);
         await loadAdminData();
         onDataChanged();
       } else {
         const errData = await res.json();
-        notify(errData.error || "Operation failed", "error");
+        notify(errData.error || t.errOperationFailed, "error");
       }
     } catch (err: any) {
-      notify(err.message || "Failed to save", "error");
+      notify(err.message || t.errSaveFailed, "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -392,12 +393,12 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
     try {
       const res = await fetch(`/api/admin/blueprints/${id}`, { method: "DELETE" });
       if (res.ok) {
-        notify("Career Blueprint deleted!");
+        notify(t.admToastBpDeleted);
         await loadAdminData();
         onDataChanged();
       }
     } catch (err) {
-      notify("Failed to delete", "error");
+      notify(t.errDeleteFailed, "error");
     }
   };
 
@@ -449,15 +450,15 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
       if (res.ok) {
         setIsTargetModalOpen(false);
-        notify(editingTarget ? "Target Role updated successfully!" : "New Target Role created!");
+        notify(editingTarget ? t.admToastTargetUpdated : t.admToastTargetCreated);
         await loadAdminData();
         onDataChanged();
       } else {
         const errData = await res.json();
-        notify(errData.error || "Operation failed", "error");
+        notify(errData.error || t.errOperationFailed, "error");
       }
     } catch (err: any) {
-      notify(err.message || "Failed to save", "error");
+      notify(err.message || t.errSaveFailed, "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -468,12 +469,12 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
     try {
       const res = await fetch(`/api/admin/targets/${id}`, { method: "DELETE" });
       if (res.ok) {
-        notify("Target Role deleted!");
+        notify(t.admToastTargetDeleted);
         await loadAdminData();
         onDataChanged();
       }
     } catch (err) {
-      notify("Failed to delete", "error");
+      notify(t.errDeleteFailed, "error");
     }
   };
 
@@ -517,15 +518,15 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
       if (res.ok) {
         setIsCompModalOpen(false);
-        notify(editingComp ? "Competency updated successfully!" : "New Competency added to Framework!");
+        notify(editingComp ? t.admToastCompUpdated : t.admToastCompCreated);
         await loadAdminData();
         onDataChanged();
       } else {
         const errData = await res.json();
-        notify(errData.error || "Operation failed", "error");
+        notify(errData.error || t.errOperationFailed, "error");
       }
     } catch (err: any) {
-      notify(err.message || "Failed to save", "error");
+      notify(err.message || t.errSaveFailed, "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -536,12 +537,12 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
     try {
       const res = await fetch(`/api/competencies/${id}`, { method: "DELETE" });
       if (res.ok) {
-        notify("Competency deleted!");
+        notify(t.admToastCompDeleted);
         await loadAdminData();
         onDataChanged();
       }
     } catch (err) {
-      notify("Failed to delete", "error");
+      notify(t.errDeleteFailed, "error");
     }
   };
 
@@ -585,15 +586,15 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
       if (res.ok) {
         setIsDeptModalOpen(false);
-        notify(editingDept ? "Department updated successfully!" : "New Department registered!");
+        notify(editingDept ? t.admToastDeptUpdated : t.admToastDeptCreated);
         await loadAdminData();
         onDataChanged();
       } else {
         const errData = await res.json();
-        notify(errData.error || "Operation failed", "error");
+        notify(errData.error || t.errOperationFailed, "error");
       }
     } catch (err: any) {
-      notify(err.message || "Failed to save", "error");
+      notify(err.message || t.errSaveFailed, "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -604,12 +605,12 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
     try {
       const res = await fetch(`/api/departments/${id}`, { method: "DELETE" });
       if (res.ok) {
-        notify("Department deleted!");
+        notify(t.admToastDeptDeleted);
         await loadAdminData();
         onDataChanged();
       }
     } catch (err) {
-      notify("Failed to delete", "error");
+      notify(t.errDeleteFailed, "error");
     }
   };
 
@@ -648,12 +649,12 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
       if (res.ok) {
         setIsCourseModalOpen(false);
-        notify(editingCourse ? "Course updated!" : "New Course added to Catalog!");
+        notify(editingCourse ? t.admToastCourseUpdated : t.admToastCourseCreated);
         await loadAdminData();
         onDataChanged();
       }
     } catch (err: any) {
-      notify(err.message || "Failed to save course", "error");
+      notify(err.message || t.errSaveCourseFailed, "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -664,12 +665,12 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
     try {
       const res = await fetch(`/api/courses/${id}`, { method: "DELETE" });
       if (res.ok) {
-        notify("Course deleted!");
+        notify(t.admToastCourseDeleted);
         await loadAdminData();
         onDataChanged();
       }
     } catch (err) {
-      notify("Failed to delete course", "error");
+      notify(t.errDeleteCourseFailed, "error");
     }
   };
 
@@ -794,7 +795,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
             type="button"
             onClick={loadAdminData}
             className="p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 transition"
-            title="Refresh Table Records"
+            title={t.admRefreshRecords}
           >
             <RefreshCw className="w-4 h-4" />
           </button>
@@ -976,12 +977,12 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
-                  <th className="py-3 px-4">Blueprint Title</th>
+                  <th className="py-3 px-4">{t.admColBlueprintTitle}</th>
                   <th className="py-3 px-4">{t.targetRoleLabel}</th>
                   <th className="py-3 px-4">{t.deptFilter}</th>
-                  <th className="py-3 px-4">Period</th>
+                  <th className="py-3 px-4">{t.admColPeriod}</th>
                   <th className="py-3 px-4">{t.trainingBudget}</th>
-                  <th className="py-3 px-4">Pre-mapped Milestones</th>
+                  <th className="py-3 px-4">{t.admColMilestones}</th>
                   <th className="py-3 px-4 text-right">{t.actionsLabel}</th>
                 </tr>
               </thead>
@@ -989,7 +990,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 {filteredBlueprints.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="py-8 text-center text-slate-400">
-                      No career blueprints found. Click &ldquo;{t.addNewBlueprint}&rdquo; to add one.
+                      {t.admEmptyBlueprints.replace("{action}", t.addNewBlueprint)}
                     </td>
                   </tr>
                 ) : (
@@ -1048,7 +1049,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
                   <th className="py-3 px-4">{t.targetRoleLabel}</th>
                   <th className="py-3 px-4">{t.deptFilter}</th>
-                  <th className="py-3 px-4">Seniority Level</th>
+                  <th className="py-3 px-4">{t.admColSeniority}</th>
                   <th className="py-3 px-4">{t.benchmarkScoreLabel}</th>
                   <th className="py-3 px-4">{t.experienceLabel}</th>
                   <th className="py-3 px-4">{t.targetBudgetLabel}</th>
@@ -1059,7 +1060,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 {filteredTargets.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="py-8 text-center text-slate-400">
-                      No target roles found. Click &ldquo;{t.addNewTarget}&rdquo; to add one.
+                      {t.admEmptyTargets.replace("{action}", t.addNewTarget)}
                     </td>
                   </tr>
                 ) : (
@@ -1076,7 +1077,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                       <td className="py-3.5 px-4 font-medium text-slate-700">{tr.department}</td>
                       <td className="py-3.5 px-4">
                         <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700">
-                          {tr.level}
+                          {seniorityLabel(t, tr.level)}
                         </span>
                       </td>
                       <td className="py-3.5 px-4">
@@ -1121,10 +1122,10 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
-                  <th className="py-3 px-4">Competency Name</th>
-                  <th className="py-3 px-4">Domain Category</th>
-                  <th className="py-3 px-4">Description</th>
-                  <th className="py-3 px-4">Proficiency Benchmarks</th>
+                  <th className="py-3 px-4">{t.admColCompetencyName}</th>
+                  <th className="py-3 px-4">{t.admColDomainCategory}</th>
+                  <th className="py-3 px-4">{t.okrObjectiveDescription}</th>
+                  <th className="py-3 px-4">{t.admColBenchmarks}</th>
                   <th className="py-3 px-4 text-right">{t.actionsLabel}</th>
                 </tr>
               </thead>
@@ -1132,7 +1133,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 {filteredCompetencies.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="py-8 text-center text-slate-400">
-                      No competencies found. Click &ldquo;{t.addNewCompetency}&rdquo; to add one.
+                      {t.admEmptyCompetencies.replace("{action}", t.addNewCompetency)}
                     </td>
                   </tr>
                 ) : (
@@ -1141,7 +1142,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                       <td className="py-3.5 px-4 font-bold text-slate-900">{comp.name}<ValidityBadge item={comp} testId={`validity-badge-comp-${comp.id}`} /></td>
                       <td className="py-3.5 px-4">
                         <span className="font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/10 px-2 py-0.5 rounded text-[11px]">
-                          {comp.category}
+                          {competencyCategoryLabel(t, comp.category)}
                         </span>
                       </td>
                       <td className="py-3.5 px-4 text-slate-600 max-w-xs line-clamp-2">{comp.description}</td>
@@ -1181,11 +1182,11 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
-                  <th className="py-3 px-4">Department Name</th>
-                  <th className="py-3 px-4">Code</th>
-                  <th className="py-3 px-4">Annual Training Budget</th>
-                  <th className="py-3 px-4">Team Size</th>
-                  <th className="py-3 px-4">Description</th>
+                  <th className="py-3 px-4">{t.admColDepartmentName}</th>
+                  <th className="py-3 px-4">{t.admColCode}</th>
+                  <th className="py-3 px-4">{t.admColTrainingBudget}</th>
+                  <th className="py-3 px-4">{t.admColTeamSize}</th>
+                  <th className="py-3 px-4">{t.okrObjectiveDescription}</th>
                   <th className="py-3 px-4 text-right">{t.actionsLabel}</th>
                 </tr>
               </thead>
@@ -1193,7 +1194,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 {filteredDepartments.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="py-8 text-center text-slate-400">
-                      No departments found. Click &ldquo;{t.addNewDepartment}&rdquo; to add one.
+                      {t.admEmptyDepartments.replace("{action}", t.addNewDepartment)}
                     </td>
                   </tr>
                 ) : (
@@ -1242,12 +1243,12 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
-                  <th className="py-3 px-4">Course Title</th>
-                  <th className="py-3 px-4">Provider</th>
-                  <th className="py-3 px-4">Category</th>
-                  <th className="py-3 px-4">Hours</th>
+                  <th className="py-3 px-4">{t.admColCourseTitle}</th>
+                  <th className="py-3 px-4">{t.aiAdminProvider}</th>
+                  <th className="py-3 px-4">{t.tblCategory}</th>
+                  <th className="py-3 px-4">{t.admColHours}</th>
                   <th className="py-3 px-4">{t.cost}</th>
-                  <th className="py-3 px-4">Level</th>
+                  <th className="py-3 px-4">{t.tblLevel}</th>
                   <th className="py-3 px-4 text-right">{t.actionsLabel}</th>
                 </tr>
               </thead>
@@ -1265,7 +1266,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                       <td className="py-3.5 px-4 text-indigo-700 dark:text-indigo-300 font-medium">{crs.provider}</td>
                       <td className="py-3.5 px-4">
                         <span className="font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded text-[11px]">
-                          {crs.category}
+                          {courseCategoryLabel(t, crs.category)}
                         </span>
                       </td>
                       <td className="py-3.5 px-4 text-slate-600">{crs.durationHours} hrs</td>
@@ -1610,11 +1611,11 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
             <form onSubmit={handleSaveBlueprint} className="p-6 overflow-y-auto space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2">
-                  <label className="block font-semibold text-slate-700 mb-1">Blueprint Template Name *</label>
+                  <label className="block font-semibold text-slate-700 mb-1">{t.admBlueprintName}</label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g., Staff Engineer Architectural Governance"
+                    placeholder={t.admBlueprintNamePh}
                     value={blueprintForm.name}
                     onChange={(e) => setBlueprintForm({ ...blueprintForm, name: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -1626,7 +1627,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                   <input
                     type="text"
                     required
-                    placeholder="e.g., Technical Lead / Staff Engineer"
+                    placeholder={t.admTargetRolePh}
                     value={blueprintForm.targetRole}
                     onChange={(e) => setBlueprintForm({ ...blueprintForm, targetRole: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -1649,7 +1650,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Target Period</label>
+                  <label className="block font-semibold text-slate-700 mb-1">{t.admTargetPeriod}</label>
                   <input
                     type="text"
                     value={blueprintForm.period}
@@ -1659,7 +1660,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Target Learning Budget ($)</label>
+                  <label className="block font-semibold text-slate-700 mb-1">{t.admLearningBudget}</label>
                   <input
                     type="number"
                     value={blueprintForm.budgetAllocated}
@@ -1669,10 +1670,10 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block font-semibold text-slate-700 mb-1">Career Vision</label>
+                  <label className="block font-semibold text-slate-700 mb-1">{t.admCareerVision}</label>
                   <textarea
                     rows={2}
-                    placeholder="Strategic long-term vision..."
+                    placeholder={t.admCareerVisionPh}
                     value={blueprintForm.careerVision}
                     onChange={(e) => setBlueprintForm({ ...blueprintForm, careerVision: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -1680,7 +1681,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Core Strengths to Leverage</label>
+                  <label className="block font-semibold text-slate-700 mb-1">{t.admStrengths}</label>
                   <textarea
                     rows={2}
                     value={blueprintForm.strengths}
@@ -1690,7 +1691,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Target Areas for Growth</label>
+                  <label className="block font-semibold text-slate-700 mb-1">{t.admGrowthAreas}</label>
                   <textarea
                     rows={2}
                     value={blueprintForm.areasForGrowth}
@@ -1728,7 +1729,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                     }
                     className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 flex items-center gap-1"
                   >
-                    <Plus className="w-3.5 h-3.5" /> Add Goal Milestone
+                    <Plus className="w-3.5 h-3.5" /> {t.admAddGoalMilestone}
                   </button>
                 </div>
 
@@ -1757,7 +1758,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                         <input
                           type="text"
                           required
-                          placeholder="Goal title..."
+                          placeholder={t.admGoalTitlePh}
                           value={g.title}
                           onChange={(e) => {
                             const updated = [...blueprintForm.goals];
@@ -1769,7 +1770,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
                         <select
                           data-testid={`bp-goal-category-${idx}`}
-                          aria-label="Category"
+                          aria-label={t.tblCategory}
                           value={g.frameworkCategory}
                           onChange={(e) => {
                             const updated = [...blueprintForm.goals];
@@ -1884,7 +1885,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 <input
                   type="text"
                   required
-                  placeholder="e.g., Staff Infrastructure Architect"
+                  placeholder={t.admTargetTitlePh}
                   value={targetForm.title}
                   onChange={(e) => setTargetForm({ ...targetForm, title: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -1908,18 +1909,18 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Seniority Level</label>
+                  <label className="block font-semibold text-slate-700 mb-1">{t.admColSeniority}</label>
                   <select
                     value={targetForm.level}
                     onChange={(e) => setTargetForm({ ...targetForm, level: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300"
                   >
-                    <option value="Junior">Junior</option>
-                    <option value="Mid-Level">Mid-Level</option>
-                    <option value="Senior">Senior</option>
-                    <option value="Lead">Lead</option>
-                    <option value="Manager">Manager</option>
-                    <option value="Director">Director</option>
+                    <option value="Junior">{t.lvlJunior}</option>
+                    <option value="Mid-Level">{t.lvlMid}</option>
+                    <option value="Senior">{t.lvlSenior}</option>
+                    <option value="Lead">{t.lvlLead}</option>
+                    <option value="Manager">{t.managerRole}</option>
+                    <option value="Director">{t.lvlDirector}</option>
                   </select>
                 </div>
               </div>
@@ -1952,7 +1953,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 <label className="block font-semibold text-slate-700 mb-1">{t.experienceLabel}</label>
                 <input
                   type="text"
-                  placeholder="e.g., 5-8 years in distributed cloud environments"
+                  placeholder={t.admExperiencePh}
                   value={targetForm.experienceYears}
                   onChange={(e) => setTargetForm({ ...targetForm, experienceYears: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -1960,10 +1961,10 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Core Competencies Required</label>
+                <label className="block font-semibold text-slate-700 mb-1">{t.admCoreCompetencies}</label>
                 <input
                   type="text"
-                  placeholder="e.g., Cloud Architecture, People Leadership, System Design"
+                  placeholder={t.admCoreCompetenciesPh}
                   value={targetForm.coreCompetencies}
                   onChange={(e) => setTargetForm({ ...targetForm, coreCompetencies: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -1971,7 +1972,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Role Description & Expectations</label>
+                <label className="block font-semibold text-slate-700 mb-1">{t.admRoleDescription}</label>
                 <textarea
                   rows={2}
                   value={targetForm.description}
@@ -2018,11 +2019,11 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
             <form onSubmit={handleSaveComp} className="space-y-3 text-xs">
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Competency Name *</label>
+                <label className="block font-semibold text-slate-700 mb-1">{t.admCompetencyName}</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g., Distributed Systems Reliability"
+                  placeholder={t.admCompetencyNamePh}
                   value={compForm.name}
                   onChange={(e) => setCompForm({ ...compForm, name: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -2030,26 +2031,26 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Domain Category</label>
+                <label className="block font-semibold text-slate-700 mb-1">{t.admColDomainCategory}</label>
                 <select
                   value={compForm.category}
                   onChange={(e) => setCompForm({ ...compForm, category: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold"
                 >
-                  <option value="Technical">Technical</option>
-                  <option value="Leadership">Leadership</option>
-                  <option value="Communication">Communication</option>
-                  <option value="Strategic">Strategic</option>
-                  <option value="Execution">Execution</option>
+                  <option value="Technical">{t.catTechnical}</option>
+                  <option value="Leadership">{t.recognitionsValueLeadership}</option>
+                  <option value="Communication">{t.catCommunication}</option>
+                  <option value="Strategic">{t.catStrategic}</option>
+                  <option value="Execution">{t.catExecution}</option>
                 </select>
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Description *</label>
+                <label className="block font-semibold text-slate-700 mb-1">{t.admDescriptionReq}</label>
                 <textarea
                   rows={2}
                   required
-                  placeholder="Scope and observable behaviors..."
+                  placeholder={t.admScopePh}
                   value={compForm.description}
                   onChange={(e) => setCompForm({ ...compForm, description: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -2057,10 +2058,10 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Proficiency Benchmark Guidelines (1 to 5)</label>
+                <label className="block font-semibold text-slate-700 mb-1">{t.admBenchmarkGuide}</label>
                 <textarea
                   rows={2}
-                  placeholder="1: Novice; 3: Independent; 5: Enterprise Authority"
+                  placeholder={t.admBenchmarkPh}
                   value={compForm.benchmarks}
                   onChange={(e) => setCompForm({ ...compForm, benchmarks: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -2105,11 +2106,11 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
             <form onSubmit={handleSaveDept} className="space-y-3 text-xs">
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Department Name *</label>
+                <label className="block font-semibold text-slate-700 mb-1">{t.admDepartmentNameReq}</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g., Data Science & AI"
+                  placeholder={t.admDepartmentNamePh}
                   value={deptForm.name}
                   onChange={(e) => setDeptForm({ ...deptForm, name: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -2118,11 +2119,11 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Code *</label>
+                  <label className="block font-semibold text-slate-700 mb-1">{t.admCodeReq}</label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g., DATA"
+                    placeholder={t.admCodePh}
                     value={deptForm.code}
                     onChange={(e) => setDeptForm({ ...deptForm, code: e.target.value.toUpperCase() })}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 uppercase font-bold"
@@ -2130,7 +2131,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Annual Budget ($)</label>
+                  <label className="block font-semibold text-slate-700 mb-1">{t.admAnnualBudget}</label>
                   <input
                     type="number"
                     value={deptForm.budget}
@@ -2141,10 +2142,10 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Description</label>
+                <label className="block font-semibold text-slate-700 mb-1">{t.okrObjectiveDescription}</label>
                 <textarea
                   rows={2}
-                  placeholder="Department focus and mission..."
+                  placeholder={t.admDepartmentFocusPh}
                   value={deptForm.description}
                   onChange={(e) => setDeptForm({ ...deptForm, description: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -2188,7 +2189,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
             <form onSubmit={handleSaveCourse} className="space-y-3 text-xs">
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Course Title *</label>
+                <label className="block font-semibold text-slate-700 mb-1">{t.admCourseTitleReq}</label>
                 <input
                   type="text"
                   required
@@ -2200,7 +2201,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Provider *</label>
+                  <label className="block font-semibold text-slate-700 mb-1">{t.admProviderReq}</label>
                   <input
                     type="text"
                     required
@@ -2211,24 +2212,24 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Category</label>
+                  <label className="block font-semibold text-slate-700 mb-1">{t.tblCategory}</label>
                   <select
                     value={courseForm.category}
                     onChange={(e) => setCourseForm({ ...courseForm, category: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300"
                   >
-                    <option value="Leadership">Leadership</option>
-                    <option value="Tech & Engineering">Tech & Engineering</option>
-                    <option value="Product & Strategy">Product & Strategy</option>
-                    <option value="Communication">Communication</option>
-                    <option value="Data & AI">Data & AI</option>
+                    <option value="Leadership">{t.recognitionsValueLeadership}</option>
+                    <option value="Tech & Engineering">{t.courseCatTech}</option>
+                    <option value="Product & Strategy">{t.courseCatProduct}</option>
+                    <option value="Communication">{t.catCommunication}</option>
+                    <option value="Data & AI">{t.courseCatData}</option>
                   </select>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Duration (Hours)</label>
+                  <label className="block font-semibold text-slate-700 mb-1">{t.admDurationHours}</label>
                   <input
                     type="number"
                     value={courseForm.durationHours}
@@ -2238,7 +2239,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Cost ($)</label>
+                  <label className="block font-semibold text-slate-700 mb-1">{t.admCostUsd}</label>
                   <input
                     type="number"
                     value={courseForm.cost}
@@ -2249,7 +2250,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Skills Covered</label>
+                <label className="block font-semibold text-slate-700 mb-1">{t.admSkillsCovered}</label>
                 <input
                   type="text"
                   value={courseForm.skillsCovered}
@@ -2259,7 +2260,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Description</label>
+                <label className="block font-semibold text-slate-700 mb-1">{t.okrObjectiveDescription}</label>
                 <textarea
                   rows={2}
                   value={courseForm.description}
