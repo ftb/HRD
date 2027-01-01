@@ -69,7 +69,7 @@ for (const [label, email] of [
     test("the new plan action is in the top bar and opens the wizard", async ({ page }) => {
       await signIn(page, email);
       await page.getByTestId("app-topbar").getByTestId("nav-new-plan").click();
-      await expect(page.getByText("Create Human Resources Development Plan")).toBeVisible();
+      await expect(page.getByTestId("create-plan-dialog")).toBeVisible();
     });
 
     test("the profile menu in the top bar: name, theme choice, sign out", async ({ page }) => {

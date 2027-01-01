@@ -38,3 +38,16 @@ export const PLAN_DATES_MESSAGES: Record<PlanDatesProblem, string> = {
   start_invalid: "The start date must be a valid date (YYYY-MM-DD).",
   end_before_start: "The planned end date cannot be before the start date.",
 };
+
+/**
+ * `YYYY-MM-DD` of `start` plus `months` months, clamped to the last day of the month (31 Aug + 6 months = 28 Feb),
+ * for the "6 months" / "12 months" shortcuts of the new-plan form. Calendar arithmetic in UTC, so the time zone of the
+ * browser never moves the day.
+ */
+export function addMonths(start: string, months: number): string {
+  const [y, m, d] = start.split("-").map(Number);
+  const target = new Date(Date.UTC(y, m - 1 + months, 1));
+  const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  target.setUTCDate(Math.min(d, lastDay));
+  return target.toISOString().slice(0, 10);
+}
