@@ -53,7 +53,7 @@ src/
     maintenance.ts        Pulizia oraria di sessioni, link di reimpostazione e contatori di login scaduti
     csrf.ts               Rifiuto delle scritture API che vengono da un altro sito
     seed-data.ts          Dati demo e lock contro seed concorrenti
-    i18n.ts               Traduzioni it, en, es, fr, de
+    i18n.ts               Traduzioni it, en, es, fr, de (ogni testo dell'interfaccia è una chiave: vedere value-labels.ts per le categorie e i livelli salvati in inglese)
     demo.ts               Interruttore della modalità demo (visibile al browser)
     demo-server.ts        Password demo, solo lato server (servita da /api/demo)
   types/index.ts          Tipi condivisi (RoleType, DevelopmentPlan, PlanPermissions, ...)

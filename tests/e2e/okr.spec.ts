@@ -1,6 +1,11 @@
 import { expect, Page, test } from "@playwright/test";
 import { PASSWORD, USERS } from "../api/helpers";
 import { createDraftPlan, deletePlan } from "./plan-fixture";
+import { useEnglishUi } from "./locale";
+
+test.beforeEach(async ({ page }) => {
+  await useEnglishUi(page);
+});
 
 // The OKR tab of a plan: HR sets an objective and a key result, an action is tied to it, the person moves the value.
 

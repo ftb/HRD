@@ -1,5 +1,10 @@
 import { expect, Page, test } from "@playwright/test";
 import { PASSWORD, USERS } from "../api/helpers";
+import { useEnglishUi } from "./locale";
+
+test.beforeEach(async ({ page }) => {
+  await useEnglishUi(page);
+});
 
 // A person has one plan in progress at a time: the last signature that would start a second one is refused and
 // the page says why.

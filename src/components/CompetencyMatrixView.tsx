@@ -94,7 +94,7 @@ export function CompetencyMatrixView() {
       });
 
       if (res.ok) {
-        setSuccessMessage("Skill proficiency updated successfully!");
+        setSuccessMessage(t.matSaved);
         setTimeout(() => setSuccessMessage(null), 3000);
         setIsAssessing(false);
         fetchCompetencies();
@@ -178,7 +178,7 @@ export function CompetencyMatrixView() {
             <input
               type="text"
               data-testid="competencies-search"
-              placeholder="Search competencies..."
+              placeholder={t.matSearchPh}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
@@ -192,12 +192,12 @@ export function CompetencyMatrixView() {
       {loading ? (
         <div className="p-16 flex flex-col items-center justify-center text-slate-500 space-y-2">
           <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm font-medium">Loading skill framework...</p>
+          <p className="text-sm font-medium">{t.matLoading}</p>
         </div>
       ) : filtered.length === 0 ? (
         <div className="p-12 text-center text-slate-500 bg-white dark:bg-gray-800 rounded-2xl border border-slate-200">
           <Layers className="w-8 h-8 mx-auto text-slate-400 mb-2" />
-          <p className="font-semibold text-sm">No competencies match your filter.</p>
+          <p className="font-semibold text-sm">{t.matNoMatch}</p>
         </div>
       ) : viewMode === "table" ? (
         <div data-testid="competencies-table" className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:bg-gray-800">
@@ -247,7 +247,7 @@ export function CompetencyMatrixView() {
                         onClick={() => handleOpenAssess(comp)}
                         className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-400/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
                       >
-                        <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Assess Employee
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" /> {t.assessEmployee}
                       </button>
                     </td>
                   </tr>
@@ -289,7 +289,7 @@ export function CompetencyMatrixView() {
                           : "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-400/30"
                       }`}
                     >
-                      {gap > 0 ? `Avg Gap: -${gap}` : "Target Aligned"}
+                      {gap > 0 ? `${t.matAvgGap} -${gap}` : t.targetAligned}
                     </span>
                   </div>
 
@@ -299,10 +299,10 @@ export function CompetencyMatrixView() {
                   <div className="space-y-1.5 bg-slate-50/80 p-3 rounded-xl border border-slate-100 text-xs mb-3">
                     <div className="flex justify-between text-slate-600">
                       <span>
-                        Current Avg: <strong className="text-slate-900">{avgCur}/5</strong>
+                        {t.matCurrentAvg} <strong className="text-slate-900">{avgCur}/5</strong>
                       </span>
                       <span>
-                        Target Avg: <strong className="text-indigo-700 dark:text-indigo-300">{avgTar}/5</strong>
+                        {t.matTargetAvg} <strong className="text-indigo-700 dark:text-indigo-300">{avgTar}/5</strong>
                       </span>
                     </div>
 
@@ -318,28 +318,28 @@ export function CompetencyMatrixView() {
                     </div>
 
                     <div className="flex justify-between text-[11px] text-slate-400 pt-1">
-                      <span>{comp.assessedEmployeesCount || 0} employees evaluated</span>
-                      <span>Scale 1 to 5</span>
+                      <span>{t.matEvaluated.replace("{n}", String(comp.assessedEmployeesCount || 0))}</span>
+                      <span>{t.matScale}</span>
                     </div>
                   </div>
 
                   {/* Benchmark criteria description */}
                   {comp.benchmarks && (
                     <div className="text-[11px] text-slate-500 bg-indigo-50/40 dark:bg-indigo-500/10 p-2.5 rounded-lg border border-indigo-100/60 dark:border-indigo-400/30 mb-4">
-                      <strong className="text-indigo-900 dark:text-indigo-300 font-semibold block mb-0.5">Proficiency Benchmarks:</strong>
+                      <strong className="text-indigo-900 dark:text-indigo-300 font-semibold block mb-0.5">{t.matBenchmarksLabel}</strong>
                       {comp.benchmarks}
                     </div>
                   )}
                 </div>
 
                 <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-                  <span className="text-xs text-slate-500">Record 1-on-1 rating</span>
+                  <span className="text-xs text-slate-500">{t.matRecordRating}</span>
                   <button
                     type="button"
                     onClick={() => handleOpenAssess(comp)}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 border border-indigo-200 dark:border-indigo-400/30 transition"
                   >
-                    <Plus className="w-3.5 h-3.5" /> Assess Employee
+                    <Plus className="w-3.5 h-3.5" /> {t.assessEmployee}
                   </button>
                 </div>
               </div>
@@ -353,7 +353,7 @@ export function CompetencyMatrixView() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs">
           <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 animate-in fade-in duration-150">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-slate-900 text-base">Evaluate Employee Competency</h3>
+              <h3 className="font-bold text-slate-900 text-base">{t.matEvaluateTitle}</h3>
               <button
                 type="button"
                 onClick={() => setIsAssessing(false)}
@@ -371,7 +371,7 @@ export function CompetencyMatrixView() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-medium text-slate-700 mb-1">Current Score (1 - 5)</label>
+                  <label className="block font-medium text-slate-700 mb-1">{t.matCurrentScore}</label>
                   <select
                     value={currentScore}
                     onChange={(e) => setCurrentScore(Number(e.target.value))}
@@ -386,7 +386,7 @@ export function CompetencyMatrixView() {
                 </div>
 
                 <div>
-                  <label className="block font-medium text-slate-700 mb-1">Target Score (1 - 5)</label>
+                  <label className="block font-medium text-slate-700 mb-1">{t.matTargetScore}</label>
                   <select
                     value={targetScore}
                     onChange={(e) => setTargetScore(Number(e.target.value))}
@@ -402,10 +402,10 @@ export function CompetencyMatrixView() {
               </div>
 
               <div>
-                <label className="block font-medium text-slate-700 mb-1">Observation Notes / Examples</label>
+                <label className="block font-medium text-slate-700 mb-1">{t.matNotes}</label>
                 <textarea
                   rows={3}
-                  placeholder="Concrete instances where the employee demonstrated or lacked this competency..."
+                  placeholder={t.matNotesPh}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900"
@@ -425,7 +425,7 @@ export function CompetencyMatrixView() {
                   disabled={isSubmitting || !assessEmployee}
                   className="px-4 py-1.5 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 disabled:opacity-50"
                 >
-                  {isSubmitting ? "Saving..." : "Save Assessment"}
+                  {isSubmitting ? "Saving..." : t.matSave}
                 </button>
               </div>
             </form>

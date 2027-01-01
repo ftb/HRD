@@ -1,5 +1,6 @@
 "use client";
 
+import { seniorityLabel } from "@/lib/value-labels";
 import React, { useEffect, useRef, useState } from "react";
 import { discardBody } from "@/lib/http";
 import { isPrivilegedRole } from "@/lib/roles";
@@ -129,10 +130,10 @@ export function EmployeeDirectoryView({
       if (res.ok && data.temporaryPassword) {
         setResetResult({ name: emp.name, password: data.temporaryPassword });
       } else {
-        window.alert(data.error || "Error");
+        window.alert(data.error || t.errGeneric);
       }
     } catch {
-      window.alert("Error");
+      window.alert(t.errGeneric);
     }
   };
 
@@ -292,7 +293,7 @@ export function EmployeeDirectoryView({
             <input
               type="text"
               data-testid="directory-search"
-              placeholder="Search by name, title, email..."
+              placeholder={t.dirSearchPh}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
@@ -306,7 +307,7 @@ export function EmployeeDirectoryView({
       {filteredEmployees.length === 0 ? (
         <div className="p-12 text-center text-slate-500 bg-white dark:bg-gray-800 rounded-2xl border border-slate-200">
           <Users className="w-8 h-8 mx-auto text-slate-400 mb-2" />
-          <p className="font-semibold text-sm">No employees match your search.</p>
+          <p className="font-semibold text-sm">{t.dirNoMatch}</p>
         </div>
       ) : viewMode === "table" ? (
         <div data-testid="directory-table" className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:bg-gray-800">
@@ -343,7 +344,7 @@ export function EmployeeDirectoryView({
                     </div>
                   </td>
                   <td className="px-4 py-3 text-slate-700">{emp.departmentName || "—"}</td>
-                  <td className="px-4 py-3 text-slate-700">{emp.level}</td>
+                  <td className="px-4 py-3 text-slate-700">{seniorityLabel(t, emp.level)}</td>
                   <td className="px-4 py-3 text-slate-700">{emp.managerName || "—"}</td>
                   <td className="w-36 max-w-36 px-4 py-3">
                     {emp.activePlan ? (
@@ -377,12 +378,12 @@ export function EmployeeDirectoryView({
                           <Monitor className="h-4 w-4" aria-hidden="true" />
                         </button>
                       )}
-                      <button type="button" data-testid={`cv-${emp.id}`} onClick={() => setSelectedCvEmployee(emp)} title="View Complete Curriculum Vitae" aria-label="View Complete Curriculum Vitae" className="rounded-md p-1.5 text-indigo-600 hover:bg-slate-100 dark:text-indigo-400 dark:hover:bg-white/5">
+                      <button type="button" data-testid={`cv-${emp.id}`} onClick={() => setSelectedCvEmployee(emp)} title={t.dirViewCv} aria-label={t.dirViewCv} className="rounded-md p-1.5 text-indigo-600 hover:bg-slate-100 dark:text-indigo-400 dark:hover:bg-white/5">
                         <FileText className="h-4 w-4" aria-hidden="true" />
                       </button>
                       {emp.activePlan ? (
                         <button type="button" onClick={() => onSelectEmployeePlan(emp.activePlan!.id)} className="flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-1.5 font-bold text-indigo-600 hover:bg-slate-100 dark:text-indigo-400 dark:hover:bg-white/5">
-                          View Roadmap <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          {t.viewRoadmap} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
                       ) : canManage ? (
                         <button type="button" onClick={() => onOpenCreatePlanForEmployee(emp.id)} className="whitespace-nowrap rounded-md px-2 py-1.5 font-bold text-indigo-600 hover:bg-slate-100 dark:text-indigo-400 dark:hover:bg-white/5">
@@ -428,7 +429,7 @@ export function EmployeeDirectoryView({
                           {emp.departmentName || "Department"}
                         </span>
                         <span className="text-[10px] text-slate-400 font-medium">
-                          {emp.level}
+                          {seniorityLabel(t, emp.level)}
                         </span>
                         {emp.deactivatedAt != null && (
                           <span data-testid="deactivated-badge" className="text-[10px] font-semibold px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300">
@@ -448,7 +449,7 @@ export function EmployeeDirectoryView({
                   {emp.managerName && (
                     <div className="text-xs text-slate-500 flex items-center gap-1 mb-3">
                       <UserCheck className="w-3.5 h-3.5 text-slate-400" />
-                      <span>Manager: <strong className="text-slate-700">{emp.managerName}</strong></span>
+                      <span>{t.dirManagerLabel} <strong className="text-slate-700">{emp.managerName}</strong></span>
                     </div>
                   )}
 
@@ -473,7 +474,7 @@ export function EmployeeDirectoryView({
                     </div>
                   ) : (
                     <div className="p-3 bg-slate-50 rounded-xl border border-dashed border-slate-200 text-xs text-slate-500 mb-3 text-center">
-                      No active growth roadmap assigned
+                      {t.dirNoPlan}
                     </div>
                   )}
                 </div>
@@ -521,10 +522,10 @@ export function EmployeeDirectoryView({
                     onClick={() => setSelectedCvEmployee(emp)}
                     data-testid={`cv-${emp.id}`}
                     className="flex items-center gap-1 font-semibold text-slate-600 hover:text-indigo-600 dark:hover:text-indigo-400 transition p-1 cursor-pointer"
-                    title="View Complete Curriculum Vitae"
+                    title={t.dirViewCv}
                   >
                     <FileText className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                    <span>View CV</span>
+                    <span>{t.dirViewCvShort}</span>
                   </button>
 
                   {hasPlan && emp.activePlan ? (
@@ -533,7 +534,7 @@ export function EmployeeDirectoryView({
                       onClick={() => onSelectEmployeePlan(emp.activePlan!.id)}
                       className="flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition cursor-pointer"
                     >
-                      View Roadmap <ArrowRight className="w-3.5 h-3.5" />
+                      {t.viewRoadmap} <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   ) : canManage ? (
                     <button
@@ -544,7 +545,7 @@ export function EmployeeDirectoryView({
                       + Create Roadmap
                     </button>
                   ) : (
-                    <span className="text-[11px] text-slate-400 italic">No Active Plan</span>
+                    <span className="text-[11px] text-slate-400 italic">{t.dirNoActivePlan}</span>
                   )}
                 </div>
               </div>
@@ -653,7 +654,7 @@ export function EmployeeDirectoryView({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs">
           <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 animate-in fade-in duration-150">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-slate-900 text-base">Add New Team Member</h3>
+              <h3 className="font-bold text-slate-900 text-base">{t.dirAddMemberTitle}</h3>
               <button
                 type="button"
                 onClick={() => setIsAddingEmp(false)}
@@ -665,11 +666,11 @@ export function EmployeeDirectoryView({
 
             <form onSubmit={handleCreateEmployee} className="space-y-3 text-xs">
               <div>
-                <label className="block font-medium text-slate-700 mb-1">Full Name *</label>
+                <label className="block font-medium text-slate-700 mb-1">{t.dirFullName}</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g., Camille Dupont"
+                  placeholder={t.dirFullNamePh}
                   value={empForm.name}
                   onChange={(e) => setEmpForm({ ...empForm, name: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -677,11 +678,11 @@ export function EmployeeDirectoryView({
               </div>
 
               <div>
-                <label className="block font-medium text-slate-700 mb-1">Corporate Email *</label>
+                <label className="block font-medium text-slate-700 mb-1">{t.dirEmail}</label>
                 <input
                   type="email"
                   required
-                  placeholder="e.g., camille.dupont@company.internal"
+                  placeholder={t.dirEmailPh}
                   value={empForm.email}
                   onChange={(e) => setEmpForm({ ...empForm, email: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -690,7 +691,7 @@ export function EmployeeDirectoryView({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-medium text-slate-700 mb-1">Department</label>
+                  <label className="block font-medium text-slate-700 mb-1">{t.analyticsColDepartment}</label>
                   <select
                     value={empForm.departmentId}
                     onChange={(e) => setEmpForm({ ...empForm, departmentId: e.target.value })}
@@ -705,29 +706,29 @@ export function EmployeeDirectoryView({
                 </div>
 
                 <div>
-                  <label className="block font-medium text-slate-700 mb-1">Seniority Level</label>
+                  <label className="block font-medium text-slate-700 mb-1">{t.admColSeniority}</label>
                   <select
                     value={empForm.level}
                     onChange={(e) => setEmpForm({ ...empForm, level: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300"
                   >
-                    <option value="Junior">Junior</option>
-                    <option value="Mid-Level">Mid-Level</option>
-                    <option value="Senior">Senior</option>
-                    <option value="Lead">Lead</option>
-                    <option value="Manager">Manager</option>
-                    <option value="Director">Director</option>
+                    <option value="Junior">{t.lvlJunior}</option>
+                    <option value="Mid-Level">{t.lvlMid}</option>
+                    <option value="Senior">{t.lvlSenior}</option>
+                    <option value="Lead">{t.lvlLead}</option>
+                    <option value="Manager">{t.managerRole}</option>
+                    <option value="Director">{t.lvlDirector}</option>
                   </select>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-medium text-slate-700 mb-1">Job Title *</label>
+                  <label className="block font-medium text-slate-700 mb-1">{t.dirJobTitle}</label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g., Senior Systems Engineer"
+                    placeholder={t.dirJobTitlePh}
                     value={empForm.title}
                     onChange={(e) => setEmpForm({ ...empForm, title: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -749,10 +750,10 @@ export function EmployeeDirectoryView({
               </div>
 
               <div>
-                <label className="block font-medium text-slate-700 mb-1">Bio / Growth Focus</label>
+                <label className="block font-medium text-slate-700 mb-1">{t.dirBio}</label>
                 <textarea
                   rows={2}
-                  placeholder="Summary of responsibilities and career aspirations..."
+                  placeholder={t.dirBioPh}
                   value={empForm.bio}
                   onChange={(e) => setEmpForm({ ...empForm, bio: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300"
@@ -772,7 +773,7 @@ export function EmployeeDirectoryView({
                   disabled={isSubmitting}
                   className="px-4 py-1.5 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 disabled:opacity-50"
                 >
-                  {isSubmitting ? "Creating..." : "Add Member"}
+                  {isSubmitting ? "Creating..." : t.dirAddMember}
                 </button>
               </div>
             </form>
@@ -806,7 +807,7 @@ export function EmployeeDirectoryView({
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition"
                 >
                   <Printer className="w-3.5 h-3.5" />
-                  <span>Print CV</span>
+                  <span>{t.dirPrintCv}</span>
                 </button>
                 <button
                   type="button"
@@ -838,7 +839,7 @@ export function EmployeeDirectoryView({
                     <h2 className="text-xl font-bold text-slate-900">{selectedCvEmployee.name}</h2>
                     <p className="text-sm font-semibold text-indigo-700">{selectedCvEmployee.title}</p>
                     <p className="text-xs text-slate-500">
-                      Level: {selectedCvEmployee.level} &bull; Department: {selectedCvEmployee.departmentName || "General"}
+                      {t.tblLevel}: {seniorityLabel(t, selectedCvEmployee.level)} &bull; {t.analyticsColDepartment}: {selectedCvEmployee.departmentName || t.generalDept}
                     </p>
                   </div>
                 </div>
@@ -874,7 +875,7 @@ export function EmployeeDirectoryView({
               {selectedCvEmployee.bio && (
                 <div className="space-y-1">
                   <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider text-slate-500">
-                    Professional Summary
+                    {t.cvSummary}
                   </h4>
                   <p className="text-slate-700 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                     {selectedCvEmployee.bio}
@@ -898,7 +899,7 @@ export function EmployeeDirectoryView({
                 return (
                   <div className="space-y-3">
                     <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider text-slate-500 border-b border-slate-100 pb-1">
-                      Work Experience
+                      {t.workExperienceTitle}
                     </h4>
                     <div className="space-y-3">
                       {experiences.map((exp: any, i: number) => (
@@ -940,7 +941,7 @@ export function EmployeeDirectoryView({
                 return (
                   <div className="space-y-3">
                     <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider text-slate-500 border-b border-slate-100 pb-1">
-                      Education & Academic Background
+                      {t.cvEducation}
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {educationItems.map((edu: any, i: number) => (
@@ -974,7 +975,7 @@ export function EmployeeDirectoryView({
                 return (
                   <div className="space-y-3">
                     <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider text-slate-500 border-b border-slate-100 pb-1">
-                      Certifications & Accreditations
+                      {t.cvCertifications}
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {certs.map((c: any, i: number) => (
@@ -1009,7 +1010,7 @@ export function EmployeeDirectoryView({
                 return (
                   <div className="space-y-2">
                     <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider text-slate-500 border-b border-slate-100 pb-1">
-                      Technical & Professional Skills
+                      {t.cvSkills}
                     </h4>
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {skillList.map((s: string, i: number) => (
@@ -1038,7 +1039,7 @@ export function EmployeeDirectoryView({
                 return (
                   <div className="space-y-2">
                     <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider text-slate-500 border-b border-slate-100 pb-1">
-                      Languages Spoken
+                      {t.cvLanguages}
                     </h4>
                     <div className="flex flex-wrap gap-3">
                       {langList.map((l: any, i: number) => (
