@@ -147,13 +147,17 @@ test.describe("HR tools", () => {
     await ctx.close();
   });
 
-  test("the new-employee form picks the manager from a list of people", async ({ page }) => {
+  test("the new-employee form picks the manager by searching the people", async ({ page }) => {
     await open(page, USERS.hr);
     await page.getByTestId("nav-tab-employees").click();
     await page.getByTestId("add-employee").click();
-    const select = page.getByTestId("new-employee-manager");
-    await expect(select).toBeVisible();
-    await expect(select.locator("option", { hasText: "Sarah Jenkins" })).toHaveCount(1);
+    const manager = page.getByTestId("new-employee-manager");
+    await expect(manager).toBeVisible();
+    await manager.getByTestId("plan-employee-search").fill("Sarah");
+    await expect(manager.getByTestId("plan-employee-option")).toHaveCount(1);
+    await expect(manager.getByTestId("plan-employee-option")).toContainText("Sarah Jenkins");
+    await manager.getByTestId("plan-employee-option").click();
+    await expect(manager.getByTestId("plan-employee-selected")).toContainText("Sarah Jenkins");
   });
 
   test("the administration area has an activity log with the sign-ins", async ({ page }) => {

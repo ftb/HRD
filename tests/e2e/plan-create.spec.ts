@@ -54,9 +54,16 @@ test("the person is found by typing, with the keyboard or the mouse, and can be 
   await search.fill("a");
   expect(await page.getByTestId("plan-employee-option").count()).toBeLessThanOrEqual(8);
   await search.fill("priya");
-  await search.press("ArrowDown");
+  await expect(page.getByTestId("plan-employee-option")).toHaveCount(1);
+  await search.press("ArrowDown"); // one match: stays on it
   await search.press("Enter");
   await expect(page.getByTestId("plan-employee-selected")).toContainText("Priya Patel");
+
+  // Enter straight after typing does not take an older result: it waits for the search to answer
+  await page.getByTestId("plan-employee-change").click();
+  await search.fill("alex");
+  await search.press("Enter");
+  await expect(page.getByTestId("plan-employee-selected")).toContainText("Alex Rivera");
 
   await page.getByTestId("plan-employee-change").click();
   await expect(page.getByTestId("plan-employee-selected")).toHaveCount(0);

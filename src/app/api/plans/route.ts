@@ -7,20 +7,25 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { insertReturning } from "@/db/helpers";
 import { developmentPlans, employees, departments, planGoals } from "@/db/schema";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, count, inArray, sql } from "drizzle-orm";
 import { isAuthorizedAdminOrHr, requireSession } from "@/lib/auth-check";
 import { planPermissions } from "@/lib/plan-permissions";
+import { parsePage } from "@/lib/list-query";
+import { parsePlanFilters, planListConditions } from "@/lib/plan-list";
 
 /**
  * GET /api/plans — the development plans the caller may see, most recently updated first.
  *
  * Access: any signed-in user, but only the plans they may view: their own, those of their direct reports, and all of them
- * for administrators, HR and HR Development (see planPermissions).
- * Query: `departmentId` (a number, or "all"), `status` ("all" or one plan status), `employeeId`, and `search` (case-insensitive, in
- * the plan title, employee name, target role or department name).
+ * for administrators, HR and HR Development (see planPermissions). Visibility, filters, search and paging are all done in
+ * the database.
+ * Query: `departmentId` (a number, or "all"), `status` ("all" or one plan status), `employeeId`, `search` (case and accent
+ * insensitive, in the plan title, employee name, target role or department name), and `limit` (1 to 100) with `offset`
+ * for pages; without `limit` the whole list is returned.
  * Returns: 200, the plans with the employee and department data, `totalGoals`, `completedGoals`, `completionPercentage`
- * (worked out from the goals when there are any) and `permissions` (what the caller may do with each plan).
- * Errors: 400 when `departmentId` or `employeeId` is not a number; 401; 403 `PASSWORD_CHANGE_REQUIRED`; 500.
+ * (worked out from the goals when there are any) and `permissions` (what the caller may do with each plan). The header
+ * `X-Total-Count` is how many plans match, whatever the page. The totals for the same filters are in GET /api/plans/summary.
+ * Errors: 400 when `departmentId`, `employeeId`, `limit` or `offset` is not valid; 401; 403 `PASSWORD_CHANGE_REQUIRED`; 500.
  */
 export async function GET(req: NextRequest) {
   try {
@@ -29,32 +34,19 @@ export async function GET(req: NextRequest) {
     const { session } = auth;
 
     const { searchParams } = new URL(req.url);
-    const departmentId = searchParams.get("departmentId");
-    const status = searchParams.get("status");
-    const employeeId = searchParams.get("employeeId");
-    const search = searchParams.get("search");
+    const filters = parsePlanFilters(searchParams);
+    if ("problem" in filters) return NextResponse.json({ error: filters.problem }, { status: 400 });
+    const page = parsePage(searchParams);
+    if ("problem" in page) return NextResponse.json({ error: page.problem }, { status: 400 });
 
-    const conditions = [];
+    const where = and(...planListConditions(session, filters));
 
-    if (departmentId && departmentId !== "all") {
-      const parsed = parseInt(departmentId, 10);
-      if (Number.isNaN(parsed)) {
-        return NextResponse.json({ error: "Invalid departmentId" }, { status: 400 });
-      }
-      conditions.push(eq(employees.departmentId, parsed));
-    }
-
-    if (status && status !== "all") {
-      conditions.push(eq(developmentPlans.status, status));
-    }
-
-    if (employeeId) {
-      const parsed = parseInt(employeeId, 10);
-      if (Number.isNaN(parsed)) {
-        return NextResponse.json({ error: "Invalid employeeId" }, { status: 400 });
-      }
-      conditions.push(eq(developmentPlans.employeeId, parsed));
-    }
+    const [{ total }] = await db
+      .select({ total: count() })
+      .from(developmentPlans)
+      .innerJoin(employees, eq(developmentPlans.employeeId, employees.id))
+      .leftJoin(departments, eq(employees.departmentId, departments.id))
+      .where(where);
 
     const query = db
       .select({
@@ -94,50 +86,41 @@ export async function GET(req: NextRequest) {
       .from(developmentPlans)
       .innerJoin(employees, eq(developmentPlans.employeeId, employees.id))
       .leftJoin(departments, eq(employees.departmentId, departments.id))
-      .orderBy(desc(developmentPlans.updatedAt));
+      .where(where)
+      .orderBy(desc(developmentPlans.updatedAt), desc(developmentPlans.id));
 
-    const rows = await (conditions.length > 0 ? query.where(and(...conditions)) : query);
+    const rows = await (page.limit === null ? query : query.limit(page.limit).offset(page.offset));
 
-    // Plans are visible to their employee, the employee's manager, administrators and HR only.
-    const visible = rows.flatMap((r) => {
-      const permissions = planPermissions(
-        session,
-        { id: r.employeeId, managerId: r.employeeManagerId },
-        r.status
-      );
-      if (!permissions.canView) return [];
+    // Goals are counted in the database, only for the plans of this page.
+    const goalCounts = rows.length
+      ? await db
+          .select({
+            planId: planGoals.planId,
+            total: count(),
+            completed: sql<number>`SUM(CASE WHEN ${planGoals.status} = 'completed' THEN 1 ELSE 0 END)`.mapWith(Number),
+          })
+          .from(planGoals)
+          .where(inArray(planGoals.planId, rows.map((r) => r.id)))
+          .groupBy(planGoals.planId)
+      : [];
+    const goalsByPlan = new Map(goalCounts.map((g) => [g.planId, g]));
+
+    const plansWithCounts = rows.map((r) => {
+      const permissions = planPermissions(session, { id: r.employeeId, managerId: r.employeeManagerId }, r.status);
       const { employeeManagerId: _mid, ...plan } = r;
-      return [{ ...plan, permissions }];
-    });
-    let results = visible;
-
-    if (search) {
-      const s = search.toLowerCase();
-      results = results.filter(
-        (p) =>
-          p.title.toLowerCase().includes(s) ||
-          p.employeeName.toLowerCase().includes(s) ||
-          p.targetRole.toLowerCase().includes(s) ||
-          (p.departmentName && p.departmentName.toLowerCase().includes(s))
-      );
-    }
-
-    const allGoals = await db.select().from(planGoals);
-    const plansWithCounts = results.map((plan) => {
-      const goals = allGoals.filter((g) => g.planId === plan.id);
-      const totalGoals = goals.length;
-      const completedGoals = goals.filter((g) => g.status === "completed").length;
-      const calcPercentage = totalGoals > 0 ? Math.round((completedGoals / totalGoals) * 100) : plan.completionPercentage;
-
+      const goals = goalsByPlan.get(r.id);
+      const totalGoals = goals?.total ?? 0;
+      const completedGoals = goals?.completed ?? 0;
       return {
         ...plan,
+        permissions,
         totalGoals,
         completedGoals,
-        completionPercentage: calcPercentage,
+        completionPercentage: totalGoals > 0 ? Math.round((completedGoals / totalGoals) * 100) : plan.completionPercentage,
       };
     });
 
-    return NextResponse.json(plansWithCounts);
+    return NextResponse.json(plansWithCounts, { headers: { "X-Total-Count": String(total) } });
   } catch (error: unknown) {
     logger.error("Error fetching plans", error);
     const message = error instanceof Error ? error.message : "Internal error";

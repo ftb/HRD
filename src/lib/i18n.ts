@@ -730,6 +730,9 @@ export interface TranslationDictionary {
   npErrFailed: string;
   npCreated: string;
   npClose: string;
+  plansShownOf: string;
+  plansLoadMore: string;
+  peopleShownOf: string;
   okrGoalNewObjective: string;
   oneToOneTitle: string;
   oneToOneIntro: string;
@@ -1565,6 +1568,9 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     npErrFailed: "The plan could not be created.",
     npCreated: "Development plan created.",
     npClose: "Close",
+    plansShownOf: "Showing {shown} of {total} plans",
+    plansLoadMore: "Show more",
+    peopleShownOf: "Showing {shown} of {total} people",
     okrGoalNewObjective: "New objective",
     oneToOneTitle: "1:1 meetings",
     oneToOneIntro: "Notes of the one-to-one meetings between a person and their manager. Shared notes are read by the person, their manager and HR; a private note is read only by whoever wrote it.",
@@ -2395,6 +2401,9 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     npErrFailed: "No se pudo crear el plan.",
     npCreated: "Plan de desarrollo creado.",
     npClose: "Cerrar",
+    plansShownOf: "Mostrando {shown} de {total} planes",
+    plansLoadMore: "Mostrar más",
+    peopleShownOf: "Mostrando {shown} de {total} personas",
     okrGoalNewObjective: "Nuevo objetivo",
     oneToOneTitle: "Reuniones 1:1",
     oneToOneIntro: "Notas de las reuniones uno a uno entre una persona y su manager. Las notas compartidas las leen la persona, su manager y RR. HH.; una nota privada solo la lee quien la escribió.",
@@ -3225,6 +3234,9 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     npErrFailed: "Le plan n'a pas pu être créé.",
     npCreated: "Plan de développement créé.",
     npClose: "Fermer",
+    plansShownOf: "{shown} plans sur {total}",
+    plansLoadMore: "Afficher plus",
+    peopleShownOf: "{shown} personnes sur {total}",
     okrGoalNewObjective: "Nouvel objectif",
     oneToOneTitle: "Entretiens 1:1",
     oneToOneIntro: "Notes des entretiens individuels entre une personne et son manager. Les notes partagées sont lues par la personne, son manager et les RH ; une note privée n'est lue que par son auteur.",
@@ -4055,6 +4067,9 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     npErrFailed: "Der Plan konnte nicht erstellt werden.",
     npCreated: "Entwicklungsplan erstellt.",
     npClose: "Schließen",
+    plansShownOf: "{shown} von {total} Plänen",
+    plansLoadMore: "Mehr anzeigen",
+    peopleShownOf: "{shown} von {total} Personen",
     okrGoalNewObjective: "Neues Ziel",
     oneToOneTitle: "1:1-Gespräche",
     oneToOneIntro: "Notizen der Einzelgespräche zwischen einer Person und ihrer Führungskraft. Gemeinsame Notizen lesen die Person, ihre Führungskraft und HR; eine private Notiz liest nur, wer sie geschrieben hat.",
@@ -4885,6 +4900,9 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     npErrFailed: "Non è stato possibile creare il piano.",
     npCreated: "Piano di sviluppo creato.",
     npClose: "Chiudi",
+    plansShownOf: "Mostrati {shown} piani su {total}",
+    plansLoadMore: "Mostra altri",
+    peopleShownOf: "Mostrate {shown} persone su {total}",
     okrGoalNewObjective: "Nuovo obiettivo",
     oneToOneTitle: "Incontri 1:1",
     oneToOneIntro: "Note degli incontri uno-a-uno tra una persona e il suo manager. Le note condivise le leggono la persona, il suo manager e HR; una nota privata la legge solo chi l'ha scritta.",

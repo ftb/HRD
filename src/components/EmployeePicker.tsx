@@ -1,18 +1,15 @@
 "use client";
 
-import React, { useId, useMemo, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
+import { discardBody } from "@/lib/http";
 import { Search, X } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import type { Employee } from "@/types";
 
 const MAX_RESULTS = 8;
-
-/** Lower case without accents, so "Zoe" finds "Zoé". */
-const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+const SEARCH_DELAY_MS = 250;
 
 interface EmployeePickerProps {
-  /** The people that can be picked (people switched off by the identity provider are left out). */
-  employees: Employee[];
   value: Employee | null;
   onChange: (employee: Employee | null) => void;
   id?: string;
@@ -20,23 +17,68 @@ interface EmployeePickerProps {
 
 /**
  * Search box to pick one person out of a long directory: type part of a name, email, job title or department and pick
- * from the first matches (arrow keys and Enter work too). Once picked, the person is shown with a "Change" button.
+ * from the first matches (arrow keys and Enter work too). The search is done by the server (GET /api/employees, people
+ * switched off by the identity provider left out), so the directory is never loaded whole. Once picked, the person is
+ * shown with a "Change" button. For the privileged roles, like the directory itself.
  */
-export function EmployeePicker({ employees, value, onChange, id }: EmployeePickerProps) {
+export function EmployeePicker({ value, onChange, id }: EmployeePickerProps) {
   const { t } = useApp();
   const listId = useId();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
 
-  const matches = useMemo(() => {
-    const q = fold(query.trim());
-    const pool = employees.filter((e) => !e.deactivatedAt);
-    const found = q
-      ? pool.filter((e) => fold(`${e.name} ${e.email} ${e.title ?? ""} ${e.departmentName ?? ""}`).includes(q))
-      : pool;
-    return { shown: found.slice(0, MAX_RESULTS), total: found.length };
-  }, [employees, query]);
+  const [matches, setMatches] = useState<{ shown: Employee[]; total: number }>({ shown: [], total: 0 });
+  const [loading, setLoading] = useState(true);
+  // Enter pressed before the answer to the latest search arrived: the first match is taken as soon as it does
+  const enterWhenReady = useRef(false);
+  const settledQuery = useRef(""); // the text the list on screen answers
+
+  // Search as the person types (after a short pause); the answer of an older search never replaces a newer one
+  useEffect(() => {
+    if (value) return;
+    let current = true;
+    const timer = setTimeout(
+      async () => {
+        try {
+          const params = new URLSearchParams({ limit: String(MAX_RESULTS), activeOnly: "1" });
+          if (query.trim()) params.set("search", query.trim());
+          const asked = query.trim();
+          const res = await fetch(`/api/employees?${params}`);
+          if (!current) {
+            await discardBody(res);
+            return;
+          }
+          settledQuery.current = asked;
+          if (res.ok) {
+            const shown = (await res.json()) as Employee[];
+            if (current) {
+              setMatches({ shown, total: Number(res.headers.get("x-total-count") ?? shown.length) });
+              if (enterWhenReady.current && shown[0]) {
+                enterWhenReady.current = false;
+                onChange(shown[0]);
+                setQuery("");
+                setOpen(false);
+              }
+            }
+          } else {
+            setMatches({ shown: [], total: 0 });
+          }
+        } catch {
+          if (current) setMatches({ shown: [], total: 0 });
+        } finally {
+          if (current) setLoading(false);
+        }
+      },
+      query ? SEARCH_DELAY_MS : 0,
+    );
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+    // onChange is the parent's setter; it does not have to restart the search
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, value]);
 
   const choose = (e: Employee) => {
     onChange(e);
@@ -100,6 +142,9 @@ export function EmployeePicker({ employees, value, onChange, id }: EmployeePicke
           } else if (e.key === "ArrowUp") {
             e.preventDefault();
             setActive((a) => Math.max(a - 1, 0));
+          } else if (e.key === "Enter" && open && query.trim() !== settledQuery.current) {
+            e.preventDefault();
+            enterWhenReady.current = true; // the list on screen is for an older text
           } else if (e.key === "Enter" && open && matches.shown[active]) {
             e.preventDefault();
             choose(matches.shown[active]);
@@ -117,7 +162,7 @@ export function EmployeePicker({ employees, value, onChange, id }: EmployeePicke
           role="listbox"
           className="absolute z-10 mt-1 w-full max-h-64 overflow-y-auto rounded-xl border border-slate-200 bg-white dark:bg-gray-800 shadow-lg py-1"
         >
-          {matches.shown.length === 0 && <li className="px-3 py-2 text-sm text-slate-500">{t.npEmployeeNone}</li>}
+          {!loading && matches.shown.length === 0 && <li className="px-3 py-2 text-sm text-slate-500">{t.npEmployeeNone}</li>}
           {matches.shown.map((emp, i) => (
             <li
               key={emp.id}
