@@ -1,7 +1,8 @@
 "use client";
 
 import { seniorityLabel } from "@/lib/value-labels";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { discardBody } from "@/lib/http";
 import { isPrivilegedRole } from "@/lib/roles";
 import { Employee, Department, DevelopmentPlan } from "@/types";
 import {
@@ -30,10 +31,9 @@ import {
 } from "lucide-react";
 
 /**
- * `employees` and `departments` are already loaded by the page; the callbacks open a plan, start a new one for the person, or reload the people after one was added.
+ * `departments` are already loaded by the page; the people are searched, filtered by department and paged by the server (GET /api/employees), a page at a time with "Show more". The callbacks open a plan, start a new one for the person, or tell the page that a person was added.
  */
 interface EmployeeDirectoryViewProps {
-  employees: Employee[];
   departments: Department[];
   onSelectEmployeePlan: (planId: number) => void;
   onOpenCreatePlanForEmployee: (employeeId: number) => void;
@@ -43,16 +43,19 @@ interface EmployeeDirectoryViewProps {
 import { useApp } from "@/context/AppContext";
 import { ROLES, type Role } from "@/lib/roles";
 import { SessionsPanel } from "@/components/SessionsPanel";
+import { EmployeePicker } from "@/components/EmployeePicker";
 import PotentialAssessmentPanel from "@/components/PotentialAssessmentPanel";
 import TalentRatingPanel from "@/components/TalentRatingPanel";
 import AiSummaryButton from "@/components/AiSummaryButton";
 import ViewModeToggle, { useViewMode } from "@/components/ViewModeToggle";
 
+/** People loaded at a time (and added by each "Show more"). */
+const DIRECTORY_PAGE_SIZE = 30;
+
 /**
  * The personnel directory (grid or table): search and department filter, a person\'s profile / CV with their plans, and the creation of people. Privileged roles (administrator, HR, HR Development) can also reset a password and see sessions, the potential assessment and the talent rating; only administrators change roles.
  */
 export function EmployeeDirectoryView({
-  employees,
   departments,
   onSelectEmployeePlan,
   onOpenCreatePlanForEmployee,
@@ -61,6 +64,13 @@ export function EmployeeDirectoryView({
   const { t, role, user } = useApp();
   const canManage = isPrivilegedRole(role);
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [appliedSearch, setAppliedSearch] = useState<string>(""); // what the list was asked for, after a short pause in typing
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [total, setTotal] = useState<number>(0); // people matching the search and department
+  const [allCount, setAllCount] = useState<number>(0); // everybody, for the "All Departments" button
+  const [listLoading, setListLoading] = useState<boolean>(true);
+  const [loadingMore, setLoadingMore] = useState<boolean>(false);
+  const listRequest = useRef(0);
   const [viewMode, setViewMode] = useViewMode("directory");
   const [selectedDeptId, setSelectedDeptId] = useState<string>("all");
   const [selectedCvEmployee, setSelectedCvEmployee] = useState<Employee | null>(null);
@@ -76,6 +86,7 @@ export function EmployeeDirectoryView({
     managerId: "",
     bio: "",
   });
+  const [managerChoice, setManagerChoice] = useState<Employee | null>(null); // the direct manager picked in the new-person form
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [sessionsOf, setSessionsOf] = useState<Employee | null>(null);
   // The role is the administrator's to give (not their own): a small dialog with the roles.
@@ -103,7 +114,8 @@ export function EmployeeDirectoryView({
         return;
       }
       setRoleOf(null);
-      onEmployeeCreated(); // reloads the list
+      await reload();
+      onEmployeeCreated();
     } finally {
       setRoleBusy(false);
     }
@@ -125,15 +137,60 @@ export function EmployeeDirectoryView({
     }
   };
 
-  const filteredEmployees = employees.filter((emp) => {
-    const matchesDept = selectedDeptId === "all" || String(emp.departmentId) === selectedDeptId;
-    const matchesSearch =
-      emp.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      emp.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      emp.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (emp.departmentName && emp.departmentName.toLowerCase().includes(searchQuery.toLowerCase()));
-    return matchesDept && matchesSearch;
-  });
+  const listQuery = (offset: number) => {
+    const params = new URLSearchParams({ limit: String(DIRECTORY_PAGE_SIZE), offset: String(offset) });
+    if (selectedDeptId !== "all") params.set("departmentId", selectedDeptId);
+    if (appliedSearch.trim()) params.set("search", appliedSearch.trim());
+    return params;
+  };
+
+  /** The first page for the current search and department (again, after a person was added or changed). */
+  const reload = async () => {
+    const mine = ++listRequest.current;
+    try {
+      const res = await fetch(`/api/employees?${listQuery(0)}`);
+      if (mine !== listRequest.current || !res.ok) {
+        await discardBody(res);
+        return;
+      }
+      const rows: Employee[] = await res.json();
+      const count = Number(res.headers.get("x-total-count") ?? rows.length);
+      setEmployees(rows);
+      setTotal(count);
+      if (selectedDeptId === "all" && !appliedSearch.trim()) setAllCount(count);
+    } finally {
+      if (mine === listRequest.current) setListLoading(false);
+    }
+  };
+
+  const loadMore = async () => {
+    const mine = listRequest.current;
+    setLoadingMore(true);
+    try {
+      const res = await fetch(`/api/employees?${listQuery(employees.length)}`);
+      if (res.ok && mine === listRequest.current) {
+        const more: Employee[] = await res.json();
+        setEmployees((current) => [...current, ...more.filter((m) => !current.some((c) => c.id === m.id))]);
+      } else {
+        await discardBody(res);
+      }
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  // Typing in the search box asks the server after a short pause, not at every key.
+  useEffect(() => {
+    const timer = setTimeout(() => setAppliedSearch(searchQuery), searchQuery === appliedSearch ? 0 : 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery, appliedSearch]);
+
+  useEffect(() => {
+    reload();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [appliedSearch, selectedDeptId]);
+
+  const filteredEmployees = employees;
 
   const handleCreateEmployee = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -158,6 +215,8 @@ export function EmployeeDirectoryView({
           managerId: "",
           bio: "",
         });
+        setManagerChoice(null);
+        await reload();
         onEmployeeCreated();
       }
     } catch (err) {
@@ -210,7 +269,7 @@ export function EmployeeDirectoryView({
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            All Departments ({employees.length})
+            All Departments ({allCount})
           </button>
           {departments.map((d) => (
             <button
@@ -495,6 +554,25 @@ export function EmployeeDirectoryView({
         </div>
       )}
 
+      {!listLoading && filteredEmployees.length > 0 && (
+        <div className="flex flex-col items-center gap-2" data-testid="directory-paging">
+          <p className="text-xs text-slate-500" data-testid="directory-shown">
+            {t.peopleShownOf.replace("{shown}", String(employees.length)).replace("{total}", String(total))}
+          </p>
+          {employees.length < total && (
+            <button
+              type="button"
+              data-testid="directory-load-more"
+              disabled={loadingMore}
+              onClick={loadMore}
+              className="px-5 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 transition cursor-pointer"
+            >
+              {loadingMore ? t.loadingDataBtn : t.plansLoadMore}
+            </button>
+          )}
+        </div>
+      )}
+
       {roleOf && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-gray-900/60 backdrop-blur-xs">
           <div role="dialog" aria-modal="true" data-testid="role-dialog" className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4">
@@ -659,21 +737,15 @@ export function EmployeeDirectoryView({
 
                 <div>
                   <label className="block font-medium text-slate-700 mb-1">{t.directManagerLabel}</label>
-                  <select
-                    data-testid="new-employee-manager"
-                    value={empForm.managerId}
-                    onChange={(e) => setEmpForm({ ...empForm, managerId: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800"
-                  >
-                    <option value="">{t.noManagerOption}</option>
-                    {[...employees]
-                      .sort((x, y) => x.name.localeCompare(y.name))
-                      .map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {m.name} — {m.title}
-                        </option>
-                      ))}
-                  </select>
+                  <div data-testid="new-employee-manager">
+                    <EmployeePicker
+                      value={managerChoice}
+                      onChange={(m) => {
+                        setManagerChoice(m);
+                        setEmpForm({ ...empForm, managerId: m ? String(m.id) : "" });
+                      }}
+                    />
+                  </div>
                 </div>
               </div>
 

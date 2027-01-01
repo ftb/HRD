@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import { discardBody } from "@/lib/http";
 import { isCatalogEditorRole, isPrivilegedRole } from "@/lib/roles";
 import { useSearchParams } from "next/navigation";
-import { DevelopmentPlan, Department, Employee } from "@/types";
+import { DevelopmentPlan, Department } from "@/types";
 import { useApp } from "@/context/AppContext";
 import AppFrame from "@/components/AppFrame";
 import PageHeader from "@/components/PageHeader";
@@ -43,6 +44,18 @@ import {
  * administrators (statistics, talent, competencies, catalog, personnel, administration; see canOpenSection in
  * src/lib/shell.ts) and of managers (talent). It owns the data the sections share: plans, departments, employees.
  */
+/** Plans loaded at a time (and added by each "Show more"). */
+const PLANS_PAGE_SIZE = 24;
+
+/** The totals of GET /api/plans/summary. */
+interface PlanSummary {
+  total: number;
+  active: number;
+  completed: number;
+  avgCompletion: number;
+  budgetSpent: number;
+}
+
 export default function HRDevelopmentPlansPage() {
   const { user, role, t } = useApp();
 
@@ -53,12 +66,18 @@ export default function HRDevelopmentPlansPage() {
   const [selectedTab, setCurrentTab] = useState<string>(() => parseSectionTab(searchParams.get("tab")) ?? "plans");
   const [plans, setPlans] = useState<DevelopmentPlan[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
-  const [employees, setEmployees] = useState<Employee[]>([]);
+  /** How many plans match the filters (the list below holds the pages loaded so far) and their totals, from the server. */
+  const [plansTotal, setPlansTotal] = useState<number>(0);
+  const [summary, setSummary] = useState<PlanSummary>({ total: 0, active: 0, completed: 0, avgCompletion: 0, budgetSpent: 0 });
+  /** All the plans the person may view, whatever the filters (the count in the navigation). */
+  const [navTotal, setNavTotal] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(true);
+  const [loadingMore, setLoadingMore] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Filters for Plans tab
-  const [searchQuery, setSearchQuery] = useState<string>("" );
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [appliedSearch, setAppliedSearch] = useState<string>(""); // the search text the list was asked for, after a short pause in typing
   const [selectedDeptId, setSelectedDeptId] = useState<string>("all");
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
   const [viewLayout, setViewLayout] = useState<"grid" | "table">("grid");
@@ -79,45 +98,91 @@ export default function HRDevelopmentPlansPage() {
   }, []);
   const [isCreatePlanOpen, setIsCreatePlanOpen] = useState<boolean>(false);
 
-  // Load all initial data
-  const fetchData = async () => {
-    setLoading(true);
-    await fetchDataCore();
+  // Plans are filtered, searched and paged by the server (GET /api/plans): a page at a time, more on request.
+  const requestId = useRef(0);
+  const filterQuery = () => {
+    const params = new URLSearchParams();
+    if (selectedDeptId !== "all") params.set("departmentId", selectedDeptId);
+    if (selectedStatus !== "all") params.set("status", selectedStatus);
+    if (appliedSearch.trim()) params.set("search", appliedSearch.trim());
+    return params;
   };
+  const filtersActive = selectedDeptId !== "all" || selectedStatus !== "all" || appliedSearch.trim() !== "";
 
-  const fetchDataCore = async () => {
+  /** Loads the first page of the plans and their totals for the current filters (and the departments, for the privileged roles). */
+  const fetchData = async () => {
+    const mine = ++requestId.current;
     try {
-      // Departments and the staff list are for the privileged roles; others only get their plans.
-      const privileged = isPrivilegedRole(role);
-      const [plansRes, deptsRes, empsRes] = await Promise.all([
-        fetch("/api/plans"),
-        privileged ? fetch("/api/departments") : Promise.resolve(null),
-        privileged ? fetch("/api/employees") : Promise.resolve(null),
+      const params = filterQuery();
+      const page = new URLSearchParams(params);
+      page.set("limit", String(PLANS_PAGE_SIZE));
+      const [plansRes, summaryRes, navRes] = await Promise.all([
+        fetch(`/api/plans?${page}`),
+        fetch(`/api/plans/summary?${params}`),
+        filtersActive ? fetch("/api/plans/summary") : Promise.resolve(null),
       ]);
-
+      if (mine !== requestId.current) {
+        await discardBody(plansRes, summaryRes, navRes); // a newer search was asked for meanwhile
+        return;
+      }
       if (plansRes.ok) {
-        const plansData = await plansRes.json();
-        setPlans(plansData);
+        setPlans(await plansRes.json());
+        setPlansTotal(Number(plansRes.headers.get("x-total-count") ?? 0));
       }
-      if (deptsRes?.ok) {
-        const deptsData = await deptsRes.json();
-        setDepartments(deptsData);
+      if (summaryRes.ok) {
+        const data: PlanSummary = await summaryRes.json();
+        setSummary(data);
+        if (!filtersActive) setNavTotal(data.total);
       }
-      if (empsRes?.ok) {
-        const empsData = await empsRes.json();
-        setEmployees(empsData);
-      }
+      if (navRes?.ok) setNavTotal((await navRes.json()).total);
     } catch (err) {
-      console.error("Error loading application data:", err);
+      console.error("Error loading plans:", err);
     } finally {
-      setLoading(false);
+      if (mine === requestId.current) setLoading(false);
     }
   };
 
+  /** Adds the next page of the same list. */
+  const loadMorePlans = async () => {
+    const mine = requestId.current;
+    setLoadingMore(true);
+    try {
+      const page = filterQuery();
+      page.set("limit", String(PLANS_PAGE_SIZE));
+      page.set("offset", String(plans.length));
+      const res = await fetch(`/api/plans?${page}`);
+      if (res.ok && mine === requestId.current) {
+        const more: DevelopmentPlan[] = await res.json();
+        setPlans((current) => [...current, ...more.filter((m) => !current.some((c) => c.id === m.id))]);
+      } else {
+        await discardBody(res);
+      }
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  // The departments (for the filter) are for the privileged roles.
   useEffect(() => {
-    fetchDataCore();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (!isPrivilegedRole(role)) return;
+    fetch("/api/departments")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => data && setDepartments(data))
+      .catch(() => {});
   }, [role]);
+
+  // Typing in the search box asks the server after a short pause, not at every key.
+  useEffect(() => {
+    const timer = setTimeout(() => setAppliedSearch(searchQuery), searchQuery === appliedSearch ? 0 : 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery, appliedSearch]);
+
+  useEffect(() => {
+    void (async () => {
+      await fetchData();
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [role, appliedSearch, selectedDeptId, selectedStatus]);
 
   // Only administrator and hr have the other sections (analytics, talent, matrix, catalog, directory), and only the
   // administrator has admin;
@@ -129,45 +194,10 @@ export default function HRDevelopmentPlansPage() {
     setTimeout(() => setToastMessage(null), 4000);
   };
 
-  // Filter plans based on Role View and Selected Filters
-  const filteredPlans = useMemo(() => {
-    return plans.filter((p) => {
-      // Which plans a user may see is decided by the server; no role-based filtering here.
-
-      // Department filter
-      if (selectedDeptId !== "all" && String(p.departmentId) !== selectedDeptId) {
-        return false;
-      }
-
-      // Status filter
-      if (selectedStatus !== "all" && p.status !== selectedStatus) {
-        return false;
-      }
-
-      // Search query
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchesTitle = p.title.toLowerCase().includes(q);
-        const matchesEmployee = (p.employeeName || "").toLowerCase().includes(q);
-        const matchesRole = p.targetRole.toLowerCase().includes(q);
-        const matchesDept = (p.departmentName || "").toLowerCase().includes(q);
-        if (!matchesTitle && !matchesEmployee && !matchesRole && !matchesDept) {
-          return false;
-        }
-      }
-
-      return true;
-    });
-  }, [plans, selectedDeptId, selectedStatus, searchQuery]);
-
-  // Aggregate stats for current filter
-  const activeCount = filteredPlans.filter((p) => p.status === "in_progress" || p.status === "under_review").length;
-  const completedCount = filteredPlans.filter((p) => p.status === "completed").length;
-  const avgCompletionRate =
-    filteredPlans.length > 0
-      ? Math.round(filteredPlans.reduce((sum, p) => sum + p.completionPercentage, 0) / filteredPlans.length)
-      : 0;
-  const totalBudgetSpent = filteredPlans.reduce((sum, p) => sum + (p.budgetSpent || p.calculatedBudgetSpent || 0), 0);
+  // Figures for the current filters, worked out by the server over all the matching plans (not only the pages loaded)
+  const activeCount = summary.active;
+  const avgCompletionRate = summary.avgCompletion;
+  const totalBudgetSpent = summary.budgetSpent;
 
   // Find user's own active plan
   const myPlan = useMemo(() => {
@@ -227,7 +257,7 @@ export default function HRDevelopmentPlansPage() {
         currentTab={currentTab}
         onSelectTab={setCurrentTab}
         onOpenCreatePlan={() => setIsCreatePlanOpen(true)}
-        totalPlansCount={plans.length}
+        totalPlansCount={navTotal}
       >
 
       {withHeaderBar && currentTab === "plans" && (
@@ -308,6 +338,7 @@ export default function HRDevelopmentPlansPage() {
                   <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                   <input
                     type="text"
+                    data-testid="plans-search"
                     placeholder={t.searchPlaceholder}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -384,7 +415,7 @@ export default function HRDevelopmentPlansPage() {
                 <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
                 <p className="text-sm font-medium">{t.loadingDataBtn}</p>
               </div>
-            ) : filteredPlans.length === 0 ? (
+            ) : plans.length === 0 ? (
               <div className="p-16 text-center bg-white dark:bg-gray-800 rounded-2xl border border-dashed border-slate-200 space-y-4">
                 <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto">
                   <Compass className="w-6 h-6" />
@@ -418,7 +449,7 @@ export default function HRDevelopmentPlansPage() {
               </div>
             ) : viewLayout === "grid" ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredPlans.map((plan) => (
+                {plans.map((plan) => (
                   <PlanCard
                     key={plan.id}
                     plan={plan}
@@ -442,7 +473,7 @@ export default function HRDevelopmentPlansPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {filteredPlans.map((plan) => (
+                      {plans.map((plan) => (
                         <tr
                           key={plan.id}
                           data-testid={`plan-row-${plan.id}`}
@@ -498,6 +529,25 @@ export default function HRDevelopmentPlansPage() {
                 </div>
               </div>
             )}
+
+            {!loading && plans.length > 0 && (
+              <div className="flex flex-col items-center gap-2 pt-2" data-testid="plans-paging">
+                <p className="text-xs text-slate-500" data-testid="plans-shown">
+                  {t.plansShownOf.replace("{shown}", String(plans.length)).replace("{total}", String(plansTotal))}
+                </p>
+                {plans.length < plansTotal && (
+                  <button
+                    type="button"
+                    data-testid="plans-load-more"
+                    disabled={loadingMore}
+                    onClick={loadMorePlans}
+                    className="px-5 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 transition cursor-pointer"
+                  >
+                    {loadingMore ? t.loadingDataBtn : t.plansLoadMore}
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         )}
 
@@ -508,12 +558,11 @@ export default function HRDevelopmentPlansPage() {
         {currentTab === "talent" && <TalentView departments={departments} />}
 
         {/* TAB 3: SKILLS & COMPETENCY MATRIX */}
-        {currentTab === "competencies" && <CompetencyMatrixView employees={employees} />}
+        {currentTab === "competencies" && <CompetencyMatrixView />}
 
         {/* TAB 4: LEARNING & CERTIFICATION CATALOG */}
         {currentTab === "catalog" && (
           <CourseCatalogView
-            plans={plans}
             onCourseAddedToPlan={() => {
               fetchData();
               showToast(t.homeCourseAttached);
@@ -524,7 +573,6 @@ export default function HRDevelopmentPlansPage() {
         {/* TAB 5: TALENT DIRECTORY */}
         {currentTab === "employees" && (
           <EmployeeDirectoryView
-            employees={employees}
             departments={departments}
             onSelectEmployeePlan={(planId) => setSelectedPlanId(planId)}
             onOpenCreatePlanForEmployee={(empId) => {
@@ -586,10 +634,9 @@ export default function HRDevelopmentPlansPage() {
       <CreatePlanModal
         isOpen={isCreatePlanOpen}
         onClose={() => setIsCreatePlanOpen(false)}
-        employees={employees}
         onPlanCreated={() => {
           fetchData();
-          showToast(t.homePlanCreated);
+          showToast(t.npCreated);
         }}
       />
     </ThemeScope>

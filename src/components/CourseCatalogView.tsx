@@ -2,6 +2,7 @@
 
 import { courseCategoryLabel } from "@/lib/value-labels";
 import React, { useState, useEffect } from "react";
+import { discardBody } from "@/lib/http";
 import { isPrivilegedRole } from "@/lib/roles";
 import ExcelCatalogActions from "@/components/ExcelCatalogActions";
 import ViewModeToggle, { useViewMode } from "@/components/ViewModeToggle";
@@ -20,9 +21,11 @@ import {
   Building,
 } from "lucide-react";
 
-/** `plans` are the plans a course can be added to; `onCourseAddedToPlan` runs after a course became a goal. */
+/** Plans offered at a time in the "add to a plan" dialog. */
+const ASSIGN_PLANS_LIMIT = 20;
+
+/** `onCourseAddedToPlan` runs after a course became a goal. The plan a course goes to is searched on the server. */
 interface CourseCatalogViewProps {
-  plans: DevelopmentPlan[];
   onCourseAddedToPlan: () => void;
 }
 
@@ -32,7 +35,7 @@ import { useApp } from "@/context/AppContext";
 /**
  * The training course catalog: search and filters, grid or table, validity badges and the "add to a plan" action (it warns for a course not in use). HR can also use Excel export and import.
  */
-export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogViewProps) {
+export function CourseCatalogView({ onCourseAddedToPlan }: CourseCatalogViewProps) {
   const { t, role } = useApp();
   const [courses, setCourses] = useState<TrainingCourse[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -44,6 +47,10 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
   const [isAssigning, setIsAssigning] = useState<boolean>(false);
   const [selectedCourse, setSelectedCourse] = useState<TrainingCourse | null>(null);
   const [selectedPlanId, setSelectedPlanId] = useState<string>("");
+  // The plans offered in the "add to a plan" dialog: the first matches of the search, asked of the server
+  const [plans, setPlans] = useState<DevelopmentPlan[]>([]);
+  const [planSearch, setPlanSearch] = useState<string>("");
+  const [pickedPlan, setPickedPlan] = useState<DevelopmentPlan | null>(null); // stays listed when a new search no longer finds it
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [successToast, setSuccessToast] = useState<string | null>(null);
 
@@ -88,7 +95,8 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
 
   // Courses are added to the plan itself: only drafts and plans under review can take them. Every plan is listed,
   // with its status, and choosing one that cannot take the course says why (instead of leaving it out of the list).
-  const editablePlans = plans.filter((p) => p.permissions?.canEditPlan);
+  const listedPlans = pickedPlan && !plans.some((p) => p.id === pickedPlan.id) ? [pickedPlan, ...plans] : plans;
+  const editablePlans = listedPlans.filter((p) => p.permissions?.canEditPlan);
   const statusLabels: Record<string, string> = {
     draft: t.statusDraft,
     in_progress: t.statusInProgress,
@@ -96,18 +104,53 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
     completed: t.statusCompleted,
     needs_attention: t.statusNeedsAttention,
   };
-  const selectedPlan = plans.find((p) => String(p.id) === selectedPlanId);
+  const selectedPlan = listedPlans.find((p) => String(p.id) === selectedPlanId);
   const selectedBlocked = !!selectedPlan && !selectedPlan.permissions?.canEditPlan;
   const [assignError, setAssignError] = useState<string | null>(null);
 
   const handleOpenAssign = (course: TrainingCourse) => {
     setSelectedCourse(course);
-    // a plan that can take the course is preselected, if there is one
-    const first = editablePlans[0] ?? plans[0];
-    setSelectedPlanId(first ? String(first.id) : "");
+    setPlans([]);
+    setPlanSearch("");
+    setPickedPlan(null);
+    setSelectedPlanId("");
     setAssignError(null);
     setIsAssigning(true);
   };
+
+  // Search the plans as the person types (after a short pause); a plan that can take the course is preselected when there is one
+  useEffect(() => {
+    if (!isAssigning) return;
+    let current = true;
+    const timer = setTimeout(
+      async () => {
+        const params = new URLSearchParams({ limit: String(ASSIGN_PLANS_LIMIT) });
+        if (planSearch.trim()) params.set("search", planSearch.trim());
+        try {
+          const res = await fetch(`/api/plans?${params}`);
+          if (!res.ok || !current) {
+            await discardBody(res);
+            return;
+          }
+          const found: DevelopmentPlan[] = await res.json();
+          if (!current) return;
+          setPlans(found);
+          const first = found.find((p) => p.permissions?.canEditPlan) ?? found[0];
+          if (first) {
+            setSelectedPlanId((id) => id || String(first.id));
+            setPickedPlan((picked) => picked ?? first);
+          }
+        } catch {
+          /* the list stays as it was */
+        }
+      },
+      planSearch ? 250 : 0,
+    );
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [isAssigning, planSearch]);
 
   const handleAssignToPlan = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -433,17 +476,27 @@ export function CourseCatalogView({ plans, onCourseAddedToPlan }: CourseCatalogV
             <form onSubmit={handleAssignToPlan} className="space-y-4 text-xs">
               <div>
                 <label className="block font-medium text-slate-700 mb-1">{t.catSelectPlan}</label>
+                <input
+                  type="text"
+                  data-testid="assign-plan-search"
+                  aria-label={t.searchPlaceholder}
+                  placeholder={t.searchPlaceholder}
+                  value={planSearch}
+                  onChange={(e) => setPlanSearch(e.target.value)}
+                  className="w-full mb-2 px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900"
+                />
                 <select
                   required
                   data-testid="assign-plan-select"
                   value={selectedPlanId}
                   onChange={(e) => {
                     setSelectedPlanId(e.target.value);
+                    setPickedPlan(listedPlans.find((p) => String(p.id) === e.target.value) ?? null);
                     setAssignError(null);
                   }}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900"
                 >
-                  {plans.map((p) => (
+                  {listedPlans.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.employeeName} — {p.title}
                       {p.permissions?.canEditPlan ? "" : ` (${statusLabels[p.status] ?? p.status})`}

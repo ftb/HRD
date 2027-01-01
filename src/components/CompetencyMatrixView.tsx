@@ -19,18 +19,14 @@ import {
   BookOpen,
 } from "lucide-react";
 
-/** `employees` are the people whose competencies can be assessed. */
-interface CompetencyMatrixViewProps {
-  employees: Employee[];
-}
-
 import { ValidityBadge, isNotInUse } from "@/components/CatalogValidity";
 import { useApp } from "@/context/AppContext";
+import { EmployeePicker } from "@/components/EmployeePicker";
 
 /**
  * The competency matrix: the catalog (with validity badges) and the assessment of a person on each competency, current and target score.
  */
-export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
+export function CompetencyMatrixView() {
   const { t } = useApp();
   const [competencies, setCompetencies] = useState<Competency[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -41,7 +37,7 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
   // Assessment modal
   const [isAssessing, setIsAssessing] = useState<boolean>(false);
   const [selectedCompId, setSelectedCompId] = useState<number | null>(null);
-  const [assessEmpId, setAssessEmpId] = useState<string>("");
+  const [assessEmployee, setAssessEmployee] = useState<Employee | null>(null); // the person to assess, found with EmployeePicker
   const [currentScore, setCurrentScore] = useState<number>(3);
   const [targetScore, setTargetScore] = useState<number>(4);
   const [notes, setNotes] = useState<string>("");
@@ -73,7 +69,7 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
 
   const handleOpenAssess = (comp: Competency) => {
     setSelectedCompId(comp.id);
-    if (employees.length > 0) setAssessEmpId(String(employees[0].id));
+    setAssessEmployee(null);
     setCurrentScore(3);
     setTargetScore(4);
     setNotes("");
@@ -82,11 +78,11 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
 
   const handleSubmitAssessment = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!assessEmpId || !selectedCompId) return;
+    if (!assessEmployee || !selectedCompId) return;
 
     try {
       setIsSubmitting(true);
-      const res = await fetch(`/api/employees/${assessEmpId}/competencies`, {
+      const res = await fetch(`/api/employees/${assessEmployee.id}/competencies`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -369,19 +365,8 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
 
             <form onSubmit={handleSubmitAssessment} className="space-y-4 text-xs">
               <div>
-                <label className="block font-medium text-slate-700 mb-1">{t.matSelectEmployee}</label>
-                <select
-                  required
-                  value={assessEmpId}
-                  onChange={(e) => setAssessEmpId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900"
-                >
-                  {employees.map((emp) => (
-                    <option key={emp.id} value={emp.id}>
-                      {emp.name} ({emp.title})
-                    </option>
-                  ))}
-                </select>
+                <label className="block font-medium text-slate-700 mb-1">{t.npEmployee} *</label>
+                <EmployeePicker value={assessEmployee} onChange={setAssessEmployee} />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -437,7 +422,7 @@ export function CompetencyMatrixView({ employees }: CompetencyMatrixViewProps) {
                 </button>
                 <button
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || !assessEmployee}
                   className="px-4 py-1.5 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 disabled:opacity-50"
                 >
                   {isSubmitting ? "Saving..." : t.matSave}

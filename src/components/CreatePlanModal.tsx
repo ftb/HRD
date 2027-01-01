@@ -1,105 +1,132 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { isPrivilegedRole } from "@/lib/roles";
 import { Employee } from "@/types";
-import { PLAN_TEMPLATES, PlanTemplate } from "@/lib/plan-templates";
-import {
-  X,
-  Sparkles,
-  BookOpen,
-  Award,
-  Layers,
-  Calendar,
-  DollarSign,
-  UserCheck,
-  CheckCircle2,
-} from "lucide-react";
+import { useApp } from "@/context/AppContext";
+import { EmployeePicker } from "@/components/EmployeePicker";
+import { useDialogFocus } from "@/components/useDialogFocus";
+import { addMonths } from "@/lib/plan-dates";
+import { X, Sparkles, ChevronDown, CheckCircle2 } from "lucide-react";
 
-/** `employees` are the people a plan can be created for; `onPlanCreated` runs after the plan was saved. */
+/** `onPlanCreated` runs after the plan was saved. The person is searched on the server (EmployeePicker). */
 interface CreatePlanModalProps {
   isOpen: boolean;
   onClose: () => void;
-  employees: Employee[];
   onPlanCreated: () => void;
 }
 
-import { useApp } from "@/context/AppContext";
+/** A career blueprint as listed by GET /api/admin/blueprints (the fields a new plan starts from). */
+interface Blueprint {
+  id: number | string;
+  name: string;
+  targetRole: string;
+  departmentName?: string | null;
+  careerVision?: string | null;
+  strengths?: string | null;
+  areasForGrowth?: string | null;
+  budgetAllocated?: number | null;
+  goals?: Array<Record<string, unknown>>;
+  inUse?: boolean;
+}
+
+const INPUT =
+  "w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-sm text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden";
+const LABEL = "block text-sm font-medium text-slate-700 mb-1";
 
 /**
- * Dialog to create a plan (HR, HR Development, administrators): choose the person, optionally start from a career blueprint, set role, vision, dates and budget. POST /api/plans.
+ * Dialog to create a plan (HR, HR Development, administrators). Only four things are needed: the person, the target role,
+ * the title (proposed from the other two) and the dates. A blueprint, when picked, fills in the rest; the optional details
+ * are in a section that starts closed. POST /api/plans. The form is mounted only while the dialog is open, so it always
+ * starts empty.
  */
-export function CreatePlanModal({
-  isOpen,
-  onClose,
-  employees,
-  onPlanCreated,
-}: CreatePlanModalProps) {
-  const { t, role } = useApp();
-  const [availableBlueprints, setAvailableBlueprints] = useState<any[]>(PLAN_TEMPLATES);
-  const [selectedTemplateId, setSelectedTemplateId] = useState<string>("tech-lead");
-  const [employeeId, setEmployeeId] = useState<string>(employees[0]?.id ? String(employees[0].id) : "");
-  const [title, setTitle] = useState<string>("2026 Technical Lead & Cloud Architecture Trajectory");
-  const [targetRole, setTargetRole] = useState<string>("Technical Lead / Staff Engineer");
-  const [period, setPeriod] = useState<string>("H1 2026");
-  const [startDate, setStartDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
-  const [targetCompletionDate, setTargetCompletionDate] = useState<string>("");
-  const [priority, setPriority] = useState<"low" | "medium" | "high">("high");
-  const [careerVision, setCareerVision] = useState<string>(
-    PLAN_TEMPLATES[0].careerVision
-  );
-  const [strengths, setStrengths] = useState<string>(PLAN_TEMPLATES[0].strengths);
-  const [areasForGrowth, setAreasForGrowth] = useState<string>(PLAN_TEMPLATES[0].areasForGrowth);
-  const [budgetAllocated, setBudgetAllocated] = useState<number>(2500);
-  const [mentorName, setMentorName] = useState<string>("Sarah Jenkins");
-  const [mentorTitle, setMentorTitle] = useState<string>("VP of Engineering");
-  const [includeStarterGoals, setIncludeStarterGoals] = useState<boolean>(true);
+export function CreatePlanModal(props: CreatePlanModalProps) {
+  if (!props.isOpen) return null;
+  return <CreatePlanDialog {...props} />;
+}
 
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+function CreatePlanDialog({ onClose, onPlanCreated }: CreatePlanModalProps) {
+  const { t, role, locale } = useApp();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, onClose);
+
+  const [blueprints, setBlueprints] = useState<Blueprint[]>([]);
+  const [employee, setEmployee] = useState<Employee | null>(null);
+  const [blueprintId, setBlueprintId] = useState("");
+  const [targetRole, setTargetRole] = useState("");
+  const [title, setTitle] = useState<string | null>(null); // null = still the proposed title
+  const [startDate, setStartDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [targetCompletionDate, setTargetCompletionDate] = useState("");
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [period, setPeriod] = useState("");
+  const [priority, setPriority] = useState<"low" | "medium" | "high">("medium");
+  const [careerVision, setCareerVision] = useState("");
+  const [strengths, setStrengths] = useState("");
+  const [areasForGrowth, setAreasForGrowth] = useState("");
+  const [budgetAllocated, setBudgetAllocated] = useState("");
+  const [mentorName, setMentorName] = useState("");
+  const [mentorTitle, setMentorTitle] = useState("");
+  const [includeGoals, setIncludeGoals] = useState(true);
+  // Fields the person typed in: a blueprint never overwrites them
+  const [edited, setEdited] = useState<Record<string, boolean>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch dynamic blueprints from admin table
   React.useEffect(() => {
+    let current = true;
     fetch("/api/admin/blueprints")
-      .then((res) => res.json())
+      .then((res) => (res.ok ? res.json() : []))
       .then((data) => {
         // only the blueprints in use can start a new plan
-        const inUse = Array.isArray(data) ? data.filter((b: { inUse?: boolean }) => b.inUse !== false) : [];
-        if (inUse.length > 0) {
-          setAvailableBlueprints(inUse);
-        }
+        if (current && Array.isArray(data)) setBlueprints(data.filter((b: Blueprint) => b.inUse !== false));
       })
       .catch(() => {});
+    return () => {
+      current = false;
+    };
   }, []);
 
-  // Default to the first employee until one is picked explicitly
-  const effectiveEmployeeId = employeeId || (employees.length > 0 ? String(employees[0].id) : "");
+  const blueprint = blueprints.find((b) => String(b.id) === blueprintId) ?? null;
+  const goalCount = blueprint?.goals?.length ?? 0;
 
-  if (!isOpen) return null;
+  const proposedTitle = blueprint
+    ? [blueprint.name, employee?.name].filter(Boolean).join(" – ")
+    : [targetRole.trim(), employee?.name].filter(Boolean).join(" – ");
+  const shownTitle = title ?? proposedTitle;
 
-  const handleApplyTemplate = (template: any) => {
-    setSelectedTemplateId(String(template.id));
-    setTitle(`${template.name} Plan`);
-    setTargetRole(template.targetRole);
-    setPeriod(template.period || "Annual 2026");
-    setCareerVision(template.careerVision || "");
-    setStrengths(template.strengths || "");
-    setAreasForGrowth(template.areasForGrowth || "");
-    setBudgetAllocated(template.budgetAllocated || 2500);
+  const proposedPeriod = useMemo(() => {
+    if (!startDate || !targetCompletionDate) return "";
+    const fmt = new Intl.DateTimeFormat(locale, { month: "short", year: "numeric", timeZone: "UTC" });
+    return `${fmt.format(new Date(startDate))} – ${fmt.format(new Date(targetCompletionDate))}`;
+  }, [startDate, targetCompletionDate, locale]);
+
+  const markEdited = (field: string) => setEdited((e) => ({ ...e, [field]: true }));
+
+  const applyBlueprint = (id: string) => {
+    setBlueprintId(id);
+    const b = blueprints.find((x) => String(x.id) === id);
+    if (!b) return;
+    if (!edited.targetRole) setTargetRole(b.targetRole || "");
+    if (!edited.careerVision) setCareerVision(b.careerVision || "");
+    if (!edited.strengths) setStrengths(b.strengths || "");
+    if (!edited.areasForGrowth) setAreasForGrowth(b.areasForGrowth || "");
+    if (!edited.budgetAllocated) setBudgetAllocated(b.budgetAllocated ? String(b.budgetAllocated) : "");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isPrivilegedRole(role)) {
-      setError(t.adminRestrictedNotice || "Only Administrator and HR can create development plans.");
+      setError(t.adminRestrictedNotice);
       return;
     }
-
-    if (!effectiveEmployeeId || !title || !targetRole) {
-      setError("Please select an employee and fill in the title and target role.");
+    if (!employee) {
+      setError(t.npErrPerson);
       return;
     }
-
+    if (!shownTitle.trim() || !targetRole.trim()) {
+      setError(t.npErrFields);
+      return;
+    }
     if (!startDate || !targetCompletionDate || targetCompletionDate < startDate) {
       setError(t.planEndRequiredError);
       return;
@@ -108,172 +135,156 @@ export function CreatePlanModal({
     try {
       setIsSubmitting(true);
       setError(null);
-
-      // Collect initial starter goals if option is selected
-      const currentTemplate = availableBlueprints.find((t) => String(t.id) === String(selectedTemplateId));
-      let goalsToSeed: any[] = [];
-      if (includeStarterGoals && currentTemplate?.goals && Array.isArray(currentTemplate.goals)) {
-        goalsToSeed = currentTemplate.goals.map((g: any) => ({
-          ...g,
-          status: "not_started",
-        }));
-      }
-
-      const payload = {
-        employeeId: parseInt(effectiveEmployeeId, 10),
-        title,
-        targetRole,
-        period,
-        startDate,
-        targetCompletionDate,
-        priority,
-        careerVision,
-        strengths,
-        areasForGrowth,
-        budgetAllocated: Number(budgetAllocated) || 0,
-        mentorName,
-        mentorTitle,
-        goals: goalsToSeed,
-      };
-
+      const goals = includeGoals && blueprint?.goals ? blueprint.goals.map((g) => ({ ...g, status: "not_started" })) : [];
       const res = await fetch("/api/plans", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          employeeId: employee.id,
+          title: shownTitle.trim(),
+          targetRole: targetRole.trim(),
+          period: period.trim() || proposedPeriod,
+          startDate,
+          targetCompletionDate,
+          priority,
+          careerVision,
+          strengths,
+          areasForGrowth,
+          budgetAllocated: Number(budgetAllocated) || 0,
+          mentorName,
+          mentorTitle,
+          goals,
+        }),
       });
-
       if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.error || "Failed to create plan");
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || t.npErrFailed);
       }
-
       onPlanCreated();
       onClose();
-    } catch (err: any) {
-      setError(err.message || "Failed to create development plan");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t.npErrFailed);
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const rangeButton = "px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-40 cursor-pointer disabled:cursor-default";
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs overflow-y-auto">
-      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl my-auto max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in-50 duration-200">
-        {/* Header */}
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="create-plan-title"
+        data-testid="create-plan-dialog"
+        className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl my-auto max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in-50 duration-200"
+      >
         <div className="px-6 py-5 bg-gradient-to-r from-indigo-900 via-indigo-800 to-purple-900 text-white flex items-center justify-between shrink-0">
           <div>
             <div className="flex items-center gap-2">
               <span className="p-1 rounded-lg bg-indigo-500/30">
-                <Sparkles className="w-4 h-4 text-amber-300" />
+                <Sparkles className="w-4 h-4 text-amber-300" aria-hidden="true" />
               </span>
-              <h2 className="text-xl font-bold tracking-tight">Create Human Resources Development Plan</h2>
+              <h2 id="create-plan-title" className="text-xl font-bold tracking-tight">
+                {t.npTitle}
+              </h2>
             </div>
-            <p className="text-xs text-indigo-200 mt-1">
-              Structure an individualized growth roadmap using 70-20-10 experiential, social, and formal learning.
-            </p>
+            <p className="text-sm text-indigo-200 mt-1">{t.npSubtitle}</p>
           </div>
-
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-indigo-200 hover:text-white hover:bg-white/10 transition"
+            aria-label={t.npClose}
+            className="p-2 rounded-xl text-indigo-200 hover:text-white hover:bg-white/10 transition cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-6">
+        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-4">
           {error && (
-            <div className="p-3 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-400/30 text-rose-700 dark:text-rose-300 text-xs rounded-xl font-medium">
+            <div role="alert" data-testid="create-plan-error" className="p-3 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-400/30 text-rose-700 dark:text-rose-300 text-sm rounded-xl font-medium">
               {error}
             </div>
           )}
 
-          {/* Template Chooser */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-              Start with an HR Career Blueprint / Blueprint Template
+            <label htmlFor="plan-employee" className={LABEL}>
+              {t.npEmployee} *
             </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-              {availableBlueprints.map((tmpl) => (
-                <button
-                  key={tmpl.id}
-                  type="button"
-                  onClick={() => handleApplyTemplate(tmpl)}
-                  className={`p-3 rounded-xl border text-left transition-all ${
-                    String(selectedTemplateId) === String(tmpl.id)
-                      ? "border-indigo-600 bg-indigo-50/70 dark:bg-indigo-500/10 shadow-xs ring-1 ring-indigo-500"
-                      : "border-slate-200 hover:border-indigo-200 dark:hover:border-indigo-400/30 bg-slate-50 hover:bg-white"
-                  }`}
-                >
-                  <div className="font-bold text-xs text-slate-900 leading-tight mb-1">{tmpl.name}</div>
-                  <div className="text-[11px] text-indigo-700 dark:text-indigo-300 font-medium truncate">{tmpl.departmentName}</div>
-                  <div className="text-[10px] text-slate-500 mt-1">{tmpl.goals?.length || 0} pre-mapped milestones</div>
-                </button>
-              ))}
-            </div>
+            <EmployeePicker id="plan-employee" value={employee} onChange={setEmployee} />
           </div>
 
-          {/* Form Fields Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            {/* Target Employee */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block font-medium text-slate-700 mb-1">Target Team Member *</label>
-              <select
-                required
-                value={effectiveEmployeeId}
-                onChange={(e) => setEmployeeId(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
-              >
-                {employees.map((emp) => (
-                  <option key={emp.id} value={emp.id}>
-                    {emp.name} — {emp.title} ({emp.departmentName || "General"})
+              <label htmlFor="plan-template" className={LABEL}>
+                {t.npTemplate}
+              </label>
+              <select id="plan-template" data-testid="plan-template" value={blueprintId} onChange={(e) => applyBlueprint(e.target.value)} className={INPUT}>
+                <option value="">{t.npTemplateNone}</option>
+                {blueprints.map((b) => (
+                  <option key={b.id} value={String(b.id)}>
+                    {b.name}
+                    {b.departmentName ? ` — ${b.departmentName}` : ""} ({t.npTemplateActions.replace("{n}", String(b.goals?.length ?? 0))})
                   </option>
                 ))}
               </select>
             </div>
-
-            {/* Target Role */}
             <div>
-              <label className="block font-medium text-slate-700 mb-1">Target Role / Promotion Trajectory *</label>
+              <label htmlFor="plan-target-role" className={LABEL}>
+                {t.npTargetRole} *
+              </label>
               <input
+                id="plan-target-role"
+                data-testid="plan-target-role"
                 type="text"
                 required
-                placeholder="e.g., Staff Engineer, Senior Product Manager"
                 value={targetRole}
-                onChange={(e) => setTargetRole(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                onChange={(e) => {
+                  setTargetRole(e.target.value);
+                  markEdited("targetRole");
+                }}
+                className={INPUT}
               />
             </div>
+          </div>
 
-            {/* Plan Title */}
-            <div className="sm:col-span-2">
-              <label className="block font-medium text-slate-700 mb-1">Plan Title *</label>
+          {blueprint && goalCount > 0 && (
+            <label className="p-3 bg-indigo-50/60 dark:bg-indigo-500/10 rounded-xl border border-indigo-200/80 dark:border-indigo-400/30 flex items-center gap-3 text-sm text-slate-800 cursor-pointer">
+              <CheckCircle2 className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" aria-hidden="true" />
+              <span className="flex-1">{t.npIncludeGoals.replace("{n}", String(goalCount))}</span>
               <input
-                type="text"
-                required
-                placeholder="e.g., 2026 Technical Lead & Cloud Architecture Trajectory"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden font-medium"
+                type="checkbox"
+                data-testid="plan-include-goals"
+                checked={includeGoals}
+                onChange={(e) => setIncludeGoals(e.target.checked)}
+                className="w-4 h-4 rounded cursor-pointer"
               />
-            </div>
+            </label>
+          )}
 
-            {/* Period & Priority */}
-            <div>
-              <label className="block font-medium text-slate-700 mb-1">Target Evaluation Period</label>
-              <input
-                type="text"
-                placeholder="e.g., H1 2026, Q2-Q3 2026, Annual 2026"
-                value={period}
-                onChange={(e) => setPeriod(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
-              />
-            </div>
+          <div>
+            <label htmlFor="plan-title" className={LABEL}>
+              {t.npPlanTitle} *
+            </label>
+            <input
+              id="plan-title"
+              data-testid="plan-title"
+              type="text"
+              required
+              value={shownTitle}
+              onChange={(e) => setTitle(e.target.value)}
+              className={`${INPUT} font-medium`}
+            />
+          </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="plan-start-date" className="block font-medium text-slate-700 mb-1">{t.planStartDate} *</label>
+              <label htmlFor="plan-start-date" className={LABEL}>
+                {t.planStartDate} *
+              </label>
               <input
                 id="plan-start-date"
                 data-testid="plan-start-date"
@@ -281,12 +292,13 @@ export function CreatePlanModal({
                 required
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className={INPUT}
               />
             </div>
-
             <div>
-              <label htmlFor="plan-end-date" className="block font-medium text-slate-700 mb-1">{t.planEndDate} *</label>
+              <label htmlFor="plan-end-date" className={LABEL}>
+                {t.planEndDate} *
+              </label>
               <input
                 id="plan-end-date"
                 data-testid="plan-end-date"
@@ -295,126 +307,147 @@ export function CreatePlanModal({
                 min={startDate || undefined}
                 value={targetCompletionDate}
                 onChange={(e) => setTargetCompletionDate(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className={INPUT}
               />
-            </div>
-
-            <div>
-              <label className="block font-medium text-slate-700 mb-1">Strategic Priority</label>
-              <select
-                value={priority}
-                onChange={(e) => setPriority(e.target.value as any)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
-              >
-                <option value="high">High Priority</option>
-                <option value="medium">Medium Priority</option>
-                <option value="low">Standard / Low</option>
-              </select>
-            </div>
-
-            {/* Career Vision */}
-            <div className="sm:col-span-2">
-              <label className="block font-medium text-slate-700 mb-1">Career Vision & Long-term Objective</label>
-              <textarea
-                rows={2}
-                placeholder="Aspirational growth trajectory and broader organizational impact..."
-                value={careerVision}
-                onChange={(e) => setCareerVision(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
-              />
-            </div>
-
-            {/* Strengths & Areas for Growth */}
-            <div>
-              <label className="block font-medium text-slate-700 mb-1">Core Strengths to Leverage</label>
-              <textarea
-                rows={2}
-                placeholder="Proven skills, leadership traits, or execution strengths..."
-                value={strengths}
-                onChange={(e) => setStrengths(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
-              />
-            </div>
-
-            <div>
-              <label className="block font-medium text-slate-700 mb-1">Key Areas for Targeted Growth</label>
-              <textarea
-                rows={2}
-                placeholder="Capabilities, certifications, or competencies to develop..."
-                value={areasForGrowth}
-                onChange={(e) => setAreasForGrowth(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
-              />
-            </div>
-
-            {/* Learning Budget & Mentor */}
-            <div>
-              <label className="block font-medium text-slate-700 mb-1">Approved Training Budget ($)</label>
-              <input
-                type="number"
-                min="0"
-                value={budgetAllocated}
-                onChange={(e) => setBudgetAllocated(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="block font-medium text-slate-700 mb-1">Mentor Name</label>
-                <input
-                  type="text"
-                  placeholder="e.g., Sarah Jenkins"
-                  value={mentorName}
-                  onChange={(e) => setMentorName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
-                />
-              </div>
-              <div>
-                <label className="block font-medium text-slate-700 mb-1">Mentor Title</label>
-                <input
-                  type="text"
-                  placeholder="e.g., VP of Eng"
-                  value={mentorTitle}
-                  onChange={(e) => setMentorTitle(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white dark:bg-gray-800 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
-                />
+              <div className="flex flex-wrap gap-2 mt-2">
+                <button type="button" data-testid="plan-range-6" disabled={!startDate} onClick={() => setTargetCompletionDate(addMonths(startDate, 6))} className={rangeButton}>
+                  {t.npRangeSix}
+                </button>
+                <button type="button" data-testid="plan-range-12" disabled={!startDate} onClick={() => setTargetCompletionDate(addMonths(startDate, 12))} className={rangeButton}>
+                  {t.npRangeTwelve}
+                </button>
+                <button
+                  type="button"
+                  data-testid="plan-range-year-end"
+                  disabled={!startDate}
+                  onClick={() => setTargetCompletionDate(`${startDate.slice(0, 4)}-12-31`)}
+                  className={rangeButton}
+                >
+                  {t.npRangeYearEnd}
+                </button>
               </div>
             </div>
           </div>
 
-          {/* Starter Goals Checkbox */}
-          <div className="p-3 bg-indigo-50/60 dark:bg-indigo-500/10 rounded-xl border border-indigo-200/80 dark:border-indigo-400/30 flex items-center justify-between text-xs">
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
-              <span className="text-slate-800">
-                Pre-populate 70-20-10 starter milestones from template into this plan
-              </span>
-            </div>
-            <input
-              type="checkbox"
-              checked={includeStarterGoals}
-              onChange={(e) => setIncludeStarterGoals(e.target.checked)}
-              className="w-4 h-4 text-indigo-600 dark:text-indigo-400 rounded cursor-pointer"
-            />
-          </div>
-
-          {/* Actions */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
+          <div className="border-t border-slate-200 pt-3">
             <button
               type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+              data-testid="plan-more-details"
+              aria-expanded={detailsOpen}
+              aria-controls="plan-details"
+              onClick={() => setDetailsOpen((o) => !o)}
+              className="flex items-center gap-2 text-sm font-semibold text-indigo-700 dark:text-indigo-300 cursor-pointer"
             >
+              <ChevronDown className={`w-4 h-4 transition-transform ${detailsOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+              {t.npMoreDetails}
+            </button>
+            {/* kept in the page while closed, so what was typed or filled by a blueprint is not lost */}
+            <div id="plan-details" hidden={!detailsOpen} className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+              <div>
+                <label htmlFor="plan-period" className={LABEL}>
+                  {t.npPeriod}
+                </label>
+                <input id="plan-period" type="text" placeholder={proposedPeriod} value={period} onChange={(e) => setPeriod(e.target.value)} className={INPUT} />
+              </div>
+              <div>
+                <label htmlFor="plan-priority" className={LABEL}>
+                  {t.npPriority}
+                </label>
+                <select id="plan-priority" value={priority} onChange={(e) => setPriority(e.target.value as "low" | "medium" | "high")} className={INPUT}>
+                  <option value="high">{t.npPriorityHigh}</option>
+                  <option value="medium">{t.npPriorityMedium}</option>
+                  <option value="low">{t.npPriorityLow}</option>
+                </select>
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="plan-vision" className={LABEL}>
+                  {t.npVision}
+                </label>
+                <textarea
+                  id="plan-vision"
+                  rows={2}
+                  value={careerVision}
+                  onChange={(e) => {
+                    setCareerVision(e.target.value);
+                    markEdited("careerVision");
+                  }}
+                  className={INPUT}
+                />
+              </div>
+              <div>
+                <label htmlFor="plan-strengths" className={LABEL}>
+                  {t.npStrengths}
+                </label>
+                <textarea
+                  id="plan-strengths"
+                  rows={2}
+                  value={strengths}
+                  onChange={(e) => {
+                    setStrengths(e.target.value);
+                    markEdited("strengths");
+                  }}
+                  className={INPUT}
+                />
+              </div>
+              <div>
+                <label htmlFor="plan-areas" className={LABEL}>
+                  {t.npAreas}
+                </label>
+                <textarea
+                  id="plan-areas"
+                  rows={2}
+                  value={areasForGrowth}
+                  onChange={(e) => {
+                    setAreasForGrowth(e.target.value);
+                    markEdited("areasForGrowth");
+                  }}
+                  className={INPUT}
+                />
+              </div>
+              <div>
+                <label htmlFor="plan-budget" className={LABEL}>
+                  {t.npBudget}
+                </label>
+                <input
+                  id="plan-budget"
+                  type="number"
+                  min="0"
+                  value={budgetAllocated}
+                  onChange={(e) => {
+                    setBudgetAllocated(e.target.value);
+                    markEdited("budgetAllocated");
+                  }}
+                  className={INPUT}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label htmlFor="plan-mentor" className={LABEL}>
+                    {t.npMentorName}
+                  </label>
+                  <input id="plan-mentor" type="text" value={mentorName} onChange={(e) => setMentorName(e.target.value)} className={INPUT} />
+                </div>
+                <div>
+                  <label htmlFor="plan-mentor-title" className={LABEL}>
+                    {t.npMentorTitle}
+                  </label>
+                  <input id="plan-mentor-title" type="text" value={mentorTitle} onChange={(e) => setMentorTitle(e.target.value)} className={INPUT} />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
+            <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer">
               {t.cancel}
             </button>
             <button
               type="submit"
               data-testid="create-plan-submit"
               disabled={isSubmitting}
-              className="px-5 py-2 rounded-xl bg-indigo-600 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 shadow-xs hover:shadow transition cursor-pointer"
+              className="px-5 py-2 rounded-xl bg-indigo-600 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 shadow-xs hover:shadow transition cursor-pointer"
             >
-              {isSubmitting ? "Creating Plan..." : t.newPlanBtn}
+              {isSubmitting ? t.npCreating : t.npCreate}
             </button>
           </div>
         </form>

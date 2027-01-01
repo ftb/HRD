@@ -22,10 +22,7 @@ const ALLOWED = new Set([
 ]);
 
 /** Files left out of the check. */
-const SKIPPED_FILES = new Set([
-  // Its texts are replaced by the simplified form of the open pull request "nuovo piano"; remove this line once that one is merged.
-  "components/CreatePlanModal.tsx",
-]);
+const SKIPPED_FILES = new Set<string>();
 
 function sourceFiles(dir: string): string[] {
   const out: string[] = [];
