@@ -169,7 +169,11 @@ export const developmentPlans = mysqlTable("development_plans", {
   employeeSignedAt: bigint("employee_signed_at", { mode: "number" }), // epoch ms
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+}, (t) => [
+  // the plans list is ordered by last update and filtered by status
+  index("development_plans_updated_idx").on(t.updatedAt, t.id),
+  index("development_plans_status_idx").on(t.status),
+]);
 
 /**
  * The objectives of a plan (OKR): each has measurable key results. Goals can point at a key result

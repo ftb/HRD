@@ -9,11 +9,10 @@ import { useDialogFocus } from "@/components/useDialogFocus";
 import { addMonths } from "@/lib/plan-dates";
 import { X, Sparkles, ChevronDown, CheckCircle2 } from "lucide-react";
 
-/** `employees` are the people a plan can be created for; `onPlanCreated` runs after the plan was saved. */
+/** `onPlanCreated` runs after the plan was saved. The person is searched on the server (EmployeePicker). */
 interface CreatePlanModalProps {
   isOpen: boolean;
   onClose: () => void;
-  employees: Employee[];
   onPlanCreated: () => void;
 }
 
@@ -46,7 +45,7 @@ export function CreatePlanModal(props: CreatePlanModalProps) {
   return <CreatePlanDialog {...props} />;
 }
 
-function CreatePlanDialog({ onClose, employees, onPlanCreated }: CreatePlanModalProps) {
+function CreatePlanDialog({ onClose, onPlanCreated }: CreatePlanModalProps) {
   const { t, role, locale } = useApp();
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialogFocus(dialogRef, onClose);
@@ -215,7 +214,7 @@ function CreatePlanDialog({ onClose, employees, onPlanCreated }: CreatePlanModal
             <label htmlFor="plan-employee" className={LABEL}>
               {t.npEmployee} *
             </label>
-            <EmployeePicker id="plan-employee" employees={employees} value={employee} onChange={setEmployee} />
+            <EmployeePicker id="plan-employee" value={employee} onChange={setEmployee} />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
