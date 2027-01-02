@@ -31,7 +31,7 @@ interface AdminCoursesProps {
 }
 
 export function AdminCourses({ courses, loading, query, validityFilter, canManage, notify, onChanged }: AdminCoursesProps) {
-  const { t } = useApp();
+  const { t, formatMoney, currencyLabel } = useApp();
   const q = query.toLowerCase();
   const [validityForm, setValidityForm] = useState<ValidityFormValue>(EMPTY_VALIDITY);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -152,7 +152,7 @@ export function AdminCourses({ courses, loading, query, validityFilter, canManag
                       </span>
                     </td>
                     <td className="py-3.5 px-4 text-slate-600">{crs.durationHours} hrs</td>
-                    <td className="py-3.5 px-4 font-bold text-slate-800">${crs.cost}</td>
+                    <td className="py-3.5 px-4 font-bold text-slate-800">{formatMoney(crs.cost)}</td>
                     <td className="py-3.5 px-4 text-slate-500">{crs.level}</td>
                     <td className="py-3.5 px-4 text-right space-x-2">
                       <button
@@ -246,7 +246,7 @@ export function AdminCourses({ courses, loading, query, validityFilter, canManag
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">{t.admCostUsd}</label>
+                  <label className="block font-semibold text-slate-700 mb-1">{currencyLabel(t.admCostUsd)}</label>
                   <input
                     type="number"
                     value={courseForm.cost}

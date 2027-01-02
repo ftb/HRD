@@ -57,7 +57,7 @@ interface PlanSummary {
 }
 
 export default function HRDevelopmentPlansPage() {
-  const { user, role, t } = useApp();
+  const { user, role, t, formatMoney } = useApp();
 
   // The side navigation of the privileged roles (HR, HR Development, administrators) links to `/?tab=<section>` from other pages (e.g. the profile). For
   // anyone else the section is ignored (see currentTab below), so the first render is the same for every role.
@@ -231,7 +231,7 @@ export default function HRDevelopmentPlansPage() {
         </div>
         <div className="bg-white dark:bg-gray-800 px-3.5 py-2 rounded-xl border border-slate-200 shadow-xs flex items-center gap-2">
           <span className="text-slate-500 font-medium">{t.budgetUtilized}:</span>
-          <span className="font-bold text-slate-900">${totalBudgetSpent.toLocaleString()}</span>
+          <span className="font-bold text-slate-900">{formatMoney(totalBudgetSpent)}</span>
         </div>
       </div>
   );

@@ -8,7 +8,7 @@ import { ratingLabel } from "@/components/rating-labels";
 import {
   BarChart3,
   TrendingUp,
-  DollarSign,
+  Coins,
   Users,
   Award,
   Layers,
@@ -26,7 +26,7 @@ import {
  * Statistics read from /api/analytics (which limits them to what the caller may see): the totals, an overview by department, the competency gaps and the feed of the latest check-ins.
  */
 export function AnalyticsView() {
-  const { t, locale } = useApp();
+  const { t, locale, formatMoney } = useApp();
   const [data, setData] = useState<AnalyticsData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -159,14 +159,14 @@ export function AnalyticsView() {
           <div className="flex items-center justify-between text-slate-500 mb-2">
             <span className="text-xs font-semibold tracking-wider uppercase">{t.budgetUtilized}</span>
             <div className="p-2 bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 rounded-xl">
-              <DollarSign className="w-5 h-5" />
+              <Coins className="w-5 h-5" />
             </div>
           </div>
           <div className="text-2xl font-black text-slate-900">
-            ${totalBudgetSpent.toLocaleString()}
+            {formatMoney(totalBudgetSpent)}
           </div>
           <div className="text-xs text-slate-500 mt-1 flex items-center gap-1">
-            <span>of ${totalBudgetAllocated.toLocaleString()} allocated</span>
+            <span>{t.analyticsOfAllocated.replace("{amount}", formatMoney(totalBudgetAllocated))}</span>
             <span className="font-semibold text-amber-700 dark:text-amber-300">({budgetPct}%)</span>
           </div>
           <div className="w-full h-1.5 bg-slate-100 rounded-full mt-3 overflow-hidden">
@@ -390,7 +390,7 @@ export function AnalyticsView() {
                       <span className="font-bold text-indigo-700 dark:text-indigo-300">{dept.plansCount}</span>
                     </td>
                     <td className="py-3 text-slate-600">
-                      ${dept.budgetSpent.toLocaleString()} / ${dept.budgetAllocated.toLocaleString()}
+                      {formatMoney(dept.budgetSpent)} / {formatMoney(dept.budgetAllocated)}
                     </td>
                     <td className="py-3 text-right">
                       <div className="inline-flex items-center gap-2">

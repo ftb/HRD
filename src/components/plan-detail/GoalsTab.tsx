@@ -198,7 +198,7 @@ interface GoalsTabProps {
 
 /** The actions of a plan by learning category (70-20-10), with the form to add one. */
 export function GoalsTab({ plan, tab, role, canManagePlan, canUpdateProgress, isSubmitting }: GoalsTabProps) {
-  const { t } = useApp();
+  const { t, formatMoney, currencyLabel } = useApp();
   const {
     goalFilter, setGoalFilter, isAddingGoal, setIsAddingGoal, goalForm, setGoalForm, newKr, setNewKr,
     goalError, setGoalError, krOptions, objectiveOptions, handleToggleGoalStatus, handleDeleteGoal, handleCreateGoal,
@@ -551,7 +551,7 @@ export function GoalsTab({ plan, tab, role, canManagePlan, canUpdateProgress, is
                 </div>
 
                 <div>
-                  <label className="block font-medium text-slate-700 mb-1">{t.pdEstimatedCost}</label>
+                  <label className="block font-medium text-slate-700 mb-1">{currencyLabel(t.pdEstimatedCost)}</label>
                   <input
                     type="number"
                     min="0"
@@ -769,7 +769,7 @@ export function GoalsTab({ plan, tab, role, canManagePlan, canUpdateProgress, is
                           )}
                           <div className="flex items-center gap-2 justify-end">
                             <span>{goal.estimatedHours} hrs</span>
-                            {goal.cost > 0 && <span className="font-semibold text-slate-700">${goal.cost}</span>}
+                            {goal.cost > 0 && <span className="font-semibold text-slate-700">{formatMoney(goal.cost)}</span>}
                           </div>
                         </div>
 

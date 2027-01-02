@@ -11,7 +11,7 @@ import { TrainingCourse, DevelopmentPlan } from "@/types";
 import {
   BookOpen,
   Award,
-  DollarSign,
+  Coins,
   Clock,
   ExternalLink,
   Plus,
@@ -37,7 +37,7 @@ import { useApp } from "@/context/AppContext";
  * The training course catalog: search and filters, grid or table, validity badges and the "add to a plan" action (it warns for a course not in use). HR can also use Excel export and import.
  */
 export function CourseCatalogView({ onCourseAddedToPlan }: CourseCatalogViewProps) {
-  const { t, role } = useApp();
+  const { t, role, formatMoney, currencyLabel } = useApp();
   const [courses, setCourses] = useState<TrainingCourse[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -434,8 +434,8 @@ export function CourseCatalogView({ onCourseAddedToPlan }: CourseCatalogViewProp
                     <span>{course.durationHours} hours</span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <DollarSign className="w-3.5 h-3.5 text-slate-400" />
-                    <span className="font-bold text-slate-900">${course.cost}</span>
+                    <Coins className="w-3.5 h-3.5 text-slate-400" />
+                    <span className="font-bold text-slate-900">{formatMoney(course.cost)}</span>
                   </div>
                 </div>
 
@@ -472,7 +472,7 @@ export function CourseCatalogView({ onCourseAddedToPlan }: CourseCatalogViewProp
 
             <div className="bg-indigo-50/70 dark:bg-indigo-500/10 p-3 rounded-xl border border-indigo-100 dark:border-indigo-400/30 text-xs space-y-1">
               <span className="font-bold text-indigo-900 dark:text-indigo-300">{selectedCourse.title}</span>
-              <p className="text-slate-600">Provider: {selectedCourse.provider} &bull; Cost: ${selectedCourse.cost}</p>
+              <p className="text-slate-600">{t.tblProvider}: {selectedCourse.provider} &bull; {t.cost}: {formatMoney(selectedCourse.cost)}</p>
             </div>
 
             <form onSubmit={handleAssignToPlan} className="space-y-4 text-xs">
@@ -614,7 +614,7 @@ export function CourseCatalogView({ onCourseAddedToPlan }: CourseCatalogViewProp
                 </div>
 
                 <div>
-                  <label className="block font-medium text-slate-700 mb-1">{t.catTuition}</label>
+                  <label className="block font-medium text-slate-700 mb-1">{currencyLabel(t.catTuition)}</label>
                   <input
                     type="number"
                     value={newCourse.cost}

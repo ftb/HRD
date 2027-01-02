@@ -18,7 +18,7 @@ describe("organization name", () => {
     const res = await new Client().get("/api/admin/settings");
     expect(res.status).toBe(200);
     expect(res.body.settingsMap.organization_name).toBeTruthy();
-    expect(Object.keys(res.body.settingsMap).sort()).toEqual(["default_language", "enabled_languages", "organization_name"]);
+    expect(Object.keys(res.body.settingsMap).sort()).toEqual(["currency", "default_language", "enabled_languages", "organization_name"]);
   });
 
   it("employees and managers cannot change it", async () => {
@@ -74,6 +74,45 @@ describe.skipIf(!process.env.DATABASE_URL)("informational settings that are no l
       expect(rows as unknown[]).toHaveLength(0);
     } finally {
       await conn.end();
+    }
+  });
+});
+
+describe("currency", () => {
+  let originalCurrency: string;
+  beforeAll(async () => {
+    originalCurrency = (await new Client().get("/api/admin/settings")).body.settingsMap.currency;
+  });
+  afterAll(async () => {
+    await (await loginAs(USERS.admin)).patch("/api/admin/settings", { key: "currency", value: originalCurrency });
+  });
+
+  it("is USD on an installation that never chose one, and readable before sign-in", async () => {
+    expect((await new Client().get("/api/admin/settings")).body.settingsMap.currency).toBe("USD");
+  });
+
+  it("the administrator can change it to a supported code and everyone sees it", async () => {
+    const admin = await loginAs(USERS.admin);
+    const res = await admin.patch("/api/admin/settings", { key: "currency", value: "EUR" });
+    expect(res.status).toBe(200);
+    expect((await (await loginAs(USERS.alex)).get("/api/admin/settings")).body.settingsMap.currency).toBe("EUR");
+  });
+
+  it("rejects an unknown code, in a single change and in a group", async () => {
+    const admin = await loginAs(USERS.admin);
+    for (const value of ["XXX", "eur", "", "$"]) {
+      const res = await admin.patch("/api/admin/settings", { key: "currency", value });
+      expect(res.status).toBe(400);
+      expect(res.body.code).toBe("currency_setting_invalid");
+    }
+    const group = await admin.patch("/api/admin/settings", { updates: [{ key: "organization_name", value: "Should not be saved" }, { key: "currency", value: "ZZZ" }] });
+    expect(group.status).toBe(400);
+    expect((await new Client().get("/api/admin/settings")).body.settingsMap.organization_name).not.toBe("Should not be saved");
+  });
+
+  it("HR and managers cannot change it", async () => {
+    for (const who of ["hr", "sarah"] as const) {
+      expect((await (await loginAs(USERS[who])).patch("/api/admin/settings", { key: "currency", value: "GBP" })).status).toBe(403);
     }
   });
 });
