@@ -8,7 +8,7 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
-  DollarSign,
+  Coins,
   UserCheck,
   Award,
   ArrowRight,
@@ -27,7 +27,7 @@ interface PlanCardProps {
  * A plan as a card of the plans list: person, title, status, dates, completion, budget and the state of the two signatures.
  */
 export function PlanCard({ plan, onSelect }: PlanCardProps) {
-  const { t, locale } = useApp();
+  const { t, locale, formatMoney } = useApp();
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -163,9 +163,9 @@ export function PlanCard({ plan, onSelect }: PlanCardProps) {
             <span className="truncate">{plan.period}</span>
           </div>
           <div className="flex items-center gap-1.5 text-slate-600">
-            <DollarSign className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <Coins className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <span className="truncate">
-              ${budgetSpent} / ${budgetAllocated}
+              {formatMoney(budgetSpent)} / {formatMoney(budgetAllocated)}
             </span>
           </div>
           {plan.targetCompletionDate && (

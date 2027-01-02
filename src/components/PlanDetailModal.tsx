@@ -51,7 +51,7 @@ async function requestPlan(planId: number) {
  */
 
 export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailModalProps) {
-  const { t, locale, role } = useApp();
+  const { t, locale, role, formatMoney } = useApp();
   const statusLabels: Record<string, string> = {
     draft: t.statusDraft,
     in_progress: t.statusInProgress,
@@ -330,8 +330,8 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                 <div>
                   <div className="text-slate-500 font-medium">{t.trainingBudget}</div>
                   <div className="text-base font-bold text-slate-900">
-                    ${budgetSpent}{" "}
-                    <span className="text-xs font-normal text-slate-500">/ ${budgetAllocated}</span>
+                    {formatMoney(budgetSpent)}{" "}
+                    <span className="text-xs font-normal text-slate-500">/ {formatMoney(budgetAllocated)}</span>
                   </div>
                 </div>
               </div>

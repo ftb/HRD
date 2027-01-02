@@ -263,6 +263,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
 
           <button
             type="button"
+            data-testid="admin-subtab-departments"
             onClick={() => {
               setActiveSubTab("departments");
               setSearchQuery("");

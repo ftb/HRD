@@ -8,6 +8,7 @@ import { DEMO_MODE } from "@/lib/demo";
 import { Theme, parseTheme, themeCookie } from "@/lib/theme";
 import { LANGUAGE_CODES, effectiveLanguage, parseEnabledLanguages } from "@/lib/languages";
 import type { Modules } from "@/lib/modules";
+import { CurrencyCode, DEFAULT_CURRENCY, currencySymbol, formatMoney as formatAmount, parseCurrency, withCurrency } from "@/lib/money";
 
 /**
  * What every screen gets from `useApp()`: who is signed in, language and theme, the optional modules, and the actions that
@@ -28,6 +29,12 @@ interface AppContextType {
   enabledLanguages: SupportedLocale[];
   /** Company name set by administrators (Administration > Settings); empty until loaded. */
   organizationName: string;
+  /** Currency of costs and budgets, set by administrators (USD until loaded). */
+  currency: CurrencyCode;
+  /** An amount in the currency of the organization, written as the language on screen does ("$1,500", "1.500 €"). */
+  formatMoney: (amount: number) => string;
+  /** Fills the {currency} placeholder of a field label with the symbol of the currency: "Cost ({currency})" becomes "Cost (€)". */
+  currencyLabel: (label: string) => string;
   /** The texts of the interface in `locale`. */
   t: TranslationDictionary;
   /** Color theme chosen by the user (cookie); the same for every role. */
@@ -86,6 +93,7 @@ export function AppProvider({ children, initialTheme = "system" }: { children: R
   // The role always comes from the signed-in user (the server re-checks it on every request).
   const role: RoleType = (user?.role as RoleType) || "employee";
   const [organizationName, setOrganizationName] = useState<string>("");
+  const [currency, setCurrency] = useState<CurrencyCode>(DEFAULT_CURRENCY);
   const [isLoadingAuth, setIsLoadingAuth] = useState<boolean>(true);
   // Which modules are on, kept with the person they were read for: another (or no) person starts from "off, not loaded".
   const [moduleState, setModuleState] = useState<{ userId: number; modules: Modules } | null>(null);
@@ -123,6 +131,7 @@ export function AppProvider({ children, initialTheme = "system" }: { children: R
       if (res.ok) {
         const data = await res.json();
         setOrganizationName((data.settingsMap?.organization_name || "").trim());
+        setCurrency(parseCurrency(data.settingsMap?.currency));
         setEnabledLanguages(parseEnabledLanguages(Array.isArray(data.enabledLanguages) ? data.enabledLanguages.join(",") : undefined));
         if (data.defaultLanguage && ["en", "es", "fr", "de", "it"].includes(data.defaultLanguage)) {
           setSystemDefaultLanguage(data.defaultLanguage as SupportedLocale);
@@ -324,6 +333,8 @@ export function AppProvider({ children, initialTheme = "system" }: { children: R
   }, [signedIn, router]);
 
   const t = translations[locale] || translations.en;
+  const formatMoney = (amount: number) => formatAmount(amount, currency, locale);
+  const currencyLabel = (label: string) => withCurrency(label, currencySymbol(currency, locale));
 
   return (
     <AppContext.Provider
@@ -334,6 +345,9 @@ export function AppProvider({ children, initialTheme = "system" }: { children: R
         systemDefaultLanguage,
         enabledLanguages,
         organizationName,
+        currency,
+        formatMoney,
+        currencyLabel,
         modules,
         modulesLoaded,
         refreshModules,

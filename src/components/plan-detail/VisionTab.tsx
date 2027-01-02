@@ -28,7 +28,7 @@ interface VisionTabProps {
 
 /** Career vision, strengths, growth areas, mentor and budget of a plan, with the form to edit them. */
 export function VisionTab({ plan, canManagePlan, visionForm, setVisionForm, isEditingVision, setIsEditingVision, isSubmitting, handleSaveVision }: VisionTabProps) {
-  const { t } = useApp();
+  const { t, formatMoney, currencyLabel } = useApp();
   const budgetSpent = plan.budgetSpent ?? plan.calculatedBudgetSpent ?? 0;
   const budgetAllocated = plan.budgetAllocated || 2000;
 
@@ -111,7 +111,7 @@ export function VisionTab({ plan, canManagePlan, visionForm, setVisionForm, isEd
                 <div>
                   <span className="text-slate-500 font-medium">{t.pdAllocatedBudgetLabel}</span>
                   <div className="font-bold text-slate-900 mt-0.5">
-                    ${plan.budgetAllocated} ({t.pdSpent} ${budgetSpent})
+                    {formatMoney(plan.budgetAllocated)} ({t.pdSpent} {formatMoney(budgetSpent)})
                   </div>
                 </div>
               </div>
@@ -196,7 +196,7 @@ export function VisionTab({ plan, canManagePlan, visionForm, setVisionForm, isEd
                 </div>
 
                 <div>
-                  <label className="block font-medium text-slate-700 mb-1">{t.pdLearningBudget}</label>
+                  <label className="block font-medium text-slate-700 mb-1">{currencyLabel(t.pdLearningBudget)}</label>
                   <input
                     type="number"
                     value={visionForm.budgetAllocated}

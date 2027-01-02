@@ -36,7 +36,7 @@ interface AdminTargetsProps {
 }
 
 export function AdminTargets({ targets, departments, loading, query, validityFilter, canManage, notify, onChanged, ref }: AdminTargetsProps) {
-  const { t } = useApp();
+  const { t, formatMoney, currencyLabel } = useApp();
   const q = query.toLowerCase();
   const [validityForm, setValidityForm] = useState<ValidityFormValue>(EMPTY_VALIDITY);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -150,7 +150,7 @@ export function AdminTargets({ targets, departments, loading, query, validityFil
                 <th className="py-3 px-4">{t.admColSeniority}</th>
                 <th className="py-3 px-4">{t.benchmarkScoreLabel}</th>
                 <th className="py-3 px-4">{t.experienceLabel}</th>
-                <th className="py-3 px-4">{t.targetBudgetLabel}</th>
+                <th className="py-3 px-4">{currencyLabel(t.targetBudgetLabel)}</th>
                 <th className="py-3 px-4 text-right">{t.actionsLabel}</th>
               </tr>
             </thead>
@@ -184,7 +184,7 @@ export function AdminTargets({ targets, departments, loading, query, validityFil
                       </span>
                     </td>
                     <td className="py-3.5 px-4 text-slate-600">{tr.experienceYears || "3-5 years"}</td>
-                    <td className="py-3.5 px-4 font-bold text-slate-800">${tr.targetAnnualBudget}</td>
+                    <td className="py-3.5 px-4 font-bold text-slate-800">{formatMoney(tr.targetAnnualBudget)}</td>
                     <td className="py-3.5 px-4 text-right space-x-2">
                       <button
                         type="button"
@@ -285,7 +285,7 @@ export function AdminTargets({ targets, departments, loading, query, validityFil
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">{t.targetBudgetLabel}</label>
+                  <label className="block font-semibold text-slate-700 mb-1">{currencyLabel(t.targetBudgetLabel)}</label>
                   <input
                     type="number"
                     value={targetForm.targetAnnualBudget}

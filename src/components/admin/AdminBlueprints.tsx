@@ -40,7 +40,7 @@ interface AdminBlueprintsProps {
 }
 
 export function AdminBlueprints({ blueprints, departments, loading, query, validityFilter, canManage, notify, onChanged, ref }: AdminBlueprintsProps) {
-  const { t } = useApp();
+  const { t, formatMoney, currencyLabel } = useApp();
   const q = query.toLowerCase();
   const [validityForm, setValidityForm] = useState<ValidityFormValue>(EMPTY_VALIDITY);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -230,7 +230,7 @@ export function AdminBlueprints({ blueprints, departments, loading, query, valid
                     </td>
                     <td className="py-3.5 px-4 text-slate-600 font-medium">{bp.departmentName}</td>
                     <td className="py-3.5 px-4 text-slate-500">{bp.period}</td>
-                    <td className="py-3.5 px-4 font-semibold text-slate-700">${bp.budgetAllocated}</td>
+                    <td className="py-3.5 px-4 font-semibold text-slate-700">{formatMoney(bp.budgetAllocated)}</td>
                     <td className="py-3.5 px-4">
                       <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
                         {bp.goals?.length || 0} 70-20-10 goals
@@ -330,7 +330,7 @@ export function AdminBlueprints({ blueprints, departments, loading, query, valid
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">{t.admLearningBudget}</label>
+                  <label className="block font-semibold text-slate-700 mb-1">{currencyLabel(t.admLearningBudget)}</label>
                   <input
                     type="number"
                     value={blueprintForm.budgetAllocated}

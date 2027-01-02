@@ -7,6 +7,7 @@ import {
   serializeEnabledLanguages,
   type LanguageCode,
 } from "@/lib/languages";
+import { CURRENCIES, CURRENCY_KEY, DEFAULT_CURRENCY, currencySymbol, parseCurrency, type CurrencyCode } from "@/lib/money";
 import React, { useState, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
 import { Settings, Save, Globe } from "lucide-react";
@@ -18,13 +19,14 @@ interface AdminSettingsSectionProps {
 
 /** System settings (language, organization, notifications, optional modules, AI). The values are read when the tab opens. */
 export function AdminSettingsSection({ notify, onDataChanged }: AdminSettingsSectionProps) {
-  const { t, refreshSystemSettings, refreshModules } = useApp();
+  const { t, locale, refreshSystemSettings, refreshModules } = useApp();
 
   // System settings state
   const [adminDefaultLang, setAdminDefaultLang] = useState<string>("en");
   const [adminEnabledLangs, setAdminEnabledLangs] = useState<string[]>([...LANGUAGE_CODES]);
   const [adminOrgName, setAdminOrgName] = useState<string>("TalentForge Enterprise");
   const [adminDefaultPeriod, setAdminDefaultPeriod] = useState<string>("Annual 2026");
+  const [adminCurrency, setAdminCurrency] = useState<CurrencyCode>(DEFAULT_CURRENCY);
   const [adminDueSoonDays, setAdminDueSoonDays] = useState<string>("14");
   const [adminCheckInDays, setAdminCheckInDays] = useState<string>("30");
   const [adminDigestHour, setAdminDigestHour] = useState<string>("8");
@@ -50,6 +52,7 @@ export function AdminSettingsSection({ notify, onDataChanged }: AdminSettingsSec
             if (stData.settingsMap.default_language) setAdminDefaultLang(stData.settingsMap.default_language);
             setAdminEnabledLangs(parseEnabledLanguages(stData.settingsMap.enabled_languages));
             if (stData.settingsMap.organization_name) setAdminOrgName(stData.settingsMap.organization_name);
+            setAdminCurrency(parseCurrency(stData.settingsMap[CURRENCY_KEY]));
             if (stData.settingsMap.default_plan_period) setAdminDefaultPeriod(stData.settingsMap.default_plan_period);
             if (stData.settingsMap.notify_due_soon_days) setAdminDueSoonDays(stData.settingsMap.notify_due_soon_days);
             if (stData.settingsMap.notify_checkin_days) setAdminCheckInDays(stData.settingsMap.notify_checkin_days);
@@ -86,6 +89,7 @@ export function AdminSettingsSection({ notify, onDataChanged }: AdminSettingsSec
         { key: "enabled_languages", value: serializeEnabledLanguages(adminEnabledLangs as LanguageCode[]), description: "Languages people can choose (codes separated by commas)" },
         { key: "organization_name", value: adminOrgName.trim() },
         { key: "default_plan_period", value: adminDefaultPeriod },
+        { key: CURRENCY_KEY, value: adminCurrency },
         { key: "notify_due_soon_days", value: adminDueSoonDays },
         { key: "notify_checkin_days", value: adminCheckInDays },
         { key: "digest_hour", value: adminDigestHour },
@@ -233,6 +237,26 @@ export function AdminSettingsSection({ notify, onDataChanged }: AdminSettingsSec
             onChange={(e) => setAdminDefaultPeriod(e.target.value)}
             className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-medium"
           />
+        </div>
+
+        <div className="sm:col-span-2">
+          <label className="block font-semibold text-slate-700 mb-1.5" htmlFor="admin-currency">
+            {t.settingsCurrencyLabel}
+          </label>
+          <select
+            id="admin-currency"
+            data-testid="admin-currency"
+            value={adminCurrency}
+            onChange={(e) => setAdminCurrency(e.target.value as CurrencyCode)}
+            className="w-full sm:w-64 px-3.5 py-2.5 rounded-xl border border-slate-300 font-medium bg-white"
+          >
+            {CURRENCIES.map((code) => (
+              <option key={code} value={code}>
+                {code} ({currencySymbol(code, locale)})
+              </option>
+            ))}
+          </select>
+          <p className="text-[11px] text-slate-500 mt-1.5">{t.settingsCurrencyHint}</p>
         </div>
       </div>
 

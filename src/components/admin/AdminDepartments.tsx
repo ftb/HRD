@@ -30,7 +30,7 @@ interface AdminDepartmentsProps {
 }
 
 export function AdminDepartments({ departments, loading, query, validityFilter, canManage, notify, onChanged, ref }: AdminDepartmentsProps) {
-  const { t } = useApp();
+  const { t, formatMoney, currencyLabel } = useApp();
   const q = query.toLowerCase();
   const [validityForm, setValidityForm] = useState<ValidityFormValue>(EMPTY_VALIDITY);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -151,7 +151,7 @@ export function AdminDepartments({ departments, loading, query, validityFilter, 
                         {dept.code}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 font-bold text-slate-900">${dept.budget?.toLocaleString()}</td>
+                    <td className="py-3.5 px-4 font-bold text-slate-900">{formatMoney(dept.budget ?? 0)}</td>
                     <td className="py-3.5 px-4 text-slate-600">{dept.headcount || 0} members</td>
                     <td className="py-3.5 px-4 text-slate-500 max-w-xs truncate">{dept.description || "—"}</td>
                     <td className="py-3.5 px-4 text-right space-x-2">
@@ -220,7 +220,7 @@ export function AdminDepartments({ departments, loading, query, validityFilter, 
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">{t.admAnnualBudget}</label>
+                  <label className="block font-semibold text-slate-700 mb-1">{currencyLabel(t.admAnnualBudget)}</label>
                   <input
                     type="number"
                     value={deptForm.budget}
