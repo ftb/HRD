@@ -104,7 +104,7 @@ export function PlanCard({ plan, onSelect }: PlanCardProps) {
                 {plan.employeeName}
               </h4>
               <p className="text-xs text-slate-500">
-                {plan.employeeTitle || "Team Member"} &bull;{" "}
+                {plan.employeeTitle || t.cardTeamMember} &bull;{" "}
                 <span className="font-medium text-slate-700">{plan.departmentName || "Engineering"}</span>
               </p>
             </div>
@@ -192,7 +192,7 @@ export function PlanCard({ plan, onSelect }: PlanCardProps) {
             className={`flex items-center gap-1 font-medium ${
               plan.managerSignoff ? "text-emerald-700 dark:text-emerald-300" : "text-slate-400"
             }`}
-            title={plan.managerSignoff ? `${t.signedOn} ${formatSignedDate(plan.managerSignedAt, locale)}`.trim() : "Manager Sign-off Pending"}
+            title={plan.managerSignoff ? `${t.signedOn} ${formatSignedDate(plan.managerSignedAt, locale)}`.trim() : `${t.managerSignoff}: ${t.pending}`}
           >
             <FileCheck className="w-3.5 h-3.5" /> {t.managerSignoff}: {plan.managerSignoff ? `${t.signed}${plan.managerSignedAt ? ` ${formatSignedDate(plan.managerSignedAt, locale, true)}` : ""}` : t.pending}
           </span>
@@ -200,7 +200,7 @@ export function PlanCard({ plan, onSelect }: PlanCardProps) {
             className={`flex items-center gap-1 font-medium ${
               plan.employeeSignoff ? "text-emerald-700 dark:text-emerald-300" : "text-slate-400"
             }`}
-            title={plan.employeeSignoff ? `${t.signedOn} ${formatSignedDate(plan.employeeSignedAt, locale)}`.trim() : "Employee Sign-off Pending"}
+            title={plan.employeeSignoff ? `${t.signedOn} ${formatSignedDate(plan.employeeSignedAt, locale)}`.trim() : `${t.employeeSignoff}: ${t.pending}`}
           >
             <CheckCircle2 className="w-3.5 h-3.5" /> {t.employeeSignoff}: {plan.employeeSignoff ? `${t.signed}${plan.employeeSignedAt ? ` ${formatSignedDate(plan.employeeSignedAt, locale, true)}` : ""}` : t.pending}
           </span>

@@ -39,11 +39,11 @@ export function AnalyticsView() {
   const fetchAnalyticsCore = async () => {
     try {
       const res = await fetch("/api/analytics");
-      if (!res.ok) throw new Error("Failed to load analytics");
+      if (!res.ok) throw new Error(t.anLoadFailed);
       const json = await res.json();
       setData(json);
     } catch (err: any) {
-      setError(err.message || "Failed to load data");
+      setError(err.message || t.errLoadData);
     } finally {
       setLoading(false);
     }
@@ -57,7 +57,7 @@ export function AnalyticsView() {
     return (
       <div className="py-24 flex flex-col items-center justify-center space-y-3 text-slate-500">
         <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-        <p className="text-sm font-medium">Synthesizing organization talent & capability data...</p>
+        <p className="text-sm font-medium">{t.anLoading}</p>
       </div>
     );
   }
@@ -186,9 +186,9 @@ export function AnalyticsView() {
             {skillGaps[0]?.name || "People Leadership & Coaching"}
           </div>
           <div className="text-xs text-purple-700 dark:text-purple-300 font-semibold mt-1">
-            Average Gap: {skillGaps[0]?.gap || 1.8} points on 1-5 scale
+            {t.anAvgGap.replace("{gap}", String(skillGaps[0]?.gap || 1.8))}
           </div>
-          <p className="text-[11px] text-slate-400 mt-1">Identified across evaluated departments</p>
+          <p className="text-[11px] text-slate-400 mt-1">{t.anIdentified}</p>
         </div>
       </div>
 
@@ -252,7 +252,7 @@ export function AnalyticsView() {
           <div>
             <div className="flex items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-400/30">
-                Core HR Philosophy
+                {t.anPhilosophy}
               </span>
               <h3 className="text-lg font-bold text-slate-900">
                 {t.frameworkTitle}
@@ -264,7 +264,7 @@ export function AnalyticsView() {
           </div>
 
           <div className="flex items-center gap-2 text-xs">
-            <span className="font-semibold text-slate-700">Total Milestones Tracked:</span>
+            <span className="font-semibold text-slate-700">{t.anTotalMilestones}</span>
             <span className="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-900 font-bold">
               {totalGoalsCount}
             </span>
@@ -277,20 +277,20 @@ export function AnalyticsView() {
           <div className="p-5 rounded-xl border border-indigo-200 dark:border-indigo-400/30 bg-indigo-50/40 dark:bg-indigo-500/10 space-y-3 relative">
             <div className="flex items-center justify-between">
               <span className="px-2.5 py-1 rounded-lg text-xs font-black bg-indigo-600 text-white">
-                70% Experiential
+                {t.anExp}
               </span>
               <span className="text-xs font-bold text-indigo-800 dark:text-indigo-300">
-                {expPct}% of active goals
+                {t.anPctActive.replace("{pct}", String(expPct))}
               </span>
             </div>
-            <h4 className="font-bold text-slate-900 text-sm">On-the-Job Experience</h4>
+            <h4 className="font-bold text-slate-900 text-sm">{t.anExpTitle}</h4>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Real-world stretch projects, cross-functional squad ownership, architectural migrations, and production releases.
+              {t.anExpText}
             </p>
             <div className="pt-2 border-t border-indigo-100 dark:border-indigo-400/30 flex items-center justify-between text-xs">
-              <span className="text-slate-500">Progress:</span>
+              <span className="text-slate-500">{t.anProgress}</span>
               <span className="font-bold text-indigo-900 dark:text-indigo-300">
-                {frameworkStats?.experiential?.completed || 0} / {frameworkStats?.experiential?.total || 0} completed
+                {t.anCompletedOf.replace("{done}", String(frameworkStats?.experiential?.completed || 0)).replace("{total}", String(frameworkStats?.experiential?.total || 0))}
               </span>
             </div>
           </div>
@@ -299,20 +299,20 @@ export function AnalyticsView() {
           <div className="p-5 rounded-xl border border-purple-200 dark:border-purple-400/30 bg-purple-50/40 dark:bg-purple-500/10 space-y-3 relative">
             <div className="flex items-center justify-between">
               <span className="px-2.5 py-1 rounded-lg text-xs font-black bg-purple-600 text-white">
-                20% Social
+                {t.anSoc}
               </span>
               <span className="text-xs font-bold text-purple-800 dark:text-purple-300">
-                {socPct}% of active goals
+                {t.anPctActive.replace("{pct}", String(socPct))}
               </span>
             </div>
-            <h4 className="font-bold text-slate-900 text-sm">Exposure & Mentorship</h4>
+            <h4 className="font-bold text-slate-900 text-sm">{t.anSocTitle}</h4>
             <p className="text-xs text-slate-600 leading-relaxed">
-              1-on-1 executive shadowing, reverse mentoring, peer code reviews, community of practice leadership, and 360 feedback.
+              {t.anSocText}
             </p>
             <div className="pt-2 border-t border-purple-100 dark:border-purple-400/30 flex items-center justify-between text-xs">
-              <span className="text-slate-500">Progress:</span>
+              <span className="text-slate-500">{t.anProgress}</span>
               <span className="font-bold text-purple-900 dark:text-purple-300">
-                {frameworkStats?.social?.completed || 0} / {frameworkStats?.social?.total || 0} completed
+                {t.anCompletedOf.replace("{done}", String(frameworkStats?.social?.completed || 0)).replace("{total}", String(frameworkStats?.social?.total || 0))}
               </span>
             </div>
           </div>
@@ -321,20 +321,20 @@ export function AnalyticsView() {
           <div className="p-5 rounded-xl border border-emerald-200 dark:border-emerald-400/30 bg-emerald-50/40 dark:bg-emerald-500/10 space-y-3 relative">
             <div className="flex items-center justify-between">
               <span className="px-2.5 py-1 rounded-lg text-xs font-black bg-emerald-600 text-white">
-                10% Formal
+                {t.anFor}
               </span>
               <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
-                {forPct}% of active goals
+                {t.anPctActive.replace("{pct}", String(forPct))}
               </span>
             </div>
-            <h4 className="font-bold text-slate-900 text-sm">Formal Education & Courses</h4>
+            <h4 className="font-bold text-slate-900 text-sm">{t.anForTitle}</h4>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Accredited certifications (AWS, SHRM, Harvard), structured cohort academies, workshops, and domain book clubs.
+              {t.anForText}
             </p>
             <div className="pt-2 border-t border-emerald-100 dark:border-emerald-400/30 flex items-center justify-between text-xs">
-              <span className="text-slate-500">Progress:</span>
+              <span className="text-slate-500">{t.anProgress}</span>
               <span className="font-bold text-emerald-900 dark:text-emerald-300">
-                {frameworkStats?.formal?.completed || 0} / {frameworkStats?.formal?.total || 0} completed
+                {t.anCompletedOf.replace("{done}", String(frameworkStats?.formal?.completed || 0)).replace("{total}", String(frameworkStats?.formal?.total || 0))}
               </span>
             </div>
           </div>
