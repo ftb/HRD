@@ -53,6 +53,7 @@ test("the table keeps the search and the actions", async ({ page }) => {
   await page.getByTestId("nav-tab-employees").click();
   await page.getByTestId("directory-view-table").click();
   const rows = page.locator('[data-testid^="directory-row-"]');
+  await expect.poll(() => rows.count()).toBeGreaterThan(1); // the list comes from the server: wait for it before counting
   const all = await rows.count();
   await page.getByTestId("directory-search").fill("Alex");
   await expect(rows).toHaveCount(1);
