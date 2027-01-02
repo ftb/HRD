@@ -17,10 +17,7 @@ const nav = (page: Page, id: "one-to-one" | "recognitions") => page.locator(`[da
 const openSettings = async (page: Page) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  await Promise.all([
-    page.waitForResponse((r) => r.url().endsWith("/api/admin/settings") && r.request().method() === "GET"),
-    page.getByTestId("nav-tab-admin").click(),
-  ]);
+  await page.getByTestId("nav-tab-admin").click();
   await page.getByRole("button", { name: /Impostazioni Sistema|System Settings/ }).first().click();
   await expect(page.getByTestId("admin-modules-section")).toBeVisible();
 };

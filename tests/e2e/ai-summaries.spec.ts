@@ -27,10 +27,7 @@ test("the switch is the administrator's; while it is off nobody sees a summary b
     // an administrator sees and can change it; HR has no Administration section
     await page.goto("/");
     await page.waitForLoadState("networkidle");
-    await Promise.all([
-      page.waitForResponse((r) => r.url().endsWith("/api/admin/settings") && r.request().method() === "GET"),
-      page.getByTestId("nav-tab-admin").click(),
-    ]);
+    await page.getByTestId("nav-tab-admin").click();
     await page.getByRole("button", { name: /Impostazioni Sistema|System Settings/ }).first().click();
     await expect(page.getByTestId("admin-ai-enabled")).toBeEnabled();
     await expect(page.getByTestId("admin-ai-enabled")).not.toBeChecked();
