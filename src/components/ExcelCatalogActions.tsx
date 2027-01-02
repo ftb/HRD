@@ -1,5 +1,6 @@
 "use client";
 
+import { DialogPanel } from "@/components/DialogPanel";
 import React, { useEffect, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, Loader2, Upload, X } from "lucide-react";
 import { useApp } from "@/context/AppContext";
@@ -171,10 +172,9 @@ export default function ExcelCatalogActions({ kind, onImported }: { kind: Kind; 
 
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="excel-import-title"
+          <DialogPanel
+            onClose={close}
+            labelledBy="excel-import-title"
             data-testid="excel-import-dialog"
             className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col"
           >
@@ -303,7 +303,7 @@ export default function ExcelCatalogActions({ kind, onImported }: { kind: Kind; 
                 <Upload className="w-4 h-4" /> {t.excelConfirm}
               </button>
             </div>
-          </div>
+          </DialogPanel>
         </div>
       )}
     </>

@@ -59,7 +59,7 @@ test("the table keeps the search and the actions", async ({ page }) => {
   expect(all).toBeGreaterThan(1);
   // the CV button of the row opens the same dialog as on the card
   await rows.first().locator('[data-testid^="cv-"]').click();
-  await expect(page.getByRole("dialog").or(page.locator("text=Curriculum").first())).toBeVisible();
+  await expect(page.getByRole("dialog", { name: /Curriculum/ })).toBeVisible();
 
   await page.goto("/"); // the dialog covers the menu
   await page.getByTestId("nav-tab-catalog").click();

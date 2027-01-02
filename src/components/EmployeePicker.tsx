@@ -13,6 +13,8 @@ interface EmployeePickerProps {
   value: Employee | null;
   onChange: (employee: Employee | null) => void;
   id?: string;
+  /** Takes the keyboard focus when the dialog opens: only for a picker that is the first field. */
+  autoFocus?: boolean;
 }
 
 /**
@@ -21,7 +23,7 @@ interface EmployeePickerProps {
  * switched off by the identity provider left out), so the directory is never loaded whole. Once picked, the person is
  * shown with a "Change" button. For the privileged roles, like the directory itself.
  */
-export function EmployeePicker({ value, onChange, id }: EmployeePickerProps) {
+export function EmployeePicker({ value, onChange, id, autoFocus = false }: EmployeePickerProps) {
   const { t } = useApp();
   const listId = useId();
   const [query, setQuery] = useState("");
@@ -117,7 +119,7 @@ export function EmployeePicker({ value, onChange, id }: EmployeePickerProps) {
       <input
         id={id}
         data-testid="plan-employee-search"
-        data-autofocus
+        data-autofocus={autoFocus ? "" : undefined}
         type="text"
         role="combobox"
         aria-expanded={open}
@@ -160,6 +162,7 @@ export function EmployeePicker({ value, onChange, id }: EmployeePickerProps) {
         <ul
           id={listId}
           role="listbox"
+          tabIndex={-1} // a scrolling list is a tab stop in Chrome, and it disappears when the input loses focus
           className="absolute z-10 mt-1 w-full max-h-64 overflow-y-auto rounded-xl border border-slate-200 bg-white dark:bg-gray-800 shadow-lg py-1"
         >
           {!loading && matches.shown.length === 0 && <li className="px-3 py-2 text-sm text-slate-500">{t.npEmployeeNone}</li>}

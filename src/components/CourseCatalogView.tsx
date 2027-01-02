@@ -1,5 +1,6 @@
 "use client";
 
+import { DialogPanel } from "@/components/DialogPanel";
 import React, { useState, useEffect } from "react";
 import { discardBody } from "@/lib/http";
 import { isPrivilegedRole } from "@/lib/roles";
@@ -272,6 +273,7 @@ export function CourseCatalogView({ onCourseAddedToPlan }: CourseCatalogViewProp
             <button
               type="button"
               onClick={() => setIsCreatingCourse(true)}
+              data-testid="add-course"
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition cursor-pointer"
             >
               <Plus className="w-4 h-4" /> {t.addTrainingCourse}
@@ -455,9 +457,9 @@ export function CourseCatalogView({ onCourseAddedToPlan }: CourseCatalogViewProp
       {/* Assign to Plan Modal */}
       {isAssigning && selectedCourse && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4 animate-in fade-in duration-150">
+          <DialogPanel onClose={() => setIsAssigning(false)} labelledBy="dlg-catalog-assign-title" className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4 animate-in fade-in duration-150">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-slate-900 text-base">Add Program to Development Plan</h3>
+              <h3 id="dlg-catalog-assign-title" className="font-bold text-slate-900 text-base">Add Program to Development Plan</h3>
               <button
                 type="button"
                 onClick={() => setIsAssigning(false)}
@@ -538,16 +540,16 @@ export function CourseCatalogView({ onCourseAddedToPlan }: CourseCatalogViewProp
                 </button>
               </div>
             </form>
-          </div>
+          </DialogPanel>
         </div>
       )}
 
       {/* Create New Course Modal */}
       {isCreatingCourse && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 animate-in fade-in duration-150">
+          <DialogPanel onClose={() => setIsCreatingCourse(false)} labelledBy="dlg-catalog-course-title" className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 animate-in fade-in duration-150">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-slate-900 text-base">Add New Course to Catalog</h3>
+              <h3 id="dlg-catalog-course-title" className="font-bold text-slate-900 text-base">Add New Course to Catalog</h3>
               <button
                 type="button"
                 onClick={() => setIsCreatingCourse(false)}
@@ -659,7 +661,7 @@ export function CourseCatalogView({ onCourseAddedToPlan }: CourseCatalogViewProp
                 </button>
               </div>
             </form>
-          </div>
+          </DialogPanel>
         </div>
       )}
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { DialogPanel } from "@/components/DialogPanel";
 import PlanOkrPanel from "@/components/PlanOkrPanel";
 import { isPrivilegedRole } from "@/lib/roles";
 import AiSummaryButton from "@/components/AiSummaryButton";
@@ -419,7 +420,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs overflow-y-auto">
-      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl my-auto max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in-50 duration-200">
+      <DialogPanel onClose={onClose} labelledBy="dlg-plan-detail-title" className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl my-auto max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in-50 duration-200">
         {/* Top Header */}
         <div className="px-6 py-5 bg-gradient-to-r from-gray-900 via-indigo-950 to-gray-900 text-white flex items-start justify-between shrink-0">
           <div className="flex items-start gap-4">
@@ -446,7 +447,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                   </span>
                 )}
               </div>
-              <h2 data-testid="plan-detail-title" className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
+              <h2 id="dlg-plan-detail-title" data-testid="plan-detail-title" className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
                 {plan?.title || "Development Plan"}
               </h2>
               <div className="flex items-center gap-2 text-sm text-indigo-200 mt-1">
@@ -471,7 +472,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
               <Printer className="w-4 h-4" />
               <span className="hidden sm:inline">Print</span>
             </button>
-            <button
+            <button aria-label={t.excelClose}
               type="button"
               onClick={onClose}
               className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 dark:hover:bg-white/10 transition"
@@ -826,7 +827,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                     >
                       <div className="flex items-center justify-between">
                         <h4 className="font-bold text-slate-900 text-sm">Add New Development Action Item</h4>
-                        <button
+                        <button aria-label={t.excelClose}
                           type="button"
                           onClick={() => setIsAddingGoal(false)}
                           className="text-slate-400 hover:text-slate-600"
@@ -1398,7 +1399,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
                     >
                       <div className="flex items-center justify-between">
                         <h4 className="font-bold text-slate-900 text-sm">Log 1-on-1 Check-in Review</h4>
-                        <button
+                        <button aria-label={t.excelClose}
                           type="button"
                           onClick={() => setIsAddingReview(false)}
                           className="text-slate-400 hover:text-slate-600"
@@ -1767,7 +1768,7 @@ export function PlanDetailModal({ planId, onClose, onPlanUpdated }: PlanDetailMo
             </div>
           </>
         ) : null}
-      </div>
+      </DialogPanel>
     </div>
   );
 }

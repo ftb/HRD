@@ -1,5 +1,6 @@
 "use client";
 
+import { DialogPanel } from "@/components/DialogPanel";
 import {
   LANGUAGE_CODES,
   LANGUAGE_INFO,
@@ -1597,12 +1598,12 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
       {/* --- MODAL 1: CAREER BLUEPRINT FORM --- */}
       {isBlueprintModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl my-auto max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in-50 duration-200">
+          <DialogPanel onClose={() => setIsBlueprintModalOpen(false)} labelledBy="dlg-blueprint-title" className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl my-auto max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in-50 duration-200">
             <div className="px-6 py-4 bg-indigo-900 text-white flex items-center justify-between shrink-0">
-              <h3 className="font-bold text-base">
+              <h3 id="dlg-blueprint-title" className="font-bold text-base">
                 {editingBlueprint ? `Edit: ${editingBlueprint.name}` : t.addNewBlueprint}
               </h3>
-              <button type="button" onClick={() => setIsBlueprintModalOpen(false)}>
+              <button aria-label={t.excelClose} type="button" onClick={() => setIsBlueprintModalOpen(false)}>
                 <X className="w-5 h-5 text-indigo-200 hover:text-white" />
               </button>
             </div>
@@ -1861,19 +1862,19 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 </button>
               </div>
             </form>
-          </div>
+          </DialogPanel>
         </div>
       )}
 
       {/* --- MODAL 2: TARGET ROLE FORM --- */}
       {isTargetModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 animate-in fade-in duration-150">
+          <DialogPanel onClose={() => setIsTargetModalOpen(false)} labelledBy="dlg-target-title" className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 animate-in fade-in duration-150">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-slate-900 text-base">
+              <h3 id="dlg-target-title" className="font-bold text-slate-900 text-base">
                 {editingTarget ? `Edit: ${editingTarget.title}` : t.addNewTarget}
               </h3>
-              <button type="button" onClick={() => setIsTargetModalOpen(false)}>
+              <button aria-label={t.excelClose} type="button" onClick={() => setIsTargetModalOpen(false)}>
                 <X className="w-5 h-5 text-slate-400 hover:text-slate-600" />
               </button>
             </div>
@@ -1999,19 +2000,19 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 </button>
               </div>
             </form>
-          </div>
+          </DialogPanel>
         </div>
       )}
 
       {/* --- MODAL 3: COMPETENCY FORM --- */}
       {isCompModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4 animate-in fade-in duration-150">
+          <DialogPanel onClose={() => setIsCompModalOpen(false)} labelledBy="dlg-competency-title" className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4 animate-in fade-in duration-150">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-slate-900 text-base">
+              <h3 id="dlg-competency-title" className="font-bold text-slate-900 text-base">
                 {editingComp ? `Edit: ${editingComp.name}` : t.addNewCompetency}
               </h3>
-              <button type="button" onClick={() => setIsCompModalOpen(false)}>
+              <button aria-label={t.excelClose} type="button" onClick={() => setIsCompModalOpen(false)}>
                 <X className="w-5 h-5 text-slate-400 hover:text-slate-600" />
               </button>
             </div>
@@ -2086,19 +2087,19 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 </button>
               </div>
             </form>
-          </div>
+          </DialogPanel>
         </div>
       )}
 
       {/* --- MODAL 4: DEPARTMENT FORM --- */}
       {isDeptModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4 animate-in fade-in duration-150">
+          <DialogPanel onClose={() => setIsDeptModalOpen(false)} labelledBy="dlg-department-title" className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4 animate-in fade-in duration-150">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-slate-900 text-base">
+              <h3 id="dlg-department-title" className="font-bold text-slate-900 text-base">
                 {editingDept ? `Edit: ${editingDept.name}` : t.addNewDepartment}
               </h3>
-              <button type="button" onClick={() => setIsDeptModalOpen(false)}>
+              <button aria-label={t.excelClose} type="button" onClick={() => setIsDeptModalOpen(false)}>
                 <X className="w-5 h-5 text-slate-400 hover:text-slate-600" />
               </button>
             </div>
@@ -2169,19 +2170,19 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 </button>
               </div>
             </form>
-          </div>
+          </DialogPanel>
         </div>
       )}
 
       {/* --- MODAL 5: COURSE FORM --- */}
       {isCourseModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 animate-in fade-in duration-150">
+          <DialogPanel onClose={() => setIsCourseModalOpen(false)} labelledBy="dlg-course-title" className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 animate-in fade-in duration-150">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-slate-900 text-base">
+              <h3 id="dlg-course-title" className="font-bold text-slate-900 text-base">
                 {editingCourse ? `Edit: ${editingCourse.title}` : t.addTrainingCourse}
               </h3>
-              <button type="button" onClick={() => setIsCourseModalOpen(false)}>
+              <button aria-label={t.excelClose} type="button" onClick={() => setIsCourseModalOpen(false)}>
                 <X className="w-5 h-5 text-slate-400 hover:text-slate-600" />
               </button>
             </div>
@@ -2287,7 +2288,7 @@ export function AdministrationView({ departments: initialDepts, onDataChanged }:
                 </button>
               </div>
             </form>
-          </div>
+          </DialogPanel>
         </div>
       )}
     </div>
