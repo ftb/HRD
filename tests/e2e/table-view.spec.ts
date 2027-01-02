@@ -53,13 +53,14 @@ test("the table keeps the search and the actions", async ({ page }) => {
   await page.getByTestId("nav-tab-employees").click();
   await page.getByTestId("directory-view-table").click();
   const rows = page.locator('[data-testid^="directory-row-"]');
+  await expect.poll(() => rows.count()).toBeGreaterThan(1); // the list comes from the server: wait for it before counting
   const all = await rows.count();
   await page.getByTestId("directory-search").fill("Alex");
   await expect(rows).toHaveCount(1);
   expect(all).toBeGreaterThan(1);
   // the CV button of the row opens the same dialog as on the card
   await rows.first().locator('[data-testid^="cv-"]').click();
-  await expect(page.getByRole("dialog").or(page.locator("text=Curriculum").first())).toBeVisible();
+  await expect(page.getByRole("dialog", { name: /Curriculum/ })).toBeVisible();
 
   await page.goto("/"); // the dialog covers the menu
   await page.getByTestId("nav-tab-catalog").click();

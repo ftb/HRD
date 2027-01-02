@@ -1,5 +1,6 @@
 "use client";
 
+import { DialogPanel } from "@/components/DialogPanel";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -1538,12 +1539,12 @@ export default function UserProfilePage() {
       {/* --- MODAL: ADD / EDIT WORK EXPERIENCE --- */}
       {isExpModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-slate-200 w-full max-w-xl my-auto p-6 space-y-4 animate-in fade-in-50 duration-150 text-xs">
+          <DialogPanel onClose={() => setIsExpModalOpen(false)} labelledBy="dlg-exp-title" className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-slate-200 w-full max-w-xl my-auto p-6 space-y-4 animate-in fade-in-50 duration-150 text-xs">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-bold text-slate-900 text-base">
+              <h3 id="dlg-exp-title" className="font-bold text-slate-900 text-base">
                 {editingExpIndex !== null ? t.profEditPosition : t.addExperienceBtn}
               </h3>
-              <button
+              <button aria-label={t.excelClose}
                 type="button"
                 onClick={() => setIsExpModalOpen(false)}
                 className="text-slate-400 hover:text-slate-600"
@@ -1675,7 +1676,7 @@ export default function UserProfilePage() {
                     {expForm.achievements.map((ach, i) => (
                       <li key={i} className="flex items-center justify-between text-[11px] text-slate-700">
                         <span>&bull; {ach}</span>
-                        <button
+                        <button aria-label={t.excelClose}
                           type="button"
                           onClick={() => {
                             const updated = expForm.achievements?.filter((_, idx) => idx !== i);
@@ -1707,19 +1708,19 @@ export default function UserProfilePage() {
                 </button>
               </div>
             </form>
-          </div>
+          </DialogPanel>
         </div>
       )}
 
       {/* --- MODAL: ADD / EDIT EDUCATION --- */}
       {isEduModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md my-auto p-6 space-y-4 animate-in fade-in-50 duration-150 text-xs">
+          <DialogPanel onClose={() => setIsEduModalOpen(false)} labelledBy="dlg-edu-title" className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md my-auto p-6 space-y-4 animate-in fade-in-50 duration-150 text-xs">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-bold text-slate-900 text-base">
+              <h3 id="dlg-edu-title" className="font-bold text-slate-900 text-base">
                 {editingEduIndex !== null ? t.profEditEducation : t.addEducationBtn}
               </h3>
-              <button
+              <button aria-label={t.excelClose}
                 type="button"
                 onClick={() => setIsEduModalOpen(false)}
                 className="text-slate-400 hover:text-slate-600"
@@ -1793,19 +1794,19 @@ export default function UserProfilePage() {
                 </button>
               </div>
             </form>
-          </div>
+          </DialogPanel>
         </div>
       )}
 
       {/* --- MODAL: ADD / EDIT CERTIFICATION --- */}
       {isCertModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md my-auto p-6 space-y-4 animate-in fade-in-50 duration-150 text-xs">
+          <DialogPanel onClose={() => setIsCertModalOpen(false)} labelledBy="dlg-cert-title" className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md my-auto p-6 space-y-4 animate-in fade-in-50 duration-150 text-xs">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-bold text-slate-900 text-base">
+              <h3 id="dlg-cert-title" className="font-bold text-slate-900 text-base">
                 {editingCertIndex !== null ? t.profEditCertification : t.addCertificationBtn}
               </h3>
-              <button
+              <button aria-label={t.excelClose}
                 type="button"
                 onClick={() => setIsCertModalOpen(false)}
                 className="text-slate-400 hover:text-slate-600"
@@ -1890,19 +1891,19 @@ export default function UserProfilePage() {
                 </button>
               </div>
             </form>
-          </div>
+          </DialogPanel>
         </div>
       )}
 
       {/* --- MODAL: ADD / EDIT SPOKEN LANGUAGE --- */}
       {isLangModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-slate-200 w-full max-w-sm my-auto p-6 space-y-4 animate-in fade-in-50 duration-150 text-xs">
+          <DialogPanel onClose={() => setIsLangModalOpen(false)} labelledBy="dlg-lang-title" className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-slate-200 w-full max-w-sm my-auto p-6 space-y-4 animate-in fade-in-50 duration-150 text-xs">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-bold text-slate-900 text-base">
+              <h3 id="dlg-lang-title" className="font-bold text-slate-900 text-base">
                 {editingLangIndex !== null ? t.profEditLanguage : t.addLanguageBtn}
               </h3>
-              <button
+              <button aria-label={t.excelClose}
                 type="button"
                 onClick={() => setIsLangModalOpen(false)}
                 className="text-slate-400 hover:text-slate-600"
@@ -1955,7 +1956,7 @@ export default function UserProfilePage() {
                 </button>
               </div>
             </form>
-          </div>
+          </DialogPanel>
         </div>
       )}
     </ThemeScope>

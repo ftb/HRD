@@ -1,5 +1,6 @@
 "use client";
 
+import { DialogPanel } from "@/components/DialogPanel";
 import { seniorityLabel } from "@/lib/value-labels";
 import React, { useEffect, useRef, useState } from "react";
 import { discardBody } from "@/lib/http";
@@ -575,8 +576,8 @@ export function EmployeeDirectoryView({
 
       {roleOf && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-gray-900/60 backdrop-blur-xs">
-          <div role="dialog" aria-modal="true" data-testid="role-dialog" className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4">
-            <h3 className="font-bold text-slate-900 text-base">
+          <DialogPanel onClose={() => setRoleOf(null)} labelledBy="dlg-role-title" data-testid="role-dialog" className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4">
+            <h3 id="dlg-role-title" className="font-bold text-slate-900 text-base">
               {roleOf.name} · {t.changeRoleBtn}
             </h3>
             <p className="text-xs text-slate-600">{t.changeRoleHint}</p>
@@ -613,25 +614,25 @@ export function EmployeeDirectoryView({
                 {t.changeRoleSave}
               </button>
             </div>
-          </div>
+          </DialogPanel>
         </div>
       )}
 
       {sessionsOf && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-gray-900/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl p-6 space-y-4">
-            <h3 className="font-bold text-slate-900 text-base">
+          <DialogPanel onClose={() => setSessionsOf(null)} labelledBy="dlg-sessions-title" className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl p-6 space-y-4">
+            <h3 id="dlg-sessions-title" className="font-bold text-slate-900 text-base">
               {sessionsOf.name} · {t.sessionsBtn}
             </h3>
             <SessionsPanel employeeId={sessionsOf.id} onClose={() => setSessionsOf(null)} />
-          </div>
+          </DialogPanel>
         </div>
       )}
 
       {resetResult && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-gray-900/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4">
-            <h3 className="font-bold text-slate-900 text-base">{resetResult.name}</h3>
+          <DialogPanel onClose={() => setResetResult(null)} labelledBy="dlg-reset-title" className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4">
+            <h3 id="dlg-reset-title" className="font-bold text-slate-900 text-base">{resetResult.name}</h3>
             <p className="text-xs text-slate-600">{t.resetPasswordDone}</p>
             <code data-testid="temporary-password" className="block p-3 rounded-xl bg-slate-100 text-sm font-mono break-all select-all">
               {resetResult.password}
@@ -645,16 +646,16 @@ export function EmployeeDirectoryView({
                 OK
               </button>
             </div>
-          </div>
+          </DialogPanel>
         </div>
       )}
 
       {/* Add Employee Modal */}
       {isAddingEmp && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 animate-in fade-in duration-150">
+          <DialogPanel onClose={() => setIsAddingEmp(false)} labelledBy="dlg-add-employee-title" className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 animate-in fade-in duration-150">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-slate-900 text-base">{t.dirAddMemberTitle}</h3>
+              <h3 id="dlg-add-employee-title" className="font-bold text-slate-900 text-base">{t.dirAddMemberTitle}</h3>
               <button
                 type="button"
                 onClick={() => setIsAddingEmp(false)}
@@ -777,7 +778,7 @@ export function EmployeeDirectoryView({
                 </button>
               </div>
             </form>
-          </div>
+          </DialogPanel>
         </div>
       )}
 
@@ -785,7 +786,7 @@ export function EmployeeDirectoryView({
       {selectedCvEmployee && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs overflow-y-auto">
           {/* A document: it stays light in the dark theme too (a light island, so no dark: classes inside) */}
-          <div data-theme="light" className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-4xl my-auto max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in-50 duration-200 text-xs">
+          <DialogPanel onClose={() => setSelectedCvEmployee(null)} labelledBy="dlg-cv-title" data-theme="light" className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-4xl my-auto max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in-50 duration-200 text-xs">
             {/* Modal Header */}
             <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
               <div className="flex items-center gap-3">
@@ -793,7 +794,7 @@ export function EmployeeDirectoryView({
                   <FileText className="w-4 h-4 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-base text-white">{selectedCvEmployee.name} — Curriculum Vitae</h3>
+                  <h3 id="dlg-cv-title" className="font-bold text-base text-white">{selectedCvEmployee.name} — Curriculum Vitae</h3>
                   <p className="text-[11px] text-slate-400">
                     {selectedCvEmployee.title} &bull; {selectedCvEmployee.departmentName || "Engineering"}
                   </p>
@@ -809,7 +810,7 @@ export function EmployeeDirectoryView({
                   <Printer className="w-3.5 h-3.5" />
                   <span>{t.dirPrintCv}</span>
                 </button>
-                <button
+                <button aria-label={t.excelClose}
                   type="button"
                   onClick={() => setSelectedCvEmployee(null)}
                   className="p-1.5 rounded-xl text-slate-400 hover:text-white"
@@ -1064,7 +1065,7 @@ export function EmployeeDirectoryView({
                 Close
               </button>
             </div>
-          </div>
+          </DialogPanel>
         </div>
       )}
     </div>

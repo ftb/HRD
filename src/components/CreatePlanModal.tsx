@@ -214,7 +214,7 @@ function CreatePlanDialog({ onClose, onPlanCreated }: CreatePlanModalProps) {
             <label htmlFor="plan-employee" className={LABEL}>
               {t.npEmployee} *
             </label>
-            <EmployeePicker id="plan-employee" value={employee} onChange={setEmployee} />
+            <EmployeePicker id="plan-employee" value={employee} onChange={setEmployee} autoFocus />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

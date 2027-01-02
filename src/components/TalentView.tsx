@@ -1,5 +1,6 @@
 "use client";
 
+import { DialogPanel } from "@/components/DialogPanel";
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { useApp } from "@/context/AppContext";
@@ -54,17 +55,16 @@ function RatingDialog({ person, onClose, onChanged }: { person: TalentPerson; on
   const { t } = useApp();
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4" onClick={onClose}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={person.name}
+      <DialogPanel
+        onClose={onClose}
+        labelledBy="dlg-rating-title"
         data-testid="talent-dialog"
         className="w-full max-w-lg space-y-3 rounded-3xl bg-slate-50 p-5 dark:bg-gray-900"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="truncate text-base font-bold text-slate-900 dark:text-slate-100">{person.name}</h3>
+            <h3 id="dlg-rating-title" className="truncate text-base font-bold text-slate-900 dark:text-slate-100">{person.name}</h3>
             <p className="truncate text-xs text-slate-500">
               {person.title}
               {person.departmentName ? ` · ${person.departmentName}` : ""}
@@ -82,7 +82,7 @@ function RatingDialog({ person, onClose, onChanged }: { person: TalentPerson; on
         </div>
         <AiSummaryButton kind="path" subjectId={person.id} className="mb-3" />
         <TalentRatingPanel key={person.id} employeeId={person.id} onChanged={onChanged} />
-      </div>
+      </DialogPanel>
     </div>
   );
 }
@@ -92,17 +92,16 @@ function BoxMembersDialog({ boxKey, members, onClose, onOpen }: { boxKey: BoxKey
   const { t } = useApp();
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4" onClick={onClose}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={boxLabel(t, boxKey)}
+      <DialogPanel
+        onClose={onClose}
+        labelledBy="dlg-ninebox-title"
         data-testid="ninebox-members-dialog"
         className="flex max-h-[85vh] w-full max-w-md flex-col gap-3 rounded-3xl bg-slate-50 p-5 dark:bg-gray-900"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">{boxLabel(t, boxKey)}</h3>
+            <h3 id="dlg-ninebox-title" className="text-base font-bold text-slate-900 dark:text-slate-100">{boxLabel(t, boxKey)}</h3>
             <p className="text-xs text-slate-500">{t.talentBoxPeople.replace("{n}", String(members.length))}</p>
           </div>
           <button
@@ -120,7 +119,7 @@ function BoxMembersDialog({ boxKey, members, onClose, onOpen }: { boxKey: BoxKey
             <PersonChip key={m.id} person={m} onOpen={onOpen} />
           ))}
         </div>
-      </div>
+      </DialogPanel>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { DialogPanel } from "@/components/DialogPanel";
 import React, { useState, useEffect } from "react";
 import ExcelCatalogActions from "@/components/ExcelCatalogActions";
 import ViewModeToggle, { useViewMode } from "@/components/ViewModeToggle";
@@ -351,9 +352,9 @@ export function CompetencyMatrixView() {
       {/* Assess Employee Competency Modal */}
       {isAssessing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-gray-900/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 animate-in fade-in duration-150">
+          <DialogPanel onClose={() => setIsAssessing(false)} labelledBy="dlg-assess-title" className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 animate-in fade-in duration-150">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-slate-900 text-base">{t.matEvaluateTitle}</h3>
+              <h3 id="dlg-assess-title" className="font-bold text-slate-900 text-base">{t.matEvaluateTitle}</h3>
               <button
                 type="button"
                 onClick={() => setIsAssessing(false)}
@@ -366,7 +367,7 @@ export function CompetencyMatrixView() {
             <form onSubmit={handleSubmitAssessment} className="space-y-4 text-xs">
               <div>
                 <label className="block font-medium text-slate-700 mb-1">{t.npEmployee} *</label>
-                <EmployeePicker value={assessEmployee} onChange={setAssessEmployee} />
+                <EmployeePicker value={assessEmployee} onChange={setAssessEmployee} autoFocus />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -429,7 +430,7 @@ export function CompetencyMatrixView() {
                 </button>
               </div>
             </form>
-          </div>
+          </DialogPanel>
         </div>
       )}
     </div>
