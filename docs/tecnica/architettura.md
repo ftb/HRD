@@ -34,6 +34,9 @@ src/
                           AnalyticsView, CompetencyMatrixView, CourseCatalogView,
                           EmployeeDirectoryView, AdministrationView, EmployeePicker (ricerca di una persona
                           in un organico grande), useDialogFocus (focus, Tab ed Esc di una finestra di dialogo)
+    components/plan-detail/  Le schede di PlanDetailModal: GoalsTab (azioni e modulo; stato e azioni in
+                          useGoalsTab, tenuti nella finestra perché una bozza sopravviva al cambio di scheda),
+                          CompetenciesTab, ReviewsTab, VisionTab; la finestra tiene testata, firme, stato e OKR
     components/admin/     Le sezioni di Amministrazione: AdminBlueprints, AdminTargets, AdminCompetencies,
                           AdminDepartments, AdminCourses (tabella, modulo e salvataggio di un catalogo) e
                           AdminSettingsSection (impostazioni di sistema); AdministrationView le collega e
