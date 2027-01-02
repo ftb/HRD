@@ -34,6 +34,10 @@ src/
                           AnalyticsView, CompetencyMatrixView, CourseCatalogView,
                           EmployeeDirectoryView, AdministrationView, EmployeePicker (ricerca di una persona
                           in un organico grande), useDialogFocus (focus, Tab ed Esc di una finestra di dialogo)
+    components/admin/     Le sezioni di Amministrazione: AdminBlueprints, AdminTargets, AdminCompetencies,
+                          AdminDepartments, AdminCourses (tabella, modulo e salvataggio di un catalogo) e
+                          AdminSettingsSection (impostazioni di sistema); AdministrationView le collega e
+                          ricarica le tabelle quando una sezione salva (`onChanged`)
   context/AppContext.tsx  Utente, ruolo, lingua, nome azienda, traduzioni
   db/
     schema.ts             Definizione delle tabelle (Drizzle, mysql-core)

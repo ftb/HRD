@@ -11,13 +11,8 @@ test("changing the organization name in Administration updates the portal", asyn
   // the Administration view sends and not for this one.
   await page.waitForLoadState("networkidle");
 
-  // The Administration view loads its tables (including the stored name) when it opens and then fills the form: typing
-  // before that answer arrives would be overwritten. The field starts with the default name, so "value == original" is
-  // not proof that the load is over; wait for the answer itself.
-  await Promise.all([
-    page.waitForResponse((r) => r.url().endsWith("/api/admin/settings") && r.request().method() === "GET"),
-    page.getByTestId("nav-tab-admin").click(),
-  ]);
+  // The settings form appears once the stored values are in, so what is typed is never overwritten by a late load.
+  await page.getByTestId("nav-tab-admin").click();
   await page.getByRole("button", { name: /Impostazioni Sistema|System Settings|Systemeinstellungen|Paramètres Système|Configuración del Sistema/ }).first().click();
 
   // wait until the form has loaded the stored value, or the late load would overwrite what we type
